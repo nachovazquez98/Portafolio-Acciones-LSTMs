@@ -56,6 +56,10 @@ class RidgeModel:
         self.offsets = {q: float(np.quantile(resid, q) - np.quantile(resid, 0.5)) for q in self.quantiles}
         return self
 
+    def feature_importance(self) -> pd.Series:
+        """|coeficiente| sobre variables estandarizadas: efecto de una desviación estándar de cada variable."""
+        return pd.Series(np.abs(self.model.coef_), index=self.columns)
+
     def predict(self, X: pd.DataFrame) -> pd.DataFrame:
         med = self.model.predict(self._z(X))
         return pd.DataFrame({f"q{q}": med + self.offsets[q] for q in self.quantiles}, index=X.index)

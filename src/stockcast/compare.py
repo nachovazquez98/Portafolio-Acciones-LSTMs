@@ -30,7 +30,7 @@ def run(market_key: str, refresh: bool = False, engines: list[str] | None = None
     inputs = pipeline.load_inputs(market_key, refresh=refresh, with_news=False)
     panel, mkt = inputs["panel"], inputs["market"]
     feats = feature_columns(panel)
-    rows, ls_series, ppy = [], {}, {}
+    rows, ls_series, ppy, nested_bt = [], {}, {}, {}
     top_k = mkt.top_k or bt_cfg["top_k"]
     cost = mkt.cost_bps if mkt.cost_bps is not None else bt_cfg["cost_bps"]
     # retorno a 5 días de cada acción: base de los portafolios traslapados (Jegadeesh & Titman 1993)
@@ -44,6 +44,8 @@ def run(market_key: str, refresh: bool = False, engines: list[str] | None = None
         rnd = (evaluation.random_test(oos, h, top_k, cost, cc["permutations"], y_step=y_step,
                                       borrow_bps_annual=bt_cfg["borrow_bps_annual"], cost_per_period=cpp)
                if eng != "naive" else {})
+        if eng == "nested" and not bt_df.empty:
+            nested_bt[h] = bt_df          # curva de capital de lo que realmente se usa (para el dashboard)
         if "long_short" in bt_df:
             ls_series[(h, eng)] = bt_df["long_short"]
             ppy[(h, eng)] = bt_df.attrs.get("periods_per_year", 252 / h)
@@ -108,6 +110,11 @@ def run(market_key: str, refresh: bool = False, engines: list[str] | None = None
             r["dsr"] = evaluation.deflated_sharpe(s, np.asarray(trials_ann) / f)
         r["n_trials"] = len(trials_ann)
 
+    if nested_bt:
+        nb = pd.concat([b.drop(columns=["picks", "shorts"], errors="ignore").assign(horizon=h, ppy=b.attrs.get("periods_per_year", 252 / h))
+                        for h, b in nested_bt.items()])
+        nb.attrs = {}
+        nb.to_parquet(pipeline.artifacts_dir(market_key) / "backtest_nested.parquet")
     df = pd.DataFrame(rows)
     out = pipeline.artifacts_dir(market_key) / "comparison.json"
     if out.exists():  # conserva motores/horizontes de corridas anteriores no repetidos ahora

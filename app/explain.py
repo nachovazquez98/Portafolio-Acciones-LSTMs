@@ -131,9 +131,9 @@ Todas se construyen **exclusivamente con información disponible al cierre de *t
 | **Momentum y reversión** | retornos a 1, 5, 21, 63 y 126 días; momentum relativo al mercado | Persistencia de rendimientos a 3–12 meses (Jegadeesh y Titman, 1993) y reversión de corto plazo (Lehmann, 1990). |
 | **Riesgo** | volatilidad a 5/21/63 días, ATR, distancia al máximo anual | Anomalía de baja volatilidad (Ang et al., 2006; Frazzini y Pedersen, 2014). |
 | **Indicadores técnicos** | RSI, MACD, bandas de Bollinger, estocástico, volumen anormal | Presión de órdenes de corto plazo y sobrerreacción. |
-| **Mercado y macro** | índice de referencia, VIX, tasa a 10 años, dólar, petróleo, tipo de cambio | Exposiciones heterogéneas (betas) a choques comunes; el modelo aprende qué emisoras se benefician en cada régimen. |
+| **Mercado y macro** | índice de referencia, VIX, tasa a 10 años, dólar, petróleo, tipo de cambio; para México, Bovespa y EWW | Exposiciones heterogéneas (betas) a choques comunes; el modelo aprende qué emisoras se benefician en cada régimen. Para el IPC se incorporan los índices latinoamericanos con los que muestra dependencia (Santillán Salgado et al., 2018). |
 | **Política monetaria** | variación de la tasa de ~40 bancos centrales (BIS), ciclo global, diferenciales contra la Fed | Canal de tasas y de liquidez: el costo del capital modifica el valor presente de los flujos y la tolerancia al riesgo. |
-| **Estrés financiero** | diferencial Baa, pendiente 10a–2a, tasa real, incertidumbre de política | Indicadores adelantados de régimen: en episodios de estrés las emisoras defensivas superan a las cíclicas. |
+| **Estrés financiero** | diferencial Baa, pendiente 10a–2a, tasa real, incertidumbre de política | Indicadores adelantados de inestabilidad (Martínez Ledesma, Jiménez-Preciado y Venegas-Martínez, 2022; Baker, Bloom y Davis, 2016; Venegas-Martínez y Jiménez-Preciado, 2025): en episodios de estrés las emisoras defensivas superan a las cíclicas. |
 
 Cada mercado **excluye automáticamente** las familias cuya contribución marginal fuera de muestra es nula o
 negativa (análisis de ablación), con el fin de reducir la dimensionalidad y el riesgo de sobreajuste.
@@ -142,9 +142,9 @@ negativa (análisis de ablación), con el fin de reducir la dimensionalidad y el
 
 - **Panel agrupado** (*pooled panel*): un solo modelo por mercado y horizonte, estimado con todas las emisoras,
   como en Gu, Kelly y Xiu (2020). Se gana eficiencia estadística respecto a modelos individuales por emisora.
-- **Regresión cuantil** (p10, p50, p90) mediante *gradient boosting* (LightGBM), que captura no linealidades e
-  interacciones (p. ej., momentum condicionado al régimen de volatilidad), y **regresión Ridge** como
-  especificación lineal regularizada. Se evalúan también su **ensamble** (promedio) y dos referencias: caminata
+- **Regresión cuantil** (Koenker y Bassett, 1978) para p10, p50 y p90, mediante *gradient boosting* (LightGBM;
+  Ke et al., 2017), que captura no linealidades e interacciones (p. ej., momentum condicionado al régimen de
+  volatilidad), y **regresión Ridge** (Hoerl y Kennard, 1970) como especificación lineal regularizada. Se evalúan también su **ensamble** (promedio) y dos referencias: caminata
   aleatoria y momentum simple.
 - La especificación de cada mercado y horizonte se elige mediante **selección anidada** (sección 5).
 
@@ -157,7 +157,8 @@ negativa (análisis de ablación), con el fin de reducir la dimensionalidad y el
   réplicas). Se exige que el coeficiente de información (IC) y el Sharpe de la cartera superen a la distribución
   bajo la hipótesis nula de ordenamiento aleatorio (p < 0.05).
 - **Cartera simulada con costos**: largo en el quintil superior y corto en el inferior, con carteras traslapadas
-  formadas semanalmente (Jegadeesh y Titman, 1993). Se descuentan los costos de transacción de cada mercado
+  formadas semanalmente (Jegadeesh y Titman, 1993) y rebalanceo de baja frecuencia para contener costos
+  (Jiménez-Preciado, Cruz-Aké y Gurrola Ríos, 2019). Se descuentan los costos de transacción de cada mercado
   (10 pb; BMV 25 pb) sobre la **rotación neta** (Novy-Marx y Velikov, 2016) y 50 pb anuales por préstamo de
   valores.
 - **Selección anidada** (*nested walk-forward*): la especificación evaluada en cada bloque se elige sólo con los
@@ -177,10 +178,11 @@ negativa (análisis de ablación), con el fin de reducir la dimensionalidad y el
 - **Magnitud del efecto**: un IC de 0.03 – 0.07 es económicamente relevante, pero implica que el ordenamiento
   acierta sólo marginalmente más que el azar en cada fecha; la rentabilidad proviene de la repetición y la
   diversificación.
-- **Sesgo de supervivencia**: los universos se definen con listas actuales; las emisoras deslistadas no se
-  incluyen, lo que puede sobrestimar el desempeño histórico. El universo dinámico por liquidez lo atenúa, pero no
+- **Sesgo de supervivencia** (Brown et al., 1992): los universos se definen con listas actuales; las emisoras
+  deslistadas no se incluyen, lo que puede sobrestimar el desempeño histórico. El universo dinámico por liquidez lo atenúa, pero no
   lo elimina.
-- **Inestabilidad de régimen**: las relaciones estimadas pueden dejar de operar. La validación se repite
+- **Inestabilidad de régimen**: las relaciones estimadas pueden dejar de operar, en particular tras su publicación
+  (McLean y Pontiff, 2016). La validación se repite
   semanalmente y los pronósticos emitidos se contrastan con los retornos realizados (seguimiento en vivo).
 - **Universos reducidos** (12 y 26 emisoras): pocas posiciones por pata, lo que incrementa la varianza de los
   resultados.
@@ -223,3 +225,55 @@ CONCEPTS = {
     "Rotación neta": "Fracción de la cartera que efectivamente se compra o vende en cada rebalanceo, Σ|w(t) − "
         "w(t−1)|. Los costos de transacción se aplican sólo sobre ella.",
 }
+
+
+CREDITS = """
+**Desarrollo:** Ignacio David Vázquez Pérez ·
+[github.com/nachovazquez98/Portafolio-Acciones-LSTMs](https://github.com/nachovazquez98/Portafolio-Acciones-LSTMs)
+
+**Fundamento académico.** La selección de variables y del sistema de alertas se apoya en la línea de investigación
+de A. L. Jiménez-Preciado, F. Venegas-Martínez, S. Cruz-Aké y coautores (Escuela Superior de Economía, IPN) sobre
+ventajas competitivas, estrés financiero, incertidumbre de política económica, sentimiento de mercado en México y
+sistemas de *trading* de baja frecuencia. Su incorporación concreta se documenta en `docs/PAPERS.md`.
+
+**Fuentes de datos (públicas y gratuitas):** Yahoo Finance (precios, vía `yfinance`); Bank for International
+Settlements, base WS_CBPOL (tasas de política monetaria); Federal Reserve Bank of St. Louis, FRED (tasas,
+diferenciales e incertidumbre); Banco de México, SIE (CETES); Google News RSS (titulares).
+
+**Software:** LightGBM, scikit-learn, pandas, NumPy, SciPy, Streamlit, Plotly y VADER.
+"""
+
+# Referencias citadas en la página (formato APA). Las de la línea ESE-IPN se marcan con † .
+REFERENCES = [
+    "Ang, A., Hodrick, R. J., Xing, Y. y Zhang, X. (2006). The cross-section of volatility and expected returns. *Journal of Finance, 61*(1), 259–299.",
+    "Bailey, D. H., Borwein, J. M., López de Prado, M. y Zhu, Q. J. (2017). The probability of backtest overfitting. *Journal of Computational Finance, 20*(4), 39–69.",
+    "Bailey, D. H. y López de Prado, M. (2014). The deflated Sharpe ratio: Correcting for selection bias, backtest overfitting, and non-normality. *Journal of Portfolio Management, 40*(5), 94–107.",
+    "Baker, S. R., Bloom, N. y Davis, S. J. (2016). Measuring economic policy uncertainty. *Quarterly Journal of Economics, 131*(4), 1593–1636.",
+    "Brown, S. J., Goetzmann, W., Ibbotson, R. G. y Ross, S. A. (1992). Survivorship bias in performance studies. *Review of Financial Studies, 5*(4), 553–580.",
+    "Estrella, A. y Mishkin, F. S. (1998). Predicting U.S. recessions: Financial variables as leading indicators. *Review of Economics and Statistics, 80*(1), 45–61.",
+    "Frazzini, A. y Pedersen, L. H. (2014). Betting against beta. *Journal of Financial Economics, 111*(1), 1–25.",
+    "Gilchrist, S. y Zakrajšek, E. (2012). Credit spreads and business cycle fluctuations. *American Economic Review, 102*(4), 1692–1720.",
+    "Grinold, R. C. y Kahn, R. N. (2000). *Active portfolio management* (2.ª ed.). McGraw-Hill.",
+    "Gu, S., Kelly, B. y Xiu, D. (2020). Empirical asset pricing via machine learning. *Review of Financial Studies, 33*(5), 2223–2273.",
+    "Gürkaynak, R. S., Sack, B. y Swanson, E. T. (2005). Do actions speak louder than words? The response of asset prices to monetary policy actions and statements. *International Journal of Central Banking, 1*(1), 55–93.",
+    "Harvey, C. R., Liu, Y. y Zhu, H. (2016). … and the cross-section of expected returns. *Review of Financial Studies, 29*(1), 5–68.",
+    "Hoerl, A. E. y Kennard, R. W. (1970). Ridge regression: Biased estimation for nonorthogonal problems. *Technometrics, 12*(1), 55–67.",
+    "Hutto, C. J. y Gilbert, E. (2014). VADER: A parsimonious rule-based model for sentiment analysis of social media text. *Proceedings of the International AAAI Conference on Web and Social Media, 8*(1), 216–225.",
+    "Jegadeesh, N. y Titman, S. (1993). Returns to buying winners and selling losers: Implications for stock market efficiency. *Journal of Finance, 48*(1), 65–91.",
+    "† Jiménez-Preciado, A. L., Cruz-Aké, S. y Gurrola Ríos, C. (2019). Huelum Trading System: A low-frequency algorithm proposal. *Revista Mexicana de Economía y Finanzas, 14*(4), 651–669.",
+    "† Jiménez-Preciado, A. L., Cruz-Aké, S. y Santillán-Salgado, R. J. (2021). Trading strategies for exchange traded funds: An application of technical analysis. *Panorama Económico, 17*(34), 81–102.",
+    "† Jiménez-Preciado, A. L., Durán-Saldivar, M. A., Cruz-Aké, S. et al. (2025). Hawkish or dovish? That is the question: Agentic retrieval of FED monetary policy report. *Mathematics, 13*(20), 3255.",
+    "† Jiménez-Preciado, A. L., Venegas-Martínez, F. y Ramírez-García, A. (2022). Stock portfolio optimization with competitive advantages (moat): A machine learning approach. *Mathematics, 10*(23), 4449.",
+    "Ke, G., Meng, Q., Finley, T., Wang, T., Chen, W., Ma, W., Ye, Q. y Liu, T.-Y. (2017). LightGBM: A highly efficient gradient boosting decision tree. *Advances in Neural Information Processing Systems, 30*.",
+    "Koenker, R. y Bassett, G. (1978). Regression quantiles. *Econometrica, 46*(1), 33–50.",
+    "Lehmann, B. N. (1990). Fads, martingales, and market efficiency. *Quarterly Journal of Economics, 105*(1), 1–28.",
+    "López de Prado, M. (2018). *Advances in financial machine learning*. Wiley.",
+    "† Martínez Ledesma, M. U., Jiménez Preciado, A. L. y Venegas Martínez, F. (2022). Propuesta de mapa térmico del sistema financiero mexicano con alertas tempranas de inestabilidad. *Análisis Económico, 37*(94), 125–142.",
+    "McLean, R. D. y Pontiff, J. (2016). Does academic research destroy stock return predictability? *Journal of Finance, 71*(1), 5–32.",
+    "Novy-Marx, R. y Velikov, M. (2016). A taxonomy of anomalies and their trading costs. *Review of Financial Studies, 29*(1), 104–147.",
+    "Romano, Y., Patterson, E. y Candès, E. (2019). Conformalized quantile regression. *Advances in Neural Information Processing Systems, 32*.",
+    "† Santillán Salgado, R. J., Gurrola Ríos, C., Jiménez Preciado, A. L. et al. (2018). La dependencia del Índice de Precios y Cotizaciones de la Bolsa Mexicana de Valores (IPC) con respecto a los principales índices bursátiles latinoamericanos. *Contaduría y Administración, 63*(4).",
+    "† Venegas Martínez, F. y Jiménez-Preciado, A. L. (2025). Clustering a sample of major and emerging economies regarding their economic policy uncertainty. *EconoQuantum, 22*(1), 57–76.",
+    "Welch, I. y Goyal, A. (2008). A comprehensive look at the empirical performance of equity premium prediction. *Review of Financial Studies, 21*(4), 1455–1508.",
+    "† Zúñiga-Cedillo, S. Y., Jiménez-Preciado, A. L., Cruz-Aké, S. et al. (2025). Behavioral economics and stock market sentiments in investment decisions in Mexico: Web scraping, natural language processing, and Pearson correlation of scores. *International Journal of Economics and Financial Issues, 15*(2), 344–354.",
+]
