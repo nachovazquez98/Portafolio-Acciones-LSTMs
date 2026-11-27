@@ -59,6 +59,11 @@ def build_orders(market_key: str, capital: float, horizon: int, top_k: int, allo
     fc = pd.read_parquet(pipeline.artifacts_dir(market_key) / "forecasts.parquet")
     f = fc[fc["horizon"] == horizon].sort_values("ret_q0.5")
     ev = f["evidence"].iloc[0] if "evidence" in f and len(f) else ("fuerte" if f.get("validated", pd.Series([True])).any() else "ninguna")
+    from stockcast import experiments
+    status = experiments.get(market_key)["status"]
+    if status != "activo":
+        raise SystemExit(f"'{market_key}' está en estado «{experiments.STATUS_LABEL.get(status, status)}»: los pronósticos "
+                         "son informativos y no se generan órdenes hasta que la evidencia se sostenga (3 de 4 semanas).")
     if ev == "ninguna":
         raise SystemExit(f"El horizonte de {horizon} días de '{market_key}' carece de evidencia: "
                          "no se generan órdenes. Véase `stockcast compare`.")

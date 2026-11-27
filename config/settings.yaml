@@ -27,7 +27,7 @@ markets:
     tickers: &us_tickers [AAPL, MSFT, GOOGL, AMZN, NVDA, TSLA, JPM, JNJ, V, WMT, META, BTC-USD]
     caveat: >-
       Universo elegido con información posterior. Aplicada en cada fecha, la regla de las 12 emisoras de mayor
-      capitalización ordena mejor que el azar, pero el Sharpe a 1 semana cae de 0.90 a 0.02 en el mismo periodo, y
+      capitalización ordena mejor que el azar, pero el Sharpe a 1 semana cae de 0.65 a 0.26 en el mismo periodo, y
       con reglas de liquidez (12 a 100 emisoras) el Sharpe es negativo. La evidencia de este mercado depende de la selección del universo; se recomienda operarlo sólo
       en simulación hasta que el seguimiento en tiempo real la respalde.
     macro: ["^GSPC", "^VIX", "^TNX", "DX-Y.NYB", "CL=F", "GC=F"]

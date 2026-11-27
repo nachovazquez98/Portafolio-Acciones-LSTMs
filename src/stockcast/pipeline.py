@@ -199,7 +199,12 @@ def run(market_key: str, refresh: bool = True, engine: str | None = None,
         # sólo se reestiman los horizontes con evidencia; el resto no emite señales
         horizons = [h for h in horizons
                     if decision["horizons"].get(h, {}).get("evidence", "ninguna") != "ninguna"]
-        if experiments.get(market_key)["status"] in ("observacion", "pausa", "descartado", "referencia"):
+        status = experiments.get(market_key)["status"]
+        if market_key in cfg["gate"]["core_markets"] or status == "referencia":
+            # mercados principales y referencias: se reestiman siempre para presentar el análisis completo en el panel;
+            # las señales sólo son operables con estado «activo» (histéresis) y evidencia en el horizonte
+            horizons = horizons or list(cfg["horizons"])
+        elif status in ("observacion", "pausa", "descartado"):
             horizons = []   # histéresis: sin señales hasta que la evidencia se sostenga
         if not horizons:
             out_dir = artifacts_dir(market_key)
@@ -285,7 +290,9 @@ def run(market_key: str, refresh: bool = True, engine: str | None = None,
         pd.concat(importances, axis=1).to_parquet(out_dir / "importance.parquet")
     if not bt.empty:
         bt.to_parquet(out_dir / "backtest.parquet")
-    info = {"market": market_key, "engine": engine, "gate": decision, "status": "activo", "run_at": datetime.now().isoformat(timespec="seconds"),
+    reg_status = experiments.get(market_key)["status"]
+    info = {"market": market_key, "engine": engine, "gate": decision,
+            "status": reg_status if reg_status in ("observacion", "pausa", "referencia") else "activo", "run_at": datetime.now().isoformat(timespec="seconds"),
             "rows": int(len(panel)), "n_features": len(feats), "tickers": sorted(panel.index.unique("ticker")),
             "seconds": round(time.time() - t0, 1),
             "metrics": {str(k): v for k, v in all_metrics.items()} if evaluate else

@@ -10,13 +10,15 @@
 <p style="font-size:48px; color:#1F5FAE; margin:auto 0;">→</p>
 <div class="card" style="--i:3; flex:1;"><h3>Panel</h3><p>Una fila por acción y día: 68 mil en EE. UU. y 99 mil en México.</p></div>
 </div>
-<p class="body" style="margin:0 0 20px;"><b>Control de calidad: cuatro errores detectados y corregidos en los datos de la SEC</b></p>
-<div style="display:grid; grid-template-columns:1fr 1fr; gap:18px 48px;">
-<p class="body" style="font-size:26px;">· Empresas reorganizadas con un registro nuevo (Alphabet, Exxon, Disney): su historia previa se recupera del registro anterior.</p>
-<p class="body" style="font-size:26px;">· Precios ajustados por divisiones de acciones frente a acciones sin ajustar: ambas series se llevan a la misma base.</p>
-<p class="body" style="font-size:26px;">· Errores de captura de hasta mil veces el valor real: se descartan por comparación con los reportes vecinos.</p>
-<p class="body" style="font-size:26px;">· Empresas con dos series de acciones (GOOG y GOOGL): se cuentan una sola vez.</p>
+<p class="body" style="margin:0 0 18px;"><b>Control de calidad: seis correcciones a los datos de tamaño de la SEC</b></p>
+<div style="display:grid; grid-template-columns:1fr 1fr; gap:14px 48px;">
+<p class="body" style="font-size:24px;">· Empresas reorganizadas con registro nuevo (Alphabet, Exxon, Disney): se recupera el registro anterior.</p>
+<p class="body" style="font-size:24px;">· Precios ajustados por divisiones frente a acciones sin ajustar: ambas en la misma base.</p>
+<p class="body" style="font-size:24px;">· Errores de captura de hasta mil veces el valor real: se descartan frente a los reportes vecinos.</p>
+<p class="body" style="font-size:24px;">· Dos series de una misma empresa (GOOG y GOOGL): se cuenta una sola vez.</p>
+<p class="body" style="font-size:24px;">· Acciones reportadas por clase (Visa, Berkshire): se leen de los reportes completos y se convierten a la serie cotizada.</p>
+<p class="body" style="font-size:24px;">· Reportes con más de 15 meses de antigüedad: dejan de usarse.</p>
 </div>
 <div class="footer"><p>stockcast · Retornos de corte transversal</p><p class="pg"></p></div>
-<aside>El sesgo más frecuente en finanzas cuantitativas es usar, sin advertirlo, información que no estaba disponible en la fecha simulada. La alineación temporal lo evita de forma sistemática: los reportes contables entran en su fecha de presentación, no en la de cierre del periodo. Los cuatro errores de la parte inferior afectaban el cálculo del tamaño de las empresas en EE. UU. y, de no corregirse, sesgaban la prueba contra las empresas de mayor crecimiento. Se identificaron al contrastar los resultados con hechos conocidos: en 2010, Apple aparecía con una capitalización de 5.8 mil millones de dólares, frente a cerca de 190 mil millones reales; tras la corrección, el cálculo da 190 mil millones.</aside>
+<aside>El sesgo más frecuente en finanzas cuantitativas es usar, sin advertirlo, información que no estaba disponible en la fecha simulada; la alineación temporal lo evita de forma sistemática. Las seis correcciones afectaban el cálculo del tamaño de las empresas en EE. UU. y, sin ellas, la prueba de la regla de tamaño quedaba sesgada contra las empresas de mayor crecimiento: en 2010, Apple aparecía con 5.8 mil millones de dólares, frente a cerca de 190 mil millones reales. Tras las correcciones, el cálculo coincide con cifras conocidas (Berkshire, alrededor de 980 mil millones en 2024; Visa, alrededor de 460 mil millones en 2021). Seis pruebas automáticas verifican que ningún dato se use antes de su fecha.</aside>
 </section>

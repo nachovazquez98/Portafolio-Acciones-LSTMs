@@ -70,8 +70,13 @@ def decide(market_key: str) -> dict:
 
 
 def active_markets() -> list[str]:
-    """Mercados que se reestiman a diario: activos según el criterio de evidencia y no descartados en el registro."""
+    """Mercados que se reestiman a diario: los principales y las referencias (para el panel, con pronósticos
+    informativos) y los activos según el criterio de evidencia."""
     from stockcast import experiments
     core = config.load()["gate"]["core_markets"]
-    return [mk for mk in config.markets()
-            if (mk in core or experiments.get(mk)["status"] == "activo") and decide(mk)["active"]]
+    out = []
+    for mk in config.markets():
+        status = experiments.get(mk)["status"]
+        if mk in core or status == "referencia" or (status == "activo" and decide(mk)["active"]):
+            out.append(mk)
+    return out

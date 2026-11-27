@@ -97,10 +97,10 @@ horizonte aislado; sectores SPDR, curva del Tesoro y CETES, descartados.
 1. **El ordenamiento superior al azar es frecuente; la ganancia neta y robusta, no.** El IC es significativo en la
    mayoría de los mercados, pero ninguna especificación alcanza evidencia fuerte.
 2. **La ventaja de la lista original de EE. UU. proviene de su selección ex post.** Con la misma regla aplicada en
-   cada fecha, el Sharpe a 1 semana pasa de 0.90 a 0.02 (E1b); la estrategia sólo larga pasa de una razón de
-   información de 0.73 a −0.16 (E9). El momentum de 6 meses ordena bien en la lista actual (IC 0.024) y mal en la de
-   cada fecha (−0.011); comprar y mantener las 11 acciones actuales multiplicó la inversión por 5.2 desde mayo de
-   2020, frente a 3.2 de las 12 mayores conocidas en enero de 2020 (sesgo de supervivencia; Brown et al., 1992).
+   cada fecha y en el mismo periodo, el Sharpe a 1 semana pasa de 0.65 a 0.26 y deja de ser significativo (E1b); la estrategia sólo larga pasa de una razón de
+   información de 0.73 a −0.16 (E9). El momentum de 6 meses ordena bien en la lista actual (IC 0.023) y mal en la de
+   cada fecha (−0.017); comprar y mantener las 11 acciones actuales multiplicó la inversión por 5.2 desde mayo de
+   2020, frente a 3.0 de las 12 mayores conocidas en mayo de 2020 (sesgo de supervivencia; Brown et al., 1992).
 3. **La operación importa más que la señal.** Con la misma señal, la banda de no operación elevó el Sharpe neto en
    los 9 casos evaluados (E14); en México a 1 semana los costos (19.3% anual) superaban la ganancia bruta (16.4%).
 4. **Liquidez.** Restringir el universo a las emisoras más líquidas en cada fecha (E7) y añadir variables de

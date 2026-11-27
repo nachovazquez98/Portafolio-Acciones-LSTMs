@@ -182,7 +182,7 @@ elegía con los mismos pronósticos con que después se evaluaba (selección no 
   acierta sólo marginalmente más que el azar en cada fecha; la rentabilidad proviene de la repetición y la
   diversificación.
 - **Sesgo de selección del universo** (Brown et al., 1992): la lista original de 12 emisoras de EE. UU. se eligió con
-  su capitalización actual; con la misma regla aplicada en cada fecha, el Sharpe a 1 semana cae de 0.90 a 0.02. Por
+  su capitalización actual; con la misma regla aplicada en cada fecha, el Sharpe a 1 semana cae de 0.65 a 0.26 en el mismo periodo. Por
   ello la especificación principal de EE. UU. define el universo en cada fecha y la lista original se conserva sólo
   como referencia. Las candidatas de México parten de la composición actual del IPC, sin emisoras deslistadas.
 - **Sobreajuste de la familia de pruebas**: la especificación principal de México supera las pruebas individuales

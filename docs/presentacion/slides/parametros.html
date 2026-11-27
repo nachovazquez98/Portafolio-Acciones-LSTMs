@@ -1,0 +1,25 @@
+<section id="parametros" class="alt">
+<p class="eyebrow">Parámetros y comandos</p>
+<h2 class="title" style="margin-bottom:30px;">Toda la especificación cabe en un archivo; la operación, en cinco comandos</h2>
+<div style="display:flex; gap:48px;">
+<table class="data" style="font-size:20px; flex:1.35;">
+<tr class="head"><th style="width:38%">Elemento</th><th style="width:62%">Valor</th></tr>
+<tr><td>Plazos</td><td>5, 10 y 21 días hábiles</td></tr>
+<tr><td>Árboles (LightGBM)</td><td>300 árboles, 15 hojas, ≥ 300 observaciones por hoja, tasa 0.02</td></tr>
+<tr><td>Regresión lineal</td><td>Penalización α = 300</td></tr>
+<tr><td>Prueba fuera de muestra</td><td>4 bloques sobre el 40% final, con separación de h días</td></tr>
+<tr><td>Cartera</td><td>3 por pata, banda de 3, rebalanceo semanal</td></tr>
+<tr><td>Costos</td><td>10 pb por operación (BMV 25 pb) y 50 pb anuales de préstamo</td></tr>
+<tr><td>Contraste con el azar</td><td>300 permutaciones</td></tr>
+<tr><td>Umbrales</td><td>Orden ≥ 0.02; Sharpe ≥ 0.3; 95% para evidencia fuerte</td></tr>
+<tr><td>Activación</td><td>Evidencia en 3 de 4 semanas; descarte tras 2 fallos</td></tr>
+</table>
+<div style="flex:1; display:flex; flex-direction:column; gap:14px;">
+<div class="card" style="--i:0; padding:24px 28px;"><h3 style="font-size:30px;">Operación</h3>
+<p style="font-family:'IBM Plex Mono', monospace; font-size:19px; line-height:1.6; color:#14213D; margin:0;">stockcast run --market all --no-eval<br>stockcast evaluate --market all<br>stockcast diagnose --market mx<br>stockcast orders --market mx --capital 10000<br>make app</p></div>
+<div class="card orange" style="--i:1; padding:24px 28px;"><h3 style="font-size:30px;">Calendario</h3><p style="font-size:22px;">Diario, lunes a viernes a las 17:30: datos y pronósticos. Cada lunes: evaluación completa y registro.</p></div>
+</div>
+</div>
+<div class="footer"><p>stockcast · Retornos de corte transversal</p><p class="pg"></p></div>
+<aside>Los valores se fijaron antes de estimar y residen en config/settings.yaml; cambiar un mercado, un costo o un umbral no requiere programar. La regularización de los árboles es alta porque la señal es pequeña frente al ruido. Comandos: run reestima y pronostica; evaluate repite la evaluación completa y actualiza el registro; diagnose ejecuta los diagnósticos D1 a D7; orders genera la cartera en CSV (con --submit la envía a Alpaca en modo simulado, sólo si el mercado está activo); make app abre el panel en el navegador local. También existen research para los experimentos sobre pronósticos y report para regenerar los resultados en docs.</aside>
+</section>

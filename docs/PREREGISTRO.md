@@ -18,7 +18,7 @@ indicación de banda.
 | Id | Definición | Hipótesis y especificación | Resultado | Decisión |
 |---|---|---|---|---|
 | E1 | 24-nov-2026 | Las 12 de mayor liquidez en cada fecha reproducen la ventaja de la lista de 12 | −0.49 · −0.28 · −0.03 | Rechazada |
-| E1b | 24-nov-2026; datos corregidos el 26-nov | Regla original del universo: las 12 de mayor capitalización en cada fecha (SEC) | 0.02 · 0.26 · 0.55 en oct-2021–nov-2026; lista actual en el mismo periodo: 0.90 · 0.64 · 0.22 | La ventaja a 1 semana depende de la selección ex post |
+| E1b | 24-nov-2026; datos corregidos el 26-nov (divisiones de acciones, CIK predecesores, Visa y Berkshire) | Regla original del universo: las 12 de mayor capitalización en cada fecha (SEC) | Con banda, oct-2021–nov-2026: 0.26 · 0.16 · 0.44 (no significativo a 1 semana, p = 0.13); lista actual en el mismo periodo: 0.65 · 0.35 · −0.05 | La ventaja de corto plazo de la lista actual depende de su selección ex post |
 | E2 | 24-nov-2026 | Mayor amplitud (25, 50 y 100 por liquidez) aumenta el cociente de información (Grinold y Kahn, 2000) | Entre −0.78 y 0.07 | Rechazada |
 | E3 | 24-nov-2026 | Dos emisoras por sector | IC 0.014 (prueba preliminar) | Rechazada |
 | E4 | 24-nov-2026 | Sólo variables técnicas (20 de 86) | Equivalente al modelo completo | Sin cambio |

@@ -198,7 +198,7 @@ def diagnostics_section(market_key: str):
                      column_config={"Valor": st.column_config.NumberColumn(format="%.2f")})
 
 
-if INFO.get("status") == "pausa" or A["forecasts"].empty:
+if A["forecasts"].empty:
     st.title(M.name)
     e = REG.get(mk, {})
     if INFO.get("status") == "pausa":
@@ -222,18 +222,34 @@ if INFO.get("status") == "pausa" or A["forecasts"].empty:
     experiments_table()
     st.stop()
 
+STATUS_NOTE = {
+    "observacion": ("info", "**En observación.** {reason}. Los pronósticos se presentan con fines informativos; no se "
+                    "generan órdenes hasta que la evidencia se sostenga en 3 de las últimas 4 evaluaciones semanales."),
+    "pausa": ("warning", "**Suspendido.** {reason}. Los pronósticos se presentan con fines informativos; ningún horizonte "
+              "emite señales operables."),
+    "referencia": ("info", "**Referencia metodológica.** Se evalúa cada semana para documentar el sesgo de selección y "
+                   "cuenta en la familia de pruebas; no emite señales operables. Última evaluación: {reason}."),
+}
+
 FC = A["forecasts"].copy()
 FC["sector"] = FC["ticker"].map(SECTOR).fillna("Otro")
 stock_dates = pd.to_datetime(FC.loc[~FC["ticker"].str.endswith("-USD"), "as_of"])
 AS_OF = (stock_dates if len(stock_dates) else pd.to_datetime(FC["as_of"])).max().date()
 
 st.title(M.name)
+_st = REG.get(mk, {}).get("status")
+if _st in STATUS_NOTE:
+    kind, txt = STATUS_NOTE[_st]
+    getattr(st, kind)(txt.format(reason=REG.get(mk, {}).get("reason", "–")))
 st.caption(X.INTRO)
 if M.caveat:
     st.warning(f"**Advertencia metodológica.** {M.caveat}")
 if M.pit_top_n:
-    st.caption(f"Universo punto en el tiempo: de {len(M.tickers)} emisoras candidatas (S&P 500 + Nasdaq-100), en cada "
-               f"fecha se incluyen las {M.pit_top_n} de mayor volumen operado en los {M.pit_window} días previos.")
+    _cand = "S&P 500 y Nasdaq-100" if M.universe else "lista del mercado"
+    _crit = ("mayor capitalización (acciones en circulación de la SEC × precio, promedio de 21 días)"
+             if M.pit_rank_by == "market_cap" else f"mayor monto operado en los {M.pit_window} días previos")
+    st.caption(f"Universo punto en el tiempo: de {len(M.tickers)} emisoras candidatas ({_cand}), en cada fecha se "
+               f"incluyen las {M.pit_top_n} de {_crit}, con información disponible el día anterior.")
 
 tabs = st.tabs(["Señales", "Análisis por emisora", "Entorno macrofinanciero", "Noticias", "Validación empírica",
                 "Metodología"])
