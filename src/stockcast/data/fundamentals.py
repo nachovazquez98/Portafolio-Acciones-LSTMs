@@ -1,12 +1,11 @@
-"""Ratios fundamentales y señal de ventaja competitiva ("moat").
+"""Cocientes fundamentales e indicador de ventaja competitiva (*moat*).
 
-Basado en Jiménez-Preciado, Venegas-Martínez & Ramírez-García (2022),
-"Stock portfolio optimization with competitive advantages (moat): A machine
-learning approach", Mathematics 10(23):4449. Ahí los ratios más importantes para
-detectar empresas con moat fueron deuda de largo plazo / utilidad neta y
-D&A / utilidad bruta (ambos: más bajo = mejor). Se muestran como filtro de
-calidad en el dashboard; no entran al modelo diario porque yfinance sólo da los
-últimos 4 años de estados financieros (no hay versión point-in-time gratuita).
+Con base en Jiménez-Preciado, Venegas-Martínez y Ramírez-García (2022), *Stock portfolio optimization with
+competitive advantages (moat): A machine learning approach*, Mathematics 10(23), 4449, donde los cocientes más
+informativos fueron deuda de largo plazo / utilidad neta y depreciación y amortización / utilidad bruta (valores
+menores indican mayor ventaja). Este módulo alimenta la ficha contextual del panel con los estados financieros
+recientes de yfinance (últimos 4 años). La versión punto en el tiempo de los mismos cocientes, empleada en el
+modelo (experimento E6), proviene de los reportes a la SEC (`data/sec.py`).
 """
 from __future__ import annotations
 
@@ -54,7 +53,7 @@ def ratios(ticker: str) -> dict:
 
 
 def moat_table(tickers: list[str]) -> pd.DataFrame:
-    """Ratios + bandera de moat (heurística: deuda LP < 4x utilidad y D&A < 15% de utilidad bruta)."""
+    """Cocientes e indicador de ventaja competitiva (regla: deuda LP < 4 × utilidad neta y D&A < 15% de la utilidad bruta)."""
     df = pd.DataFrame([ratios(t) for t in tickers]).set_index("Ticker")
     for col in ("Deuda LP / Utilidad neta", "D&A / Utilidad bruta"):
         if col not in df:

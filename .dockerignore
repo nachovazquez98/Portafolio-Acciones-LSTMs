@@ -3,6 +3,4 @@
 data
 artifacts
 logs
-notebooks
-docs/img
-*.html
+legacy

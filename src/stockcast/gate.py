@@ -1,19 +1,18 @@
-"""Filtro de "¿vale la pena predecir?" a partir de `stockcast compare`.
+"""Criterio de evidencia por horizonte, a partir de los resultados de `stockcast compare`.
 
-Niveles de evidencia por plazo (criterios fijados antes de ver resultados):
-  fuerte   = cumple 1–3 (abajo) y Deflated Sharpe >= min_dsr
-  moderada = cumple 1–3 pero no llega al Deflated Sharpe exigido
-  ninguna  = no cumple 1–3 → sin señal
+Niveles (umbrales fijados antes de observar resultados):
+  fuerte   = condiciones 1–3 y Deflated Sharpe ≥ min_dsr
+  moderada = condiciones 1–3 con Deflated Sharpe inferior al umbral
+  ninguna  = incumple alguna condición: el horizonte no emite señales
 Condiciones, fuera de muestra:
-  1. ordena acciones mejor que el azar      (p-valor del IC < max_p_ic e IC >= min_ic)
-  2. la estrategia long-short gana           (Sharpe >= min_sharpe_ls)
-  3. y esa ganancia no es suerte             (p-valor del Sharpe < max_p_sharpe; más estricto
-                                             para mercados candidatos)
-Con `stockcast compare` reciente, la evaluación es la de la *selección anidada* (el modelo de cada bloque se
-elige sólo con bloques anteriores) y además se exige un Deflated Sharpe >= min_dsr, que corrige por el
-número total de configuraciones probadas (Bailey & López de Prado, 2014). El modelo de producción es el que
-la regla anidada elige usando todos los bloques. Si ningún horizonte pasa, el mercado candidato no se ejecuta y el
-dashboard no emite señales para él.
+  1. ordenamiento superior al azar        (p-valor del IC < max_p_ic e IC ≥ min_ic)
+  2. cartera long-short rentable          (Sharpe ≥ min_sharpe_ls)
+  3. rentabilidad estadísticamente significativa (p-valor del Sharpe < max_p_sharpe; umbral más estricto
+                                          para mercados candidatos)
+Se evalúa la *selección anidada* (la especificación de cada bloque se elige sólo con bloques anteriores) y el
+Deflated Sharpe corrige por el número de especificaciones evaluadas (Bailey y López de Prado, 2014). La
+especificación en uso es la que la regla anidada elige con todos los bloques. Un mercado candidato sin
+horizontes con evidencia no se ejecuta ni emite señales.
 """
 from __future__ import annotations
 
@@ -41,8 +40,8 @@ def decide(market_key: str) -> dict:
     nested_rows = full[full["engine"] == "nested"].set_index("horizon") if "engine" in full else pd.DataFrame()
     for h, grp in df.groupby("horizon"):
         if h in nested_rows.index:
-            # Evaluación honesta: el desempeño es el del PROCEDIMIENTO de selección anidada, y además se exige
-            # Deflated Sharpe >= min_dsr (corrige por todas las configuraciones probadas en el mercado).
+            # Se evalúa el procedimiento de selección anidada; la evidencia fuerte exige además Deflated Sharpe
+            # ≥ min_dsr (corrección por todas las especificaciones evaluadas en el mercado).
             nr = nested_rows.loc[h]
             dsr = nr.get("dsr")
             beats_random = bool(nr["p_value_ic"] < g["max_p_ic"] and nr["ic"] >= g.get("min_ic", 0)
@@ -58,20 +57,21 @@ def decide(market_key: str) -> dict:
                                 "dsr": None if dsr is None or dsr != dsr else float(dsr),
                                 "n_trials": int(nr.get("n_trials", 0) or 0)}
             continue
-        passing = ok[ok["horizon"] == h]  # formato anterior (sin selección anidada)
+        passing = ok[ok["horizon"] == h]  # formato previo (sin selección anidada)
         best = (passing if not passing.empty else grp).sort_values("sharpe_long_short", ascending=False).iloc[0]
         horizons[int(h)] = {"engine": best["engine"], "validated": not passing.empty, "method": "best",
                             "evidence": "moderada" if not passing.empty else "ninguna",
                             "ic": float(best["ic"]), "p_value_ic": float(best["p_value_ic"]),
                             "sharpe_long_short": float(best["sharpe_long_short"]),
                             "p_value_sharpe": float(best["p_value_sharpe"])}
-    # un mercado candidato se activa con al menos un plazo con evidencia (moderada o fuerte)
+    # un mercado candidato se activa con al menos un horizonte con evidencia moderada o fuerte
     any_ok = any(v.get("evidence", "ninguna") != "ninguna" for v in horizons.values())
     return {"evaluated": True, "active": market_key in g["core_markets"] or any_ok, "horizons": horizons}
 
 
 def active_markets() -> list[str]:
-    """Mercados a entrenar a diario: activos según el gate y no descartados en el registro de experimentos."""
+    """Mercados que se reestiman a diario: activos según el criterio de evidencia y no descartados en el registro."""
     from stockcast import experiments
+    core = config.load()["gate"]["core_markets"]
     return [mk for mk in config.markets()
-            if decide(mk)["active"] and experiments.get(mk)["status"] != "descartado"]
+            if (mk in core or experiments.get(mk)["status"] == "activo") and decide(mk)["active"]]

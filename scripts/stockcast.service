@@ -1,10 +1,10 @@
-# Instalar (usuario, sin root):
+# Instalación (usuario, sin privilegios de administrador):
 #   mkdir -p ~/.config/systemd/user
 #   cp scripts/stockcast.service scripts/stockcast.timer ~/.config/systemd/user/
 #   sed -i "s|__REPO__|$PWD|" ~/.config/systemd/user/stockcast.service
 #   systemctl --user daemon-reload && systemctl --user enable --now stockcast.timer
-#   systemctl --user list-timers        # verificar
-#   journalctl --user -u stockcast      # ver ejecuciones
+#   systemctl --user list-timers        # verificación
+#   journalctl --user -u stockcast      # bitácora de ejecuciones
 [Unit]
 Description=stockcast: actualizar datos y pronósticos
 Wants=network-online.target
@@ -12,7 +12,7 @@ After=network-online.target
 
 [Service]
 Type=oneshot
-# Credenciales opcionales (p. ej. BANXICO_TOKEN=...) en un archivo privado fuera del repo; "-" = opcional
+# Credenciales opcionales (p. ej., BANXICO_TOKEN=...) en un archivo privado fuera del repositorio; "-" = opcional
 EnvironmentFile=-%h/.config/stockcast.env
 ExecStart=__REPO__/scripts/run_daily.sh
 Nice=10

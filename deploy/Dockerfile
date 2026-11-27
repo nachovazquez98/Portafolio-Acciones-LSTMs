@@ -1,7 +1,7 @@
-# Imagen única para el pipeline y el dashboard (CPU; el LSTM no se incluye).
-# Construir:  docker build -f deploy/Dockerfile -t stockcast .
-# Dashboard:  docker run -p 8501:8501 -v $PWD/data:/app/data -v $PWD/artifacts:/app/artifacts stockcast
-# Pipeline:   docker run -v $PWD/data:/app/data -v $PWD/artifacts:/app/artifacts stockcast stockcast run --market all
+# Imagen única para el flujo de estimación y el panel (CPU).
+# Construcción: docker build -f deploy/Dockerfile -t stockcast .
+# Panel:        docker run -p 8501:8501 -v $PWD/data:/app/data -v $PWD/artifacts:/app/artifacts stockcast
+# Estimación:   docker run -v $PWD/data:/app/data -v $PWD/artifacts:/app/artifacts stockcast stockcast run --market all
 FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 STOCKCAST_ROOT=/app

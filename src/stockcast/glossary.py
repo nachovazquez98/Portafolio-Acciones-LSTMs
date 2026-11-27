@@ -1,6 +1,6 @@
-"""Diccionario de variables: nombre legible y explicación de cada columna del modelo.
+"""Diccionario de variables: nombre y definición de cada variable explicativa del modelo.
 
-Se usa en las gráficas del dashboard y para generar docs/VARIABLES.md (`stockcast report`).
+Se emplea en las gráficas del panel y para generar docs/VARIABLES.md (`stockcast report`).
 """
 from __future__ import annotations
 
@@ -30,6 +30,24 @@ TECH = {
     "volume_z": ("Volumen anormal", "Volumen de hoy en desviaciones estándar respecto a su promedio de 20 días."),
     "news_sent": ("Sentimiento de noticias", "Promedio del sentimiento (-1 a +1) de las noticias del día."),
     "news_count": ("Número de noticias", "Cantidad de noticias publicadas ese día sobre la acción."),
+    "fa_debt_ni": ("Deuda de largo plazo / utilidad neta",
+                   "Último 10-K presentado a la SEC (fecha de presentación). Menor = mayor ventaja competitiva "
+                   "(Jiménez-Preciado et al., 2022)."),
+    "fa_da_gp": ("Depreciación y amortización / utilidad bruta",
+                 "Último 10-K presentado a la SEC. Menor = menor intensidad de capital (Jiménez-Preciado et al., 2022)."),
+    "fa_ni_neg": ("Utilidad neta negativa", "1 si el último ejercicio reportado tuvo pérdida neta."),
+    "er_sue": ("Sorpresa de utilidades estandarizada", "Cambio de la utilidad por acción frente al mismo trimestre del "
+               "año anterior, entre la desviación de los 8 cambios previos (Bernard y Thomas, 1989)."),
+    "er_days": ("Días desde el reporte", "Días transcurridos desde la presentación del último reporte a la SEC."),
+    "lq_dv21": ("Monto operado", "Logaritmo de la mediana de precio × volumen en 21 días."),
+    "lq_amihud21": ("Iliquidez de Amihud", "Logaritmo del promedio de |rendimiento| / monto operado en 21 días "
+                    "(Amihud, 2002)."),
+    "lq_turn_chg": ("Cambio de actividad", "Volumen medio de 21 días frente al de 126 días, en logaritmo "
+                    "(Datar, Naik y Radcliffe, 1998)."),
+    "lq_cs21": ("Diferencial de compra-venta estimado", "Estimador de máximos y mínimos de Corwin y Schultz (2012), "
+                "promedio de 21 días."),
+    "lq_dv21_rank": ("Liquidez relativa", "Percentil del monto operado entre las emisoras del mercado en la fecha."),
+    "lq_amihud21_rank": ("Iliquidez relativa", "Percentil de la iliquidez de Amihud entre las emisoras del mercado."),
 }
 
 MACRO_NAMES = {
@@ -123,11 +141,11 @@ def table(cols) -> pd.DataFrame:
 def write_markdown(cols, path=None) -> str:
     df = table(sorted(set(cols))).sort_values(["grupo", "variable"])
     lines = ["# Diccionario de variables", "",
-             "Variables que puede usar el modelo (cada mercado descarta los grupos sin aporte; ver la "
-             "pestaña *Validación* o `stockcast ablation`). Todas se calculan sólo con información disponible "
-             "al cierre del día.", ""]
+             "Variables explicativas disponibles. Cada mercado excluye las familias sin contribución marginal fuera de "
+             "muestra (pestaña *Validación empírica* del panel o `stockcast ablation`). Todas se construyen "
+             "exclusivamente con información disponible al cierre de cada fecha.", ""]
     for g, sub in df.groupby("grupo", sort=False):
-        lines += [f"## {g}", "", "| Variable | Nombre | Qué mide |", "|---|---|---|"]
+        lines += [f"## {g}", "", "| Código | Nombre | Definición |", "|---|---|---|"]
         lines += [f"| `{r.variable}` | {r.nombre} | {r.descripcion} |" for r in sub.itertuples()]
         lines.append("")
     text = "\n".join(lines)

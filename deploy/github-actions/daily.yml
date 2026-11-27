@@ -1,13 +1,13 @@
-# PLANTILLA — no está activa. Para activarla:
+# PLANTILLA inactiva. Activación:
 #   mkdir -p .github/workflows && cp deploy/github-actions/daily.yml .github/workflows/
-# Corre el pipeline cada día hábil en un runner gratuito de GitHub y publica los artefactos
-# (pronósticos, métricas) en la rama `data`, de donde los puede leer Streamlit Community Cloud.
+# Ejecuta el flujo de estimación cada día hábil en un runner gratuito de GitHub y publica los resultados
+# (pronósticos y métricas) en la rama `data`, accesible para Streamlit Community Cloud.
 name: stockcast-daily
 
 on:
   schedule:
-    - cron: "30 23 * * 1-5"   # 23:30 UTC ≈ 17:30 CDMX, después del cierre
-  workflow_dispatch: {}       # botón "Run workflow" manual
+    - cron: "30 23 * * 1-5"   # 23:30 UTC ≈ 17:30 CDMX, tras el cierre
+  workflow_dispatch: {}       # ejecución manual ("Run workflow")
 
 permissions:
   contents: write

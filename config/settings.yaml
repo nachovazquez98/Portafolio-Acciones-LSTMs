@@ -1,48 +1,80 @@
-# Configuración central de stockcast. Todo corre en local; las rutas son relativas a la raíz del repo.
+# Configuración central de stockcast. Ejecución local; rutas relativas a la raíz del repositorio.
 
 paths:
-  data: data            # caché de precios, tasas y noticias (parquet)
-  artifacts: artifacts  # modelos entrenados, pronósticos y métricas
+  data: data            # caché de precios, tasas y titulares (Parquet)
+  artifacts: artifacts  # modelos estimados, pronósticos y métricas
 
-history_years: 8        # (obsoleto; se usa history_start)
-# Historia desde 2000: ~26 años en vez de 8 → ~3x más periodos fuera de muestra (potencia estadística;
-# Harvey, Liu & Zhu 2016; Bailey & López de Prado sobre longitud mínima de backtest).
+history_years: 8        # respaldo cuando no se define history_start
+# Muestra desde 2000 (~26 años): triplica los periodos fuera de muestra y eleva la potencia de las pruebas
+# (Harvey, Liu y Zhu, 2016; Bailey y López de Prado, 2014).
 history_start: "2000-01-01"
-# Sin 1 día: su Sharpe long-short fue negativo en los 6 mercados evaluados (los costos de rotar a diario
-# superan la señal; Novy-Marx & Velikov 2016, Avramov, Cheng & Metzker 2023). 5 d es necesario para los
-# portafolios traslapados.
-horizons: [5, 10, 21]   # días hábiles hacia adelante (1 semana, 2 semanas, 1 mes)
+# Horizonte de 1 día excluido: Sharpe long-short negativo en los seis mercados evaluados, por costos de
+# rotación (Novy-Marx y Velikov, 2016; Avramov, Cheng y Metzker, 2023). El horizonte de 5 días es la base de
+# las carteras traslapadas.
+horizons: [5, 10, 21]   # días hábiles (1 semana, 2 semanas, 1 mes)
 quantiles: [0.1, 0.5, 0.9]
 
 markets:
-  us:
-    name: "EE. UU. (NYSE/NASDAQ)"
+  # Referencia metodológica: universo original del proyecto (12 emisoras), elegido con la capitalización actual. Se
+  # evalúa cada semana para documentar el sesgo de selección (E1b, E9) y cuenta en la familia de pruebas; no emite
+  # señales (decisión del 26 de noviembre de 2026, docs/PREREGISTRO.md).
+  us_lista12:
+    trial_family: us
+    reference: true
+    name: "EE. UU.: 12 emisoras actuales (referencia del sesgo de selección)"
     currency: USD
     benchmark: "^GSPC"
-    # Las 12 originales del proyecto (validadas). El universo ampliado es el mercado `sp100`.
-    tickers: [AAPL, MSFT, GOOGL, AMZN, NVDA, TSLA, JPM, JNJ, V, WMT, META, BTC-USD]
+    tickers: &us_tickers [AAPL, MSFT, GOOGL, AMZN, NVDA, TSLA, JPM, JNJ, V, WMT, META, BTC-USD]
+    caveat: >-
+      Universo elegido con información posterior. Aplicada en cada fecha, la regla de las 12 emisoras de mayor
+      capitalización ordena mejor que el azar, pero el Sharpe a 1 semana cae de 0.90 a 0.02 en el mismo periodo, y
+      con reglas de liquidez (12 a 100 emisoras) el Sharpe es negativo. La evidencia de este mercado depende de la selección del universo; se recomienda operarlo sólo
+      en simulación hasta que el seguimiento en tiempo real la respalde.
     macro: ["^GSPC", "^VIX", "^TNX", "DX-Y.NYB", "CL=F", "GC=F"]
     news_lang: {hl: en-US, gl: US, ceid: "US:en"}
     sectors: {AAPL: Tecnología, MSFT: Tecnología, NVDA: Tecnología, GOOGL: Comunicaciones, META: Comunicaciones,
               AMZN: Consumo discrecional, TSLA: Consumo discrecional, JPM: Financiero, V: Financiero,
               JNJ: Salud, WMT: Consumo básico, BTC-USD: Cripto}
-  mx:
-    name: "México (BMV)"
+  # Especificación principal de EE. UU. (decisión del 26 de noviembre de 2026, docs/PREREGISTRO.md): la regla
+  # original del proyecto (las 12 de mayor capitalización) aplicada con la información de cada fecha (E1b), con la
+  # familia de liquidez y volumen (E12). Combinación fijada antes de su estimación; cuenta en la familia de pruebas.
+  us:
+    trial_family: us
+    name: "EE. UU.: 12 de mayor capitalización en cada fecha"
+    currency: USD
+    benchmark: "^GSPC"
+    universe: [sp500, nasdaq100]
+    pit_top_n: 12
+    pit_window: 126
+    pit_rank_by: market_cap
+    requires: sec
+    tickers: []
+    liquidity_features: true
+    macro: ["^GSPC", "^VIX", "^TNX", "DX-Y.NYB", "CL=F", "GC=F", "^NDX"]
+    news_lang: {hl: en-US, gl: US, ceid: "US:en"}
+    top_k: 3
+    news: false
+  # Referencia metodológica: lista fija de 26 emisoras del IPC con filtro mínimo de liquidez. Reemplazada como
+  # especificación principal por su fragilidad (E10: Sharpe a 2 semanas entre 0.05 y 0.48 al recortar la muestra;
+  # D7: Sharpe medio de 0.01 a 0.11 en las trayectorias de la validación combinatoria). No emite señales.
+  mx_lista26:
+    trial_family: mx
+    reference: true
+    name: "México: lista fija de 26 emisoras (referencia)"
     currency: MXN
     benchmark: "^MXX"
-    tickers: [WALMEX.MX, AMXB.MX, GFNORTEO.MX, FEMSAUBD.MX, GMEXICOB.MX, CEMEXCPO.MX,
+    tickers: &mx_tickers [WALMEX.MX, AMXB.MX, GFNORTEO.MX, FEMSAUBD.MX, GMEXICOB.MX, CEMEXCPO.MX,
               GFINBURO.MX, BIMBOA.MX, GRUMAB.MX, GAPB.MX, ASURB.MX, ORBIA.MX,
               PINFRA.MX, AC.MX, KOFUBL.MX, PE&OLES.MX, KIMBERA.MX, BOLSAA.MX,
               GENTERA.MX, MEGACPO.MX, LIVEPOLC-1.MX, BBAJIOO.MX, GCARSOA1.MX,
               RA.MX, CUERVO.MX, VESTA.MX]
-    # ^BVSP: el IPC depende de los principales índices latinoamericanos
-    # (Santillán Salgado, Gurrola Ríos & Jiménez Preciado, 2018)
-    macro: ["^MXX", "^GSPC", "^VIX", "MXN=X", "^TNX", "DX-Y.NYB", "CL=F", "^BVSP", "EWW"]
+    # ^BVSP y EWW: dependencia del IPC respecto de los índices latinoamericanos (Santillán Salgado et al., 2018).
+    macro: &mx_macro ["^MXX", "^GSPC", "^VIX", "MXN=X", "^TNX", "DX-Y.NYB", "CL=F", "^BVSP", "EWW"]
     news_lang: {hl: es-419, gl: MX, ceid: "MX:es-419"}
-    cost_bps: 25         # BMV: diferenciales más amplios que en EE. UU. (Lesmond 2005, mercados emergentes)
-    # Sólo acciones operables: mediana de volumen operado ≥ 20 M MXN/día (~US$1 M) en los 126 días previos.
+    cost_bps: 25         # diferenciales de compraventa superiores a los de EE. UU. (Lesmond, 2005)
+    # Filtro de liquidez punto en el tiempo: mediana del monto operado ≥ 20 M MXN diarios en los 126 días previos.
     pit_min_dollar_volume: 2.0e+7
-    sectors: {WALMEX.MX: Consumo básico, FEMSAUBD.MX: Consumo básico, BIMBOA.MX: Consumo básico,
+    sectors: &mx_sectors {WALMEX.MX: Consumo básico, FEMSAUBD.MX: Consumo básico, BIMBOA.MX: Consumo básico,
               GRUMAB.MX: Consumo básico, AC.MX: Consumo básico, KOFUBL.MX: Consumo básico,
               KIMBERA.MX: Consumo básico, CUERVO.MX: Consumo básico,
               GFNORTEO.MX: Financiero, GFINBURO.MX: Financiero, BOLSAA.MX: Financiero, GENTERA.MX: Financiero,
@@ -51,14 +83,29 @@ markets:
               GAPB.MX: Industrial, ASURB.MX: Industrial, PINFRA.MX: Industrial, GCARSOA1.MX: Industrial,
               AMXB.MX: Comunicaciones, MEGACPO.MX: Comunicaciones,
               LIVEPOLC-1.MX: Consumo discrecional, VESTA.MX: Inmobiliario}
+  # Especificación principal de México (decisión del 26 de noviembre de 2026, docs/PREREGISTRO.md): las 20 de mayor
+  # liquidez en cada fecha (E7: más estable en E10 y positiva en las 5 trayectorias de D7) con la familia de liquidez
+  # y volumen (E12). Combinación fijada antes de su estimación; cuenta en la familia de pruebas.
+  mx:
+    trial_family: mx
+    name: "México (BMV): 20 de mayor liquidez en cada fecha"
+    currency: MXN
+    benchmark: "^MXX"
+    tickers: *mx_tickers
+    macro: *mx_macro
+    news_lang: {hl: es-419, gl: MX, ceid: "MX:es-419"}
+    cost_bps: 25
+    pit_top_n: 20
+    liquidity_features: true
+    sectors: *mx_sectors
 
   usliq:
-    name: "EE. UU. dinámico (top 50 por liquidez)"
+    trial_family: us
+    name: "EE. UU. dinámico (50 de mayor liquidez)"
     currency: USD
     benchmark: "^GSPC"
-    # Universo PUNTO EN EL TIEMPO (recomendación de la literatura en vez de elegir listas a mano):
-    # grupo amplio = S&P 500 + Nasdaq-100; en cada fecha entran sólo las 50 con mayor volumen operado
-    # (mediana de los 126 días previos). La regla (50, 126) se fijó antes de ver resultados.
+    # Universo punto en el tiempo (Avramov, Cheng y Metzker, 2023): del S&P 500 y el Nasdaq-100, en cada fecha
+    # se incluyen las 50 emisoras de mayor monto operado (mediana de 126 días). Regla fijada ex ante.
     universe: [sp500, nasdaq100]
     pit_top_n: 50
     pit_window: 126
@@ -68,47 +115,154 @@ markets:
     top_k: 10
     news: false
 
+  # --- Experimentos de universo (noviembre de 2026), reglas fijadas ex ante ---
+  # E1: ¿el desempeño de las 12 emisoras originales proviene del modelo o de su selección ex post? Se contrasta
+  # con las 12 de mayor monto operado en cada fecha (aproximación punto en el tiempo al peso en el índice).
+  us_pit12:
+    trial_family: us
+    name: "EE. UU. punto en el tiempo (12 de mayor liquidez)"
+    currency: USD
+    benchmark: "^GSPC"
+    universe: [sp500, nasdaq100]
+    pit_top_n: 12
+    pit_window: 126
+    tickers: []
+    macro: ["^GSPC", "^VIX", "^TNX", "DX-Y.NYB", "CL=F", "GC=F", "^NDX"]
+    news_lang: {hl: en-US, gl: US, ceid: "US:en"}
+    top_k: 3
+    news: false
+  # E1b: regla de capitalización (criterio original del universo): las 12 de mayor capitalización en cada fecha,
+  # con acciones en circulación punto en el tiempo de la SEC (desde ~2009). Requiere SEC_USER_AGENT.
+  us_cap12:
+    trial_family: us
+    name: "EE. UU. punto en el tiempo (12 de mayor capitalización)"
+    currency: USD
+    benchmark: "^GSPC"
+    universe: [sp500, nasdaq100]
+    pit_top_n: 12
+    pit_window: 126
+    pit_rank_by: market_cap
+    requires: sec
+    tickers: []
+    macro: ["^GSPC", "^VIX", "^TNX", "DX-Y.NYB", "CL=F", "GC=F", "^NDX"]
+    news_lang: {hl: en-US, gl: US, ceid: "US:en"}
+    top_k: 3
+    news: false
+  # E2: amplitud del universo (ley fundamental de Grinold y Kahn: IR ≈ IC·√amplitud). N ∈ {12, 25, 50, 100};
+  # N = 50 corresponde al mercado `usliq`. Cada pata conserva ~20% del universo.
+  us_pit25:
+    trial_family: us
+    name: "EE. UU. punto en el tiempo (25 de mayor liquidez)"
+    currency: USD
+    benchmark: "^GSPC"
+    universe: [sp500, nasdaq100]
+    pit_top_n: 25
+    pit_window: 126
+    tickers: []
+    macro: ["^GSPC", "^VIX", "^TNX", "DX-Y.NYB", "CL=F", "GC=F", "^NDX"]
+    news_lang: {hl: en-US, gl: US, ceid: "US:en"}
+    top_k: 5
+    news: false
+  us_pit100:
+    trial_family: us
+    name: "EE. UU. punto en el tiempo (100 de mayor liquidez)"
+    currency: USD
+    benchmark: "^GSPC"
+    universe: [sp500, nasdaq100]
+    pit_top_n: 100
+    pit_window: 126
+    tickers: []
+    macro: ["^GSPC", "^VIX", "^TNX", "DX-Y.NYB", "CL=F", "GC=F", "^NDX"]
+    news_lang: {hl: en-US, gl: US, ceid: "US:en"}
+    top_k: 20
+    news: false
+  # E3: composición sectorialmente equilibrada: las 2 de mayor monto operado en cada uno de los 11 sectores GICS.
+  us_sector2:
+    trial_family: us
+    name: "EE. UU. equilibrado por sector (2 por sector)"
+    currency: USD
+    benchmark: "^GSPC"
+    universe: [sp500]
+    pit_per_sector: 2
+    pit_window: 126
+    tickers: []
+    macro: ["^GSPC", "^VIX", "^TNX", "DX-Y.NYB", "CL=F", "GC=F", "^NDX"]
+    news_lang: {hl: en-US, gl: US, ceid: "US:en"}
+    top_k: 4
+    news: false
+  # E4: especificación parsimoniosa: las 12 emisoras originales sólo con variables técnicas (20 frente a 86).
+  us_tec:
+    trial_family: us
+    name: "EE. UU. (12 emisoras), sólo variables técnicas"
+    currency: USD
+    benchmark: "^GSPC"
+    tickers: [AAPL, MSFT, GOOGL, AMZN, NVDA, TSLA, JPM, JNJ, V, WMT, META, BTC-USD]
+    macro: ["^GSPC", "^VIX", "^TNX", "DX-Y.NYB", "CL=F", "GC=F"]
+    feature_groups: [tecnicos]
+    news_lang: {hl: en-US, gl: US, ceid: "US:en"}
+    news: false
+    sectors: {AAPL: Tecnología, MSFT: Tecnología, NVDA: Tecnología, GOOGL: Comunicaciones, META: Comunicaciones,
+              AMZN: Consumo discrecional, TSLA: Consumo discrecional, JPM: Financiero, V: Financiero,
+              JNJ: Salud, WMT: Consumo básico, BTC-USD: Cripto}
+
+  # E6: fundamentales punto en el tiempo (SEC, fecha de presentación del 10-K) sobre las 12 emisoras originales.
+  # Requiere SEC_USER_AGENT. Hipótesis: los cocientes de ventaja competitiva (Jiménez-Preciado et al., 2022)
+  # aportan información de corte transversal adicional a las variables de mercado.
+  us_fund:
+    trial_family: us
+    name: "EE. UU. (12 emisoras) con fundamentales SEC"
+    currency: USD
+    benchmark: "^GSPC"
+    tickers: [AAPL, MSFT, GOOGL, AMZN, NVDA, TSLA, JPM, JNJ, V, WMT, META, BTC-USD]
+    macro: ["^GSPC", "^VIX", "^TNX", "DX-Y.NYB", "CL=F", "GC=F"]
+    fundamentals: sec
+    requires: sec
+    news_lang: {hl: en-US, gl: US, ceid: "US:en"}
+    news: false
+    sectors: {AAPL: Tecnología, MSFT: Tecnología, NVDA: Tecnología, GOOGL: Comunicaciones, META: Comunicaciones,
+              AMZN: Consumo discrecional, TSLA: Consumo discrecional, JPM: Financiero, V: Financiero,
+              JNJ: Salud, WMT: Consumo básico, BTC-USD: Cripto}
+
   sectores:
     name: "Sectores de EE. UU. (ETFs SPDR)"
     currency: USD
     benchmark: "^GSPC"
-    # Candidato: rotación sectorial con los 11 ETFs SPDR (9 desde 1998). No tiene sesgo de supervivencia
-    # (los sectores no quiebran) y prueba si la señal de las 12 acciones es rotación de factores
-    # (Moskowitz & Grinblatt 1999: buena parte del momentum es de industria).
+    # Mercado de control: 11 ETFs sectoriales SPDR (9 desde 1998), libres de sesgo de supervivencia. Contrasta si
+    # la señal de las 12 emisoras refleja rotación sectorial (Moskowitz y Grinblatt, 1999).
     tickers: [XLK, XLF, XLV, XLE, XLI, XLY, XLP, XLU, XLB, XLRE, XLC]
     macro: ["^GSPC", "^VIX", "^TNX", "DX-Y.NYB", "CL=F", "GC=F"]
     news_lang: {hl: en-US, gl: US, ceid: "US:en"}
     top_k: 2
-    cost_bps: 3          # ETFs muy líquidos (diferencial ~1 pb)
+    cost_bps: 3          # ETFs de alta liquidez (diferencial de ~1 pb)
     news: false
     sectors: {XLK: Tecnología, XLF: Financiero, XLV: Salud, XLE: Energía, XLI: Industrial,
               XLY: Consumo discrecional, XLP: Consumo básico, XLU: Servicios públicos, XLB: Materiales,
               XLRE: Inmobiliario, XLC: Comunicaciones}
 
   bonos_us:
-    name: "Bonos del Tesoro de EE. UU. (curva)"
+    name: "Curva del Tesoro de EE. UU."
     currency: USD
     benchmark: "IEF"
-    # Candidato: ¿en qué plazo de la curva conviene estar? Seis ETFs de bonos del Tesoro de < 1 año a 20+
-    # años. Variables propias: curva completa del Tesoro (FRED), inflación implícita y volatilidad de tasas
-    # (MOVE). Literatura: Cochrane & Piazzesi 2005; Ludvigson & Ng 2009; Moskowitz, Ooi & Pedersen 2012.
+    # Selección de plazo en la curva: seis ETFs del Tesoro (de menos de 1 año a más de 20). Variables propias:
+    # curva completa (FRED), inflación implícita y volatilidad de tasas (MOVE). Cochrane y Piazzesi (2005);
+    # Ludvigson y Ng (2009); Moskowitz, Ooi y Pedersen (2012).
     tickers: [SHV, SHY, IEI, IEF, TLH, TLT]
     macro: ["^MOVE", "^VIX", "^GSPC", "DX-Y.NYB", "CL=F", "GC=F", "TIP"]
     fred_extra: [DGS3MO, DGS1, DGS5, DGS10, DGS30, T10YIE]
     news_lang: {hl: en-US, gl: US, ceid: "US:en"}
     top_k: 1
-    cost_bps: 1          # ETFs del Tesoro: diferencial ~1 pb
+    cost_bps: 1          # ETFs del Tesoro (diferencial de ~1 pb)
     news: false
     sectors: {SHV: "Muy corto (< 1 año)", SHY: "Corto (1–3 años)", IEI: "Medio (3–7 años)",
               IEF: "Medio-largo (7–10 años)", TLH: "Largo (10–20 años)", TLT: "Muy largo (20+ años)"}
 
   cetes:
-    name: "CETES (¿a qué plazo invertir?)"
+    name: "CETES: selección de plazo"
     currency: MXN
     benchmark: "^MXX"
-    # Candidato: CETES a 28, 91, 182 y 364 días (Banxico, requiere BANXICO_TOKEN). Pregunta: ¿qué plazo
-    # rinde más en el próximo mes? Depende de si Banxico va a recortar o subir tasas (hipótesis de
-    # expectativas + prima por plazo; Fama & Bliss 1987, Campbell & Shiller 1991). Sólo compras.
+    # CETES a 28, 91, 182 y 364 días (Banxico; requiere BANXICO_TOKEN). Ordenamiento de plazos según el
+    # rendimiento esperado a un mes: hipótesis de expectativas y prima por plazo (Fama y Bliss, 1987; Campbell y
+    # Shiller, 1991). Sólo posiciones largas.
     requires: banxico
     long_only: true
     tickers: [CETES28, CETES91, CETES182, CETES364]
@@ -116,72 +270,199 @@ markets:
     fred_extra: [DGS3MO, DGS1, DGS10]
     news_lang: {hl: es-419, gl: MX, ceid: "MX:es-419"}
     top_k: 1
-    cost_bps: 0          # cetesdirecto no cobra comisión
+    cost_bps: 0          # compra directa en subasta sin comisión
     news: false
     sectors: {CETES28: "28 días", CETES91: "91 días", CETES182: "182 días", CETES364: "364 días"}
 
-  # --- Mercados candidatos: sólo se activan si la validación demuestra que la predicción sirve ---
-  # 30 acciones más líquidas con historia desde 2019. Variables propias: índice local, divisa y la
-  # tasa de su banco central (BIS: XM = BCE, JP = Banco de Japón, GB = Banco de Inglaterra).
+  # --- Mercados candidatos: se activan sólo si algún horizonte satisface el criterio de evidencia ---
+  # 30 emisoras de mayor liquidez con historia desde 2019. Variables propias: índice local, divisa y tasa del
+  # banco central correspondiente (BIS: XM = BCE, JP = Banco de Japón, GB = Banco de Inglaterra).
   de:
+    trial_family: de
     name: "Alemania (DAX)"
     currency: EUR
     benchmark: "^GDAXI"
-    tickers: [ADS.DE, ALV.DE, BAS.DE, BAYN.DE, BMW.DE, CBK.DE, CON.DE, DB1.DE, DBK.DE, DHL.DE,
+    tickers: &de_tickers [ADS.DE, ALV.DE, BAS.DE, BAYN.DE, BMW.DE, CBK.DE, CON.DE, DB1.DE, DBK.DE, DHL.DE,
               DTE.DE, EOAN.DE, FME.DE, FRE.DE, G24.DE, HEI.DE, HNR1.DE, IFX.DE, MBG.DE, MRK.DE,
               MTX.DE, MUV2.DE, RHM.DE, RWE.DE, SAP.DE, SHL.DE, SIE.DE, SY1.DE, VNA.DE, VOW3.DE]
-    macro: ["^GDAXI", "^STOXX50E", "EURUSD=X", "^VIX", "^TNX", "CL=F", "^GSPC"]
+    macro: &de_macro ["^GDAXI", "^STOXX50E", "EURUSD=X", "^VIX", "^TNX", "CL=F", "^GSPC"]
     news_lang: {hl: en-US, gl: US, ceid: "US:en"}
   jp:
+    trial_family: jp
     name: "Japón (Nikkei)"
     currency: JPY
     benchmark: "^N225"
-    tickers: [3436.T, 4004.T, 4062.T, 4063.T, 5706.T, 5801.T, 5802.T, 5803.T, 6098.T, 6146.T,
+    tickers: &jp_tickers [3436.T, 4004.T, 4062.T, 4063.T, 5706.T, 5801.T, 5802.T, 5803.T, 6098.T, 6146.T,
               6501.T, 6723.T, 6752.T, 6758.T, 6857.T, 6861.T, 6920.T, 6976.T, 6981.T, 7011.T,
               7203.T, 7974.T, 8035.T, 8058.T, 8306.T, 8316.T, 8411.T, 8766.T, 9983.T, 9984.T]
-    macro: ["^N225", "JPY=X", "^VIX", "^TNX", "^GSPC", "^HSI"]
+    macro: &jp_macro ["^N225", "JPY=X", "^VIX", "^TNX", "^GSPC", "^HSI"]
     news_lang: {hl: en-US, gl: US, ceid: "US:en"}
   uk:
+    trial_family: uk
     name: "Reino Unido (FTSE 100)"
     currency: GBP
     benchmark: "^FTSE"
-    tickers: [AAL.L, AV.L, AZN.L, BA.L, BARC.L, BATS.L, BP.L, DGE.L, EXPN.L, GLEN.L,
+    tickers: &uk_tickers [AAL.L, AV.L, AZN.L, BA.L, BARC.L, BATS.L, BP.L, DGE.L, EXPN.L, GLEN.L,
               GSK.L, HSBA.L, III.L, IMB.L, LGEN.L, LLOY.L, LSEG.L, NG.L, NWG.L, PRU.L,
               REL.L, RIO.L, RKT.L, RR.L, SHEL.L, SSE.L, STAN.L, TSCO.L, ULVR.L, VOD.L]
-    macro: ["^FTSE", "GBPUSD=X", "^VIX", "^TNX", "CL=F", "^GSPC"]
+    macro: &uk_macro ["^FTSE", "GBPUSD=X", "^VIX", "^TNX", "CL=F", "^GSPC"]
     news_lang: {hl: en-GB, gl: GB, ceid: "GB:en"}
 
+  # --- E7: misma regla de pertenencia en todos los mercados (fijada antes de la estimación) ---
+  # Las 20 emisoras de mayor monto operado en cada fecha (mediana de 126 días, desfase de un día), a partir de la
+  # misma lista de candidatas de cada mercado. Cada variante pertenece a la familia de pruebas de su mercado.
+  mx_liq20:
+    trial_family: mx
+    name: "México: 20 de mayor liquidez en cada fecha"
+    currency: MXN
+    benchmark: "^MXX"
+    tickers: *mx_tickers
+    macro: *mx_macro
+    news_lang: {hl: es-419, gl: MX, ceid: "MX:es-419"}
+    cost_bps: 25
+    pit_top_n: 20
+    news: false
+  uk_liq20:
+    trial_family: uk
+    name: "Reino Unido: 20 de mayor liquidez en cada fecha"
+    currency: GBP
+    benchmark: "^FTSE"
+    tickers: *uk_tickers
+    macro: *uk_macro
+    news_lang: {hl: en-GB, gl: GB, ceid: "GB:en"}
+    pit_top_n: 20
+    news: false
+  de_liq20:
+    trial_family: de
+    name: "Alemania: 20 de mayor liquidez en cada fecha"
+    currency: EUR
+    benchmark: "^GDAXI"
+    tickers: *de_tickers
+    macro: *de_macro
+    news_lang: {hl: en-US, gl: US, ceid: "US:en"}
+    pit_top_n: 20
+    news: false
+  jp_liq20:
+    trial_family: jp
+    name: "Japón: 20 de mayor liquidez en cada fecha"
+    currency: JPY
+    benchmark: "^N225"
+    tickers: *jp_tickers
+    macro: *jp_macro
+    news_lang: {hl: en-US, gl: US, ceid: "US:en"}
+    pit_top_n: 20
+    news: false
+
+  # --- E11: índices de riesgo adicionales (fijado antes de la estimación) ---
+  # Volatilidad implícita de bonos (MOVE), de la propia volatilidad (VVIX), de la cola izquierda (SKEW), estructura
+  # temporal del VIX (VIX a 3 meses), volatilidad del petróleo (OVX) y del Nasdaq (VXN), más los índices de
+  # condiciones y de estrés financiero de la Reserva Federal de Chicago (NFCI) y de San Luis (STLFSI4).
+  us_riesgo:
+    trial_family: us
+    name: "EE. UU. (12 emisoras) con índices de riesgo adicionales"
+    currency: USD
+    benchmark: "^GSPC"
+    tickers: *us_tickers
+    macro: ["^GSPC", "^VIX", "^TNX", "DX-Y.NYB", "CL=F", "GC=F", "^MOVE", "^VVIX", "^SKEW", "^VIX3M", "^OVX", "^VXN"]
+    fred_extra: [NFCI, STLFSI4]
+    news_lang: {hl: en-US, gl: US, ceid: "US:en"}
+    top_k: 3
+    news: false
+  mx_riesgo:
+    trial_family: mx
+    name: "México con índices de riesgo adicionales"
+    currency: MXN
+    benchmark: "^MXX"
+    tickers: *mx_tickers
+    macro: ["^MXX", "^GSPC", "^VIX", "MXN=X", "^TNX", "DX-Y.NYB", "CL=F", "^BVSP", "EWW", "^MOVE", "^VVIX", "^SKEW",
+            "^VIX3M", "^OVX"]
+    fred_extra: [NFCI, STLFSI4]
+    news_lang: {hl: es-419, gl: MX, ceid: "MX:es-419"}
+    cost_bps: 25
+    pit_min_dollar_volume: 2.0e+7
+    news: false
+
+  # --- E12: familia de liquidez y volumen (fijado antes de la estimación) ---
+  # Monto operado, iliquidez de Amihud (2002), cambio de rotación (Datar, Naik y Radcliffe, 1998), diferencial de
+  # Corwin y Schultz (2012) y liquidez relativa en la fecha; resto de la especificación idéntica al mercado base.
+  us_lqf:
+    trial_family: us
+    name: "EE. UU. (12 emisoras) con variables de liquidez y volumen"
+    currency: USD
+    benchmark: "^GSPC"
+    tickers: *us_tickers
+    macro: ["^GSPC", "^VIX", "^TNX", "DX-Y.NYB", "CL=F", "GC=F"]
+    liquidity_features: true
+    news_lang: {hl: en-US, gl: US, ceid: "US:en"}
+    top_k: 3
+    news: false
+  mx_lqf:
+    trial_family: mx
+    name: "México con variables de liquidez y volumen"
+    currency: MXN
+    benchmark: "^MXX"
+    tickers: *mx_tickers
+    macro: *mx_macro
+    liquidity_features: true
+    news_lang: {hl: es-419, gl: MX, ceid: "MX:es-419"}
+    cost_bps: 25
+    pit_min_dollar_volume: 2.0e+7
+    news: false
+
+  # --- E16: deriva posterior al reporte de resultados (fijado antes de la estimación) ---
+  # Sorpresa de utilidades estandarizada (Bernard y Thomas, 1989) con la utilidad por acción de los reportes 10-Q y
+  # 10-K de la SEC, en su fecha de presentación, y días transcurridos desde el reporte. Requiere SEC_USER_AGENT.
+  us_pead:
+    trial_family: us
+    requires: sec
+    name: "EE. UU. (12 emisoras) con sorpresa de utilidades"
+    currency: USD
+    benchmark: "^GSPC"
+    tickers: *us_tickers
+    macro: ["^GSPC", "^VIX", "^TNX", "DX-Y.NYB", "CL=F", "GC=F"]
+    earnings: sec
+    news_lang: {hl: en-US, gl: US, ceid: "US:en"}
+    top_k: 3
+    news: false
+
 central_banks:
-  # Fuente: BIS "Central bank policy rates" (WS_CBPOL), gratis y sin API key.
-  # "all" usa todos los bancos centrales que publica el BIS (~40).
-  # El modelo usa todos; el dashboard muestra todos.
+  # Fuente: BIS, Central bank policy rates (WS_CBPOL); acceso público sin clave.
+  # "all": los ~40 bancos centrales publicados por el BIS, en el modelo y en el panel.
   areas: all
-  # Ventana (días) para medir el ciclo: cuántos bancos recortaron vs. subieron tasas.
+  # Ventana (días) del indicador de difusión del ciclo monetario: recortes frente a alzas.
   breadth_window_days: 90
 
 fred:
-  # Series gratuitas de FRED (sin API key) usadas como indicadores de estrés/incertidumbre.
+  # Series públicas de FRED (sin clave) empleadas como indicadores de estrés financiero e incertidumbre.
   USEPUINDXD: "Índice de incertidumbre de política económica (EE. UU.)"
   T10Y2Y: "Pendiente curva Tesoro 10a-2a"
-  # BAA10Y reemplaza al spread high yield (ICE), cuyo histórico público sólo inicia en 2023.
-  BAA10Y: "Spread corporativo Baa − Tesoro 10 años (estrés crediticio)"
+  # BAA10Y sustituye al diferencial high yield (ICE), cuyo histórico público inicia en 2023.
+  BAA10Y: "Diferencial corporativo Baa − Tesoro 10 años (estrés crediticio)"
   DFII10: "Tasa real 10 años (TIPS)"
-  # Tasa a 2 años: resume la trayectoria esperada de la política monetaria (Gürkaynak, Sack & Swanson 2005).
+  # Rendimiento a 2 años: trayectoria esperada de la política monetaria (Gürkaynak, Sack y Swanson, 2005).
   DGS2: "Tasa del Tesoro a 2 años"
 
 fred_labels:
-  # nombres de series FRED que sólo usan algunos mercados (fred_extra)
+  # Etiquetas de las series FRED propias de algunos mercados (fred_extra).
   DGS3MO: "Tasa del Tesoro a 3 meses"
   DGS1: "Tasa del Tesoro a 1 año"
   DGS5: "Tasa del Tesoro a 5 años"
   DGS10: "Tasa del Tesoro a 10 años"
   DGS30: "Tasa del Tesoro a 30 años"
   T10YIE: "Inflación implícita a 10 años (breakeven)"
+  NFCI: "Índice de condiciones financieras (Reserva Federal de Chicago)"
+  STLFSI4: "Índice de estrés financiero (Reserva Federal de San Luis)"
+
+compute:
+  # Procesos paralelos para tareas independientes (horizontes, variantes de ablación); 0 = automático (un proceso
+  # por hilo lógico, acotado por el número de tareas). Cada proceso usa núcleos físicos / procesos hilos de
+  # LightGBM (mínimo 1). 1 = ejecución secuencial.
+  workers: 0
 
 model:
   engine: lightgbm      # naive | momentum | ridge | lightgbm | ensemble
-  cv_splits: 4          # walk-forward splits para evaluación
-  lightgbm:              # regularizado: en finanzas la señal es débil y el ruido alto
+  cv_splits: 4          # bloques de la validación walk-forward
+  lightgbm:             # regularización elevada: baja razón señal/ruido en retornos financieros
     n_estimators: 300
     learning_rate: 0.02
     num_leaves: 15
@@ -195,50 +476,51 @@ model:
     alpha: 300
 
 backtest:
-  top_k: 3              # acciones a comprar en cada rebalanceo
-  horizon: 5            # días hábiles de tenencia
-  cost_bps: 10          # costo de transacción por lado (puntos base); cada mercado puede sobrescribirlo
-  # Portafolios traslapados (Jegadeesh & Titman 1993): para plazos > 5 d se forma un portafolio nuevo cada
-  # semana y se mantiene h días; el rendimiento semanal es el promedio de los portafolios vivos. Da ~4x más
-  # observaciones independientes a 1 mes que rebalancear cada 21 días.
+  top_k: 3              # emisoras por pata de la cartera
+  horizon: 5            # días hábiles de tenencia en la simulación diaria
+  cost_bps: 10          # costo de transacción por operación (pb); cada mercado puede definir el propio
+  # Carteras traslapadas (Jegadeesh y Titman, 1993): para horizontes > 5 días se forma una cartera cada semana y
+  # se mantiene h días; el rendimiento semanal promedia las carteras vigentes (~4 veces más observaciones).
   overlapping: true
-  borrow_bps_annual: 50 # costo anual de préstamo de acciones para ventas en corto
+  borrow_bps_annual: 50 # costo anual de préstamo de valores para la pata corta
+  # Construcción de cartera con banda de no operación (Gârleanu y Pedersen, 2013; Novy-Marx y Velikov, 2016): una
+  # emisora entra entre las top_k y se conserva mientras siga entre las top_k + banda (banda = band_factor × top_k);
+  # rebalanceo semanal. Adoptada el 26 de noviembre de 2026: en E14 elevó el Sharpe neto en los 9 casos evaluados
+  # (3 mercados × 3 horizontes), con p ≤ 0.017 frente a la permutación. "traslapada" = carteras de Jegadeesh y Titman.
+  construction: banda
+  band_factor: 1.0
 
 compare:
-  # `stockcast compare`: modelos a comparar y horizontes (todo fuera de muestra).
-  # El LSTM (original y mejorado) se evaluó y se retiró: ~10x más cómputo y no superó a estos
-  # modelos (ver docs/RESULTS.md).
+  # `stockcast compare`: especificaciones y horizontes evaluados fuera de muestra. El LSTM se evaluó y se retiró
+  # (costo computacional ~10 veces mayor sin ganancia predictiva; legacy/RESULTS_LSTM.md).
   engines: [naive, momentum, ridge, lightgbm, ensemble]
   horizons: [5, 10, 21]
   permutations: 300
 
 gate:
-  # ¿Vale la pena predecir? (ver src/stockcast/gate.py)
-  core_markets: [us, mx]     # siempre se ejecutan; los demás sólo si algún horizonte se valida
-  engines: [ridge, lightgbm, ensemble]   # modelos baratos elegibles
+  # Criterio de evidencia por horizonte (src/stockcast/gate.py).
+  core_markets: [us, mx]     # mercados núcleo: se evalúan cada semana; el resto, según el registro
+  engines: [ridge, lightgbm, ensemble]   # especificaciones elegibles en la selección anidada
   max_p_ic: 0.05
-  # IC mínimo: con 12 pruebas por mercado (4 horizontes x 3 modelos) un p < 0.05 puede salir por
-  # suerte; exigir además un IC con relevancia práctica reduce falsos positivos.
+  # IC mínimo con relevancia económica: con 9 pruebas por mercado (3 horizontes × 3 especificaciones), un
+  # p < 0.05 aislado puede ser un falso positivo.
   min_ic: 0.02
   min_sharpe_ls: 0.3
   max_p_sharpe: 0.10
-  # Mercados candidatos (opcionales): evidencia más estricta, para no agregar complejidad/cómputo
-  # por una ventaja que podría ser suerte.
+  # Mercados candidatos: umbral más estricto para el p-valor del Sharpe.
   candidate_max_p_sharpe: 0.05
-  # Deflated Sharpe mínimo (probabilidad de que la ganancia sea real tras descontar TODAS las configuraciones
-  # probadas en el mercado). Fijado de antemano, antes de ver resultados.
+  # Deflated Sharpe mínimo para evidencia fuerte, fijado antes de observar resultados.
   min_dsr: 0.95
-  # Mercados descartados se vuelven a probar cada tantos días (no cada semana).
+  # Periodo (días) tras el cual se reevalúa un mercado descartado.
   recheck_days: 180
-  # El entrenamiento diario sólo entrena los plazos con evidencia (moderada o fuerte); el resto se omite.
+  # Histéresis: activación con evidencia en 3 de las últimas 4 evaluaciones; descarte tras 2 fallos consecutivos.
+  activate_k: 3
+  activate_window: 4
+  deactivate_k: 2
+  # La reestimación diaria se limita a los horizontes con evidencia moderada o fuerte.
   train_only_with_evidence: true
-
-features:
-  # Descarta en cada mercado los grupos de variables que `stockcast ablation` midió sin aporte
-  # (quitarlos no empeora ni el IC ni el Sharpe). Evita saturar el modelo con datos irrelevantes.
-  auto_drop: true
 
 news:
   max_items_per_ticker: 15
-  yahoo: false          # Yahoo limita las peticiones de noticias; Google News basta
-  sentiment: vader      # vader (ligero) | finbert (requiere extra [finbert])
+  yahoo: false          # Yahoo Finance limita las solicitudes; Google News es suficiente
+  sentiment: vader      # vader (bajo costo) | finbert (requiere el extra [finbert])

@@ -1,8 +1,7 @@
 """Tasas de política monetaria de bancos centrales.
 
-Fuente principal: BIS (Bank for International Settlements), dataset WS_CBPOL
-— tasas oficiales de ~40 bancos centrales, gratis, sin API key, actualizado
-semanalmente. https://data.bis.org/topics/CBPOL
+Fuente: Bank for International Settlements (BIS), base WS_CBPOL: tasas oficiales de ~40 bancos centrales, de
+acceso público sin clave y con actualización semanal. https://data.bis.org/topics/CBPOL
 """
 from __future__ import annotations
 
@@ -46,10 +45,10 @@ def _fetch(freq: str, start: str) -> pd.DataFrame:
 
 
 def load_policy_rates(refresh: bool = True, start: str = "1999-01-01") -> pd.DataFrame:
-    """Matriz diaria fecha x área con la tasa de política vigente (forward-filled).
+    """Matriz diaria fecha × área con la tasa de política vigente (último valor observado).
 
-    Combina la serie diaria del BIS con la mensual para cubrir bancos que sólo
-    publican mensualmente (p. ej. China o India).
+    Combina la serie diaria del BIS con la mensual para cubrir bancos centrales que sólo publican con
+    frecuencia mensual (p. ej., China o India).
     """
     cache = config.path("data") / "central_banks.parquet"
     if refresh or not cache.exists():
@@ -64,7 +63,7 @@ def load_policy_rates(refresh: bool = True, start: str = "1999-01-01") -> pd.Dat
         except requests.RequestException as e:
             if not cache.exists():
                 raise
-            log.warning("No se pudo actualizar BIS (%s); usando caché", e)
+            log.warning("No se pudo actualizar BIS (%s); se utiliza la caché", e)
     long = pd.read_parquet(cache)
 
     areas = config.load()["central_banks"]["areas"]
@@ -76,7 +75,7 @@ def load_policy_rates(refresh: bool = True, start: str = "1999-01-01") -> pd.Dat
 
 
 def summary(rates: pd.DataFrame) -> pd.DataFrame:
-    """Tabla para el dashboard: tasa actual, cambio en 3/12 meses y fecha del último movimiento."""
+    """Tabla para el panel: tasa vigente, variación a 3 y 12 meses y fecha del último movimiento."""
     rows = []
     for area in rates.columns:
         s = rates[area].dropna()

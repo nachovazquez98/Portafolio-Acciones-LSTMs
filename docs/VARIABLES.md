@@ -1,13 +1,13 @@
 # Diccionario de variables
 
-Variables que puede usar el modelo (cada mercado descarta los grupos sin aporte; ver la pestaña *Validación* o `stockcast ablation`). Todas se calculan sólo con información disponible al cierre del día.
+Variables explicativas disponibles. Cada mercado excluye las familias sin contribución marginal fuera de muestra (pestaña *Validación empírica* del panel o `stockcast ablation`). Todas se construyen exclusivamente con información disponible al cierre de cada fecha.
 
 ## Estrés e incertidumbre
 
-| Variable | Nombre | Qué mide |
+| Código | Nombre | Definición |
 |---|---|---|
-| `f_BAA10Y` | Spread corporativo Baa − Tesoro 10 años (estrés crediticio): nivel | Valor actual de «Spread corporativo Baa − Tesoro 10 años (estrés crediticio)» (FRED, serie BAA10Y). Más alto = más estrés crediticio (inversionistas exigen más premio por riesgo) |
-| `f_BAA10Y_chg30` | Spread corporativo Baa − Tesoro 10 años (estrés crediticio): cambio 30 d | Cambio en 30 días de «Spread corporativo Baa − Tesoro 10 años (estrés crediticio)» (FRED, serie BAA10Y). |
+| `f_BAA10Y` | Diferencial corporativo Baa − Tesoro 10 años (estrés crediticio): nivel | Valor actual de «Diferencial corporativo Baa − Tesoro 10 años (estrés crediticio)» (FRED, serie BAA10Y). Más alto = más estrés crediticio (inversionistas exigen más premio por riesgo) |
+| `f_BAA10Y_chg30` | Diferencial corporativo Baa − Tesoro 10 años (estrés crediticio): cambio 30 d | Cambio en 30 días de «Diferencial corporativo Baa − Tesoro 10 años (estrés crediticio)» (FRED, serie BAA10Y). |
 | `f_DFII10_chg30` | Tasa real 10 años (TIPS): cambio 30 d | Cambio en 30 días de «Tasa real 10 años (TIPS)» (FRED, serie DFII10). |
 | `f_DGS10_chg30` | Tasa del Tesoro a 10 años: cambio 30 d | Cambio en 30 días de «Tasa del Tesoro a 10 años» (FRED, serie DGS10). |
 | `f_DGS1_chg30` | Tasa del Tesoro a 1 año: cambio 30 d | Cambio en 30 días de «Tasa del Tesoro a 1 año» (FRED, serie DGS1). |
@@ -19,14 +19,33 @@ Variables que puede usar el modelo (cada mercado descarta los grupos sin aporte;
 | `f_T10YIE_chg30` | Inflación implícita a 10 años (breakeven): cambio 30 d | Cambio en 30 días de «Inflación implícita a 10 años (breakeven)» (FRED, serie T10YIE). |
 | `f_USEPUINDXD` | Índice de incertidumbre de política económica (EE. UU.): nivel | Valor actual de «Índice de incertidumbre de política económica (EE. UU.)» (FRED, serie USEPUINDXD). Promedio de 30 días; más alto = más incertidumbre de política económica |
 | `f_USEPUINDXD_chg30` | Índice de incertidumbre de política económica (EE. UU.): cambio 30 d | Cambio en 30 días de «Índice de incertidumbre de política económica (EE. UU.)» (FRED, serie USEPUINDXD). |
-| `f_curvature` | Curvatura de la curva (2×5a − 1a − 30a) | Qué tan 'jorobada' está la curva; resume expectativas de política a mediano plazo (Litterman y Scheinkman, 1991). |
-| `f_curvature_chg30` | Curvatura de la curva (2×5a − 1a − 30a): cambio 30 d | Qué tan 'jorobada' está la curva; resume expectativas de política a mediano plazo (Litterman y Scheinkman, 1991). Cambio en 30 días. |
+| `f_curvature` | Curvatura de la curva (2×5a − 1a − 30a) | Grado de curvatura de la estructura de plazos; resume expectativas de política a mediano plazo (Litterman y Scheinkman, 1991). |
+| `f_curvature_chg30` | Curvatura de la curva (2×5a − 1a − 30a): cambio 30 d | Grado de curvatura de la estructura de plazos; resume expectativas de política a mediano plazo (Litterman y Scheinkman, 1991). Cambio en 30 días. |
 | `f_slope_10y3m` | Pendiente de la curva (10 años − 3 meses) | Diferencia entre tasas largas y cortas: anticipa la prima por plazo (Fama y Bliss, 1987). |
 | `f_slope_10y3m_chg30` | Pendiente de la curva (10 años − 3 meses): cambio 30 d | Diferencia entre tasas largas y cortas: anticipa la prima por plazo (Fama y Bliss, 1987). Cambio en 30 días. |
 
+## Fundamentales punto en el tiempo
+
+| Código | Nombre | Definición |
+|---|---|---|
+| `fa_da_gp` | Depreciación y amortización / utilidad bruta | Último 10-K presentado a la SEC. Menor = menor intensidad de capital (Jiménez-Preciado et al., 2022). |
+| `fa_debt_ni` | Deuda de largo plazo / utilidad neta | Último 10-K presentado a la SEC (fecha de presentación). Menor = mayor ventaja competitiva (Jiménez-Preciado et al., 2022). |
+| `fa_ni_neg` | Utilidad neta negativa | 1 si el último ejercicio reportado tuvo pérdida neta. |
+
+## Liquidez y volumen
+
+| Código | Nombre | Definición |
+|---|---|---|
+| `lq_amihud21` | Iliquidez de Amihud | Logaritmo del promedio de |rendimiento| / monto operado en 21 días (Amihud, 2002). |
+| `lq_amihud21_rank` | Iliquidez relativa | Percentil de la iliquidez de Amihud entre las emisoras del mercado. |
+| `lq_cs21` | Diferencial de compra-venta estimado | Estimador de máximos y mínimos de Corwin y Schultz (2012), promedio de 21 días. |
+| `lq_dv21` | Monto operado | Logaritmo de la mediana de precio × volumen en 21 días. |
+| `lq_dv21_rank` | Liquidez relativa | Percentil del monto operado entre las emisoras del mercado en la fecha. |
+| `lq_turn_chg` | Cambio de actividad | Volumen medio de 21 días frente al de 126 días, en logaritmo (Datar, Naik y Radcliffe, 1998). |
+
 ## Mercado y macro
 
-| Variable | Nombre | Qué mide |
+| Código | Nombre | Definición |
 |---|---|---|
 | `m_BVSP_ret21` | Bovespa (Brasil): retorno 1 mes | Retorno logarítmico de Bovespa (Brasil) en los últimos 30 días naturales. |
 | `m_BVSP_ret5` | Bovespa (Brasil): retorno 1 semana | Retorno logarítmico de Bovespa (Brasil) en los últimos 7 días naturales. |
@@ -38,20 +57,32 @@ Variables que puede usar el modelo (cada mercado descarta los grupos sin aporte;
 | `m_EURUSDX_ret5` | Tipo de cambio EUR/USD: retorno 1 semana | Retorno logarítmico de Tipo de cambio EUR/USD en los últimos 7 días naturales. |
 | `m_EWW_ret21` | ETF de México (EWW): retorno 1 mes | Retorno logarítmico de ETF de México (EWW) en los últimos 30 días naturales. |
 | `m_EWW_ret5` | ETF de México (EWW): retorno 1 semana | Retorno logarítmico de ETF de México (EWW) en los últimos 7 días naturales. |
+| `m_FTSE_ret21` | FTSE 100 (Reino Unido): retorno 1 mes | Retorno logarítmico de FTSE 100 (Reino Unido) en los últimos 30 días naturales. |
+| `m_FTSE_ret5` | FTSE 100 (Reino Unido): retorno 1 semana | Retorno logarítmico de FTSE 100 (Reino Unido) en los últimos 7 días naturales. |
+| `m_GBPUSDX_ret21` | Tipo de cambio GBP/USD: retorno 1 mes | Retorno logarítmico de Tipo de cambio GBP/USD en los últimos 30 días naturales. |
+| `m_GBPUSDX_ret5` | Tipo de cambio GBP/USD: retorno 1 semana | Retorno logarítmico de Tipo de cambio GBP/USD en los últimos 7 días naturales. |
 | `m_GCF_ret21` | Oro: retorno 1 mes | Retorno logarítmico de Oro en los últimos 30 días naturales. |
 | `m_GCF_ret5` | Oro: retorno 1 semana | Retorno logarítmico de Oro en los últimos 7 días naturales. |
 | `m_GDAXI_ret21` | DAX (Alemania): retorno 1 mes | Retorno logarítmico de DAX (Alemania) en los últimos 30 días naturales. |
 | `m_GDAXI_ret5` | DAX (Alemania): retorno 1 semana | Retorno logarítmico de DAX (Alemania) en los últimos 7 días naturales. |
 | `m_GSPC_ret21` | S&P 500: retorno 1 mes | Retorno logarítmico de S&P 500 en los últimos 30 días naturales. |
 | `m_GSPC_ret5` | S&P 500: retorno 1 semana | Retorno logarítmico de S&P 500 en los últimos 7 días naturales. |
+| `m_HSI_ret21` | Hang Seng (Hong Kong): retorno 1 mes | Retorno logarítmico de Hang Seng (Hong Kong) en los últimos 30 días naturales. |
+| `m_HSI_ret5` | Hang Seng (Hong Kong): retorno 1 semana | Retorno logarítmico de Hang Seng (Hong Kong) en los últimos 7 días naturales. |
 | `m_IEF_ret21` | IEF: retorno 1 mes | Retorno logarítmico de IEF en los últimos 30 días naturales. |
 | `m_IEF_ret5` | IEF: retorno 1 semana | Retorno logarítmico de IEF en los últimos 7 días naturales. |
+| `m_JPYX_ret21` | Tipo de cambio USD/JPY: retorno 1 mes | Retorno logarítmico de Tipo de cambio USD/JPY en los últimos 30 días naturales. |
+| `m_JPYX_ret5` | Tipo de cambio USD/JPY: retorno 1 semana | Retorno logarítmico de Tipo de cambio USD/JPY en los últimos 7 días naturales. |
 | `m_MOVE_ret21` | MOVE (volatilidad esperada de bonos del Tesoro): retorno 1 mes | Retorno logarítmico de MOVE (volatilidad esperada de bonos del Tesoro) en los últimos 30 días naturales. |
 | `m_MOVE_ret5` | MOVE (volatilidad esperada de bonos del Tesoro): retorno 1 semana | Retorno logarítmico de MOVE (volatilidad esperada de bonos del Tesoro) en los últimos 7 días naturales. |
 | `m_MXNX_ret21` | Tipo de cambio USD/MXN: retorno 1 mes | Retorno logarítmico de Tipo de cambio USD/MXN en los últimos 30 días naturales. |
 | `m_MXNX_ret5` | Tipo de cambio USD/MXN: retorno 1 semana | Retorno logarítmico de Tipo de cambio USD/MXN en los últimos 7 días naturales. |
 | `m_MXX_ret21` | IPC (Bolsa Mexicana): retorno 1 mes | Retorno logarítmico de IPC (Bolsa Mexicana) en los últimos 30 días naturales. |
 | `m_MXX_ret5` | IPC (Bolsa Mexicana): retorno 1 semana | Retorno logarítmico de IPC (Bolsa Mexicana) en los últimos 7 días naturales. |
+| `m_N225_ret21` | Nikkei 225 (Japón): retorno 1 mes | Retorno logarítmico de Nikkei 225 (Japón) en los últimos 30 días naturales. |
+| `m_N225_ret5` | Nikkei 225 (Japón): retorno 1 semana | Retorno logarítmico de Nikkei 225 (Japón) en los últimos 7 días naturales. |
+| `m_NDX_ret21` | Nasdaq-100: retorno 1 mes | Retorno logarítmico de Nasdaq-100 en los últimos 30 días naturales. |
+| `m_NDX_ret5` | Nasdaq-100: retorno 1 semana | Retorno logarítmico de Nasdaq-100 en los últimos 7 días naturales. |
 | `m_STOXX50E_ret21` | Euro Stoxx 50: retorno 1 mes | Retorno logarítmico de Euro Stoxx 50 en los últimos 30 días naturales. |
 | `m_STOXX50E_ret5` | Euro Stoxx 50: retorno 1 semana | Retorno logarítmico de Euro Stoxx 50 en los últimos 7 días naturales. |
 | `m_TIP_ret21` | Bonos ligados a inflación (ETF TIP): retorno 1 mes | Retorno logarítmico de Bonos ligados a inflación (ETF TIP) en los últimos 30 días naturales. |
@@ -61,9 +92,16 @@ Variables que puede usar el modelo (cada mercado descarta los grupos sin aporte;
 | `m_VIX` | VIX (volatilidad esperada del S&P 500): nivel | Valor actual de VIX (volatilidad esperada del S&P 500). |
 | `m_VIX_chg21` | VIX (volatilidad esperada del S&P 500): cambio 1 mes | Cambio en puntos de VIX (volatilidad esperada del S&P 500) en los últimos 30 días naturales. |
 
+## Sorpresa de utilidades y días desde el reporte
+
+| Código | Nombre | Definición |
+|---|---|---|
+| `er_days` | Días desde el reporte | Días transcurridos desde la presentación del último reporte a la SEC. |
+| `er_sue` | Sorpresa de utilidades estandarizada | Cambio de la utilidad por acción frente al mismo trimestre del año anterior, entre la desviación de los 8 cambios previos (Bernard y Thomas, 1989). |
+
 ## Tasas de bancos centrales
 
-| Variable | Nombre | Qué mide |
+| Código | Nombre | Definición |
 |---|---|---|
 | `cb_AR_chg90` | Banco Central de la República Argentina: cambio de tasa 90 d | Cambio de la tasa de política de Banco Central de la República Argentina en 90 días, en puntos base. Negativo = recortes (política más laxa), positivo = alzas. |
 | `cb_AU_chg90` | Banco de la Reserva de Australia: cambio de tasa 90 d | Cambio de la tasa de política de Banco de la Reserva de Australia en 90 días, en puntos base. Negativo = recortes (política más laxa), positivo = alzas. |
@@ -113,16 +151,16 @@ Variables que puede usar el modelo (cada mercado descarta los grupos sin aporte;
 | `cb_spread_MX_US` | Diferencial de tasas: Banco de México − Fed | Tasa de Banco de México menos la de la Fed (puntos porcentuales). Afecta tipo de cambio y flujos de capital. |
 | `cb_spread_XM_US` | Diferencial de tasas: Banco Central Europeo − Fed | Tasa de Banco Central Europeo menos la de la Fed (puntos porcentuales). Afecta tipo de cambio y flujos de capital. |
 
-## Técnicos de la acción
+## Técnicos de la emisora
 
-| Variable | Nombre | Qué mide |
+| Código | Nombre | Definición |
 |---|---|---|
 | `atr_pct` | Rango verdadero promedio (%) | ATR de 14 días dividido entre el precio: tamaño típico del movimiento diario. |
-| `bb_pos` | Posición en Bandas de Bollinger | Dónde está el precio dentro de las bandas de 20 días: -1 = banda inferior, 0 = media, +1 = superior. |
+| `bb_pos` | Posición en Bandas de Bollinger | Posición del precio dentro de las bandas de 20 días: -1 = banda inferior, 0 = media, +1 = superior. |
 | `dist_52w_high` | Distancia al máximo de 52 semanas | Precio / máximo del último año − 1. 0 = en máximos. |
 | `macd_hist` | Histograma MACD | MACD (EMA 12 − EMA 26) menos su señal de 9 días, dividido entre el precio. Mide si el impulso de corto plazo se acelera o se frena. |
-| `rel_ret_21` | Momentum relativo 21 días | Retorno de 21 días de la acción menos el promedio de todas las acciones del mercado ese día. Positivo: le va mejor que al resto. |
-| `rel_ret_63` | Momentum relativo 63 días | Retorno de 63 días de la acción menos el promedio de todas las acciones del mercado ese día. Positivo: le va mejor que al resto. |
+| `rel_ret_21` | Momentum relativo 21 días | Retorno de 21 días de la acción menos el promedio de todas las acciones del mercado ese día. Positivo: desempeño superior al promedio del universo. |
+| `rel_ret_63` | Momentum relativo 63 días | Retorno de 63 días de la acción menos el promedio de todas las acciones del mercado ese día. Positivo: desempeño superior al promedio del universo. |
 | `ret_1` | Retorno de 1 día | Cambio porcentual (logarítmico) del precio respecto al cierre anterior. |
 | `ret_126` | Momentum 126 días | Retorno logarítmico de la acción en los últimos 126 días hábiles (~6.0 meses). |
 | `ret_21` | Momentum 21 días | Retorno logarítmico de la acción en los últimos 21 días hábiles (~1.0 meses). |
@@ -131,9 +169,9 @@ Variables que puede usar el modelo (cada mercado descarta los grupos sin aporte;
 | `rsi_14` | RSI 14 días | Índice de fuerza relativa (0–100). > 70 sobrecompra, < 30 sobreventa. |
 | `sma200_ratio` | Distancia a la media de 200 días | Precio / media móvil de 200 días − 1. Tendencia de largo plazo (~10 meses). |
 | `sma50_ratio` | Distancia a la media de 50 días | Precio / media móvil de 50 días − 1. Positivo: cotiza por encima de su tendencia de ~2 meses. |
-| `stoch_k` | Estocástico %K | Dónde cerró el precio dentro del rango máximo-mínimo de 14 días (0–100). |
+| `stoch_k` | Estocástico %K | Posición del cierre dentro del rango máximo-mínimo de 14 días (0–100). |
 | `vol_21` | Volatilidad 21 días | Desviación estándar anualizada de los retornos diarios de los últimos 21 días. |
 | `vol_5` | Volatilidad 5 días | Desviación estándar anualizada de los retornos diarios de los últimos 5 días. |
 | `vol_63` | Volatilidad 63 días | Desviación estándar anualizada de los retornos diarios de los últimos 63 días. |
-| `vol_ratio` | Volatilidad reciente vs. trimestral | Volatilidad de 5 días dividida entre la de 63 días. > 1: la acción está más agitada de lo normal. |
+| `vol_ratio` | Volatilidad reciente vs. trimestral | Volatilidad de 5 días dividida entre la de 63 días. > 1: volatilidad reciente superior a la habitual. |
 | `volume_z` | Volumen anormal | Volumen de hoy en desviaciones estándar respecto a su promedio de 20 días. |

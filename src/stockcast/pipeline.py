@@ -1,12 +1,12 @@
-"""Pipeline completo: datos -> features -> validación -> modelo final -> pronóstico -> artefactos.
+"""Flujo de estimación: datos → variables → validación → modelo final → pronóstico → resultados.
 
-Artefactos en artifacts/<mercado>/:
-  forecasts.parquet         último pronóstico por ticker y horizonte (con bandas p10-p90)
-  forecast_history.parquet  todos los pronósticos emitidos (para medir precisión real después)
-  metrics.json              métricas fuera de muestra vs. caminata aleatoria
-  backtest.parquet          curva de capital de la estrategia top-k
-  importance.parquet        importancia de features (LightGBM)
-  model_h<h>.joblib         modelos finales para inferencia (stockcast predict)
+Resultados en artifacts/<mercado>/:
+  forecasts.parquet         último pronóstico por emisora y horizonte (intervalo p10–p90)
+  forecast_history.parquet  pronósticos emitidos (seguimiento en tiempo real)
+  metrics.json              métricas fuera de muestra y criterio de evidencia
+  backtest.parquet          simulación de la especificación diaria
+  importance.parquet        importancia de las variables explicativas
+  model_h<h>.joblib         modelos finales para pronóstico (stockcast predict)
 """
 from __future__ import annotations
 
@@ -25,7 +25,7 @@ from stockcast.features import build_panel, feature_columns
 from stockcast.models import make_model
 
 log = logging.getLogger(__name__)
-MIN_NEWS_DAYS = 250  # el sentimiento sólo entra al modelo cuando hay ~1 año de histórico propio
+MIN_NEWS_DAYS = 250  # el sentimiento se incorpora al modelo sólo con ~1 año de histórico propio
 
 
 def artifacts_dir(market_key: str):
@@ -35,14 +35,42 @@ def artifacts_dir(market_key: str):
 
 
 def point_in_time_universe(stocks: pd.DataFrame, top_n: int | None, window: int,
-                           min_dollar_volume: float = 0.0) -> pd.MultiIndex:
-    """(fecha, ticker) que pertenecen al universo: mediana de volumen operado (precio x volumen) de los
-    `window` días previos >= min_dollar_volume y, si se pide, dentro del top_n. El shift(1) garantiza que la
-    decisión del día t sólo use datos hasta t-1."""
+                           min_dollar_volume: float = 0.0, sectors: dict[str, str] | None = None,
+                           per_sector: int | None = None, shares: pd.DataFrame | None = None,
+                           split_data: pd.DataFrame | None = None) -> pd.MultiIndex:
+    """Pares (fecha, emisora) del universo: mediana del monto operado (precio × volumen) en los `window` días
+    previos ≥ min_dollar_volume y, si se solicita, dentro de las top_n (o de las `per_sector` de mayor monto en
+    cada sector). El desfase shift(1) garantiza que la pertenencia en t sólo emplee datos hasta t−1."""
     dv = (stocks.assign(dv=stocks["close"] * stocks["volume"])
           .pivot_table(index="date", columns="ticker", values="dv").sort_index())
     liq = dv.rolling(window, min_periods=window // 2).median().shift(1)
     member = liq >= min_dollar_volume
+    if shares is not None and not shares.empty:
+        # capitalización punto en el tiempo: precio × acciones en circulación del último reporte presentado;
+        # promedio de 21 días y desfase de un día. Sólo fechas en que ≥ 90% de las candidatas tienen dato.
+        close = stocks.pivot_table(index="date", columns="ticker", values="close").sort_index()
+        if split_data is not None:
+            # precio y acciones en la misma base de splits (véase data/capitalization.py)
+            from stockcast.data import capitalization
+            raw_cap = capitalization.market_cap(shares, split_data, close.index).reindex(columns=close.columns)
+        else:   # series sin splits (pruebas sintéticas)
+            sh = (shares.pivot_table(index="filed", columns="ticker", values="shares").sort_index()
+                  .reindex(close.index.union(shares["filed"].unique())).ffill().shift(1).reindex(close.index))
+            raw_cap = close * sh.reindex(columns=close.columns)
+        cap = raw_cap.rolling(21, min_periods=10).mean().shift(1)
+        # cobertura medida sobre las 100 candidatas de mayor liquidez, las relevantes para un ranking de las
+        # mayores: la adopción escalonada de XBRL (2009–2011) deja sin dato a emisoras pequeñas al inicio
+        # emisoras sin ningún reporte 10-K/10-Q (emisoras extranjeras con 20-F o 40-F) no cuentan en la cobertura
+        top_liq = liq[cap.columns[cap.notna().any()]].rank(axis=1, ascending=False) <= 100
+        top_liq = top_liq.reindex(columns=liq.columns, fill_value=False)
+        covered = (cap.notna() & top_liq).sum(axis=1) / top_liq.sum(axis=1).replace(0, np.nan) >= 0.9
+        liq = cap.where(covered, np.nan)
+        member = liq.notna()
+    if per_sector:
+        sec = pd.Series({t: (sectors or {}).get(t, "Otro") for t in liq.columns})
+        rank = pd.concat([liq[cols].rank(axis=1, ascending=False) for _, cols in sec.groupby(sec).groups.items()],
+                         axis=1)[liq.columns]
+        member &= (rank <= per_sector) & (sec[liq.columns] != "Otro").to_numpy()
     if top_n:
         member &= liq.rank(axis=1, ascending=False) <= top_n
     member = member.stack()
@@ -50,11 +78,15 @@ def point_in_time_universe(stocks: pd.DataFrame, top_n: int | None, window: int,
 
 
 def load_inputs(market_key: str, refresh: bool = True, with_news: bool = True,
-                drop_irrelevant: bool = True) -> dict:
+                overrides: dict | None = None) -> dict:
+    """Panel del mercado. `overrides`: campos del mercado sustituidos sólo en esta llamada (experimentos)."""
     cfg = config.load()
     m = config.market(market_key)
+    if overrides:
+        import dataclasses
+        m = dataclasses.replace(m, **overrides)
     if m.requires == "banxico":
-        # activos sintéticos (CETES por plazo) desde Banxico + variables de mercado desde Yahoo
+        # activos sintéticos (CETES por plazo) desde Banxico y variables de mercado desde Yahoo Finance
         from stockcast.data import banxico
         prices = pd.concat([banxico.cetes_prices(refresh=refresh),
                             market.load_prices(sorted(set(m.macro)), refresh=refresh)], ignore_index=True)
@@ -62,14 +94,29 @@ def load_inputs(market_key: str, refresh: bool = True, with_news: bool = True,
         prices = market.load_prices(sorted(set(m.tickers + m.macro + [m.benchmark])), refresh=refresh)
     stocks = prices[prices["ticker"].isin(m.tickers)]
     pit_members = None
-    if m.pit_top_n or m.pit_min_dollar_volume > 0:
-        pit_members = point_in_time_universe(stocks, m.pit_top_n, m.pit_window, m.pit_min_dollar_volume)
+    if m.pit_top_n or m.pit_per_sector or m.pit_min_dollar_volume > 0:
+        shares = None
+        if m.pit_rank_by == "market_cap":
+            from stockcast.data import sec
+            # una sola serie por emisora (p. ej., GOOG y GOOGL): se conserva la de mayor monto operado, ya que las
+            # acciones en circulación reportadas suman todas las series
+            dv = (stocks["close"] * stocks["volume"]).groupby(stocks["ticker"]).median()
+            cik = pd.Series({t: sec.cik_of(t) for t in dv.index})
+            keep = dv.groupby(cik.reindex(dv.index).fillna(pd.Series(dv.index, index=dv.index))).idxmax()
+            stocks = stocks[stocks["ticker"].isin(set(keep))]
+            shares = sec.load_shares(sorted(stocks["ticker"].unique()))
+            from stockcast.data import capitalization
+            split_data = capitalization.load_split_data(sorted(stocks["ticker"].unique()))
+        else:
+            split_data = None
+        pit_members = point_in_time_universe(stocks, m.pit_top_n, m.pit_window, m.pit_min_dollar_volume,
+                                             m.sectors, m.pit_per_sector, shares, split_data)
         log.info("[%s] universo punto en el tiempo (top %s, mínimo %.0f diario): %d candidatas, %d distintas en la "
                  "historia", market_key, m.pit_top_n or "todas", m.pit_min_dollar_volume, stocks["ticker"].nunique(),
                  pit_members.get_level_values("ticker").nunique())
     if m.min_dollar_volume > 0:
         keep = universe.liquid(stocks, m.min_dollar_volume)
-        log.info("[%s] %d de %d tickers pasan el filtro de liquidez", market_key, len(keep), stocks["ticker"].nunique())
+        log.info("[%s] %d de %d emisoras superan el filtro de liquidez", market_key, len(keep), stocks["ticker"].nunique())
         stocks = stocks[stocks["ticker"].isin(keep)]
     macro_close = market.close_matrix(prices[prices["ticker"].isin(m.macro + [m.benchmark])])
 
@@ -91,36 +138,41 @@ def load_inputs(market_key: str, refresh: bool = True, with_news: bool = True,
             hist = news.update_news_history(m.tickers, market_key) if refresh else \
                 pd.read_parquet(config.path("data") / "news.parquet")
             hist = hist[hist["ticker"].isin(m.tickers)]
-            # días distintos con noticias DENTRO del último año y medio: Google devuelve notas viejas sueltas
-            # repartidas en años que no equivalen a una serie diaria utilizable
+            # días distintos con titulares dentro de los últimos 18 meses: Google News devuelve notas antiguas
+            # dispersas en varios años, que no constituyen una serie diaria utilizable
             recent = hist[hist["published"] >= pd.Timestamp.now(tz="UTC") - pd.Timedelta(days=548)]
             days = recent["published"].dt.normalize().nunique() if not recent.empty else 0
             if days >= MIN_NEWS_DAYS:
                 news_daily = news.daily_sentiment(hist)
             else:
-                log.info("[%s] noticias en %d días distintos (<%d): aún no entran al modelo",
+                log.info("[%s] titulares en %d días distintos (< %d): sin incorporación al modelo",
                          market_key, days, MIN_NEWS_DAYS)
         except Exception as e:
-            log.warning("Noticias no disponibles: %s", e)
+            log.warning("Titulares no disponibles: %s", e)
 
+    fund = None
+    if m.fundamentals == "sec":
+        from stockcast.data import sec
+        fund = sec.load_fundamentals(m.tickers, refresh=False)
+    earn = None
+    if m.earnings == "sec":
+        from stockcast.data import sec
+        earn = sec.load_earnings(m.tickers)
     panel = build_panel(stocks, macro_close, cb, cfg["horizons"], news_daily, fr,
-                        cfg["central_banks"]["breadth_window_days"])
+                        cfg["central_banks"]["breadth_window_days"], fund, liquidity=m.liquidity_features,
+                        earnings=earn)
     panel = panel[panel["ret_126"].notna()]
     if pit_members is not None:
         panel = panel[panel.index.isin(pit_members)]
-    if drop_irrelevant:
-        from stockcast.ablation import dropped_groups, group_of
-        drop = dropped_groups(market_key)
-        if drop:
-            cols = [c for c in panel.columns if not c.startswith("y_") and c != "close" and group_of(c) in drop]
-            panel = panel.drop(columns=cols)
-            log.info("[%s] sin aporte en la ablación, se descartan: %s (%d variables)",
-                     market_key, ", ".join(drop), len(cols))
+    if m.feature_groups:   # especificación restringida a ciertas familias (p. ej., sólo técnicas)
+        from stockcast.ablation import group_of
+        panel = panel.drop(columns=[c for c in panel.columns if not c.startswith("y_") and c != "close"
+                                    and group_of(c) not in m.feature_groups])
     return {"market": m, "panel": panel, "macro_close": macro_close}
 
 
 def _calibrate(pred: pd.DataFrame, quantiles: list[float], k: float) -> pd.DataFrame:
-    """Aplica el factor conformal k a las bandas alrededor de la mediana."""
+    """Aplica el factor conformal k al intervalo alrededor de la mediana."""
     out = pred.copy()
     for q in quantiles:
         if q != 0.5:
@@ -144,30 +196,32 @@ def run(market_key: str, refresh: bool = True, engine: str | None = None,
     engine = engine or cfg["model"]["engine"]
     quantiles, horizons = cfg["quantiles"], cfg["horizons"]
     if decision.get("evaluated") and cfg["gate"].get("train_only_with_evidence", False):
-        # sólo se entrenan los plazos con evidencia; el resto no generaría señales de todos modos
+        # sólo se reestiman los horizontes con evidencia; el resto no emite señales
         horizons = [h for h in horizons
                     if decision["horizons"].get(h, {}).get("evidence", "ninguna") != "ninguna"]
+        if experiments.get(market_key)["status"] in ("observacion", "pausa", "descartado", "referencia"):
+            horizons = []   # histéresis: sin señales hasta que la evidencia se sostenga
         if not horizons:
             out_dir = artifacts_dir(market_key)
-            (out_dir / "forecasts.parquet").unlink(missing_ok=True)   # evita mostrar pronósticos viejos
+            (out_dir / "forecasts.parquet").unlink(missing_ok=True)   # evita presentar pronósticos desactualizados
             info = {"market": market_key, "status": "pausa", "gate": decision,
                     "run_at": datetime.now().isoformat(timespec="seconds"),
                     "metrics": json.loads((out_dir / "metrics.json").read_text()).get("metrics", {})
                     if (out_dir / "metrics.json").exists() else {}}
             (out_dir / "metrics.json").write_text(json.dumps(info, indent=2, default=str), encoding="utf-8")
-            if experiments.get(market_key)["status"] in ("activo", "pendiente"):   # conserva el motivo de la evaluación
-                experiments.record(market_key, "pausa", "ningún plazo con evidencia: no se entrena", "entrenamiento")
-            log.info("[%s] en pausa: ningún plazo con evidencia, no se entrena", market_key)
+            if experiments.get(market_key)["status"] == "pendiente":   # conserva el motivo registrado en la evaluación
+                experiments.record(market_key, "pausa", "ningún horizonte con evidencia: no se reestima", "reestimación")
+            log.info("[%s] suspendido: ningún horizonte con evidencia; no se reestima", market_key)
             return info
-        log.info("[%s] plazos con evidencia a entrenar: %s", market_key, horizons)
+        log.info("[%s] horizontes con evidencia a reestimar: %s", market_key, horizons)
     inputs = load_inputs(market_key, refresh=refresh, with_news=with_news)
     m, panel = inputs["market"], inputs["panel"]
     feats = feature_columns(panel)
     out_dir = artifacts_dir(market_key)
-    log.info("[%s] panel %s, %d features, motor=%s", market_key, panel.shape, len(feats), engine)
+    log.info("[%s] panel %s, %d variables, especificación=%s", market_key, panel.shape, len(feats), engine)
 
     all_metrics, forecasts, importances = {}, [], []
-    prev_k = {}  # sin validación, se reutiliza la calibración conformal de la última corrida completa
+    prev_k = {}  # sin validación, se reutiliza la calibración conformal de la última evaluación completa
     if (out_dir / "metrics.json").exists():
         prev = json.loads((out_dir / "metrics.json").read_text()).get("metrics", {})
         prev_k = {int(h): v.get("conformal_k", 1.0) for h, v in prev.items() if h.isdigit()}
@@ -203,7 +257,7 @@ def run(market_key: str, refresh: bool = True, engine: str | None = None,
         if hasattr(model, "feature_importance"):
             importances.append(model.feature_importance().rename(f"h{h}"))
 
-        # Pronóstico desde la última fecha disponible de cada ticker
+        # Pronóstico desde la última fecha disponible de cada emisora
         dates = panel.index.get_level_values("date")
         ctx = panel[dates > dates.max() - pd.Timedelta(days=200)]
         pred = model.predict(ctx[feats])
@@ -238,12 +292,12 @@ def run(market_key: str, refresh: bool = True, engine: str | None = None,
             (json.loads((out_dir / "metrics.json").read_text()).get("metrics", {})
              if (out_dir / "metrics.json").exists() else {})}
     (out_dir / "metrics.json").write_text(json.dumps(info, indent=2, default=str), encoding="utf-8")
-    log.info("[%s] listo en %.0fs", market_key, info["seconds"])
+    log.info("[%s] concluido en %.0f s", market_key, info["seconds"])
     return info
 
 
 def predict(market_key: str, refresh: bool = True) -> pd.DataFrame:
-    """Inferencia sin reentrenar: carga model_h*.joblib y pronostica con datos actualizados."""
+    """Pronóstico sin reestimar: carga model_h*.joblib y pronostica con datos actualizados."""
     out_dir = artifacts_dir(market_key)
     inputs = load_inputs(market_key, refresh=refresh, with_news=False)
     panel = inputs["panel"]
@@ -252,7 +306,7 @@ def predict(market_key: str, refresh: bool = True) -> pd.DataFrame:
     rows = []
     for path in sorted(out_dir.glob("model_h*.joblib")):
         art = joblib.load(path)
-        X = ctx.reindex(columns=art["features"])  # columnas nuevas/faltantes -> NaN
+        X = ctx.reindex(columns=art["features"])  # columnas nuevas o faltantes -> NaN
         last = art["model"].predict(X).groupby(level="ticker").tail(1)
         last = _calibrate(last, config.load()["quantiles"], art.get("conformal_k", 1.0))
         for (d, t), row in last.iterrows():

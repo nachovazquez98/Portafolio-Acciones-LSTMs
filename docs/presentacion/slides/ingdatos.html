@@ -1,0 +1,22 @@
+<section id="ingdatos" class="alt">
+<p class="eyebrow">Ingeniería de datos</p>
+<h2 class="title">Cada dato entra al modelo en la fecha en que se conoció</h2>
+<div style="display:flex; align-items:stretch; gap:20px; margin:0 0 44px;">
+<div class="card" style="--i:0; flex:1;"><h3>Ingesta</h3><p>Descargas incrementales de cinco fuentes públicas, por lotes y con reintentos ante límites de solicitudes.</p></div>
+<p style="font-size:48px; color:#1F5FAE; margin:auto 0;">→</p>
+<div class="card" style="--i:1; flex:1;"><h3>Almacenamiento</h3><p>Archivos Parquet locales por fuente; la actualización diaria sólo descarga lo nuevo.</p></div>
+<p style="font-size:48px; color:#1F5FAE; margin:auto 0;">→</p>
+<div class="card" style="--i:2; flex:1;"><h3>Alineación temporal</h3><p>Cada dato se ubica en su fecha de publicación, con un día de rezago.</p></div>
+<p style="font-size:48px; color:#1F5FAE; margin:auto 0;">→</p>
+<div class="card" style="--i:3; flex:1;"><h3>Panel</h3><p>Una fila por acción y día: 68 mil en EE. UU. y 99 mil en México.</p></div>
+</div>
+<p class="body" style="margin:0 0 20px;"><b>Control de calidad: cuatro errores detectados y corregidos en los datos de la SEC</b></p>
+<div style="display:grid; grid-template-columns:1fr 1fr; gap:18px 48px;">
+<p class="body" style="font-size:26px;">· Empresas reorganizadas con un registro nuevo (Alphabet, Exxon, Disney): su historia previa se recupera del registro anterior.</p>
+<p class="body" style="font-size:26px;">· Precios ajustados por divisiones de acciones frente a acciones sin ajustar: ambas series se llevan a la misma base.</p>
+<p class="body" style="font-size:26px;">· Errores de captura de hasta mil veces el valor real: se descartan por comparación con los reportes vecinos.</p>
+<p class="body" style="font-size:26px;">· Empresas con dos series de acciones (GOOG y GOOGL): se cuentan una sola vez.</p>
+</div>
+<div class="footer"><p>stockcast · Retornos de corte transversal</p><p class="pg"></p></div>
+<aside>El sesgo más frecuente en finanzas cuantitativas es usar, sin advertirlo, información que no estaba disponible en la fecha simulada. La alineación temporal lo evita de forma sistemática: los reportes contables entran en su fecha de presentación, no en la de cierre del periodo. Los cuatro errores de la parte inferior afectaban el cálculo del tamaño de las empresas en EE. UU. y, de no corregirse, sesgaban la prueba contra las empresas de mayor crecimiento. Se identificaron al contrastar los resultados con hechos conocidos: en 2010, Apple aparecía con una capitalización de 5.8 mil millones de dólares, frente a cerca de 190 mil millones reales; tras la corrección, el cálculo da 190 mil millones.</aside>
+</section>

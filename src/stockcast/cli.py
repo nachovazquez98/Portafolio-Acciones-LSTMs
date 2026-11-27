@@ -1,16 +1,16 @@
-"""Línea de comandos.
+"""stockcast: estimación de retornos esperados de corte transversal.
 
-  stockcast run --market us            # descarga, valida, entrena y pronostica
-  stockcast run --market all --no-eval # sólo reentrena y pronostica (más rápido)
-  stockcast predict --market mx        # inferencia con modelos guardados, sin reentrenar
-  stockcast news --market us           # actualiza el histórico de noticias
-  stockcast data                       # sólo refresca precios, bancos centrales y FRED
-  stockcast evaluate --market all      # evaluación por etapas (semanal): prueba rápida → completa → registro
-  stockcast compare --market us        # compara modelos fuera de muestra y contra el azar
-  stockcast orders --market us --capital 10000           # CSV de compras/ventas en corto
-  stockcast orders --market us --capital 10000 --submit  # envía a Alpaca (paper)
-  stockcast ablation --market us       # cuánto aporta cada grupo de variables (bancos, macro…)
-  stockcast app                        # abre el dashboard de Streamlit
+  stockcast evaluate --market all      # evaluación semanal por etapas y registro de experimentos
+  stockcast run --market all --no-eval # reestimación y pronóstico de los horizontes activos
+  stockcast compare --market us        # comparación de especificaciones fuera de muestra y frente al azar
+  stockcast ablation --market us       # contribución marginal por familia de variables
+  stockcast research --market mx --exp E9  # experimentos sobre pronósticos fuera de muestra (E8, E9)
+  stockcast predict --market mx        # pronóstico con los modelos almacenados, sin reestimar
+  stockcast report                     # genera docs/RESULTS.md y docs/VARIABLES.md
+  stockcast orders --market us --capital 10000           # órdenes de la cartera en CSV
+  stockcast orders --market us --capital 10000 --submit  # envío a Alpaca (modo simulado)
+  stockcast data | news                # actualización de datos o de titulares
+  stockcast app                        # panel de Streamlit
 """
 from __future__ import annotations
 
@@ -24,11 +24,11 @@ from stockcast.lock import RunLock as _Lock
 from stockcast.models import ENGINES
 
 
-HEAVY = {"run", "compare", "ablation", "predict", "data", "evaluate"}
+HEAVY = {"run", "compare", "ablation", "predict", "data", "evaluate", "research", "diagnose"}
 
 
 def _markets(arg: str) -> list[str]:
-    """'all' = mercados núcleo + candidatos que pasaron la validación (gate)."""
+    """'all': mercados núcleo y candidatos con evidencia vigente (criterio de evidencia)."""
     if arg != "all":
         return [arg]
     from stockcast import gate
@@ -41,43 +41,53 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("-v", "--verbose", action="store_true")
     sub = p.add_subparsers(dest="cmd", required=True)
 
-    r = sub.add_parser("run", help="pipeline completo")
+    r = sub.add_parser("run", help="estimación, validación y pronóstico")
     r.add_argument("--market", default="all")
     r.add_argument("--engine", choices=ENGINES, default=None)
     r.add_argument("--no-eval", action="store_true", help="omite la validación walk-forward")
-    r.add_argument("--offline", action="store_true", help="usa sólo la caché local")
+    r.add_argument("--offline", action="store_true", help="utiliza exclusivamente la caché local")
     r.add_argument("--no-news", action="store_true")
 
-    pr = sub.add_parser("predict", help="pronóstico con modelos guardados")
+    pr = sub.add_parser("predict", help="pronóstico con los modelos almacenados")
     pr.add_argument("--market", default="all")
     pr.add_argument("--offline", action="store_true")
 
-    n = sub.add_parser("news", help="actualiza noticias y sentimiento")
+    n = sub.add_parser("news", help="actualiza titulares y sentimiento de prensa")
     n.add_argument("--market", default="all")
 
-    c = sub.add_parser("compare", help="compara modelos fuera de muestra y contra el azar")
+    c = sub.add_parser("compare", help="comparación de especificaciones fuera de muestra y frente al azar")
     c.add_argument("--market", default="all")
     c.add_argument("--engines", nargs="*", choices=ENGINES, default=None)
-    c.add_argument("--refresh", action="store_true", help="descarga datos antes (por defecto usa caché)")
+    c.add_argument("--refresh", action="store_true", help="descarga datos antes de evaluar (por defecto, caché)")
 
-    o = sub.add_parser("orders", help="genera (y opcionalmente envía) órdenes long/short")
+    o = sub.add_parser("orders", help="genera y, opcionalmente, envía las órdenes de la cartera long-short")
     o.add_argument("--market", default="us")
     o.add_argument("--capital", type=float, default=10_000)
     o.add_argument("--horizon", type=int, default=5)
     o.add_argument("--top-k", type=int, default=None)
-    o.add_argument("--no-short", action="store_true", help="sólo compras")
-    o.add_argument("--submit", action="store_true", help="envía a Alpaca (paper por defecto)")
+    o.add_argument("--no-short", action="store_true", help="sólo posiciones largas")
+    o.add_argument("--submit", action="store_true", help="envía las órdenes a Alpaca (modo simulado por defecto)")
 
-    ev = sub.add_parser("evaluate", help="evaluación por etapas; descarta lo que no funciona")
+    ev = sub.add_parser("evaluate", help="evaluación por etapas y actualización del registro de experimentos")
     ev.add_argument("--market", default="all")
-    ev.add_argument("--force", action="store_true", help="re-evaluar también los descartados recientes")
+    ev.add_argument("--force", action="store_true", help="reevalúa también los mercados descartados recientemente")
 
-    ab = sub.add_parser("ablation", help="mide cuánto aporta cada grupo de variables")
+    ab = sub.add_parser("ablation", help="contribución marginal por familia de variables")
     ab.add_argument("--market", default="all")
 
-    sub.add_parser("report", help="escribe docs/RESULTS.md con la comparación de modelos")
-    sub.add_parser("data", help="refresca precios, bancos centrales y FRED")
-    sub.add_parser("app", help="abre el dashboard")
+    dg = sub.add_parser("diagnose", help="diagnóstico de la señal: factores, bootstrap, SPA/Romano-Wolf, PBO, "
+                                         "regímenes y costos por emisora (D1–D6)")
+    dg.add_argument("--market", required=True)
+    dg.add_argument("--only", nargs="*", choices=["D1", "D2", "D3", "D4", "D5", "D6", "D7"])
+
+    rs = sub.add_parser("research", help="experimentos sobre los pronósticos fuera de muestra (E8: descarte con "
+                                         "información pasada; E9: cartera sólo larga)")
+    rs.add_argument("--market", required=True)
+    rs.add_argument("--exp", choices=["E8", "E9", "E10", "E13", "E14", "E15"], required=True)
+
+    sub.add_parser("report", help="genera docs/RESULTS.md y docs/VARIABLES.md")
+    sub.add_parser("data", help="actualiza precios, tasas de política monetaria y series de FRED")
+    sub.add_parser("app", help="abre el panel de Streamlit")
 
     a = p.parse_args(argv)
     logging.basicConfig(level=logging.DEBUG if a.verbose else logging.INFO,
@@ -121,7 +131,7 @@ def _dispatch(a) -> int:
             e = compare.evaluate(mk, force=a.force)
             print(f"{mk:9s} {experiments.STATUS_LABEL.get(e['status'], e['status']):15s} [{e['stage']}] {e['reason']}")
             if e["status"] == "activo":
-                pipeline.run(mk, refresh=False, evaluate=True)   # métricas y calibración de los plazos válidos
+                pipeline.run(mk, refresh=False, evaluate=True)   # métricas y calibración de los horizontes con evidencia
         print()
         print(experiments.summary_table().to_string(index=False))
     elif a.cmd == "ablation":
@@ -132,6 +142,16 @@ def _dispatch(a) -> int:
             print(df[["horizon", "engine", "variant", "n_features", "ic", "sharpe_long_short"]].round(3).to_string(index=False))
             print("\nAporte por grupo (positivo = ayuda):")
             print(ablation.contribution(df).round(3).to_string())
+    elif a.cmd == "diagnose":
+        import json
+        from stockcast import diagnostics
+        out = diagnostics.run(a.market, a.only)
+        print(json.dumps(out, indent=2, ensure_ascii=False, default=str)[:6000])
+    elif a.cmd == "research":
+        import json
+        from stockcast import research
+        out = getattr(research, a.exp.lower())(a.market)
+        print(json.dumps(out, indent=2, ensure_ascii=False, default=str))
     elif a.cmd == "report":
         from stockcast import compare, glossary, pipeline
         from stockcast.features import feature_columns
@@ -152,7 +172,7 @@ def _dispatch(a) -> int:
     elif a.cmd == "data":
         from stockcast import experiments
         from stockcast.data import central_banks, fred, market
-        # sólo mercados vivos o con re-prueba pendiente (no se descargan datos de experimentos descartados)
+        # sólo mercados activos o con reevaluación pendiente (se omiten los descartados)
         mks = [mk for mk in config.markets() if experiments.due_for_evaluation(mk)]
         tickers = sorted({t for mk in mks for t in
                           config.market(mk).tickers + config.market(mk).macro + [config.market(mk).benchmark]})

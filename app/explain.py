@@ -1,4 +1,4 @@
-"""Textos explicativos del dashboard (separados del código de la interfaz para que sea fácil editarlos)."""
+"""Textos metodológicos del panel, separados del código de la interfaz."""
 
 INTRO = """
 **stockcast** estima retornos esperados de corte transversal: en cada fecha ordena las emisoras de un mismo
@@ -135,8 +135,10 @@ Todas se construyen **exclusivamente con información disponible al cierre de *t
 | **Política monetaria** | variación de la tasa de ~40 bancos centrales (BIS), ciclo global, diferenciales contra la Fed | Canal de tasas y de liquidez: el costo del capital modifica el valor presente de los flujos y la tolerancia al riesgo. |
 | **Estrés financiero** | diferencial Baa, pendiente 10a–2a, tasa real, incertidumbre de política | Indicadores adelantados de inestabilidad (Martínez Ledesma, Jiménez-Preciado y Venegas-Martínez, 2022; Baker, Bloom y Davis, 2016; Venegas-Martínez y Jiménez-Preciado, 2025): en episodios de estrés las emisoras defensivas superan a las cíclicas. |
 
-Cada mercado **excluye automáticamente** las familias cuya contribución marginal fuera de muestra es nula o
-negativa (análisis de ablación), con el fin de reducir la dimensionalidad y el riesgo de sobreajuste.
+A estas familias se añade la de **liquidez y volumen** (monto operado, iliquidez de Amihud, 2002; cambio de rotación,
+Datar, Naik y Radcliffe, 1998; diferencial relativo de Corwin y Schultz, 2012). La contribución de cada familia se
+mide con un análisis de ablación de carácter descriptivo: la exclusión automática de familias se retiró porque
+elegía con los mismos pronósticos con que después se evaluaba (selección no anidada).
 
 ### 4. Especificación
 
@@ -156,9 +158,10 @@ negativa (análisis de ablación), con el fin de reducir la dimensionalidad y el
 - **Prueba de permutación**: los pronósticos se permutan aleatoriamente entre emisoras dentro de cada fecha (300
   réplicas). Se exige que el coeficiente de información (IC) y el Sharpe de la cartera superen a la distribución
   bajo la hipótesis nula de ordenamiento aleatorio (p < 0.05).
-- **Cartera simulada con costos**: largo en el quintil superior y corto en el inferior, con carteras traslapadas
-  formadas semanalmente (Jegadeesh y Titman, 1993) y rebalanceo de baja frecuencia para contener costos
-  (Jiménez-Preciado, Cruz-Aké y Gurrola Ríos, 2019). Se descuentan los costos de transacción de cada mercado
+- **Cartera simulada con costos**: 3 emisoras largas y 3 cortas con rebalanceo semanal y **banda de no
+  operación**: una posición se conserva mientras siga entre las 6 mejores (o peores), lo que reduce la rotación sin
+  cambiar la señal (Gârleanu y Pedersen, 2013; Jiménez-Preciado, Cruz-Aké y Gurrola Ríos, 2019). En el experimento
+  E14 elevó el Sharpe neto en los 9 casos evaluados. Se descuentan los costos de transacción de cada mercado
   (10 pb; BMV 25 pb) sobre la **rotación neta** (Novy-Marx y Velikov, 2016) y 50 pb anuales por préstamo de
   valores.
 - **Selección anidada** (*nested walk-forward*): la especificación evaluada en cada bloque se elige sólo con los
@@ -178,14 +181,21 @@ negativa (análisis de ablación), con el fin de reducir la dimensionalidad y el
 - **Magnitud del efecto**: un IC de 0.03 – 0.07 es económicamente relevante, pero implica que el ordenamiento
   acierta sólo marginalmente más que el azar en cada fecha; la rentabilidad proviene de la repetición y la
   diversificación.
-- **Sesgo de supervivencia** (Brown et al., 1992): los universos se definen con listas actuales; las emisoras
-  deslistadas no se incluyen, lo que puede sobrestimar el desempeño histórico. El universo dinámico por liquidez lo atenúa, pero no
-  lo elimina.
+- **Sesgo de selección del universo** (Brown et al., 1992): la lista original de 12 emisoras de EE. UU. se eligió con
+  su capitalización actual; con la misma regla aplicada en cada fecha, el Sharpe a 1 semana cae de 0.90 a 0.02. Por
+  ello la especificación principal de EE. UU. define el universo en cada fecha y la lista original se conserva sólo
+  como referencia. Las candidatas de México parten de la composición actual del IPC, sin emisoras deslistadas.
+- **Sobreajuste de la familia de pruebas**: la especificación principal de México supera las pruebas individuales
+  (intervalo de confianza, atribución a factores, validación combinatoria), pero la prueba SPA de la familia
+  (p = 0.13) y la probabilidad de sobreajuste (0.73; Bailey et al., 2017) indican que su validación debe ser
+  prospectiva. Registro completo en docs/PREREGISTRO.md.
+- **Potencia del seguimiento en tiempo real**: con 12 emisoras, confirmar un IC de 0.04 exige ~350 semanas
+  independientes; el seguimiento opera como prueba de ruptura (CUSUM; Page, 1954), no como confirmación.
 - **Inestabilidad de régimen**: las relaciones estimadas pueden dejar de operar, en particular tras su publicación
   (McLean y Pontiff, 2016). La validación se repite
   semanalmente y los pronósticos emitidos se contrastan con los retornos realizados (seguimiento en vivo).
-- **Universos reducidos** (12 y 26 emisoras): pocas posiciones por pata, lo que incrementa la varianza de los
-  resultados.
+- **Universos reducidos** (12 y 20 emisoras en cada fecha): pocas posiciones por pata, lo que incrementa la
+  varianza de los resultados.
 - Uso académico y educativo; **no constituye recomendación de inversión**.
 """
 
@@ -243,7 +253,7 @@ diferenciales e incertidumbre); Banco de México, SIE (CETES); Google News RSS (
 **Software:** LightGBM, scikit-learn, pandas, NumPy, SciPy, Streamlit, Plotly y VADER.
 """
 
-# Referencias citadas en la página (formato APA). Las de la línea ESE-IPN se marcan con † .
+# Referencias citadas en el panel (formato APA).
 REFERENCES = [
     "Ang, A., Hodrick, R. J., Xing, Y. y Zhang, X. (2006). The cross-section of volatility and expected returns. *Journal of Finance, 61*(1), 259–299.",
     "Bailey, D. H., Borwein, J. M., López de Prado, M. y Zhu, Q. J. (2017). The probability of backtest overfitting. *Journal of Computational Finance, 20*(4), 39–69.",

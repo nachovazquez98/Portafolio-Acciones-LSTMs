@@ -1,12 +1,11 @@
-"""Universo de acciones multi-bolsa a partir de los componentes de índices principales.
+"""Universo de emisoras de varias bolsas a partir de los componentes de los índices principales.
 
-Yahoo Finance no publica una lista de "todas" sus acciones (son >100k símbolos,
-la mayoría ilíquidos e imposibles de vender en corto). Lo práctico y gratuito es
-usar los componentes de los índices líderes de cada bolsa: son las acciones
-líquidas que cualquier broker permite comprar y, casi siempre, vender en corto.
+Yahoo Finance no publica una lista exhaustiva de símbolos (más de 100 mil, en su mayoría ilíquidos y sin
+posibilidad de venta en corto). Se emplean los componentes de los índices líderes de cada bolsa: emisoras
+líquidas, negociables en cualquier intermediario y, en general, susceptibles de venta en corto.
 
-Las listas se leen de Wikipedia y se guardan en data/universe/<índice>.json
-(se refrescan cada 7 días). Agrega o quita índices en config/settings.yaml.
+Las listas se obtienen de Wikipedia y se almacenan en data/universe/<índice>.json (actualización cada 7 días).
+Los índices se declaran en config/settings.yaml.
 """
 from __future__ import annotations
 
@@ -67,7 +66,7 @@ SOURCES = {
     "asx50": ("https://en.wikipedia.org/wiki/S%26P/ASX_50", "Symbol", ".AX", None),
 }
 
-# Sin tabla confiable en Wikipedia: lista fija de las más grandes del Nikkei 225.
+# Sin tabla confiable en Wikipedia: lista fija de las mayores emisoras del Nikkei 225.
 STATIC = {
     "nikkei_top": ["7203.T", "6758.T", "9984.T", "8306.T", "6861.T", "9432.T", "8035.T", "6098.T", "4063.T",
                    "9983.T", "6501.T", "7974.T", "8058.T", "8001.T", "4502.T", "6367.T", "7267.T", "6902.T",
@@ -77,7 +76,7 @@ STATIC = {
 
 def _scrape(name: str) -> list[str]:
     url, col, suffix, fn, *rest = SOURCES[name]
-    all_tables = bool(rest and rest[0])  # p. ej. Nikkei: una tabla por sector
+    all_tables = bool(rest and rest[0])  # p. ej., Nikkei: una tabla por sector
     html = requests.get(url, headers=UA, timeout=30).text
     values: list[str] = []
     for t in pd.read_html(io.StringIO(html)):
@@ -105,7 +104,7 @@ GICS_ES = {"Information Technology": "Tecnología", "Communication Services": "C
 
 
 def _nasdaq100() -> list[str]:
-    """Componentes del Nasdaq-100 desde la API pública de Nasdaq (Wikipedia ya no publica la tabla)."""
+    """Componentes del Nasdaq-100 desde la API pública de Nasdaq (Wikipedia no publica la tabla)."""
     h = {**UA, "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) Chrome/120 Safari/537.36", "Accept": "application/json"}
     rows = requests.get(NASDAQ_API, headers=h, timeout=30).json()["data"]["data"]["rows"]
     return sorted({r["symbol"].replace(".", "-") for r in rows})
@@ -123,14 +122,14 @@ def _cached(name: str, fetch) -> list | dict:
         return val
     except Exception as e:
         if cache.exists():
-            log.warning("No se pudo actualizar %s (%s); uso caché", name, e)
+            log.warning("No se pudo actualizar %s (%s); se utiliza la caché", name, e)
             return json.loads(cache.read_text())
         log.warning("No se pudo obtener %s: %s", name, e)
         return [] if not name.endswith("sectors") else {}
 
 
 def sp500_sectors() -> dict[str, str]:
-    """Ticker -> sector GICS (en español) para el S&P 500."""
+    """Emisora -> sector GICS (en español) para el S&P 500."""
     def fetch():
         html = requests.get(SOURCES["sp500"][0], headers=UA, timeout=30).text
         t = pd.read_html(io.StringIO(html))[0]
@@ -156,7 +155,7 @@ def index_members(name: str) -> list[str]:
         return members
     except Exception as e:
         if cache.exists():
-            log.warning("No se pudo actualizar %s (%s); uso caché", name, e)
+            log.warning("No se pudo actualizar %s (%s); se utiliza la caché", name, e)
             return json.loads(cache.read_text())
         log.warning("No se pudo obtener %s: %s", name, e)
         return []
@@ -170,7 +169,7 @@ def resolve(indices: list[str], extra: list[str] | None = None) -> list[str]:
 
 
 def liquid(prices: pd.DataFrame, min_dollar_volume: float, window: int = 63) -> list[str]:
-    """Tickers con volumen operado mediano (precio x volumen, moneda local) >= umbral."""
+    """Emisoras con monto operado mediano (precio × volumen, moneda local) ≥ umbral."""
     recent = prices[prices["date"] >= prices["date"].max() - pd.Timedelta(days=window * 1.5)]
     dv = (recent["close"] * recent["volume"]).groupby(recent["ticker"]).median()
     return sorted(dv[dv >= min_dollar_volume].index)

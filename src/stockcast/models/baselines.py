@@ -1,6 +1,6 @@
-"""Baseline de caminata aleatoria: retorno esperado 0 y bandas según volatilidad histórica.
+"""Referencia de caminata aleatoria: retorno esperado nulo e intervalo según la volatilidad histórica.
 
-Cualquier modelo que no le gane a esto en datos fuera de muestra no aporta valor.
+Una especificación que no la supera fuera de muestra carece de valor predictivo.
 """
 from __future__ import annotations
 

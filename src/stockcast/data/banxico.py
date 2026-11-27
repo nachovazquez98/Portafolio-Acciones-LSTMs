@@ -1,15 +1,15 @@
-"""CETES desde la API SIE de Banxico (requiere token gratuito).
+"""Rendimientos de CETES desde la API SIE de Banxico (requiere token gratuito).
 
-Token: https://www.banxico.org.mx/SieAPIRest/service/v1/token  → guardarlo en la variable de entorno
-BANXICO_TOKEN (p. ej. en ~/.bashrc o en el archivo .env del servicio de systemd).
+Token: https://www.banxico.org.mx/SieAPIRest/service/v1/token, almacenado en la variable de entorno
+BANXICO_TOKEN (p. ej., en ~/.config/stockcast.env, que lee el servicio de systemd).
 
 Series (tasa de rendimiento de la subasta primaria, % anual, semanal):
   SF43936 CETES 28 días · SF43939 91 días · SF43942 182 días · SF43945 364 días
 
-Como un CETE es un bono cupón cero, el rendimiento de *mantener* un plazo m se aproxima día a día con
+Al ser un CETE un bono cupón cero, el rendimiento de *mantener* un plazo m se aproxima diariamente con
   r_t = y_{t-1}·Δdías/360  −  D_m · (y_t − y_{t-1})        D_m = (m/360) / (1 + y·m/360)
-(devengo + efecto del cambio de tasa sobre el precio; duración modificada de un cupón cero). Con eso se
-arma un índice de "precio" por plazo que el resto del sistema trata como cualquier activo.
+(devengo más el efecto del cambio de tasa sobre el precio, con la duración modificada de un cupón cero). Se
+obtiene así un índice de valor por plazo, tratado por el resto del sistema como cualquier otro activo.
 """
 from __future__ import annotations
 
@@ -35,7 +35,7 @@ def token() -> str | None:
 def _fetch(ids: list[str], start: str) -> pd.DataFrame:
     tok = token()
     if not tok:
-        raise RuntimeError("Falta BANXICO_TOKEN (token gratuito: banxico.org.mx/SieAPIRest/service/v1/token)")
+        raise RuntimeError("Se requiere BANXICO_TOKEN (token gratuito: banxico.org.mx/SieAPIRest/service/v1/token)")
     url = API.format(ids=",".join(ids), start=start, end=pd.Timestamp.today().date().isoformat())
     r = requests.get(url, headers={"Bmx-Token": tok, "Accept": "application/json"}, timeout=60)
     r.raise_for_status()
@@ -52,7 +52,7 @@ def _fetch(ids: list[str], start: str) -> pd.DataFrame:
 
 
 def holding_index(yields_pct: pd.Series, maturity_days: int) -> pd.Series:
-    """Índice de rendimiento total de mantener un CETE de `maturity_days` (a partir de su tasa anual en %)."""
+    """Índice de rendimiento total de mantener un CETE de `maturity_days` días, a partir de su tasa anual (%)."""
     y = yields_pct.dropna() / 100
     days = y.index.to_series().diff().dt.days.fillna(0).to_numpy()
     dur = (maturity_days / 360) / (1 + y.shift(1) * maturity_days / 360)
@@ -72,17 +72,9 @@ def cetes_prices(refresh: bool = True) -> pd.DataFrame:
     for name, (sid, m) in CETES.items():
         if sid not in raw:
             continue
-        y = raw[sid].reindex(bdays).ffill()          # subasta semanal → tasa vigente cada día hábil
+        y = raw[sid].reindex(bdays).ffill()          # subasta semanal → tasa vigente en cada día hábil
         idx = holding_index(y, m)
         frames.append(pd.DataFrame({"date": idx.index, "ticker": name, "open": idx.values, "high": idx.values,
                                     "low": idx.values, "close": idx.values, "volume": np.nan}))
     return pd.concat(frames, ignore_index=True) if frames else pd.DataFrame()
 
-
-def latest_yields() -> pd.Series:
-    """Tasa vigente de cada plazo (para mostrar la curva actual en el dashboard)."""
-    cache = config.path("data") / "banxico_cetes.parquet"
-    if not cache.exists():
-        return pd.Series(dtype=float)
-    raw = pd.read_parquet(cache).ffill().iloc[-1]
-    return pd.Series({name: raw.get(sid) for name, (sid, _) in CETES.items()})

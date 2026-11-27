@@ -1,4 +1,4 @@
-"""Dashboard local de stockcast.  Ejecutar:  stockcast app   (o  streamlit run app/streamlit_app.py)"""
+"""Panel local de stockcast. Ejecución: stockcast app (o streamlit run app/streamlit_app.py)."""
 from __future__ import annotations
 
 import json
@@ -84,8 +84,8 @@ def load_news(ticker: str, mk: str):
 
 
 @st.cache_data(ttl=3600, show_spinner=False)
-def load_tracking(mk: str, _stamp: float):
-    return tracking.summary(mk)
+def load_tracking(mk: str, _stamp: float, expected: tuple):
+    return tracking.summary(mk, dict(expected))
 
 
 @st.cache_data(ttl=24 * 3600, show_spinner="Descargando estados financieros…")
@@ -97,11 +97,16 @@ def load_moat(ticker: str):
 st.sidebar.title("stockcast")
 st.sidebar.caption("Modelo de retornos esperados de corte transversal con información de mercado, macrofinanciera y de política monetaria. Ejecución local.")
 REG = experiments.load()
-avail = [k for k in config.markets()
-         if REG.get(k, {}).get("status") in ("activo", "pausa")
-         or (k not in REG and (pipeline.artifacts_dir(k) / "forecasts.parquet").exists())] or config.markets()
-mk = st.sidebar.radio("Mercado", avail, format_func=lambda k: CFG["markets"][k]["name"] + (
-    "  ⏸️" if REG.get(k, {}).get("status") == "pausa" else ""))
+# mercados principales (en cualquier estado), activos y referencias metodológicas; las variantes experimentales se
+# consultan en el registro de experimentos de la pestaña de validación
+CORE = CFG["gate"]["core_markets"]
+SHOWN = ("activo", "referencia")
+avail = [k for k in CORE if k in config.markets()] + [
+    k for k in config.markets() if k not in CORE and (REG.get(k, {}).get("status") in SHOWN or (
+        k not in REG and (pipeline.artifacts_dir(k) / "forecasts.parquet").exists()))] or config.markets()
+BADGE = {"pausa": "  ⏸️", "observacion": "  🔎", "referencia": "  📎"}
+mk = st.sidebar.radio("Mercado", avail, format_func=lambda k: CFG["markets"][k]["name"] + BADGE.get(
+    REG.get(k, {}).get("status"), ""))
 M = config.market(mk)
 adir = pipeline.artifacts_dir(mk)
 stamp = (adir / "metrics.json").stat().st_mtime if (adir / "metrics.json").exists() else 0
@@ -113,7 +118,6 @@ EV_BADGE = {"fuerte": "✅ evidencia fuerte", "moderada": "🟡 evidencia modera
 
 def evidence(h) -> str:
     return GATE.get(int(h), {}).get("evidence", "fuerte" if GATE.get(int(h), {}).get("validated") else "ninguna")
-DROPPED = set((A["ablation"] or {}).get("drop_groups", []))
 SECTOR = M.sectors
 
 st.sidebar.divider()
@@ -142,13 +146,65 @@ def experiments_table():
                "horizontes con evidencia.")
 
 
+def diagnostics_section(market_key: str):
+    """Diagnóstico de la señal (D1–D7) y experimentos sobre los pronósticos fuera de muestra (E8–E15)."""
+    import json as _json
+    base = pipeline.artifacts_dir(market_key)
+    f = base / "diagnostics.json"
+    if not f.exists():
+        return
+    d = _json.loads(f.read_text())
+    st.subheader("Diagnóstico de la señal")
+    st.caption("Análisis que evalúan las especificaciones ya registradas, sin buscar especificaciones nuevas: "
+               "intervalos por bootstrap estacionario (Politis y Romano, 1994), atribución a factores con errores de "
+               "Newey y West (1987), SPA de Hansen (2005), Romano y Wolf (2005), probabilidad de sobreajuste (Bailey "
+               "et al., 2017) y validación cruzada combinatoria purgada (López de Prado, 2018).")
+    rows = []
+    by_h = {}
+    for key, label in (("D2", "bootstrap"), ("D1", "factores"), ("D7", "cpcv")):
+        for r in d.get(key, {}).get("rows", []):
+            by_h.setdefault(r["horizon"], {})[label] = r
+    for h, v in sorted(by_h.items()):
+        b, fct, cp = v.get("bootstrap", {}), v.get("factores", {}), v.get("cpcv", {})
+        rows.append({"Horizonte": hl(h), "Sharpe": b.get("sharpe"),
+                     "Intervalo de 90%": (f"[{b['ic90_inf']:.2f}, {b['ic90_sup']:.2f}]" if b else "–"),
+                     "Alfa anual tras factores": fct.get("alfa_anual"), "t del alfa": fct.get("t_alfa"),
+                     "Sharpe medio en trayectorias CPCV": cp.get("media")})
+    if rows:
+        st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch",
+                     column_config={"Sharpe": st.column_config.NumberColumn(format="%.2f"),
+                                    "Alfa anual tras factores": st.column_config.NumberColumn(format="percent"),
+                                    "t del alfa": st.column_config.NumberColumn(format="%.2f"),
+                                    "Sharpe medio en trayectorias CPCV": st.column_config.NumberColumn(format="%.2f")})
+    c1, c2 = st.columns(2)
+    d3, d4 = d.get("D3", {}), d.get("D4", {})
+    if "p_spa" in d3:
+        c1.metric("p-valor SPA de la familia", f"{d3['p_spa']:.3f}",
+                  help=f"{d3['n_pruebas']} pruebas, {d3['semanas_comunes']} semanas comunes. H0: ninguna especificación "
+                       "tiene rendimiento esperado positivo.")
+    if "pbo" in d4:
+        c2.metric("Probabilidad de sobreajuste (PBO)", f"{d4['pbo']:.0%}",
+                  help="Proporción de particiones en que la mejor especificación dentro de muestra queda por debajo de la "
+                       "mediana fuera de muestra.")
+    extra = []
+    for exp, label, col in (("E9", "Sólo larga: razón de información frente al universo", "ir_frente_universo"),
+                            ("E14", "Banda de no operación: Sharpe", "sharpe_banda")):
+        g = base / f"research_{exp}.json"
+        if g.exists():
+            for r in _json.loads(g.read_text()).get("rows", []):
+                extra.append({"Análisis": label, "Horizonte": hl(r["horizon"]), "Valor": r.get(col)})
+    if extra:
+        st.dataframe(pd.DataFrame(extra), hide_index=True, width="stretch",
+                     column_config={"Valor": st.column_config.NumberColumn(format="%.2f")})
+
+
 if INFO.get("status") == "pausa" or A["forecasts"].empty:
     st.title(M.name)
     e = REG.get(mk, {})
     if INFO.get("status") == "pausa":
         st.warning(f"**Mercado suspendido:** {e.get('reason', 'ningún horizonte con evidencia')}. No se reestima ni se "
                    "emiten señales; se reevalúa automáticamente cada semana.")
-        rows = [{"Plazo": hl(h), "IC": v["ic"], "p IC": v["p_value_ic"], "Sharpe long-short": v["sharpe_long_short"],
+        rows = [{"Horizonte": hl(h), "IC": v["ic"], "p IC": v["p_value_ic"], "Sharpe long-short": v["sharpe_long_short"],
                  "p Sharpe": v["p_value_sharpe"], "Deflated Sharpe": v.get("dsr"), "Evidencia": v.get("evidence", "-")}
                 for h, v in sorted(GATE.items())]
         if rows:
@@ -173,6 +229,8 @@ AS_OF = (stock_dates if len(stock_dates) else pd.to_datetime(FC["as_of"])).max()
 
 st.title(M.name)
 st.caption(X.INTRO)
+if M.caveat:
+    st.warning(f"**Advertencia metodológica.** {M.caveat}")
 if M.pit_top_n:
     st.caption(f"Universo punto en el tiempo: de {len(M.tickers)} emisoras candidatas (S&P 500 + Nasdaq-100), en cada "
                f"fecha se incluyen las {M.pit_top_n} de mayor volumen operado en los {M.pit_window} días previos.")
@@ -434,12 +492,8 @@ with tabs[1]:
 # 3. ENTORNO ECONÓMICO
 # =====================================================================
 with tabs[2]:
-    if "bancos_centrales" in DROPPED:
-        st.info("En este mercado las tasas de política monetaria **no mostraron contribución marginal** fuera de muestra "
-                "(análisis de ablación) y se excluyeron del modelo. Se presentan como contexto macrofinanciero.")
-    else:
-        st.info("El modelo **incorpora** estas variables: la variación a 90 días de las tasas de ~40 bancos centrales, el "
-                "ciclo monetario global, los diferenciales de tasas frente a la Fed y los indicadores de estrés de FRED.")
+    st.info("El modelo **incorpora** estas variables: la variación a 90 días de las tasas de ~40 bancos centrales, el "
+            "ciclo monetario global, los diferenciales de tasas frente a la Fed y los indicadores de estrés de FRED.")
     rates = load_rates()
     fr = load_fred()
     # --- síntesis del régimen macrofinanciero ---
@@ -593,6 +647,7 @@ with tabs[4]:
     st.markdown("Los resultados de esta sección son **fuera de muestra**: se obtienen mediante validación *walk-forward* "
                 "con purga, sobre periodos no utilizados en la estimación.")
     experiments_table()
+    diagnostics_section(mk)
     if GATE:
         st.subheader("Resultado por horizonte")
         gc = st.columns(len(GATE))
@@ -625,7 +680,7 @@ with tabs[4]:
                "Definición de los indicadores")
 
     st.subheader("Seguimiento en tiempo real")
-    live = load_tracking(mk, stamp)
+    live = load_tracking(mk, stamp, tuple((int(h), float(v.get("ic", 0.0))) for h, v in GATE.items()))
     if not live.empty:   # sólo horizontes vigentes (el de 1 día se retiró)
         live = live[live["horizon"].isin(CFG["horizons"])]
     if live.empty:
@@ -633,12 +688,24 @@ with tabs[4]:
                 "con el retorno realizado al llegar la fecha objetivo. Es la evaluación más estricta, pues no admite "
                 "ninguna selección posterior.")
     else:
-        st.dataframe(live.assign(horizon=live["horizon"].map(hl)).rename(columns={
-            "horizon": "Plazo", "fechas": "Fechas de pronóstico", "pronosticos": "Pronósticos vencidos",
-            "ic_real": "IC real", "long_short_real": "Long-short realizado (prom.)", "cobertura_real": "Cobertura p10–p90 realizada"})
-            .style.format({"IC real": "{:.3f}", "Long-short realizado (prom.)": "{:+.2%}", "Cobertura p10–p90 realizada": "{:.0%}"}),
+        cols = ["horizon", "fechas", "obs_independientes", "ic_real", "long_short_real", "cobertura_real", "z",
+                "diagnostico"]
+        st.dataframe(live[[c for c in cols if c in live]].assign(horizon=live["horizon"].map(hl)).rename(columns={
+            "horizon": "Horizonte", "fechas": "Fechas de pronóstico", "obs_independientes": "Observaciones independientes",
+            "ic_real": "IC realizado", "long_short_real": "Long-short realizado (prom.)",
+            "cobertura_real": "Cobertura p10–p90", "z": "z frente al IC histórico", "diagnostico": "Diagnóstico"})
+            .style.format({"IC realizado": "{:.3f}", "Long-short realizado (prom.)": "{:+.2%}",
+                           "Cobertura p10–p90": "{:.0%}", "z frente al IC histórico": "{:+.2f}"}, na_rep="–"),
             hide_index=True, width="stretch")
-        st.caption("Con pocas fechas la estimación tiene alta varianza; adquiere poder estadístico tras varios meses.")
+        how_to("- **Observaciones independientes**: fechas de pronóstico no traslapadas (cada una posterior a la fecha "
+               "objetivo de la anterior). Los pronósticos diarios a varios días comparten información y no son "
+               "observaciones independientes.\n"
+               "- **z frente al IC histórico**: distancia, en errores estándar, entre el IC realizado y el estimado fuera "
+               "de muestra. Con n emisoras, el IC de una fecha tiene una desviación de ≈ 1/√(n−1) (≈ 0.30 con 12).\n"
+               "- **Diagnóstico**: CUSUM unilateral (Page, 1954) sobre el IC estandarizado; señala *ruptura* ante un "
+               "deterioro sostenido. Detectar un IC de 0.04 con 12 emisoras exige ~350 semanas independientes; "
+               "el seguimiento opera como prueba de ruptura, no como confirmación.",
+               "Interpretación del seguimiento")
 
     names = {"long_short": ("Cartera long-short (quintil superior − inferior)", BLUE, 3),
              "estrategia": ("Cartera larga (quintil superior)", GREEN, 1.6),
@@ -696,15 +763,14 @@ with tabs[4]:
         contrib = pd.DataFrame(A["ablation"]["contribution"])
         tab = pd.DataFrame({
             "Familia": contrib["grupo"].map(lambda g: GROUPS.get(g, g).split(" (")[0]),
-            "Aporte al IC": contrib["aporte_ic"], "Aporte al Sharpe": contrib["aporte_sharpe"],
-            "Decisión": ["Excluida" if g in DROPPED else "Se mantiene" for g in contrib["grupo"]]})
-        st.dataframe(tab.style.format({"Aporte al IC": "{:+.4f}", "Aporte al Sharpe": "{:+.2f}"})
-                     .map(lambda v: "color: #d0453a" if v == "Excluida" else "color: #1e9e5a", subset=["Decisión"]),
+            "Aporte al IC": contrib["aporte_ic"], "Aporte al Sharpe": contrib["aporte_sharpe"]})
+        st.dataframe(tab.style.format({"Aporte al IC": "{:+.4f}", "Aporte al Sharpe": "{:+.2f}"}),
                      hide_index=True, width="stretch")
         how_to("Cada familia se excluye por separado y el modelo se reestima. **Aporte** = deterioro del IC o del Sharpe "
                "long-short fuera de muestra al excluirla (promedio entre horizontes); positivo indica que la familia "
-               "contiene información. Regla: se excluye sólo si su aporte es nulo o negativo **en ambas** métricas; "
-               "las familias técnicas se conservan siempre.")
+               "contiene información. Medida descriptiva: todas las familias se conservan, porque excluirlas con estos mismos "
+               "resultados sería una selección no anidada; las diferencias suelen ser menores que el error de estimación "
+               "del Sharpe (Lo, 2002).")
 
     imp = A["importance"]
     if not imp.empty:
@@ -730,14 +796,14 @@ with tabs[4]:
         if cmp.empty:
             st.caption("Para generarla: `stockcast compare`.")
         else:
-            show = cmp.rename(columns={"horizon": "Plazo (d)", "engine": "Modelo", "ic": "IC", "p_value_ic": "p IC",
+            show = cmp.rename(columns={"horizon": "Horizonte (días)", "engine": "Especificación", "ic": "IC", "p_value_ic": "p IC",
                                        "dsr": "Deflated Sharpe",
                                        "sharpe_long_short": "Sharpe L/S", "p_value_sharpe": "p Sharpe",
-                                       "hit_rate": "Acierto dirección", "hit_always_up": "'Siempre sube'",
+                                       "hit_rate": "Acierto direccional", "hit_always_up": "Regla 'siempre sube'",
                                        "coverage": "Cobertura p10–p90", "seconds": "Segundos"})
-            keep = [c for c in ["Plazo (d)", "Modelo", "IC", "p IC", "Sharpe L/S", "p Sharpe", "Deflated Sharpe",
-                                "Acierto dirección",
-                                "'Siempre sube'", "Cobertura p10–p90", "Segundos"] if c in show]
+            keep = [c for c in ["Horizonte (días)", "Especificación", "IC", "p IC", "Sharpe L/S", "p Sharpe", "Deflated Sharpe",
+                                "Acierto direccional",
+                                "Regla 'siempre sube'", "Cobertura p10–p90", "Segundos"] if c in show]
             st.dataframe(show[keep].style.format(precision=3, na_rep="–"), hide_index=True, width="stretch")
             st.caption("naive: caminata aleatoria (retorno esperado nulo); momentum: retorno de 6 meses; ridge: regresión lineal "
                        "regularizada; lightgbm: gradient boosting cuantil; ensemble: promedio de lightgbm y ridge; nested: "

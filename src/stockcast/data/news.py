@@ -1,8 +1,7 @@
-"""Noticias por acción (Yahoo Finance + Google News RSS) con puntaje de sentimiento.
+"""Titulares por emisora (Google News RSS y, opcionalmente, Yahoo Finance) con puntaje de sentimiento.
 
-Las APIs gratuitas sólo devuelven noticias recientes, así que cada ejecución
-agrega lo descargado a data/news.parquet. Con el tiempo ese histórico propio
-permite usar el sentimiento como feature del modelo.
+Las fuentes gratuitas sólo ofrecen titulares recientes, por lo que cada ejecución añade lo descargado a
+data/news.parquet. Ese histórico propio permitirá evaluar el sentimiento como variable explicativa.
 """
 from __future__ import annotations
 
@@ -41,7 +40,7 @@ def _yahoo(ticker: str) -> list[dict]:
             items.append({"title": title, "summary": c.get("summary", ""), "url": url,
                           "source": (c.get("provider") or {}).get("displayName", "Yahoo Finance"),
                           "published": published})
-    except Exception as e:  # yfinance cambia su esquema con frecuencia
+    except Exception as e:  # yfinance modifica su esquema con frecuencia
         log.debug("Yahoo news falló para %s: %s", ticker, e)
     return items
 
@@ -74,17 +73,17 @@ def _scorer():
                 return out
             return score
         except ImportError:
-            log.warning("transformers no instalado; usando VADER")
+            log.warning("transformers no está instalado; se utiliza VADER")
     from vaderSentiment.vaderSentiment import SentimentIntensityAnalyzer
     vader = SentimentIntensityAnalyzer()
     return lambda texts: [vader.polarity_scores(t)["compound"] for t in texts]
 
 
 def fetch_news(ticker: str, market_key: str) -> pd.DataFrame:
-    """Noticias recientes de un ticker con columna `sentiment` en [-1, 1]."""
+    """Titulares recientes de una emisora con columna `sentiment` en [-1, 1]."""
     lang = config.market(market_key).news_lang
-    # Yahoo Finance limita las peticiones de noticias (rate limit) y es redundante con Google News;
-    # se usa sólo si se activa en config (news.yahoo: true).
+    # Yahoo Finance limita las solicitudes de noticias y es redundante con Google News; se utiliza sólo si se
+    # activa en la configuración (news.yahoo: true).
     items = (_yahoo(ticker) if config.load()["news"].get("yahoo", False) else []) + _google(ticker, lang)
     if not items:
         return pd.DataFrame(columns=["ticker", "title", "summary", "url", "source", "published", "sentiment"])
@@ -97,7 +96,7 @@ def fetch_news(ticker: str, market_key: str) -> pd.DataFrame:
 
 
 def update_news_history(tickers: list[str], market_key: str) -> pd.DataFrame:
-    """Descarga noticias de todos los tickers y las agrega al histórico local."""
+    """Descarga titulares de todas las emisoras y los añade al histórico local."""
     frames = [fetch_news(t, market_key) for t in tickers]
     new = pd.concat([f for f in frames if not f.empty], ignore_index=True) if frames else pd.DataFrame()
     cache = config.path("data") / "news.parquet"
@@ -110,7 +109,7 @@ def update_news_history(tickers: list[str], market_key: str) -> pd.DataFrame:
 
 
 def daily_sentiment(news: pd.DataFrame) -> pd.DataFrame:
-    """Sentimiento promedio diario por ticker (para usar como feature cuando haya histórico)."""
+    """Sentimiento promedio diario por emisora (variable explicativa cuando el histórico sea suficiente)."""
     if news.empty:
         return pd.DataFrame(columns=["date", "ticker", "news_sent", "news_count"])
     d = news.assign(date=news["published"].dt.tz_convert(None).dt.normalize())

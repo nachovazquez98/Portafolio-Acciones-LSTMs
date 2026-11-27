@@ -1,94 +1,174 @@
-# Papers usados y cómo influyeron en el código
+# Fundamento bibliográfico
 
-Revisión hecha en noviembre de 2026. Para cada paper se indica qué se tomó y en qué archivo está.
+Revisión de literatura (noviembre de 2026). Cada sección agrupa las referencias por tema e indica el hallazgo
+pertinente y la decisión de diseño que se deriva de él, con el módulo en que se implementa. Las referencias completas
+figuran en la [bibliografía](#bibliografía).
 
-## 1. Qué modelo usar (más barato, misma o mejor precisión)
+## 1. Especificación del modelo
 
-| Paper | Hallazgo | Qué se hizo |
+| Cita | Hallazgo | Decisión de diseño |
 |---|---|---|
-| Gu, Kelly & Xiu (2020), *Empirical Asset Pricing via Machine Learning*, Review of Financial Studies 33(5) — [NBER w25398](https://www.nber.org/papers/w25398) | Árboles y redes son los mejores, y la ganancia viene de interacciones no lineales. Las señales dominantes son momentum, liquidez y volatilidad. | Modelo **global** de LightGBM (un modelo para todas las acciones) con features de momentum, volatilidad y volumen. `models/gbm.py`, `features.py` |
-| [LGBM on Stock Returns Prediction and Portfolio Construction (2025)](https://scitepress.org/PublishedPapers/2025/137013) | LightGBM supera a RF, XGBoost y LSTM en retornos diarios. | LightGBM queda como motor por defecto. Se confirmó con nuestros datos: el LSTM (original y mejorado) no superó a LightGBM/Ridge y **se retiró** del pipeline (`docs/RESULTS.md`). |
-| [Gradient Boosting Decision Tree with LSTM for Investment Prediction (2025)](https://arxiv.org/abs/2505.23084) | Combinar LSTM con GBDT mejora sobre cada modelo por separado. | Se tomó la idea de combinar modelos distintos, pero con uno barato: `ensemble` = LightGBM + Ridge. `models/linear.py` |
-| Zeng et al. (2023), [*Are Transformers Effective for Time Series Forecasting?*](https://arxiv.org/abs/2205.13504) (DLinear) | Un modelo lineal simple le gana a Transformers complejos. La ventaja de esos modelos venía del **pronóstico directo multi-horizonte**, no de la arquitectura. | Se pasó del pronóstico recursivo del notebook (30 pasos alimentando su propia predicción) a pronóstico **directo** por horizonte. Se agregó `ridge` como baseline lineal. |
-| Noguer i Alonso & Pereira Franklin (2026), [*Pretrained Time-Series Foundation Models for Financial Return Forecasting*](https://arxiv.org/abs/2606.27100) | Chronos, TimesFM y Moirai ganan pocas veces, y las ganancias frente a la caminata aleatoria son "pequeñas y escasas". | No se agregaron (son pesados y aportan poco). Todo modelo se compara contra la caminata aleatoria. `evaluation.py` |
-| Romano, Patterson & Candès (2019), *Conformalized Quantile Regression* (NeurIPS) | Intervalos con cobertura garantizada a partir de residuos fuera de muestra. | Las bandas p10–p90 se calibran con un factor conformal. `evaluation.conformal_scale` |
-| Timmermann (2006), *Forecast Combinations*, Handbook of Economic Forecasting | Promediar modelos distintos reduce la varianza del error. | Motor `ensemble`. |
+| Gu, Kelly y Xiu (2020) | Los árboles de decisión y las redes neuronales dominan en la predicción de retornos de corte transversal; la mejora proviene de interacciones no lineales entre momentum, liquidez y volatilidad. | Modelo de **panel agrupado** con LightGBM, una estimación por mercado y horizonte (`models/gbm.py`, `features.py`). |
+| Ke et al. (2017) | Algoritmo de *gradient boosting* eficiente en memoria y tiempo. | LightGBM como especificación no lineal. |
+| Koenker y Bassett (1978) | Regresión cuantil. | Estimación de los cuantiles p10, p50 y p90 del retorno. |
+| Hoerl y Kennard (1970) | Regularización de la regresión lineal ante colinealidad. | Regresión Ridge como especificación lineal (`models/linear.py`). |
+| Timmermann (2006) | La combinación de pronósticos reduce la varianza del error. | Especificación `ensemble` (promedio de LightGBM y Ridge). |
+| Zeng et al. (2023) | Un modelo lineal supera a arquitecturas Transformer; la ventaja reside en el pronóstico directo multihorizonte. | Pronóstico **directo** por horizonte en lugar del recursivo de la versión original. |
+| Noguer i Alonso y Pereira Franklin (2026) | Los modelos fundacionales de series de tiempo superan a la caminata aleatoria en pocos casos y por márgenes reducidos. | No se incorporan; toda especificación se contrasta con la caminata aleatoria. |
+| Romano, Patterson y Candès (2019) | Intervalos con cobertura garantizada a partir de residuos fuera de muestra. | Calibración conformal del intervalo p10–p90 (`evaluation.conformal_scale`). |
 
-## 1b. Cómo elegir universo y modelo sin "fuerza bruta"
+La réplica de la especificación original (LSTM por emisora) con el protocolo vigente no superó a LightGBM ni a Ridge
+y se retiró del sistema ([`legacy/RESULTS_LSTM.md`](../legacy/RESULTS_LSTM.md)).
 
-| Paper | Hallazgo | Qué se hizo |
+## 2. Validación, sobreajuste y pruebas múltiples
+
+| Cita | Hallazgo | Decisión de diseño |
 |---|---|---|
-| Harvey, Liu y Zhu (2016), *…and the Cross-Section of Expected Returns*, Review of Financial Studies | Al probar muchas variables o estrategias, la mayoría de los "descubrimientos" con p < 0.05 son falsos positivos. | Se cuentan todas las configuraciones probadas por mercado y se corrige por ellas (ver Deflated Sharpe). |
-| Bailey y López de Prado (2014), *The Deflated Sharpe Ratio*, Journal of Portfolio Management | El Sharpe del mejor de N backtests crece sólo por N. | `evaluation.deflated_sharpe`: el filtro exige un Deflated Sharpe ≥ 95%, fijado antes de ver resultados. |
-| [Bailey, Borwein, López de Prado y Zhu (2017), *The Probability of Backtest Overfitting*](https://papers.ssrn.com/abstract=2326253) | Elegir el ganador dentro de muestra y reportarlo fuera de muestra sesga hacia arriba. | **Selección anidada** (`evaluation.nested_selection`): el modelo de cada bloque se elige sólo con bloques anteriores. |
-| [Avramov, Cheng y Metzker (2023), *Machine Learning vs. Economic Restrictions*](https://papers.ssrn.com/abstract=3450322), Management Science | Las ganancias del ML vienen de acciones pequeñas o difíciles de arbitrar; con universos líquidos se reducen mucho. | Universo **punto en el tiempo por liquidez** (mercado `usliq`: top 50 por volumen de los 126 días previos, regla fijada de antemano) en vez de elegir listas a mano. |
-| Gu, Kelly y Xiu (2020) | Reportan resultados por regla de tamaño (top 1000 / bottom 1000) en cada fecha. | Misma idea: la pertenencia al universo se decide con datos hasta t−1 (`pipeline.point_in_time_universe`). |
+| López de Prado (2018) | La validación cruzada convencional filtra información en series financieras. | Walk-forward con purga del horizonte (`evaluation.walk_forward_splits`). |
+| Harvey, Liu y Zhu (2016) | Al evaluar numerosas variables o estrategias, la mayoría de los hallazgos con p < 0.05 son falsos positivos. | Se contabilizan las especificaciones evaluadas en cada mercado. |
+| Bailey y López de Prado (2014) | El Sharpe del mejor de N backtests crece mecánicamente con N. | Deflated Sharpe Ratio; la evidencia fuerte exige un valor ≥ 95%, fijado antes de observar resultados (`evaluation.deflated_sharpe`). |
+| Bailey et al. (2017) | Seleccionar la mejor especificación dentro de muestra sesga al alza el desempeño fuera de muestra. | Selección anidada: la especificación de cada bloque se elige sólo con bloques anteriores (`evaluation.nested_selection`). |
+| Welch y Goyal (2008) | La prima de mercado agregada es prácticamente impredecible fuera de muestra. | El objeto de estimación es el orden relativo, no la dirección del mercado. |
+| McLean y Pontiff (2016) | La rentabilidad de las anomalías disminuye tras su publicación. | Seguimiento en tiempo real de los pronósticos emitidos (`tracking.py`). |
+| Brown et al. (1992) | Los universos definidos con supervivientes sobrestiman el desempeño. | Universos punto en el tiempo y experimento E1, que contrasta las 12 emisoras originales con las 12 de mayor liquidez en cada fecha. |
+| Grinold y Kahn (2000) | Ley fundamental de la gestión activa: IR ≈ IC × √amplitud. | Experimento E2 (amplitud del universo, N ∈ {12, 25, 50, 100}) y cálculo de potencia del seguimiento en tiempo real. |
+| Page (1954) | Gráfica CUSUM para detectar cambios sostenidos en la media de un proceso. | Prueba de ruptura del IC realizado en fechas no traslapadas (`tracking.break_test`). |
 
-Decisión de método: entre el S&P 100 (lista fija de hoy) y el universo dinámico por liquidez se eligió el dinámico **antes de ver su resultado**, para no seleccionar universos por desempeño.
+**Decisión metodológica.** Entre el S&P 100 (composición actual) y un universo dinámico por liquidez se eligió el
+segundo **antes de observar su resultado**, para no seleccionar universos por desempeño.
 
-## 1c. Mejoras aplicadas tras la validación rigurosa (nov-2026)
+## 3. Señales de corte transversal
 
-Cada cambio se justifica con un resultado propio y con literatura, y tiene un objetivo medible.
-
-| Cambio | Evidencia propia | Literatura | Objetivo |
-|---|---|---|---|
-| **Corrección del Deflated Sharpe**: los Sharpe de las pruebas se expresan en la frecuencia de la serie evaluada y sólo cuentan los motores elegibles | Se detectó que mezclaba frecuencias (diaria, semanal, mensual) y contaba baselines no elegibles | Bailey y López de Prado (2014) | Prueba correcta |
-| **Sin plazo de 1 día** | Sharpe long-short negativo en los 6 mercados evaluados | Novy-Marx y Velikov (2016), *A Taxonomy of Anomalies and Their Trading Costs*; Avramov, Cheng y Metzker (2023) | Menos pruebas y menos penalización por pruebas múltiples |
-| **Historia desde 2000** (26 años en vez de 8) | Con ~3 años fuera de muestra, un Sharpe de 0.7 no puede ser significativo | Harvey, Liu y Zhu (2016); Bailey y López de Prado (longitud mínima de backtest) | De ~3 a ~10 años fuera de muestra |
-| **Portafolios traslapados** a 2 semanas y 1 mes | Sólo ~35 rebalanceos mensuales en validación | Jegadeesh y Titman (1993) | ~4x más observaciones semanales |
-| **Costo de 25 pb por lado en la BMV** | 10 pb era optimista para México | Lesmond (2005), *Liquidity of emerging markets*, JFE | Ganancia de México no sobreestimada |
-| **Filtro de liquidez punto en el tiempo en México** (≥ 20 M MXN/día en los 126 días previos) | Liverpool y Cuervo operan 9–19 M MXN/día | Avramov et al. (2023): la "ventaja" en acciones ilíquidas no es aprovechable | Señales sólo en acciones operables |
-| **BAA10Y en vez del spread high yield** | El histórico público del high yield (ICE) inicia en 2023 | Gilchrist y Zakrajšek (2012), *Credit Spreads and Business Cycle Fluctuations* | Variable con historia completa |
-| **Tasa a 2 años (DGS2)** | Las tasas son la familia más valiosa en EE. UU. (ablación) | Gürkaynak, Sack y Swanson (2005); Hanson y Stein (2015) | Medir mejor la política esperada (la ablación decide si se queda) |
-| **Mercado de ETFs sectoriales** (candidato) | La señal de las 12 parece rotación crecimiento/defensivas guiada por tasas | Moskowitz y Grinblatt (1999), *Do Industries Explain Momentum?* | Probar la señal sin sesgo de supervivencia, desde 1998 |
-| **Seguimiento en vivo** de pronósticos | Toda la evidencia hasta ahora es histórica | McLean y Pontiff (2016), *Does Academic Research Destroy Stock Return Predictability?* | Medición sin selección posterior |
-
-Advertencia: más historia con listas de acciones de hoy **aumenta** el sesgo de supervivencia (Brown,
-Goetzmann, Ibbotson y Ross, 1992). Por eso el mercado de ETFs sectoriales, que no lo tiene, es una prueba
-de control importante.
-
-## 1d. Bonos: curva de EE. UU. y CETES
-
-| Paper | Hallazgo | Qué se hizo |
+| Cita | Hallazgo | Decisión de diseño |
 |---|---|---|
-| Cochrane y Piazzesi (2005), *Bond Risk Premia*, AER | Una combinación de tasas forward predice el exceso de retorno de bonos. | Variables de la curva completa del Tesoro (FRED: 3m, 1a, 5a, 10a, 30a). |
-| Fama y Bliss (1987); Campbell y Shiller (1991) | La pendiente de la curva anticipa la prima por plazo. | `f_slope_10y3m` (10 años − 3 meses). |
-| Litterman y Scheinkman (1991) | Nivel, pendiente y curvatura explican casi todo el movimiento de la curva. | `f_curvature` (2·5a − 1a − 30a). |
-| Ludvigson y Ng (2009), *Macro Factors in Bond Risk Premia* | Factores macro (inflación, actividad) predicen bonos. | Inflación implícita a 10 años (T10YIE), MOVE, VIX y dólar. |
-| Moskowitz, Ooi y Pedersen (2012), *Time Series Momentum* | Tendencia en bonos a 1–12 meses. | Momentum de cada ETF (variables técnicas existentes). |
-| Duffee (2002); Diebold y Li (2006) | La dirección de las tasas es muy difícil de predecir fuera de muestra. | **Resultado propio:** la curva de EE. UU. se **descartó en la prueba rápida** (IC negativo: el modelo aprendió el régimen de tasas a la baja de 2003–2020 y falló con el cambio de 2022). |
+| Jegadeesh y Titman (1993) | Persistencia de rendimientos relativos a 3–12 meses. | Momentum a 21, 63 y 126 días y momentum relativo al universo; carteras traslapadas en la evaluación. |
+| Lehmann (1990) | Reversión de rendimientos a una semana. | Retornos a 1 y 5 días. |
+| Ang et al. (2006); Frazzini y Pedersen (2014) | Las emisoras de menor volatilidad obtienen rendimientos ajustados por riesgo superiores. | Volatilidad a 5, 21 y 63 días y ATR. |
+| Moskowitz y Grinblatt (1999) | Una parte del momentum individual es momentum sectorial. | Mercado de ETFs sectoriales como control sin sesgo de supervivencia (resultado: descartado, Sharpe 0.27). |
 
-CETES (28, 91, 182 y 364 días): datos de la API SIE de Banxico (requiere token gratuito). El rendimiento de
-mantener cada plazo se aproxima con devengo + duración de un cupón cero. Mercado "solo compras": recomienda
-el plazo, no ventas en corto. Queda **pendiente** hasta configurar `BANXICO_TOKEN`.
+## 4. Costos de transacción, liquidez y frecuencia de rebalanceo
 
-## 2. Bancos centrales y política monetaria
-
-| Paper | Hallazgo | Qué se hizo |
+| Cita | Hallazgo | Decisión de diseño |
 |---|---|---|
-| Lucca & Moench (2015), [*The Pre-FOMC Announcement Drift*](https://www.newyorkfed.org/medialibrary/media/research/staff_reports/sr512.pdf), Journal of Finance | Gran parte del exceso de retorno del S&P 500 ocurre antes de los anuncios del FOMC. | Features del ciclo de la Fed (`cb_US_chg30`, `cb_US_chg90`). |
-| Bernanke & Kuttner (2005), *What Explains the Stock Market's Reaction to Federal Reserve Policy?*, Journal of Finance | Las sorpresas de tasa mueven las bolsas. | Cambios de tasa de **todos** los bancos centrales del BIS y el *breadth* global de recortes/alzas. `data/central_banks.py`. **Medido** (`stockcast ablation`): en EE. UU. es el grupo que más aporta (sin él el IC a 5 d cae de 0.062 a 0.023), y los 40 bancos rinden más que 12. En México no aportó y se descarta. |
-| **Jiménez-Preciado, Durán-Saldivar, Cruz-Aké & Venegas-Martínez (2025)**, [*Hawkish or Dovish? That Is the Question: Agentic Retrieval of FED Monetary Policy Report*](https://www.mdpi.com/2227-7390/13/20/3255), Mathematics 13(20):3255 | Mide la postura hawkish/dovish de los reportes de la Fed con NLP (RAG + GPT-4o). | Se probó una versión de costo cero (léxico hawkish/dovish sobre comunicados del FOMC). Se **retiró**: sólo hay ~12 comunicados recientes, insuficientes para medir si aporta a la predicción. Queda como idea si se reconstruye el histórico desde 2013. |
+| Novy-Marx y Velikov (2016) | Los costos eliminan la rentabilidad de las anomalías de alta rotación; deben aplicarse sobre la rotación efectiva. | Costos sobre la rotación neta; eliminación del horizonte de 1 día (Sharpe negativo en seis mercados). |
+| Lesmond (2005) | Los costos efectivos en mercados emergentes son sustancialmente mayores. | 25 pb por operación en la BMV. |
+| Avramov, Cheng y Metzker (2023) | Las ganancias del aprendizaje automático se concentran en emisoras ilíquidas, difíciles de arbitrar. | Filtro de liquidez punto en el tiempo (≥ 20 M MXN diarios en México) y universo dinámico de EE. UU. por volumen (resultado: descartado). |
+| Jiménez-Preciado, Cruz-Aké y Gurrola Ríos (2019); Jiménez-Preciado, Cruz-Aké y Santillán-Salgado (2021) | Los sistemas de baja frecuencia y las reglas técnicas sobre ETFs reducen la rotación sin pérdida sustancial de rendimiento. | Formación semanal de carteras en lugar de rebalanceo diario. |
 
-## 3. Papers de la lista de Scholar compartida (A. L. Jiménez-Preciado y coautores)
+## 5. Política monetaria
 
-| Paper | Qué se tomó |
+| Cita | Hallazgo | Decisión de diseño |
+|---|---|---|
+| Bernanke y Kuttner (2005) | Las sorpresas de política monetaria afectan a los mercados accionarios. | Variación a 30 y 90 días de las tasas de ~40 bancos centrales (BIS) e indicador de difusión global (`data/central_banks.py`). |
+| Lucca y Moench (2015) | Una fracción sustancial del exceso de retorno del S&P 500 se concentra antes de los anuncios del FOMC. | Variables del ciclo de la Reserva Federal (`cb_US_chg30`, `cb_US_chg90`). |
+| Gürkaynak, Sack y Swanson (2005) | El rendimiento a 2 años resume la trayectoria esperada de la política monetaria. | Variación del rendimiento del Tesoro a 2 años (DGS2). |
+| Hanson y Stein (2015) | La política monetaria afecta las tasas reales de largo plazo mediante la prima por plazo. | Tasa real a 10 años (DFII10). |
+| Jiménez-Preciado, Durán-Saldivar, Cruz-Aké et al. (2025) | Medición de la postura *hawkish/dovish* de la Reserva Federal mediante procesamiento de lenguaje natural. | Se evaluó una versión léxica sobre comunicados del FOMC y se retiró: los ~12 comunicados disponibles no permiten estimar su contribución. |
+
+**Resultado de la ablación.** Con 8 años de historia, la política monetaria era la familia de mayor contribución en
+EE. UU.; con 26 años su contribución es marginal en EE. UU. (ΔSharpe +0.09) y moderada en México (+0.10).
+
+## 6. Estrés financiero e incertidumbre
+
+| Cita | Hallazgo | Decisión de diseño |
+|---|---|---|
+| Martínez Ledesma, Jiménez Preciado y Venegas Martínez (2022) | Un mapa térmico de indicadores financieros anticipa episodios de inestabilidad en México. | Familia de indicadores de estrés financiero (`data/fred.py`). |
+| Gilchrist y Zakrajšek (2012) | Los diferenciales de crédito anticipan el ciclo económico. | Diferencial corporativo Baa − Tesoro a 10 años (BAA10Y), con historia desde 1986. |
+| Estrella y Mishkin (1998) | La pendiente de la curva anticipa recesiones. | Pendiente 10 años − 2 años (T10Y2Y). |
+| Baker, Bloom y Davis (2016) | Medición de la incertidumbre de política económica a partir de la prensa. | Índice EPU de EE. UU. (USEPUINDXD). |
+| Venegas Martínez y Jiménez-Preciado (2025) | La incertidumbre de política económica permite agrupar economías avanzadas y emergentes en regímenes comunes. | Fundamento para el uso del índice EPU como variable de régimen. |
+
+## 7. Mercado mexicano
+
+| Cita | Hallazgo | Decisión de diseño |
+|---|---|---|
+| Santillán Salgado et al. (2018) | El IPC depende de los principales índices bursátiles latinoamericanos. | Bovespa (`^BVSP`) y ETF de México (`EWW`) como variables del mercado mexicano. |
+| Jiménez-Preciado, Venegas-Martínez y Ramírez-García (2022) | Los cocientes deuda de largo plazo / utilidad neta y depreciación / utilidad bruta identifican ventajas competitivas duraderas. | Indicadores de ventaja competitiva en la ficha de cada emisora, como información contextual (`data/fundamentals.py`). |
+
+## 8. Sentimiento de prensa
+
+| Cita | Hallazgo | Decisión de diseño |
+|---|---|---|
+| Hutto y Gilbert (2014) | Clasificador léxico de sentimiento de bajo costo computacional. | VADER como medida por defecto (`data/news.py`). |
+| Araci (2019) | Modelo de lenguaje especializado en textos financieros. | FinBERT como alternativa opcional (`news.sentiment: finbert`). |
+| Zúñiga-Cedillo, Jiménez-Preciado, Cruz-Aké et al. (2025) | El sentimiento de prensa se correlaciona con las decisiones de inversión en México. | Titulares en español para emisoras de la BMV (Google News, `hl=es-419`). |
+
+Las fuentes gratuitas sólo ofrecen titulares recientes; se construye un histórico propio y el sentimiento se
+incorporará como variable explicativa al cubrir 250 días distintos.
+
+## 9. Renta fija
+
+| Cita | Hallazgo | Decisión de diseño |
+|---|---|---|
+| Fama y Bliss (1987); Campbell y Shiller (1991) | La pendiente de la curva anticipa la prima por plazo. | Pendiente 10 años − 3 meses. |
+| Cochrane y Piazzesi (2005) | Una combinación de tasas *forward* predice el exceso de retorno de los bonos. | Curva completa del Tesoro (3 meses a 30 años). |
+| Litterman y Scheinkman (1991) | Nivel, pendiente y curvatura explican la mayor parte del movimiento de la curva. | Curvatura (2 × 5 años − 1 año − 30 años). |
+| Ludvigson y Ng (2009) | Factores macroeconómicos predicen las primas de los bonos. | Inflación implícita a 10 años, índices MOVE y VIX, dólar. |
+| Moskowitz, Ooi y Pedersen (2012) | Momentum de serie de tiempo en bonos a 1–12 meses. | Momentum de cada ETF de renta fija. |
+| Duffee (2002); Diebold y Li (2006) | La dirección de las tasas es difícil de predecir fuera de muestra. | Resultado propio: la curva de EE. UU. se descartó en la prueba preliminar (IC negativo tras el cambio de régimen de 2022). |
+
+**CETES.** Con datos de Banxico, el ordenamiento de plazos es significativo (IC 0.25 con momentum de tasas a 1 mes),
+pero la elección del plazo rinde ≈ +0.4 puntos porcentuales anuales sobre una escalera equiponderada y supone la venta
+antes del vencimiento; se descarta como estrategia.
+
+## 10. Líneas no implementadas
+
+| Línea | Motivo |
 |---|---|
-| *Stock portfolio optimization with competitive advantages (moat): A machine learning approach*, Mathematics 10(23):4449 (2022) | Los ratios más predictivos de moat fueron **deuda LP / utilidad neta** y **D&A / utilidad bruta**. Se calculan con yfinance y se muestran en el dashboard. `data/fundamentals.py` |
-| *La dependencia del IPC con respecto a los principales índices bursátiles latinoamericanos*, Contaduría y Administración 63(4) (2018) | Se agregaron Bovespa (`^BVSP`) y el ETF de México (`EWW`) como variables del mercado MX. |
-| *Behavioral economics and stock market sentiments in investment decisions in Mexico: Web scraping, NLP...*, IJEFI 15(2) (2025) | Sentimiento de noticias en español para acciones `.MX` (Google News, `hl=es-419`). `data/news.py` |
-| *Propuesta de mapa térmico del sistema financiero mexicano con alertas tempranas de inestabilidad*, Análisis Económico 37(94) (2022) | Indicadores de estrés: spread high-yield, pendiente de la curva, tasa real (FRED). `data/fred.py` |
-| *Clustering a sample of major and emerging economies regarding their economic policy uncertainty*, EconoQuantum 22(1) (2025) | Índice EPU (incertidumbre de política económica) como feature. |
-| *Huelum Trading System: A Low-Frequency Algorithm Proposal* (2019) y *Trading strategies for ETFs: technical analysis* (2021) | Respaldan el uso de rebalanceo de baja frecuencia (cada 5 días) en el backtest en vez de operar diario, lo que baja costos. |
+| Sorpresas de política monetaria (Kuttner, 2001) | Requieren datos de futuros de fondos federales, no disponibles gratuitamente. |
+| *Pre-FOMC drift* (Lucca y Moench, 2015) | No existe una fuente gratuita estable del calendario de reuniones. |
+| Modelos fundacionales de series de tiempo | Ganancias marginales según Noguer i Alonso y Pereira Franklin (2026). |
 
-## 4. Sentimiento de noticias
+## Bibliografía
 
-| Paper | Qué se hizo |
-|---|---|
-| Araci (2019), *FinBERT*; [Cestari & Formentin (2024), Bayesian-enhanced FinBERT](https://arxiv.org/abs/2403.04427); [Zeng & Jiang (2023)](https://arxiv.org/abs/2306.02136) | VADER por defecto (ligero) y FinBERT opcional (`news.sentiment: finbert`). Las APIs gratuitas sólo dan noticias recientes, así que se guarda un histórico propio. Cuando cubra un año, entra automáticamente como feature. |
-
-## Ideas pendientes (no implementadas)
-
-- Sorpresas de política monetaria (Kuttner 2001) con futuros de fed funds: requiere datos de futuros que no son gratuitos.
-- Calendario de reuniones de bancos centrales (para el *pre-FOMC drift*): no hay una API gratuita estable.
-- Modelos fundacionales (Chronos-Bolt, TimesFM) como un motor más: posible en GPU local, pero la evidencia de 2026 muestra poca ganancia.
+- Ang, A., Hodrick, R. J., Xing, Y. y Zhang, X. (2006). The cross-section of volatility and expected returns. *Journal of Finance, 61*(1), 259–299.
+- Araci, D. (2019). FinBERT: Financial sentiment analysis with pre-trained language models. arXiv:1908.10063.
+- Avramov, D., Cheng, S. y Metzker, L. (2023). Machine learning vs. economic restrictions: Evidence from stock return predictability. *Management Science, 69*(5), 2587–2619.
+- Bailey, D. H. y López de Prado, M. (2014). The deflated Sharpe ratio: Correcting for selection bias, backtest overfitting, and non-normality. *Journal of Portfolio Management, 40*(5), 94–107.
+- Bailey, D. H., Borwein, J. M., López de Prado, M. y Zhu, Q. J. (2017). The probability of backtest overfitting. *Journal of Computational Finance, 20*(4), 39–69.
+- Baker, S. R., Bloom, N. y Davis, S. J. (2016). Measuring economic policy uncertainty. *Quarterly Journal of Economics, 131*(4), 1593–1636.
+- Bernanke, B. S. y Kuttner, K. N. (2005). What explains the stock market’s reaction to Federal Reserve policy? *Journal of Finance, 60*(3), 1221–1257.
+- Brown, S. J., Goetzmann, W., Ibbotson, R. G. y Ross, S. A. (1992). Survivorship bias in performance studies. *Review of Financial Studies, 5*(4), 553–580.
+- Campbell, J. Y. y Shiller, R. J. (1991). Yield spreads and interest rate movements: A bird’s eye view. *Review of Economic Studies, 58*(3), 495–514.
+- Cochrane, J. H. y Piazzesi, M. (2005). Bond risk premia. *American Economic Review, 95*(1), 138–160.
+- Diebold, F. X. y Li, C. (2006). Forecasting the term structure of government bond yields. *Journal of Econometrics, 130*(2), 337–364.
+- Duffee, G. R. (2002). Term premia and interest rate forecasts in affine models. *Journal of Finance, 57*(1), 405–443.
+- Estrella, A. y Mishkin, F. S. (1998). Predicting U.S. recessions: Financial variables as leading indicators. *Review of Economics and Statistics, 80*(1), 45–61.
+- Fama, E. F. y Bliss, R. R. (1987). The information in long-maturity forward rates. *American Economic Review, 77*(4), 680–692.
+- Frazzini, A. y Pedersen, L. H. (2014). Betting against beta. *Journal of Financial Economics, 111*(1), 1–25.
+- Gilchrist, S. y Zakrajšek, E. (2012). Credit spreads and business cycle fluctuations. *American Economic Review, 102*(4), 1692–1720.
+- Grinold, R. C. y Kahn, R. N. (2000). *Active portfolio management* (2.ª ed.). McGraw-Hill.
+- Gu, S., Kelly, B. y Xiu, D. (2020). Empirical asset pricing via machine learning. *Review of Financial Studies, 33*(5), 2223–2273.
+- Gürkaynak, R. S., Sack, B. y Swanson, E. T. (2005). Do actions speak louder than words? The response of asset prices to monetary policy actions and statements. *International Journal of Central Banking, 1*(1), 55–93.
+- Hanson, S. G. y Stein, J. C. (2015). Monetary policy and long-term real rates. *Journal of Financial Economics, 115*(3), 429–448.
+- Harvey, C. R., Liu, Y. y Zhu, H. (2016). … and the cross-section of expected returns. *Review of Financial Studies, 29*(1), 5–68.
+- Hoerl, A. E. y Kennard, R. W. (1970). Ridge regression: Biased estimation for nonorthogonal problems. *Technometrics, 12*(1), 55–67.
+- Hutto, C. J. y Gilbert, E. (2014). VADER: A parsimonious rule-based model for sentiment analysis of social media text. *Proceedings of the International AAAI Conference on Web and Social Media, 8*(1), 216–225.
+- Jegadeesh, N. y Titman, S. (1993). Returns to buying winners and selling losers: Implications for stock market efficiency. *Journal of Finance, 48*(1), 65–91.
+- Jiménez-Preciado, A. L., Cruz-Aké, S. y Gurrola Ríos, C. (2019). Huelum Trading System: A low-frequency algorithm proposal. *Revista Mexicana de Economía y Finanzas, 14*(4), 651–669.
+- Jiménez-Preciado, A. L., Cruz-Aké, S. y Santillán-Salgado, R. J. (2021). Trading strategies for exchange traded funds: An application of technical analysis. *Panorama Económico, 17*(34), 81–102.
+- Jiménez-Preciado, A. L., Durán-Saldivar, M. A., Cruz-Aké, S. et al. (2025). Hawkish or dovish? That is the question: Agentic retrieval of FED monetary policy report. *Mathematics, 13*(20), 3255.
+- Jiménez-Preciado, A. L., Venegas-Martínez, F. y Ramírez-García, A. (2022). Stock portfolio optimization with competitive advantages (moat): A machine learning approach. *Mathematics, 10*(23), 4449.
+- Ke, G., Meng, Q., Finley, T., Wang, T., Chen, W., Ma, W., Ye, Q. y Liu, T.-Y. (2017). LightGBM: A highly efficient gradient boosting decision tree. *Advances in Neural Information Processing Systems, 30*.
+- Koenker, R. y Bassett, G. (1978). Regression quantiles. *Econometrica, 46*(1), 33–50.
+- Kuttner, K. N. (2001). Monetary policy surprises and interest rates: Evidence from the Fed funds futures market. *Journal of Monetary Economics, 47*(3), 523–544.
+- Lehmann, B. N. (1990). Fads, martingales, and market efficiency. *Quarterly Journal of Economics, 105*(1), 1–28.
+- Lesmond, D. A. (2005). Liquidity of emerging markets. *Journal of Financial Economics, 77*(2), 411–452.
+- Litterman, R. y Scheinkman, J. (1991). Common factors affecting bond returns. *Journal of Fixed Income, 1*(1), 54–61.
+- López de Prado, M. (2018). *Advances in financial machine learning*. Wiley.
+- Lucca, D. O. y Moench, E. (2015). The pre-FOMC announcement drift. *Journal of Finance, 70*(1), 329–371.
+- Ludvigson, S. C. y Ng, S. (2009). Macro factors in bond risk premia. *Review of Financial Studies, 22*(12), 5027–5067.
+- Martínez Ledesma, M. U., Jiménez Preciado, A. L. y Venegas Martínez, F. (2022). Propuesta de mapa térmico del sistema financiero mexicano con alertas tempranas de inestabilidad. *Análisis Económico, 37*(94), 125–142.
+- McLean, R. D. y Pontiff, J. (2016). Does academic research destroy stock return predictability? *Journal of Finance, 71*(1), 5–32.
+- Moskowitz, T. J. y Grinblatt, M. (1999). Do industries explain momentum? *Journal of Finance, 54*(4), 1249–1290.
+- Moskowitz, T. J., Ooi, Y. H. y Pedersen, L. H. (2012). Time series momentum. *Journal of Financial Economics, 104*(2), 228–250.
+- Noguer i Alonso, M. y Pereira Franklin, J. (2026). Pretrained time-series foundation models for financial return forecasting. arXiv:2606.27100.
+- Novy-Marx, R. y Velikov, M. (2016). A taxonomy of anomalies and their trading costs. *Review of Financial Studies, 29*(1), 104–147.
+- Page, E. S. (1954). Continuous inspection schemes. *Biometrika, 41*(1/2), 100–115.
+- Romano, Y., Patterson, E. y Candès, E. (2019). Conformalized quantile regression. *Advances in Neural Information Processing Systems, 32*.
+- Santillán Salgado, R. J., Gurrola Ríos, C., Jiménez Preciado, A. L. et al. (2018). La dependencia del Índice de Precios y Cotizaciones de la Bolsa Mexicana de Valores (IPC) con respecto a los principales índices bursátiles latinoamericanos. *Contaduría y Administración, 63*(4).
+- Timmermann, A. (2006). Forecast combinations. En G. Elliott, C. W. J. Granger y A. Timmermann (Eds.), *Handbook of Economic Forecasting* (Vol. 1, pp. 135–196). Elsevier.
+- Venegas Martínez, F. y Jiménez-Preciado, A. L. (2025). Clustering a sample of major and emerging economies regarding their economic policy uncertainty. *EconoQuantum, 22*(1), 57–76.
+- Welch, I. y Goyal, A. (2008). A comprehensive look at the empirical performance of equity premium prediction. *Review of Financial Studies, 21*(4), 1455–1508.
+- Zeng, A., Chen, M., Zhang, L. y Xu, Q. (2023). Are transformers effective for time series forecasting? *Proceedings of the AAAI Conference on Artificial Intelligence, 37*(9), 11121–11128.
+- Zúñiga-Cedillo, S. Y., Jiménez-Preciado, A. L., Cruz-Aké, S. et al. (2025). Behavioral economics and stock market sentiments in investment decisions in Mexico: Web scraping, natural language processing, and Pearson correlation of scores. *International Journal of Economics and Financial Issues, 15*(2), 344–354.

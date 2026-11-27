@@ -1,7 +1,7 @@
-"""Descarga de precios OHLCV con yfinance y caché local en parquet.
+"""Descarga de precios OHLCV con yfinance y caché local en Parquet.
 
-La caché evita volver a descargar 8 años de historia cada día: sólo se piden las
-últimas semanas y se combinan con lo guardado.
+La caché evita descargar la historia completa en cada ejecución: sólo se solicitan las últimas semanas y se
+combinan con lo almacenado.
 """
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ FIELDS = ["Open", "High", "Low", "Close", "Volume"]
 
 
 def _download(tickers: list[str], start: str, batch: int = 100) -> pd.DataFrame:
-    """Descarga en lotes para no saturar a Yahoo con universos grandes."""
+    """Descarga por lotes, para no exceder los límites de Yahoo Finance con universos grandes."""
     if len(tickers) > batch:
         parts = []
         for i in range(0, len(tickers), batch):
@@ -42,8 +42,8 @@ def _download(tickers: list[str], start: str, batch: int = 100) -> pd.DataFrame:
     got = {f["ticker"].iloc[0] for f in frames}
     missing = [t for t in tickers if t not in got]
     if missing and pd.Timestamp(start) < pd.Timestamp.today() - pd.Timedelta(days=800):
-        # yfinance falla con algunas zonas horarias (p. ej. horario de verano de Brasil 2018);
-        # reintentar desde una fecha posterior recupera esos tickers con algo menos de historia.
+        # yfinance falla con algunas zonas horarias (p. ej., horario de verano de Brasil en 2018); el reintento
+        # desde una fecha posterior recupera esas emisoras con una historia algo menor.
         later = (pd.Timestamp(start) + pd.Timedelta(days=400)).date().isoformat()
         retry = _download(missing, later, batch)
         if not retry.empty:
@@ -62,8 +62,8 @@ def _to_long(frames: list[pd.DataFrame]) -> pd.DataFrame:
 def load_prices(tickers: list[str], refresh: bool = True, years: int | None = None) -> pd.DataFrame:
     """Precios en formato largo: date, ticker, open, high, low, close, volume.
 
-    Desde `history_start` (config). Si un ticker en caché se descargó con un inicio posterior al pedido
-    (p. ej. caché de 8 años y ahora se piden 26), se vuelve a bajar su historia completa una sola vez.
+    Desde `history_start` (configuración). Si una emisora en caché se descargó con un inicio posterior al
+    solicitado (p. ej., caché de 8 años y solicitud de 26), su historia completa se descarga una sola vez.
     """
     cfg = config.load()
     start = cfg.get("history_start") or (date.today() - timedelta(days=365 * (years or cfg["history_years"]))).isoformat()
@@ -74,12 +74,12 @@ def load_prices(tickers: list[str], refresh: bool = True, years: int | None = No
     have = set(cached["ticker"].unique()) if not cached.empty else set()
 
     if refresh:
-        # pendiente de historia completa: no está, o se pidió con un inicio más tardío que el actual
+        # historia completa pendiente: emisora ausente o descargada con un inicio posterior al vigente
         missing = [t for t in tickers if t not in have or meta.get(t, "9999") > start]
         known = [t for t in tickers if t not in missing]
         parts = [cached[~cached["ticker"].isin(missing)]] if not cached.empty else []
         if missing:
-            log.info("Descargando historia completa (desde %s) de %d tickers", start, len(missing))
+            log.info("Descarga de historia completa (desde %s): %d emisoras", start, len(missing))
             parts.append(_download(missing, start))
             meta.update({t: start for t in missing})
         if known:
@@ -101,5 +101,5 @@ def load_prices(tickers: list[str], refresh: bool = True, years: int | None = No
 
 
 def close_matrix(prices: pd.DataFrame) -> pd.DataFrame:
-    """Matriz fecha x ticker de precios de cierre."""
+    """Matriz fecha × emisora de precios de cierre."""
     return prices.pivot(index="date", columns="ticker", values="close").sort_index()

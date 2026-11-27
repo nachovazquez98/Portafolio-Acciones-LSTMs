@@ -1,43 +1,54 @@
-# Próximos pasos: llevarlo a la nube pagando lo mínimo (cuando haga falta)
+# Hoja de ruta: despliegue y trabajo futuro
 
-Hoy todo corre en local: los datos en `data/` (parquet), los modelos en `artifacts/`, el timer de systemd y el dashboard en `localhost:8501`. No hace falta AWS. Esta guía es para cuando quieras tenerlo disponible 24/7 o compartirlo.
+El sistema opera íntegramente en local: datos en `data/` (Parquet), modelos y resultados en `artifacts/`, ejecución
+diaria mediante un temporizador de systemd y panel en `localhost:8501`. Este documento describe las alternativas de
+despliegue, ordenadas por costo, para el caso en que se requiera disponibilidad continua o acceso de terceros.
 
-> Verifica precios y límites antes de usarlos. Los free tiers cambian con frecuencia.
+> Las condiciones de los niveles gratuitos de cada proveedor cambian con frecuencia y deben verificarse antes de su uso.
 
-## Opción 0: seguir en local, pero accesible desde el celular ($0)
-- **Tailscale** (gratis para uso personal): `tailscale up` en la laptop y abres `http://<laptop>:8501` desde el celular. No hay que abrir puertos.
+## 1. Alternativas de despliegue
 
-## Opción 1: todo gratis con GitHub ($0)
-1. **GitHub Actions** con `schedule: cron` ejecuta `stockcast run --market all --no-eval` cada día hábil. En repos públicos los minutos son ilimitados, y en privados hay una cuota mensual gratis. El pipeline LightGBM tarda 1–10 min en CPU.
-2. Guarda `artifacts/*.parquet` como artifact del workflow o haz commit a una rama `data`.
-3. Dashboard en **Streamlit Community Cloud** o **Hugging Face Spaces** (CPU gratis), leyendo los parquet de esa rama.
-- Limitaciones: sin GPU (el LSTM queda fuera), los contenedores se duermen sin uso y Yahoo a veces bloquea IPs de nube.
+| Opción | Descripción | Costo |
+|---|---|---|
+| 0. Acceso remoto al equipo local | Tailscale (uso personal gratuito): acceso al panel desde otros dispositivos sin abrir puertos. | US$0 |
+| 1. GitHub Actions + Streamlit Community Cloud | Ejecución programada del pipeline en GitHub (minutos ilimitados en repositorios públicos); resultados en una rama `data`; panel en Streamlit Community Cloud o Hugging Face Spaces. Limitaciones: sin GPU, contenedores inactivos sin uso y posibles bloqueos de Yahoo Finance a direcciones de nube. | US$0 |
+| 2. Máquina virtual gratuita | Oracle Cloud Always Free (ARM Ampere): réplica del entorno local (`make install && make schedule`), con acceso vía Tailscale o Cloudflare Tunnel. | US$0 |
+| 3. Servidor privado virtual | Hetzner, Contabo o DigitalOcean; 2 vCPU y 4 GB de RAM son suficientes para los mercados activos. | ~US$4–6/mes |
+| 4. Nube de gran escala | Justificable sólo para cómputo en GPU por demanda (instancias *spot*, Modal, RunPod) o para operación con capital real que exija alta disponibilidad. | Variable |
 
-## Opción 2: una VM gratis que replica tu laptop ($0)
-- **Oracle Cloud Always Free (ARM Ampere)**: VM con varios núcleos y bastante RAM sin costo. Ahí se instala exactamente lo mismo: `make install && make schedule`, y el dashboard queda detrás de Tailscale o Cloudflare Tunnel (gratis).
+## 2. Preparación para la migración
 
-## Opción 3: VPS barato (~US$4–6/mes)
-- Hetzner, Contabo o DigitalOcean: 2 vCPU y 4 GB alcanzan para LightGBM con los mercados US + MX. El universo global (~1000 acciones) necesita unos 8 GB.
+- Configuración centralizada en `config/settings.yaml`; rutas parametrizables mediante `STOCKCAST_ROOT` y
+  `STOCKCAST_CONFIG`.
+- Almacenamiento en Parquet, transferible sin conversión a S3, R2 o B2 y consultable localmente con DuckDB.
+- Comandos idempotentes (`stockcast evaluate`, `stockcast run`) invocables desde cualquier planificador (systemd,
+  cron, GitHub Actions, Prefect).
+- Archivos de despliegue preparados e inactivos en [`deploy/`](../deploy/README.md): Dockerfile, docker-compose,
+  plantilla de GitHub Actions y dependencias para Streamlit Community Cloud.
 
-## Cuándo sí convendría AWS u otra nube grande
-- Si necesitas GPU por horas (LSTM o modelos fundacionales sobre miles de acciones): instancias spot o servicios por segundo como Modal o RunPod, apagadas el resto del tiempo.
-- Si operas dinero real con órdenes automáticas y necesitas alta disponibilidad.
+## 3. Universo global (implementado y desactivado)
 
-## Para que la migración no duela (ya está preparado)
-- Configuración en un solo YAML (`config/settings.yaml`) y rutas sobreescribibles con `STOCKCAST_ROOT` / `STOCKCAST_CONFIG`.
-- Datos en parquet: se suben tal cual a S3, R2 o B2 si algún día hace falta. Para consultas SQL locales sin servidor, DuckDB lee los parquet directamente.
-- Un solo comando idempotente (`stockcast run`) que cualquier scheduler puede llamar (systemd, cron, GitHub Actions, Prefect).
-- **Archivos listos en [`deploy/`](../deploy/README.md)**: Dockerfile, docker-compose, plantilla de GitHub Actions y requirements de Streamlit Cloud. Están inactivos hasta que se decida migrar.
+`src/stockcast/data/universe.py` construye un universo de ~1,600 emisoras de 20 bolsas (S&P 500, Nikkei 225,
+KOSPI 200, FTSE 100, DAX, CAC 40, NIFTY 50, entre otras). Se desactivó deliberadamente por tres razones: el costo
+computacional (~3 millones de observaciones), la falta de variables completas en varias bolsas (banco central,
+índice y divisa propios) y la ausencia de evidencia de una ventaja predictiva. Puede reactivarse declarando un
+mercado con `universe: [...]` en la configuración; el criterio de evidencia determina si se mantiene.
 
-## Universo global (probado y desactivado)
-`data/universe.py` arma automáticamente unas 1600 acciones de 20 bolsas (S&P 500, Nikkei 225, KOSPI 200, FTSE 100, DAX, CAC 40, NIFTY 50 y otras) a partir de Wikipedia. Se descargaron y funcionan, pero se desactivó a propósito por tres razones:
-- multiplica el cómputo (unos 3 millones de filas);
-- muchas bolsas no tienen todas las variables (banco central propio, índice y divisa);
-- agrega complejidad sin ventaja demostrada.
+## 4. Trabajo futuro
 
-Para reactivarlo, agrega un mercado con `universe: [sp500, nikkei225, ...]` en `config/settings.yaml`. El gate decide si vale la pena.
-
-## Otras mejoras de modelo pendientes
-- Medir la precisión real: `artifacts/<mercado>/forecast_history.parquet` guarda cada pronóstico. En unas semanas se puede comparar contra lo que pasó.
-- Sentimiento como feature: se activa solo cuando `data/news.parquet` cubra ≥ 250 días.
-- Seguimiento de experimentos con MLflow local (`mlflow ui`), sin servidor, si se empiezan a probar muchas configuraciones.
+| Línea | Condición o requisito |
+|---|---|
+| Seguimiento en tiempo real con prueba de ruptura (implementada) | Confirmación estadística de un IC de 0.04 con 12 emisoras: ~350 semanas independientes |
+| Operación simulada (*paper trading*) en Alpaca o Interactive Brokers | Previa a cualquier exposición con capital real |
+| Sentimiento de noticias como predictor | Histórico propio de al menos 250 días distintos en los últimos 18 meses |
+| Universo de la BMV con emisoras deslistadas (E5) | Fuente histórica de composición del mercado mexicano, no disponible gratuitamente |
+| Validación prospectiva de la especificación principal de México | Histéresis de 3 de 4 semanas y seguimiento en tiempo real; probabilidad de sobreajuste de la familia: 0.73 (D4) |
+| Dependencia del ciclo monetario (hipótesis registrada, D5) | Evaluación con datos posteriores al 27 de noviembre de 2026; Jensen, Mercer y Johnson (1996) |
+| Compras y ventas de directivos, formulario 4 de la SEC (Cohen, Malloy y Pomorski, 2012) | Archivos trimestrales de la SEC de ~50 MB cada uno desde 2006; requiere un cargador propio |
+| Fecha de anuncio de resultados (8-K) para la sorpresa de utilidades (E16) | La fecha del 10-Q/10-K llega semanas después del anuncio; el comunicado 8-K no está en XBRL |
+| Tasa de CETES como tasa libre de riesgo en el Sharpe de México | Token de Banxico (ya disponible) |
+| Sorpresas de política monetaria (Kuttner, 2001; Bauer y Swanson, 2023) | La serie pública de la Reserva Federal de San Francisco termina el 13 de diciembre de 2023: no cubre el periodo de prueba ni permite pronosticar |
+| Postura *hawkish/dovish* de comunicados de la Fed (Jiménez-Preciado et al., 2025) | Reconstrucción del histórico de comunicados desde 2013 |
+| Modelos fundacionales de series de tiempo (Chronos, TimesFM) | La evidencia de 2026 muestra ganancias marginales frente a la caminata aleatoria |
+| Estimación en GPU | Medido (noviembre de 2026, RTX 4060, LightGBM por OpenCL): 0.7 s en CPU frente a 2.0 s en GPU con 12 emisoras y 5.4 s frente a 4.9 s con 100 emisoras (660 mil observaciones). Sin ganancia relevante a esta escala; la paralelización en CPU por tareas resulta más eficaz |
+| Registro de experimentos con MLflow local | Sólo si el número de especificaciones evaluadas crece de forma sustancial |

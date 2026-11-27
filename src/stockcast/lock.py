@@ -1,4 +1,4 @@
-"""Candado entre procesos para corridas pesadas (CLI, timer diario y botón del dashboard)."""
+"""Candado entre procesos para ejecuciones de alto costo (línea de comandos, temporizador diario y panel)."""
 from __future__ import annotations
 
 import logging
@@ -7,8 +7,8 @@ from stockcast import config
 
 
 class RunLock:
-    """Candado entre procesos: evita que dos corridas pesadas (p. ej. el timer diario y una manual) compitan
-    por los núcleos, lo que hace que LightGBM se vuelva decenas de veces más lento."""
+    """Candado entre procesos: impide que dos ejecuciones de alto costo (p. ej., la programada y una manual)
+    compitan por los núcleos, lo que multiplica decenas de veces el tiempo de estimación de LightGBM."""
 
     def __init__(self):
         self.path = config.path("data") / ".stockcast.lock"
@@ -23,7 +23,7 @@ class RunLock:
         try:
             fcntl.flock(self.fh, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
-            logging.getLogger("stockcast").info("Otra corrida de stockcast está en curso; esperando a que termine…")
+            logging.getLogger("stockcast").info("Otra ejecución de stockcast está en curso; en espera de que concluya")
             fcntl.flock(self.fh, fcntl.LOCK_EX)
         return self
 

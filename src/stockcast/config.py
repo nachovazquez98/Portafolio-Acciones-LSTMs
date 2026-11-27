@@ -22,20 +22,29 @@ class Market:
     tickers: list[str]
     macro: list[str]
     news_lang: dict[str, str]
-    universe: list[str] = field(default_factory=list)  # índices a expandir (ver data/universe.py)
+    universe: list[str] = field(default_factory=list)  # índices cuyo universo se expande (data/universe.py)
     min_dollar_volume: float = 0.0                       # filtro de liquidez
-    news: bool = True                                    # descargar noticias en cada corrida
-    top_k: int | None = None                             # acciones por lado en el backtest (None = global)
-    sectors: dict[str, str] = field(default_factory=dict)  # ticker -> sector (para agrupar en el dashboard)
-    # Universo punto en el tiempo: en cada fecha sólo entran las `pit_top_n` acciones con mayor volumen
-    # operado (mediana de los `pit_window` días ANTERIORES). Evita elegir la lista a mano o por resultados.
+    news: bool = True                                    # descarga de titulares en cada ejecución
+    top_k: int | None = None                             # emisoras por pata de la cartera (None = valor global)
+    sectors: dict[str, str] = field(default_factory=dict)  # emisora -> sector (agrupación en el panel)
+    # Universo punto en el tiempo: en cada fecha se incluyen las `pit_top_n` emisoras de mayor monto operado
+    # (mediana de los `pit_window` días anteriores), sin selección manual ni basada en resultados.
     pit_top_n: int | None = None
     pit_window: int = 126
-    pit_min_dollar_volume: float = 0.0   # mínimo de liquidez punto en el tiempo (moneda local)
-    cost_bps: float | None = None        # costo por lado propio del mercado (None = backtest.cost_bps)
-    fred_extra: list[str] = field(default_factory=list)  # series FRED adicionales sólo para este mercado
-    long_only: bool = False              # recomendar sólo compras (p. ej. CETES: no se venden en corto)
-    requires: str | None = None          # fuente que necesita credencial (p. ej. "banxico")
+    pit_per_sector: int | None = None    # alternativa: las k de mayor monto operado dentro de cada sector
+    pit_rank_by: str = "liquidity"       # "liquidity" (monto operado) | "market_cap" (capitalización, SEC)
+    pit_min_dollar_volume: float = 0.0   # monto operado mínimo punto en el tiempo (moneda local)
+    cost_bps: float | None = None        # costo por operación propio del mercado (None = backtest.cost_bps)
+    fred_extra: list[str] = field(default_factory=list)  # series FRED adicionales propias del mercado
+    long_only: bool = False              # sólo posiciones largas (p. ej., CETES: sin venta en corto)
+    requires: str | None = None          # fuente que requiere credencial (p. ej., "banxico")
+    feature_groups: list[str] = field(default_factory=list)  # restringe las familias de variables (vacío = todas)
+    fundamentals: str | None = None      # "sec": cocientes punto en el tiempo de la SEC (sólo EE. UU.)
+    trial_family: str | None = None      # mercados que comparten emisoras: sus pruebas se suman en el Deflated Sharpe
+    earnings: str | None = None          # "sec": sorpresa de utilidades punto en el tiempo (experimento E16)
+    reference: bool = False              # referencia metodológica: se evalúa, nunca emite señales
+    liquidity_features: bool = False     # familia de liquidez y volumen (lq_; experimento E12)
+    caveat: str | None = None            # advertencia metodológica que el panel muestra con las señales
 
 
 @lru_cache(maxsize=1)

@@ -1,0 +1,2 @@
+# Alternativa a systemd: agregar con `crontab -e`, sustituyendo la ruta del repositorio.
+30 17 * * 1-5  /ruta/a/Portafolio-Acciones-LSTMs/scripts/run_daily.sh

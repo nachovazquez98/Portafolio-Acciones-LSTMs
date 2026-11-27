@@ -1,11 +1,11 @@
-"""Modelos simples (y el ensamble) que acompañan a LightGBM.
+"""Especificaciones lineales y ensamble complementarios a LightGBM.
 
-- MomentumModel: una sola señal clásica (momentum 6-1 meses, Jegadeesh & Titman 1993)
-  con un coeficiente ajustado por MCO. Sin features macro.
-- RidgeModel: regresión lineal regularizada sobre todas las features; los cuantiles
-  salen de los residuos de entrenamiento.
-- EnsembleModel: promedio de LightGBM y Ridge (combinar modelos distintos suele
-  reducir varianza; Timmermann 2006, "Forecast Combinations").
+- MomentumModel: señal única de momentum 6-1 meses (Jegadeesh y Titman, 1993) con coeficiente estimado por
+  MCO; sin variables macro.
+- RidgeModel: regresión lineal regularizada sobre todas las variables; los cuantiles se obtienen de los
+  residuos de la estimación.
+- EnsembleModel: promedio de LightGBM y Ridge (la combinación de pronósticos reduce la varianza; Timmermann,
+  2006).
 """
 from __future__ import annotations
 

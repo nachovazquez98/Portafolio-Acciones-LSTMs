@@ -1,9 +1,8 @@
-"""Series de FRED vía el endpoint CSV público (sin API key).
+"""Series de FRED mediante el punto de acceso CSV público (sin clave).
 
-Se usan como indicadores de estrés/incertidumbre, en la línea del "mapa térmico
-con alertas tempranas" (Martínez Ledesma, Jiménez-Preciado & Venegas-Martínez, 2022)
-y del análisis de incertidumbre de política económica (Venegas-Martínez &
-Jiménez-Preciado, 2025).
+Indicadores de estrés financiero e incertidumbre, en la línea del mapa térmico de alertas tempranas
+(Martínez Ledesma, Jiménez Preciado y Venegas Martínez, 2022) y del análisis de incertidumbre de política
+económica (Venegas Martínez y Jiménez-Preciado, 2025).
 """
 from __future__ import annotations
 
@@ -21,7 +20,7 @@ URL = "https://fred.stlouisfed.org/graph/fredgraph.csv?id={sid}&cosd={start}"
 
 def load_fred(series: dict[str, str] | None = None, refresh: bool = True, start: str = "1990-01-01",
               cache_name: str = "fred") -> pd.DataFrame:
-    """Matriz diaria fecha x serie (forward-filled). `series` = {id_fred: descripción}."""
+    """Matriz diaria fecha × serie (último valor observado). `series` = {id_fred: descripción}."""
     series = series if series is not None else config.load().get("fred", {})
     cache = config.path("data") / f"{cache_name}.parquet"
     cached = pd.read_parquet(cache) if cache.exists() else pd.DataFrame()
@@ -34,10 +33,10 @@ def load_fred(series: dict[str, str] | None = None, refresh: bool = True, start:
                 s = pd.read_csv(io.StringIO(r.text), index_col=0, parse_dates=True, na_values=".").iloc[:, 0]
                 cols[sid] = pd.to_numeric(s, errors="coerce")
             except (requests.RequestException, ValueError) as e:
-                log.warning("FRED %s falló: %s", sid, e)
+                log.warning("FRED %s no disponible: %s", sid, e)
                 if sid in cached:
                     cols[sid] = cached[sid]
-        if cols:  # sólo las series configuradas (las retiradas, como el high yield, se descartan)
+        if cols:  # sólo las series configuradas (las retiradas, como el diferencial high yield, se eliminan)
             cached = pd.DataFrame(cols).sort_index()
             cached.to_parquet(cache)
     if cached.empty:

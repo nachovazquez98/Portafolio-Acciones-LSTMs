@@ -1,0 +1,19 @@
+<section id="mlops">
+<p class="eyebrow">Ingeniería de aprendizaje automático</p>
+<h2 class="title">Un ciclo automático de reentrenamiento, evaluación y monitoreo</h2>
+<div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:28px;">
+<div class="card" style="--i:0"><h3>Automatización</h3><p>Cada día hábil, a las 17:30, se actualizan datos y modelos y se emiten pronósticos en menos de un minuto (36 segundos el 24 de noviembre, incluida la descarga de datos); cada lunes, la evaluación completa.</p></div>
+<div class="card" style="--i:1"><h3>Registro de modelos</h3><p>Un modelo guardado por mercado y plazo, con sus métricas y la fecha de estimación; sólo se reentrenan los plazos con evidencia.</p></div>
+<div class="card" style="--i:2"><h3>Registro de experimentos</h3><p>Cada variante queda registrada con su estado: activa, en observación, suspendida o descartada. Las descartadas se reevalúan cada seis meses.</p></div>
+<div class="card orange" style="--i:3"><h3>Monitoreo</h3><p>Alarma de deterioro de la señal y registro histórico de cada pronóstico frente a lo realizado.</p></div>
+<div class="card orange" style="--i:4"><h3>Cómputo eficiente</h3><p>Tareas independientes en paralelo: evaluación 1.8 veces y ablación 2.6 veces más rápidas, con resultados idénticos. La GPU se midió y no aportó ganancia.</p></div>
+<div class="card orange" style="--i:5"><h3>Calidad del software</h3><p>32 pruebas automáticas sin conexión a red, incluidas las que verifican que ningún dato se use antes de su fecha; bloqueo de ejecuciones simultáneas.</p></div>
+</div>
+<div style="display:flex; gap:80px; margin-top:44px;">
+<div><p class="num">US$0</p><p class="numlabel">Costo de operación: datos públicos y una computadora personal</p></div>
+<div><p class="num">2 min</p><p class="numlabel">Evaluación completa de un mercado con 300 simulaciones al azar</p></div>
+<div><p class="num">16 + 7</p><p class="numlabel">Experimentos y diagnósticos registrados,<br>incluidos los descartados</p></div>
+</div>
+<div class="footer"><p>stockcast · Retornos de corte transversal</p><p class="pg"></p></div>
+<aside>El sistema está diseñado para operar sin intervención. La evaluación por etapas descarta pronto los mercados sin señal: una prueba preliminar de segundos evita gastar la evaluación completa en ellos. La paralelización distribuye horizontes y variantes entre procesos; se verificó que los resultados coinciden exactamente con la ejecución secuencial. Se midió la estimación en GPU (RTX 4060): con el tamaño actual de los datos no es más rápida que la CPU, por lo que no se adoptó. El panel de consulta en Streamlit muestra las señales, el análisis por emisora, el entorno macrofinanciero y la validación. Las órdenes de simulación en Alpaca sólo se envían por instrucción explícita.</aside>
+</section>

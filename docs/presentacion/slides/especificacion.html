@@ -1,0 +1,15 @@
+<section id="especificacion" class="alt">
+<p class="eyebrow">Fase 3 · El modelo</p>
+<h2 class="title">Un modelo por mercado, estimado con todas las acciones en conjunto</h2>
+<div class="cards">
+<div class="card" style="--i:0"><h3>Estimación conjunta</h3><p>En lugar de un modelo por acción, uno solo observa a todas: más ejemplos de los cuales aprender y menos riesgo de memorizar ruido.</p></div>
+<div class="card" style="--i:1"><h3>Dos métodos y su promedio</h3><p>Árboles de decisión (LightGBM), que captan combinaciones de condiciones, y una regresión lineal con penalización. Se usa el que mejor funcionó antes, o el promedio de ambos.</p></div>
+<div class="card" style="--i:2"><h3>Un rango en lugar de un valor único</h3><p>Para cada acción se estima un escenario central y uno pesimista y otro optimista. El central sirve para ordenar.</p></div>
+</div>
+<div style="display:flex; gap:64px; margin-top:52px;">
+<div><p class="num">3</p><p class="numlabel">Horizontes: 1 semana, 2 semanas y 1 mes</p></div>
+<div><p class="num">2</p><p class="numlabel">Puntos de comparación: no predecir nada<br>y seguir la tendencia de 6 meses</p></div>
+</div>
+<div class="footer"><p>stockcast · Retornos de corte transversal</p><p class="pg"></p></div>
+<aside>El enfoque sigue a Gu, Kelly y Xiu (2020), referencia central del aprendizaje automático aplicado a la valuación de activos. Los árboles se configuraron de forma conservadora, porque en los rendimientos bursátiles la señal es pequeña frente al ruido. Cada horizonte tiene su propio modelo. El rango se estima con regresión cuantil (Koenker y Bassett, 1978) y se calibra para que su cobertura sea la anunciada (Romano et al., 2019).</aside>
+</section>
