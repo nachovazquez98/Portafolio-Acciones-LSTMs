@@ -5,7 +5,11 @@ Criterios de redacción para la documentación, el panel, los mensajes del siste
 ## 1. Registro
 
 - Redacción impersonal: «se estima», «se excluye», «se reevalúa». Sin segunda persona ni primera del plural.
-- Sin preguntas retóricas en títulos, encabezados o mensajes. La única excepción es la pregunta de investigación.
+- Sin preguntas ni interrogativos en títulos, encabezados de tabla, mensajes ni presentaciones; tampoco en la
+  formulación del objetivo de investigación, que se enuncia de forma declarativa («Determinar si…»).
+- Encabezados nominales: «Definición», «Uso», «Procesamiento y control de calidad», «Decisión», en lugar de «Qué
+  mide», «Para qué sirve», «Qué se hizo» o «Cómo se procesa».
+- En la presentación, lenguaje claro sin fórmulas; el detalle técnico se reserva a las notas del presentador.
 - Sin expresiones coloquiales ni juicios informales. Las afirmaciones se sustentan en un criterio cuantitativo o en
   una referencia bibliográfica.
 - Citas en formato autor-año: (Gu, Kelly y Xiu, 2020); referencias completas en formato APA.
@@ -24,6 +28,12 @@ Criterios de redacción para la documentación, el panel, los mensajes del siste
 | corrida | ejecución |
 | reentrenar | reestimar |
 | cómo les fue de verdad | desempeño realizado |
+| qué mide / qué es | definición |
+| para qué sirve / para qué se usa | uso / aplicación en el proyecto |
+| qué se hizo / qué se tomó | procedimiento / decisión de diseño |
+| cómo funciona | procedimiento del sistema |
+| qué tan confiable | grado de confiabilidad / grado de certeza |
+| para ver cuánto | con el fin de medir |
 
 ## 3. Terminología
 

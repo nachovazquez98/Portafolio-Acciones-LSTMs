@@ -844,8 +844,8 @@ with tabs[5]:
         q = st.text_input("Buscar variable", placeholder="p. ej., volatilidad, Fed, dólar, momentum")
         if q:
             dic = dic[dic.apply(lambda r: q.lower() in " ".join(map(str, r.values)).lower(), axis=1)]
-        st.dataframe(dic.rename(columns={"variable": "Código", "nombre": "Nombre", "descripcion": "Qué mide",
-                                         "grupo": "Familia"})[["Familia", "Nombre", "Qué mide", "Código"]],
+        st.dataframe(dic.rename(columns={"variable": "Código", "nombre": "Nombre", "descripcion": "Definición",
+                                         "grupo": "Familia"})[["Familia", "Nombre", "Definición", "Código"]],
                      hide_index=True, width="stretch", height=min(45 + 35 * len(dic), 560))
         st.caption(f"{len(dic)} variables en este mercado. Diccionario completo: docs/VARIABLES.md")
 

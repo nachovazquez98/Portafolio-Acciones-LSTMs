@@ -11,7 +11,7 @@ capacidad predictiva fue validada fuera de muestra, neta de costos y corregida p
 
 ## Contenido
 
-1. [Pregunta de investigación](#pregunta-de-investigación)
+1. [Objetivo de investigación](#objetivo-de-investigación)
 2. [Datos](#datos)
 3. [Metodología](#metodología)
 4. [Resultados](#resultados)
@@ -19,11 +19,12 @@ capacidad predictiva fue validada fuera de muestra, neta de costos y corregida p
 6. [Estructura del repositorio](#estructura-del-repositorio)
 7. [Documentación complementaria](#documentación-complementaria)
 
-## Pregunta de investigación
+## Objetivo de investigación
 
-¿Contienen las variables de mercado, macrofinancieras y de política monetaria información sobre el **orden relativo**
-de los rendimientos futuros de las emisoras de un mismo mercado, y es esa información explotable una vez descontados
-los costos de transacción y el sesgo de selección derivado de evaluar múltiples especificaciones?
+Determinar si las variables de mercado, macrofinancieras y de política monetaria contienen información sobre el
+**orden relativo** de los rendimientos futuros de las emisoras de un mismo mercado, y si esa información es
+explotable una vez descontados los costos de transacción, el sesgo de selección del universo y el derivado de
+evaluar múltiples especificaciones.
 
 El objeto de estimación no es el nivel del precio ni la dirección del mercado agregado, cuya predictibilidad fuera de
 muestra es notoriamente débil (Welch y Goyal, 2008), sino la **prima relativa** entre activos.
