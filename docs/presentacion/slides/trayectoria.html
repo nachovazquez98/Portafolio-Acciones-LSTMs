@@ -1,17 +1,17 @@
 <section id="trayectoria" class="alt">
 <p class="eyebrow">Trayectoria de decisiones</p>
-<h2 class="title" style="margin-bottom:32px;">Cada elemento del sistema actual reemplazó a un intento previo que no superó la evidencia</h2>
-<table class="data" style="font-size:21px;">
-<tr class="head"><th style="width:27%">Intento previo</th><th style="width:43%">Resultado medido</th><th style="width:30%">Decisión vigente</th></tr>
-<tr><td>Red LSTM por acción sobre niveles de precio (2025)</td><td>No superó al azar (IC 0.007, p-valor 0.29), con un costo de cómputo unas 10 veces mayor</td><td>Modelo de panel: árboles y regresión</td></tr>
-<tr><td>Pronóstico a 1 día</td><td>Sharpe negativo por costos en los 6 mercados evaluados</td><td>Plazos de 1 semana a 1 mes</td></tr>
-<tr><td>Lista original de 12 acciones de EE. UU.</td><td>Su ventaja depende de haberla elegido hoy (1 semana: 0.65 frente a 0.26 con la lista de cada fecha)</td><td>Regla de tamaño en cada fecha; lista como referencia</td></tr>
-<tr><td>Lista fija de 26 emisoras de México</td><td>Frágil: Sharpe de −0.20 a 0.61 al recortar unos días la muestra</td><td>Las 20 más líquidas en cada fecha</td></tr>
-<tr><td>Rebalanceo completo cada semana</td><td>Los costos (19.3% anual) superaban la ganancia bruta (16.4%)</td><td>Banda de no operación: mejora en 9 de 9 casos</td></tr>
-<tr><td>Exclusión automática de indicadores</td><td>Inestable: con dos días más de datos, de 0.51 a 0.09</td><td>Ablación sólo descriptiva</td></tr>
-<tr><td>Ampliar o filtrar el universo</td><td>25, 50 y 100 acciones, descarte por historial y tamaño elegido de forma anidada: sin ganancia</td><td>No adoptados; cuentan como intentos</td></tr>
-<tr><td>Nuevas fuentes de señal</td><td>Índices de riesgo, LambdaRank, sorpresa de utilidades y fundamentales: sin mejora fuera de la lista sesgada</td><td>No adoptadas; cuentan como intentos</td></tr>
+<h2 class="title">Cada elemento vigente reemplazó a un intento que no superó la evidencia</h2>
+<table class="t">
+<tr class="h"><th style="text-align:left; width:29%">Intento previo</th><th style="text-align:left; width:41%">Resultado medido</th><th style="text-align:left; width:30%">Decisión vigente</th></tr>
+<tr><td style="text-align:left">Red LSTM sobre precios; plazo de 1 día</td><td style="text-align:left">Sin ventaja sobre el azar (orden 0.007); a 1 día, pérdida por costos</td><td style="text-align:left">Panel de árboles y regresión; 1 semana o más</td></tr>
+<tr><td style="text-align:left">Lista actual de 12 acciones de EE. UU.</td><td style="text-align:left">Mismo periodo, 1 semana: 1.15 frente a 0.23 de la regla en cada fecha</td><td style="text-align:left">Regla en cada fecha; lista como referencia</td></tr>
+<tr><td style="text-align:left">Lista fija de 26 emisoras de México</td><td style="text-align:left">Frágil ante recortes de la muestra</td><td style="text-align:left">Las 20 más líquidas en cada fecha</td></tr>
+<tr><td style="text-align:left">Rebalanceo completo semanal</td><td style="text-align:left">Costos mayores que la ganancia bruta</td><td style="text-align:left">Banda de no operación (9 de 9 casos)</td></tr>
+<tr><td style="text-align:left">Operación al mismo cierre de la señal</td><td style="text-align:left">México a 1 semana: de 0.87 a 0.46 con un día de retraso</td><td style="text-align:left">Operación al día siguiente</td></tr>
+<tr><td style="text-align:left">Venta en corto supuesta</td><td style="text-align:left">No documentada para personas físicas en BBVA y GBM+</td><td style="text-align:left">Sólo compra en mercados de México</td></tr>
+<tr><td style="text-align:left">Universos amplios, filtros y señales nuevas</td><td style="text-align:left">Sin ganancia fuera de la lista sesgada</td><td style="text-align:left">No adoptados; cuentan como intentos</td></tr>
+<tr><td style="text-align:left">Instrumentos sin verificar; criba sólo con Ridge</td><td style="text-align:left">DBC y NORW fuera del SIC; Ridge omitía un orden no lineal</td><td style="text-align:left">Sólo comprables; criba con ambos</td></tr>
 </table>
-<div class="footer"><p>stockcast · Retornos de corte transversal</p><p class="pg"></p></div>
-<aside>La tabla condensa la trayectoria del proyecto para explicar por qué el sistema es como es. Cada decisión se tomó con una medición, y cada intento descartado sigue contando en la corrección por número de intentos: 117 en EE. UU. y 45 en México. El detalle de cada experimento, con su fecha de definición, hipótesis y resultado, está en docs/PREREGISTRO.md (experimentos E1 a E16 y diagnósticos D1 a D7). La versión LSTM de 2025 se conserva como referencia histórica en la carpeta legacy del repositorio.</aside>
+<div class="footer"><p>stockcast · Desempeño relativo de acciones e instrumentos</p><p class="pg"></p></div>
+<aside>La tabla condensa la trayectoria del proyecto para explicar por qué el sistema es como es. Cada decisión se tomó con una medición y cada intento descartado sigue contando en la corrección por número de intentos. Los dos cambios más recientes, la ejecución al día siguiente y la eliminación de la venta en corto, son restricciones de factibilidad: hacen que lo evaluado sea lo que realmente puede operarse. Detalle en docs/PREREGISTRO.md: experimentos E1 a E24 y diagnósticos D1 a D8.</aside>
 </section>

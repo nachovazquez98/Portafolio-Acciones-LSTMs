@@ -38,16 +38,25 @@ def decide(market_key: str) -> dict:
     horizons = {}
     full = pd.DataFrame(json.loads(path.read_text()))
     nested_rows = full[full["engine"] == "nested"].set_index("horizon") if "engine" in full else pd.DataFrame()
+    long_only = config.market(market_key).long_only
     for h, grp in df.groupby("horizon"):
         if h in nested_rows.index:
             # Se evalúa el procedimiento de selección anidada; la evidencia fuerte exige además Deflated Sharpe
             # ≥ min_dsr (corrección por todas las especificaciones evaluadas en el mercado).
             nr = nested_rows.loc[h]
             dsr = nr.get("dsr")
-            beats_random = bool(nr["p_value_ic"] < g["max_p_ic"] and nr["ic"] >= g.get("min_ic", 0)
-                                and nr["sharpe_long_short"] >= g["min_sharpe_ls"]
-                                and nr["p_value_sharpe"] < max_p_sharpe)
-            strong = beats_random and dsr is not None and dsr == dsr and dsr >= g.get("min_dsr", 0)
+            orders_ok = bool(nr["p_value_ic"] < g["max_p_ic"] and nr["ic"] >= g.get("min_ic", 0))
+            if long_only:
+                # sin venta en corto: la cartera operable es la sólo de compra; su razón de información frente al
+                # universo sustituye al Sharpe long-short. Sin Deflated Sharpe propio, el nivel máximo es moderado.
+                ir, p_ir = nr.get("ir_long_only"), nr.get("p_value_ir_long_only")
+                beats_random = bool(orders_ok and ir is not None and ir == ir and ir >= g["min_sharpe_ls"]
+                                    and p_ir is not None and p_ir < max_p_sharpe)
+                strong = False
+            else:
+                beats_random = bool(orders_ok and nr["sharpe_long_short"] >= g["min_sharpe_ls"]
+                                    and nr["p_value_sharpe"] < max_p_sharpe)
+                strong = beats_random and dsr is not None and dsr == dsr and dsr >= g.get("min_dsr", 0)
             evidence = "fuerte" if strong else "moderada" if beats_random else "ninguna"
             horizons[int(h)] = {"engine": nr["final_engine"], "validated": strong, "evidence": evidence,
                                 "method": "nested",
@@ -55,7 +64,11 @@ def decide(market_key: str) -> dict:
                                 "sharpe_long_short": float(nr["sharpe_long_short"]),
                                 "p_value_sharpe": float(nr["p_value_sharpe"]),
                                 "dsr": None if dsr is None or dsr != dsr else float(dsr),
-                                "n_trials": int(nr.get("n_trials", 0) or 0)}
+                                "n_trials": int(nr.get("n_trials", 0) or 0),
+                                "construccion": "sólo compra" if long_only else "long-short",
+                                "ir_long_only": None if nr.get("ir_long_only") is None else float(nr["ir_long_only"]),
+                                "p_value_ir_long_only": None if nr.get("p_value_ir_long_only") is None
+                                else float(nr["p_value_ir_long_only"])}
             continue
         passing = ok[ok["horizon"] == h]  # formato previo (sin selección anidada)
         best = (passing if not passing.empty else grp).sort_values("sharpe_long_short", ascending=False).iloc[0]
@@ -70,10 +83,10 @@ def decide(market_key: str) -> dict:
 
 
 def active_markets() -> list[str]:
-    """Mercados que se reestiman a diario: los principales y las referencias (para el panel, con pronósticos
-    informativos) y los activos según el criterio de evidencia."""
+    """Mercados que se reestiman a diario: los principales, los del panel (gate.panel_markets) y las referencias, con
+    pronósticos informativos en cualquier estado, y los activos según el criterio de evidencia."""
     from stockcast import experiments
-    core = config.load()["gate"]["core_markets"]
+    core = config.load()["gate"]["core_markets"] + config.load()["gate"].get("panel_markets", [])
     out = []
     for mk in config.markets():
         status = experiments.get(mk)["status"]

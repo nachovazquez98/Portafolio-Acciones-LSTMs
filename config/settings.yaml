@@ -12,6 +12,11 @@ history_start: "2000-01-01"
 # rotación (Novy-Marx y Velikov, 2016; Avramov, Cheng y Metzker, 2023). El horizonte de 5 días es la base de
 # las carteras traslapadas.
 horizons: [5, 10, 21]   # días hábiles (1 semana, 2 semanas, 1 mes)
+# Retraso de ejecución (días hábiles): la señal se calcula con el cierre de t (ejecución diaria a las 17:30) y la
+# primera operación posible ocurre en la sesión siguiente. La variable dependiente es el rendimiento ejecutable, del
+# cierre de t + 1 al de t + 1 + h. Adoptado el 28 de noviembre de 2026 (diagnóstico D8, docs/PREREGISTRO.md): con
+# ejecución en el mismo cierre, el Sharpe de México a 1 semana pasaba de 0.87 a 0.45 con un día de retraso.
+execution_lag: 1
 quantiles: [0.1, 0.5, 0.9]
 
 markets:
@@ -21,7 +26,7 @@ markets:
   us_lista12:
     trial_family: us
     reference: true
-    name: "EE. UU.: 12 emisoras actuales (referencia del sesgo de selección)"
+    name: "EE. UU.: lista original de 12, elegida hoy (sesgo de selección)"
     currency: USD
     benchmark: "^GSPC"
     tickers: &us_tickers [AAPL, MSFT, GOOGL, AMZN, NVDA, TSLA, JPM, JNJ, V, WMT, META, BTC-USD]
@@ -58,9 +63,10 @@ markets:
   # especificación principal por su fragilidad (E10: Sharpe a 2 semanas entre 0.05 y 0.48 al recortar la muestra;
   # D7: Sharpe medio de 0.01 a 0.11 en las trayectorias de la validación combinatoria). No emite señales.
   mx_lista26:
+    long_only: true      # operado desde México: venta en corto no verificada para personas físicas (§11)
     trial_family: mx
     reference: true
-    name: "México: lista fija de 26 emisoras (referencia)"
+    name: "México: lista fija de 26 emisoras"
     currency: MXN
     benchmark: "^MXX"
     tickers: &mx_tickers [WALMEX.MX, AMXB.MX, GFNORTEO.MX, FEMSAUBD.MX, GMEXICOB.MX, CEMEXCPO.MX,
@@ -87,8 +93,9 @@ markets:
   # liquidez en cada fecha (E7: más estable en E10 y positiva en las 5 trayectorias de D7) con la familia de liquidez
   # y volumen (E12). Combinación fijada antes de su estimación; cuenta en la familia de pruebas.
   mx:
+    long_only: true      # operado desde México: venta en corto no verificada para personas físicas (§11)
     trial_family: mx
-    name: "México (BMV): 20 de mayor liquidez en cada fecha"
+    name: "México: 20 de mayor liquidez en cada fecha"
     currency: MXN
     benchmark: "^MXX"
     tickers: *mx_tickers
@@ -425,6 +432,134 @@ markets:
     top_k: 3
     news: false
 
+  # --- E17: índices de países con variables del banco central propio (diseño del 28-nov-2026, docs/PREREGISTRO.md) ---
+  # Un ETF por país, el más antiguo de la familia iShares MSCI (SPY para EE. UU.), negociables en Alpaca y en el SIC.
+  # Entrada en la primera cotización; permanencia con monto operado mediano de 126 días ≥ 1 millón de dólares.
+  # Rusia (ERUS, RSX) y Colombia (GXG) sin historia disponible: sesgo de supervivencia acotado (3 de 43 países).
+  # NORW (Noruega) se retiró por no cotizar en el SIC (regla de disponibilidad, docs/PREREGISTRO.md §5).
+  paises:
+    long_only: true      # operado desde México: venta en corto no verificada para personas físicas (§11)
+    trial_family: paises
+    name: "Índices de países: 39 ETF del SIC"
+    venue: {todos: "SIC: BBVA Trader (prioridad) o GBM+; Alpaca en EE. UU."}
+    currency: USD
+    benchmark: "ACWI"
+    tickers: [SPY, EWA, EWC, EWD, EWG, EWH, EWI, EWJ, EWK, EWL, EWM, EWN, EWO, EWP, EWQ, EWS, EWU, EWW, EWY, EWT,
+              EWZ, EZA, ECH, TUR, THD, EIDO, EPHE, EPOL, INDA, FXI, EIS, ENZL, EPU, EDEN, EIRL, EFNL, KSA,
+              QAT, UAE]
+    asset_area: {SPY: US, EWA: AU, EWC: CA, EWD: SE, EWG: XM, EWH: HK, EWI: XM, EWJ: JP, EWK: XM, EWL: CH,
+                 EWM: MY, EWN: XM, EWO: XM, EWP: XM, EWQ: XM, EWS: SG, EWU: GB, EWW: MX, EWY: KR, EWT: TW,
+                 EWZ: BR, EZA: ZA, ECH: CL, TUR: TR, THD: TH, EIDO: ID, EPHE: PH, EPOL: PL, INDA: IN, FXI: CN,
+                 EIS: IL, ENZL: NZ, EPU: PE, EDEN: DK, EIRL: XM, EFNL: XM, KSA: SA, QAT: QA, UAE: AE}
+    macro: ["^GSPC", "^VIX", "^TNX", "DX-Y.NYB", "CL=F", "GC=F"]
+    news_lang: {hl: en-US, gl: US, ceid: "US:en"}
+    pit_min_dollar_volume: 1.0e+6
+    liquidity_features: true
+    top_k: 6
+    cost_bps: 30         # SIC desde México: GBM+ 0.25% + IVA, BBVA Trader 0.23% + IVA, más diferencial
+    news: false
+    sectors: {SPY: Norteamérica, EWC: Norteamérica, EWW: Latinoamérica, EWZ: Latinoamérica, ECH: Latinoamérica,
+              EPU: Latinoamérica, EWG: Europa, EWI: Europa, EWK: Europa, EWL: Europa, EWN: Europa, EWO: Europa,
+              EWP: Europa, EWQ: Europa, EWU: Europa, EWD: Europa, EDEN: Europa, EIRL: Europa,
+              EFNL: Europa, EPOL: Europa, TUR: Europa, EWJ: Asia-Pacífico, EWA: Asia-Pacífico, ENZL: Asia-Pacífico,
+              EWH: Asia-Pacífico, EWS: Asia-Pacífico, EWM: Asia-Pacífico, EWY: Asia-Pacífico, EWT: Asia-Pacífico,
+              THD: Asia-Pacífico, EIDO: Asia-Pacífico, EPHE: Asia-Pacífico, INDA: Asia-Pacífico,
+              FXI: Asia-Pacífico, EZA: "África y Medio Oriente", EIS: "África y Medio Oriente",
+              KSA: "África y Medio Oriente", QAT: "África y Medio Oriente", UAE: "África y Medio Oriente"}
+
+  # --- E18: cartera balanceada multiactivo (diseño del 28-nov-2026, docs/PREREGISTRO.md) ---
+  # 17 ETF de acciones, renta fija, crédito y activos reales listados en el SIC. Materias primas: COMT (DBC no cotiza
+  # en el SIC; GCC, usado hasta el 1-dic-2026, tampoco: la clave GCC de la BMV es Grupo Cementos de Chihuahua, §15);
+  # entrada en la primera
+  # cotización. Comparación de carteras (1/N, paridad de riesgo, 60/40, tendencia y paridad de riesgo con inclinación
+  # del modelo) en research.e18; en pesos y con CETES 28 de Banxico como activo seguro, research.e19.
+  multiactivo:
+    long_only: true      # operado desde México: venta en corto no verificada para personas físicas (§11)
+    trial_family: multiactivo
+    name: "Multiactivo en dólares: 17 ETF del SIC"
+    currency: USD
+    benchmark: "AOR"
+    allocation: [E18, E19]   # se recalculan después de cada comparación
+    venue: {todos: "SIC: BBVA Trader (prioridad) o GBM+; Alpaca en EE. UU."}
+    tickers: [SPY, IWM, EFA, EEM, SHY, IEF, TLT, TIP, BWX, LQD, HYG, EMB, MBB, GLD, SLV, COMT, VNQ]
+    macro: ["^MOVE", "^VIX", "^GSPC", "DX-Y.NYB", "CL=F", "GC=F"]
+    fred_extra: [DGS3MO, DGS1, DGS5, DGS10, DGS30, T10YIE]
+    news_lang: {hl: en-US, gl: US, ceid: "US:en"}
+    liquidity_features: true
+    top_k: 3
+    cost_bps: 30         # SIC desde México: GBM+ 0.25% + IVA, BBVA Trader 0.23% + IVA, más diferencial
+    news: false
+    sectors: {SPY: "Acciones", IWM: "Acciones", EFA: "Acciones", EEM: "Acciones", SHY: "Bonos gubernamentales",
+              IEF: "Bonos gubernamentales", TLT: "Bonos gubernamentales", TIP: "Bonos gubernamentales",
+              BWX: "Bonos gubernamentales", LQD: "Crédito", HYG: "Crédito", EMB: "Crédito", MBB: "Crédito",
+              GLD: "Activos reales", SLV: "Activos reales", COMT: "Activos reales", VNQ: "Activos reales"}
+
+  # --- E20: cartera única en pesos con todos los instrumentos comprables (diseño del 28-nov-2026, PREREGISTRO §5) ---
+  # Deuda gubernamental de Banxico (Cetesdirecto), NAFTRAC y FIBRAs (BMV) y ETF del SIC convertidos a pesos. La
+  # comparación de carteras con presupuesto de riesgo por clase (research.e20) se recalcula tras cada comparación, y
+  # el módulo de rebalanceo (stockcast rebalance) propone las operaciones sobre la cartera del usuario.
+  cartera_mx:
+    long_only: true      # operado desde México: venta en corto no verificada para personas físicas (§11)
+    trial_family: cartera_mx
+    requires: banxico
+    name: "Cartera única en pesos: deuda mexicana, FIBRAs y los 17 ETF"
+    currency: MXN
+    benchmark: "NAFTRACISHRS.MX"
+    allocation: [E20]
+    tickers: [CETES28, CETES91, CETES182, CETES364, BONOM3, BONOM5, BONOM10, BONOM20, BONOM30,
+              UDIBONO3, UDIBONO10, UDIBONO20, UDIBONO30, NAFTRACISHRS.MX, FUNO11.MX, FIBRAPL14.MX, FMTY14.MX,
+              FIBRAMQ12.MX, DANHOS13.MX, SPY, IWM, EFA, EEM, SHY, IEF, TLT, TIP, BWX, LQD, HYG, EMB, MBB, GLD,
+              SLV, COMT, VNQ]
+    fx_convert: [SPY, IWM, EFA, EEM, SHY, IEF, TLT, TIP, BWX, LQD, HYG, EMB, MBB, GLD, SLV, COMT, VNQ]
+    fx_ticker: "MXN=X"
+    macro: ["^MXX", "^GSPC", "^VIX", "MXN=X", "^TNX", "DX-Y.NYB", "CL=F", "^MOVE"]
+    fred_extra: [DGS3MO, DGS10]
+    news_lang: {hl: es-419, gl: MX, ceid: "MX:es-419"}
+    top_k: 7
+    cost_bps: 30         # BMV y SIC (GBM+, BBVA Trader)
+    cost_bps_by_class: {CETES: 5, "Bonos M": 5, Udibonos: 5}   # Cetesdirecto: sin comisión; diferencial de venta
+    news: false
+    venue: {CETES: "Cetesdirecto o BBVA", "Bonos M": "Cetesdirecto o BBVA", Udibonos: "Cetesdirecto o BBVA",
+            "Acciones México": "BMV: BBVA Trader (prioridad) o GBM+", FIBRAs: "BMV: BBVA Trader (prioridad) o GBM+",
+            "Acciones globales": "SIC: BBVA Trader (prioridad) o GBM+", "Bonos globales": "SIC: BBVA Trader (prioridad) o GBM+",
+            "Crédito global": "SIC: BBVA Trader (prioridad) o GBM+", "Activos reales": "SIC: BBVA Trader (prioridad) o GBM+"}
+    sectors: {CETES28: CETES, CETES91: CETES, CETES182: CETES, CETES364: CETES, BONOM3: "Bonos M",
+              BONOM5: "Bonos M", BONOM10: "Bonos M", BONOM20: "Bonos M", BONOM30: "Bonos M", UDIBONO3: Udibonos,
+              UDIBONO10: Udibonos, UDIBONO20: Udibonos, UDIBONO30: Udibonos, NAFTRACISHRS.MX: "Acciones México",
+              FUNO11.MX: FIBRAs, FIBRAPL14.MX: FIBRAs, FMTY14.MX: FIBRAs, FIBRAMQ12.MX: FIBRAs, DANHOS13.MX: FIBRAs,
+              SPY: "Acciones globales", IWM: "Acciones globales", EFA: "Acciones globales",
+              EEM: "Acciones globales", SHY: "Bonos globales", IEF: "Bonos globales", TLT: "Bonos globales",
+              TIP: "Bonos globales", BWX: "Bonos globales", LQD: "Crédito global", HYG: "Crédito global",
+              EMB: "Crédito global", MBB: "Crédito global", GLD: "Activos reales", SLV: "Activos reales",
+              COMT: "Activos reales", VNQ: "Activos reales"}
+
+  # --- E24: cartera total con todos los instrumentos comprables (diseño del 28-nov-2026, PREREGISTRO §14) ---
+  # Los 36 de la cartera única, las 26 emisoras del IPC, 38 ETF de países del SIC, MEXTRAC, IVVPESO y CSPX (BMV) y
+  # FIBRATC14 (ETF de FIBRAs de BBVA, desde el 1-dic-2026, §15).
+  # Permanencia con monto operado ≥ 2 millones de pesos; la deuda de Banxico (sin volumen) permanece siempre.
+  cartera_total:
+    trial_family: cartera_total
+    requires: banxico
+    long_only: true      # operado desde México: venta en corto no verificada para personas físicas (§11)
+    name: "Cartera total en pesos: todos los instrumentos comprables (104)"
+    currency: MXN
+    benchmark: "NAFTRACISHRS.MX"
+    allocation: [E20]
+    tickers: [CETES28, CETES91, CETES182, CETES364, BONOM3, BONOM5, BONOM10, BONOM20, BONOM30, UDIBONO3, UDIBONO10, UDIBONO20, UDIBONO30, NAFTRACISHRS.MX, FUNO11.MX, FIBRAPL14.MX, FMTY14.MX, FIBRAMQ12.MX, DANHOS13.MX, SPY, IWM, EFA, EEM, SHY, IEF, TLT, TIP, BWX, LQD, HYG, EMB, MBB, GLD, SLV, COMT, VNQ, WALMEX.MX, AMXB.MX, GFNORTEO.MX, FEMSAUBD.MX, GMEXICOB.MX, CEMEXCPO.MX, GFINBURO.MX, BIMBOA.MX, GRUMAB.MX, GAPB.MX, ASURB.MX, ORBIA.MX, PINFRA.MX, AC.MX, KOFUBL.MX, PE&OLES.MX, KIMBERA.MX, BOLSAA.MX, GENTERA.MX, MEGACPO.MX, LIVEPOLC-1.MX, BBAJIOO.MX, GCARSOA1.MX, RA.MX, CUERVO.MX, VESTA.MX, EWA, EWC, EWD, EWG, EWH, EWI, EWJ, EWK, EWL, EWM, EWN, EWO, EWP, EWQ, EWS, EWU, EWW, EWY, EWT, EWZ, EZA, ECH, TUR, THD, EIDO, EPHE, EPOL, INDA, FXI, EIS, ENZL, EPU, EDEN, EIRL, EFNL, KSA, QAT, UAE, MEXTRAC09.MX, IVVPESOISHRS.MX, CSPX.MX, FIBRATC14.MX]
+    fx_convert: [SPY, IWM, EFA, EEM, SHY, IEF, TLT, TIP, BWX, LQD, HYG, EMB, MBB, GLD, SLV, COMT, VNQ, EWA, EWC, EWD, EWG, EWH, EWI, EWJ, EWK, EWL, EWM, EWN, EWO, EWP, EWQ, EWS, EWU, EWW, EWY, EWT, EWZ, EZA, ECH, TUR, THD, EIDO, EPHE, EPOL, INDA, FXI, EIS, ENZL, EPU, EDEN, EIRL, EFNL, KSA, QAT, UAE]
+    fx_ticker: "MXN=X"
+    macro: ["^MXX", "^GSPC", "^VIX", "MXN=X", "^TNX", "DX-Y.NYB", "CL=F", "^MOVE"]
+    fred_extra: [DGS3MO, DGS10]
+    news_lang: {hl: es-419, gl: MX, ceid: "MX:es-419"}
+    pit_min_dollar_volume: 2.0e+6
+    liquidity_features: true
+    top_k: 20
+    cost_bps: 30         # BMV y SIC (GBM+, BBVA Trader)
+    cost_bps_by_class: {CETES: 5, "Bonos M": 5, Udibonos: 5}   # Cetesdirecto: sin comisión; diferencial de venta
+    news: false
+    venue: {Acciones México: 'BMV: BBVA Trader (prioridad) o GBM+', Acciones globales: 'SIC: BBVA Trader (prioridad) o GBM+', Acciones por país: 'SIC: BBVA Trader (prioridad) o GBM+', Activos reales: 'SIC: BBVA Trader (prioridad) o GBM+', Bonos M: Cetesdirecto o BBVA, Bonos globales: 'SIC: BBVA Trader (prioridad) o GBM+', CETES: Cetesdirecto o BBVA, Crédito global: 'SIC: BBVA Trader (prioridad) o GBM+', FIBRAs: 'BMV: BBVA Trader (prioridad) o GBM+', Udibonos: Cetesdirecto o BBVA}
+    sectors: {AC.MX: Acciones México, AMXB.MX: Acciones México, ASURB.MX: Acciones México, BBAJIOO.MX: Acciones México, BIMBOA.MX: Acciones México, BOLSAA.MX: Acciones México, BONOM10: Bonos M, BONOM20: Bonos M, BONOM3: Bonos M, BONOM30: Bonos M, BONOM5: Bonos M, BWX: Bonos globales, CEMEXCPO.MX: Acciones México, CETES182: CETES, CETES28: CETES, CETES364: CETES, CETES91: CETES, CSPX.MX: Acciones globales, CUERVO.MX: Acciones México, DANHOS13.MX: FIBRAs, ECH: Acciones por país, EDEN: Acciones por país, EEM: Acciones globales, EFA: Acciones globales, EFNL: Acciones por país, EIDO: Acciones por país, EIRL: Acciones por país, EIS: Acciones por país, EMB: Crédito global, ENZL: Acciones por país, EPHE: Acciones por país, EPOL: Acciones por país, EPU: Acciones por país, EWA: Acciones por país, EWC: Acciones por país, EWD: Acciones por país, EWG: Acciones por país, EWH: Acciones por país, EWI: Acciones por país, EWJ: Acciones por país, EWK: Acciones por país, EWL: Acciones por país, EWM: Acciones por país, EWN: Acciones por país, EWO: Acciones por país, EWP: Acciones por país, EWQ: Acciones por país, EWS: Acciones por país, EWT: Acciones por país, EWU: Acciones por país, EWW: Acciones por país, EWY: Acciones por país, EWZ: Acciones por país, EZA: Acciones por país, FEMSAUBD.MX: Acciones México, FIBRAMQ12.MX: FIBRAs, FIBRATC14.MX: FIBRAs, FIBRAPL14.MX: FIBRAs, FMTY14.MX: FIBRAs, FUNO11.MX: FIBRAs, FXI: Acciones por país, GAPB.MX: Acciones México, GCARSOA1.MX: Acciones México, COMT: Activos reales, GENTERA.MX: Acciones México, GFINBURO.MX: Acciones México, GFNORTEO.MX: Acciones México, GLD: Activos reales, GMEXICOB.MX: Acciones México, GRUMAB.MX: Acciones México, HYG: Crédito global, IEF: Bonos globales, INDA: Acciones por país, IVVPESOISHRS.MX: Acciones globales, IWM: Acciones globales, KIMBERA.MX: Acciones México, KOFUBL.MX: Acciones México, KSA: Acciones por país, LIVEPOLC-1.MX: Acciones México, LQD: Crédito global, MBB: Crédito global, MEGACPO.MX: Acciones México, MEXTRAC09.MX: Acciones México, NAFTRACISHRS.MX: Acciones México, ORBIA.MX: Acciones México, PE&OLES.MX: Acciones México, PINFRA.MX: Acciones México, QAT: Acciones por país, RA.MX: Acciones México, SHY: Bonos globales, SLV: Activos reales, SPY: Acciones globales, THD: Acciones por país, TIP: Bonos globales, TLT: Bonos globales, TUR: Acciones por país, UAE: Acciones por país, UDIBONO10: Udibonos, UDIBONO20: Udibonos, UDIBONO3: Udibonos, UDIBONO30: Udibonos, VESTA.MX: Acciones México, VNQ: Activos reales, WALMEX.MX: Acciones México}
+
 central_banks:
   # Fuente: BIS, Central bank policy rates (WS_CBPOL); acceso público sin clave.
   # "all": los ~40 bancos centrales publicados por el BIS, en el modelo y en el panel.
@@ -475,6 +610,11 @@ model:
   ridge:
     alpha: 300
 
+snapshots:
+  # Copias fechadas de los datos de cada evaluación y experimento (stockcast.snapshot; PREREGISTRO §15): se conservan
+  # las más recientes por mercado. Reproducción: STOCKCAST_DATA_DIR=data/snapshots/<mercado>/<fecha>.
+  keep: 8
+
 backtest:
   top_k: 3              # emisoras por pata de la cartera
   horizon: 5            # días hábiles de tenencia en la simulación diaria
@@ -500,6 +640,9 @@ compare:
 gate:
   # Criterio de evidencia por horizonte (src/stockcast/gate.py).
   core_markets: [us, mx]     # mercados núcleo: se evalúan cada semana; el resto, según el registro
+  # Otros instrumentos presentes en el panel: se reestiman a diario con pronósticos informativos en cualquier estado;
+  # emiten órdenes sólo con estado «activo» (E17: índices de países; E18 y E19: cartera balanceada multiactivo).
+  panel_markets: [cartera_total, cartera_mx, multiactivo, paises]
   engines: [ridge, lightgbm, ensemble]   # especificaciones elegibles en la selección anidada
   max_p_ic: 0.05
   # IC mínimo con relevancia económica: con 9 pruebas por mercado (3 horizontes × 3 especificaciones), un
@@ -519,6 +662,15 @@ gate:
   deactivate_k: 2
   # La reestimación diaria se limita a los horizontes con evidencia moderada o fuerte.
   train_only_with_evidence: true
+
+panel:
+  # Agrupación del selector del panel: cada grupo responde una pregunta distinta. Un mismo instrumento puede aparecer
+  # en dos grupos (p. ej., los 17 ETF en el multiactivo y en la cartera única en pesos) porque cada mercado es un
+  # universo de comparación distinto.
+  groups:
+    "Acciones: señales": [mx, us]
+    "Instrumentos y cartera en pesos": [cartera_total, cartera_mx, multiactivo, paises]
+    "Referencias metodológicas": [mx_lista26, us_lista12]
 
 news:
   max_items_per_ticker: 15

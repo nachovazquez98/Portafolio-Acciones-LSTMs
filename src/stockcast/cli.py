@@ -4,7 +4,7 @@
   stockcast run --market all --no-eval # reestimación y pronóstico de los horizontes activos
   stockcast compare --market us        # comparación de especificaciones fuera de muestra y frente al azar
   stockcast ablation --market us       # contribución marginal por familia de variables
-  stockcast research --market mx --exp E9  # experimentos sobre pronósticos fuera de muestra (E8, E9)
+  stockcast research --market mx --exp E9  # experimentos sobre pronósticos fuera de muestra (E8–E19)
   stockcast predict --market mx        # pronóstico con los modelos almacenados, sin reestimar
   stockcast report                     # genera docs/RESULTS.md y docs/VARIABLES.md
   stockcast orders --market us --capital 10000           # órdenes de la cartera en CSV
@@ -68,6 +68,16 @@ def main(argv: list[str] | None = None) -> int:
     o.add_argument("--no-short", action="store_true", help="sólo posiciones largas")
     o.add_argument("--submit", action="store_true", help="envía las órdenes a Alpaca (modo simulado por defecto)")
 
+    rb = sub.add_parser("rebalance", help="operaciones para llevar la cartera actual a una cartera objetivo (E20)")
+    rb.add_argument("--cartera", required=True, help="CSV con columnas activo y monto (pesos)")
+    rb.add_argument("--esquema", default="1/N",
+                    choices=["1/N", "paridad de riesgo", "60/40", "tendencia", "modelo", "perfil tradicional (BBVA)",
+                             "perfil conservador (BBVA)", "perfil moderado (BBVA)", "perfil agresivo (BBVA)"])
+    rb.add_argument("--banda", type=float, default=0.02, help="tolerancia por activo (fracción; 0.02 = 2 pp)")
+    rb.add_argument("--horizon", type=int, default=21)
+    rb.add_argument("--k", type=int, choices=[1, 2, 3], default=None,
+                    help="cartera simplificada: instrumentos por clase (3 recomendado; E25); esquemas 1/N y tendencia")
+
     ev = sub.add_parser("evaluate", help="evaluación por etapas y actualización del registro de experimentos")
     ev.add_argument("--market", default="all")
     ev.add_argument("--force", action="store_true", help="reevalúa también los mercados descartados recientemente")
@@ -81,11 +91,17 @@ def main(argv: list[str] | None = None) -> int:
     dg.add_argument("--only", nargs="*", choices=["D1", "D2", "D3", "D4", "D5", "D6", "D7"])
 
     rs = sub.add_parser("research", help="experimentos sobre los pronósticos fuera de muestra (E8: descarte con "
-                                         "información pasada; E9: cartera sólo larga)")
+                                         "información pasada; E9: cartera sólo larga; E18 y E19: cartera "
+                                         "balanceada multiactivo en dólares y en pesos)")
     rs.add_argument("--market", required=True)
-    rs.add_argument("--exp", choices=["E8", "E9", "E10", "E13", "E14", "E15"], required=True)
+    rs.add_argument("--exp", choices=["E8", "E9", "E10", "E13", "E14", "E15", "E18", "E19", "E20", "E23", "E25",
+                                      "E26", "E27", "E28", "E29", "E29b", "E30", "E31", "E32", "E32c"], required=True)
 
     sub.add_parser("report", help="genera docs/RESULTS.md y docs/VARIABLES.md")
+    asst = sub.add_parser("assistant", help="preguntas sobre la herramienta con un modelo local (Ollama, qwen2.5:7b)")
+    asst.add_argument("pregunta", nargs="?", help="pregunta en lenguaje natural")
+    asst.add_argument("--eval", choices=["desarrollo", "evaluacion"],
+                      help="evalúa el asistente con el banco de preguntas (docs/PREREGISTRO.md §20)")
     sub.add_parser("data", help="actualiza precios, tasas de política monetaria y series de FRED")
     sub.add_parser("app", help="abre el panel de Streamlit")
 
@@ -119,6 +135,18 @@ def _dispatch(a) -> int:
             df = compare.run(mk, refresh=a.refresh, engines=a.engines)
             print(f"\n=== {mk} ===")
             print(df[cols].round(3).to_string(index=False))
+    elif a.cmd == "rebalance":
+        import pandas as pd
+        from stockcast import rebalance
+        t, summ = rebalance.plan(pd.read_csv(a.cartera), a.esquema, a.banda, a.horizon, k=a.k)
+        out = config.path("artifacts") / rebalance.MARKET / "rebalanceo.csv"
+        t.to_csv(out, index=False)
+        cols = ["activo", "clase", "peso_actual", "peso_objetivo", "operacion", "monto_operacion"] + \
+            (["titulos"] if a.k else []) + ["donde_comprar"]
+        print(t[cols].to_string(index=False, float_format=lambda x: f"{x:,.3f}"))
+        print(f"\nCartera objetivo: {summ['cartera']} · valor {summ['valor_total']:,.0f} MXN · {summ['operaciones']} "
+              f"operaciones · monto operado {summ['monto_operado']:,.0f} · costo estimado {summ['costo_estimado']:,.0f}")
+        print("Resultado informativo; no se envían órdenes. Detalle en", out)
     elif a.cmd == "orders":
         from stockcast import signals
         top_k = a.top_k or config.load()["backtest"]["top_k"]
@@ -127,7 +155,10 @@ def _dispatch(a) -> int:
     elif a.cmd == "evaluate":
         from stockcast import compare, experiments, pipeline
         mks = config.markets() if a.market == "all" else [a.market]
+        from stockcast import snapshot
         for mk in mks:
+            if experiments.due_for_evaluation(mk) or a.force:
+                snapshot.save(mk)   # copia fechada de los datos de la evaluación (reproducibilidad)
             e = compare.evaluate(mk, force=a.force)
             print(f"{mk:9s} {experiments.STATUS_LABEL.get(e['status'], e['status']):15s} [{e['stage']}] {e['reason']}")
             if e["status"] == "activo":
@@ -152,6 +183,24 @@ def _dispatch(a) -> int:
         from stockcast import research
         out = getattr(research, a.exp.lower())(a.market)
         print(json.dumps(out, indent=2, ensure_ascii=False, default=str))
+    elif a.cmd == "assistant":
+        import json
+        from stockcast import assistant
+        ok, msg = assistant.available()
+        if not ok:
+            print(msg)
+            return 1
+        if a.eval:
+            out = assistant.evaluate(a.eval)
+            print(json.dumps(out["resumen"], indent=2, ensure_ascii=False))
+        elif a.pregunta:
+            res = assistant.answer(a.pregunta)
+            print(res["respuesta"])
+            for f in res["fuentes"]:
+                print(f"  [{f['n']}] {f['fuente']}")
+            print(f"  ({res['segundos']:.1f} s)")
+        else:
+            print("Indicar una pregunta o --eval.")
     elif a.cmd == "report":
         from stockcast import compare, glossary, pipeline
         from stockcast.features import feature_columns
@@ -174,11 +223,30 @@ def _dispatch(a) -> int:
         from stockcast.data import central_banks, fred, market
         # sólo mercados activos o con reevaluación pendiente (se omiten los descartados)
         mks = [mk for mk in config.markets() if experiments.due_for_evaluation(mk)]
-        tickers = sorted({t for mk in mks for t in
-                          config.market(mk).tickers + config.market(mk).macro + [config.market(mk).benchmark]})
-        market.load_prices(tickers)
+        ms = [config.market(mk) for mk in mks]
+        tickers = {t for m in ms for t in m.tickers + m.macro + [m.benchmark]}
+        # divisas de la familia «área propia» (E17)
+        tickers |= {central_banks.FX_QUOTE[a][0] for m in ms for a in m.asset_area.values() if a in central_banks.FX_QUOTE}
+        if any(m.allocation for m in ms):
+            tickers.add("MXN=X")   # conversión a pesos de la cartera balanceada (E19)
+        from stockcast import simplified
+        if simplified.MARKET in mks:   # liquidez en México de la cartera simplificada (E25): cotizaciones .MX
+            tickers |= set(simplified.local_quotes(config.market(simplified.MARKET).tickers).values())
+        market.load_prices(sorted(tickers))
         central_banks.load_policy_rates()
         fred.load_fred()
+        labels = config.load().get("fred_labels", {})
+        for m in ms:   # series FRED propias de cada mercado (caché fred_<mercado>)
+            if m.fred_extra:
+                fred.load_fred(series={**config.load().get("fred", {}), **{s: labels.get(s, s) for s in m.fred_extra}},
+                               cache_name=f"fred_{m.key}")
+        from stockcast.data import banxico
+        if banxico.token() and any(m.allocation or m.requires == "banxico" for m in ms):
+            banxico.cetes_prices(refresh=True)   # CETES 28: activo seguro y tasa libre de riesgo en pesos (E19)
+            banxico.government_prices(list(banxico.GOV), refresh=True)   # CETES, Bonos M y Udibonos (E20)
+        tickers_fx = {m.fx_ticker for m in ms if m.fx_ticker}
+        if tickers_fx:
+            market.load_prices(sorted(tickers_fx))
         print("Datos actualizados en", config.path("data"))
     elif a.cmd == "app":
         app = config.ROOT / "app" / "streamlit_app.py"

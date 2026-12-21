@@ -38,7 +38,8 @@ Muestra 2000–2026, frecuencia diaria. Todas las fuentes son públicas y gratui
 | Precios OHLCV, índices, VIX, divisas y materias primas | Yahoo Finance (`yfinance`) |
 | Tasas de política monetaria de ~40 bancos centrales | Bank for International Settlements, base WS_CBPOL |
 | Diferencial Baa, curva de rendimientos, tasa real, incertidumbre de política económica | Federal Reserve Bank of St. Louis (FRED) |
-| Rendimientos de CETES a 28, 91, 182 y 364 días | Banco de México, SIE (requiere token gratuito) |
+| Tasas de subasta de CETES (28, 91, 182 y 364 días), Bonos M (3 a 30 años), Udibonos (3 a 30 años) y valor de la UDI | Banco de México, SIE (requiere token gratuito) |
+| ETF del SIC (39 países; acciones, bonos, crédito, oro, plata, materias primas y bienes raíces), NAFTRAC, FIBRAs y tipos de cambio de 31 divisas | Yahoo Finance (`yfinance`) |
 | Acciones en circulación, utilidades y estados financieros (punto en el tiempo) | SEC, API XBRL (requiere `SEC_USER_AGENT`) |
 | Factores de Fama y French y momentum (atribución) | Biblioteca de Kenneth French |
 | Titulares de prensa (contexto, no predictor) | Google News RSS |
@@ -47,17 +48,22 @@ Muestra 2000–2026, frecuencia diaria. Todas las fuentes son públicas y gratui
 IPC. EE. UU.: las 12 de mayor capitalización en cada fecha (acciones en circulación de la SEC), del S&P 500 y el
 Nasdaq-100. Referencias metodológicas sin señales: la lista fija de 26 emisoras mexicanas y la lista original de 12
 emisoras de EE. UU. Mercados de contraste: Reino Unido, Alemania y Japón, sectores SPDR, curva del Tesoro y CETES.
+Otros instrumentos, todos comprables desde México (regla de disponibilidad): índices de 39 países con el banco
+central y la divisa de cada uno (E17); 17 ETF de acciones, bonos, crédito y activos reales (E18, E19); y una cartera
+única en pesos con CETES, Bonos M y Udibonos (Cetesdirecto), NAFTRAC y FIBRAs (BMV) y ETF del SIC (E20); y la cartera
+total de 104 instrumentos comprables (E24), con módulo de rebalanceo y cartera simplificada de 3 instrumentos por clase
+(E25).
 
 ## Metodología
 
 | Etapa | Especificación | Referencia |
 |---|---|---|
-| Variable dependiente | Retorno logarítmico a *h* = 5, 10 y 21 días hábiles; pronóstico directo por horizonte | — |
+| Variable dependiente | Retorno logarítmico ejecutable: del cierre de *t* + 1 al de *t* + 1 + *h* (*h* = 5, 10 y 21 días hábiles), pues la señal se calcula al cierre de *t*; pronóstico directo por horizonte | Diagnóstico D8 |
 | Predictores | Momentum y reversión, riesgo, indicadores técnicos, mercado y macro, política monetaria, estrés financiero; todos con información disponible al cierre de *t* | Jegadeesh y Titman (1993); Ang et al. (2006); Gilchrist y Zakrajšek (2012) |
 | Modelo | Panel agrupado por mercado; regresión cuantil (p10, p50, p90) con LightGBM, regresión Ridge y su ensamble | Gu, Kelly y Xiu (2020); Koenker y Bassett (1978) |
 | Validación | Walk-forward con purga, 4 bloques sobre el 40% final de la muestra | López de Prado (2018) |
 | Hipótesis nula | Prueba de permutación (300 réplicas) del IC y del Sharpe | — |
-| Cartera | Long-short de 3 emisoras por pata con rebalanceo semanal y banda de no operación (una posición se conserva mientras siga entre las 6 mejores); costos sobre rotación neta (10 pb; BMV 25 pb) y préstamo de valores (50 pb anuales) | Gârleanu y Pedersen (2013); Novy-Marx y Velikov (2016) |
+| Cartera | Long-short de 3 emisoras por pata con rebalanceo semanal y banda de no operación (una posición se conserva mientras siga entre las 6 mejores); costos sobre rotación neta (EE. UU. 10 pb; BMV 25 pb; ETF del SIC y cartera en pesos 30 pb, por la comisión de GBM+ y BBVA Trader con IVA; deuda en Cetesdirecto 5 pb) y préstamo de valores (50 pb anuales) | Gârleanu y Pedersen (2013); Novy-Marx y Velikov (2016) |
 | Selección de modelo | Selección anidada: la especificación de cada bloque se elige sólo con bloques anteriores | Bailey et al. (2017) |
 | Pruebas múltiples | Deflated Sharpe Ratio | Bailey y López de Prado (2014); Harvey, Liu y Zhu (2016) |
 | Intervalos | Calibración conformal del intervalo p10–p90 | Romano, Patterson y Candès (2019) |
@@ -72,47 +78,105 @@ emisoras de EE. UU. Mercados de contraste: Reino Unido, Alemania y Japón, secto
 | Moderada | Las dos primeras condiciones, con Deflated Sharpe < 95% |
 | Ninguna | Incumple alguna de las dos primeras; el horizonte no emite señales |
 
-**Evaluación por etapas.** Cada semana, una prueba preliminar (Ridge, 100 permutaciones) descarta los mercados sin
+**Evaluación por etapas.** Cada semana, una prueba preliminar (Ridge y, si no la supera, LightGBM; 100 permutaciones) descarta los mercados sin
 capacidad de ordenamiento; sólo los que la superan pasan a la evaluación completa (todas las especificaciones,
 ablación y criterio de evidencia). Los mercados descartados se reevalúan cada 180 días. La ejecución diaria
 reestima únicamente los horizontes con evidencia (36 segundos el 24 de noviembre de 2026, incluida la descarga de datos).
 
 ## Resultados
 
-Validación fuera de muestra con selección anidada y cartera con banda de no operación, evaluación del 27 de
-noviembre de 2026. Registro completo de experimentos (E1–E16), diagnósticos (D1–D7) y decisiones en
+Validación fuera de muestra con selección anidada, ejecución al cierre de la sesión siguiente a la señal, costos de
+las plataformas (GBM+, BBVA Trader) y banda de no operación; evaluación del 28 de noviembre de 2026 (multiactivo y
+carteras en pesos, recalculados el 1 de diciembre con COMT en lugar de GCC, no listado en el SIC). En los mercados
+operados desde México la cartera evaluada es sólo de compra, porque la venta en corto no está documentada para
+personas físicas. Registro completo de experimentos (E1–E29b), diagnósticos (D1–D8) y decisiones en
 [`docs/PREREGISTRO.md`](docs/PREREGISTRO.md); tabla por especificación en [`docs/RESULTS.md`](docs/RESULTS.md).
 
-| Especificación | Sharpe neto: 1 sem · 2 sem · 1 mes | Intervalo de 90% (bootstrap) | Deflated Sharpe | Estado |
-|---|---|---|---|---|
-| México: 20 de mayor liquidez en cada fecha | 0.85 · 0.80 · 0.66 (p = 0.003) | excluye el cero en los tres horizontes | 86% · 82% · 71% (45 pruebas) | En observación |
-| México: lista fija de 26 (referencia) | 0.50 · 0.80 · 0.35 | — | 59% · 86% · 42% | Referencia |
-| EE. UU.: 12 de mayor capitalización en cada fecha | −0.03 · 0.27 · 0.47 (no significativo) | incluye el cero | ≤ 1% (117 pruebas) | Suspendido |
-| EE. UU.: lista original de 12 (referencia) | 0.85 · 0.61 · 0.49 | — | ≤ 4% | Referencia |
+| Especificación | Orden (IC): 1 sem · 2 sem · 1 mes | Cartera operable: 1 sem · 2 sem · 1 mes | Estado |
+|---|---|---|---|
+| México: 20 de mayor liquidez en cada fecha | 0.056 · 0.064 · 0.048 | Sólo compra, razón de información −0.06 · −0.11 · **0.33** (p = 0.003) | En observación (1 mes) |
+| EE. UU.: 12 de mayor capitalización en cada fecha | 0.022 · 0.038 · 0.004 | Long-short 0.19 · 0.28 · −0.07 (no significativo) | Suspendido |
+| Multiactivo: 17 ETF del SIC | 0.072 · 0.046 · 0.023 | Sólo compra −1.12 · −0.14 · −0.31 | Suspendido |
+| Índices de 39 países (E17) | 0.018 · 0.007 · 0.031 | Sólo compra −1.67 · −1.39 · −0.21 | Suspendido |
+| Cartera única en pesos: 36 instrumentos | 0.049 · 0.011 · 0.013 | Sólo compra −1.43 · −0.30 · 0.24 | Para asignación y rebalanceo |
+| Cartera total en pesos: 104 instrumentos comprables (E24) | 0.015 · 0.012 · 0.044 | Sólo compra −1.53 · −0.90 · −0.05 | Universo de «Mi cartera» |
+| EE. UU.: lista original de 12 (referencia) | 0.054 · 0.031 · 0.045 | Long-short 1.32 · 0.70 · 0.46 | Referencia del sesgo |
+| México: lista fija de 26 (referencia) | 0.034 · 0.020 · 0.031 | Sólo compra −0.51 · −0.12 · 0.46 | Referencia |
 
-Reino Unido, Japón y Alemania, con lista fija o con las 20 de mayor liquidez, no superan el criterio salvo en un
-horizonte aislado; sectores SPDR, curva del Tesoro y CETES, descartados.
+Reino Unido, Japón, Alemania, sectores SPDR, curva del Tesoro y CETES no superan el criterio.
+
+**Plazos largos (E23; sólo compra, mensual).** Superan la regla con corrección de Holm: México con la combinación de
+plazos (razón de información 0.73); países a 3, 6, 9 y 24 meses (0.43 a 0.56); cartera total de 104 instrumentos a 6,
+9 y 12 meses (0.44 a 0.71; 12.9% a 13.9% anual, con caídas de −18.5% a −25.2%); cartera única en pesos, sólo la
+combinación de plazos (0.02). Con COMT y datos actualizados, el multiactivo deja de tener candidatos (antes, todos los
+plazos). Ninguno se activa: pasan a seguimiento prospectivo frente a SPY, NAFTRAC y CETES 28.
+
+**Carteras balanceadas y perfiles de BBVA (E18–E22).** La inclinación del modelo no mejora ninguna cartera, en línea
+con DeMiguel, Garlappi y Uppal (2009). En la cartera total en pesos, con rebalanceo mensual (diciembre de 2018 a
+octubre de 2026), igual peso por clase rindió 9.5% anual (caída −9.1%) y la regla de tendencia 7.9% (−6.0%), frente a
+8.9% (−14.2%) de la 60/40 local y 7.9% de CETES 28. Reconstruidos con instrumentos comprables y medidos con el valor
+diario de la cartera en las fechas exactas del reporte de BBVA (2 de octubre de 2026), los perfiles de BBVA Invest
+rindieron a 12 meses 7.1% (tradicional, CETES 28 directo; BBVA 4.0%), 3.5% (conservador; BBVA 5.9%), 5.8% (moderado;
+6.9%) y 7.9% (agresivo; 7.9%); BBVA descuenta impuestos y la reconstrucción no.
+
+**Cartera simplificada (E25, E26).** Con 3 instrumentos por clase (29 en total, elegidos por vehículo diversificado,
+liquidez en México y plazo), el rendimiento y la caída máxima son equivalentes a los de la cartera completa de ~100
+instrumentos en 2016–2026 (prueba de dos unilaterales con margen de −1 punto anual; igual peso 7.5% frente a 7.3%,
+tendencia 6.4% frente a 6.2%); en la historia desde 2000 rinde 0.8 puntos menos al año, por lo que la evidencia es
+moderada. Elegir por liquidez no mejora el rendimiento frente a una selección al azar; su justificación es la
+ejecución. Con títulos enteros en BBVA, la compra se aleja 33% de la cartera objetivo con 50 mil pesos y 2% con 1
+millón; con fracciones de ETF del SIC en GBM+, 5% y 0.1% (regla de plataforma sustituida por la compra por monto en
+BBVA; véase E29). Dar prioridad estricta a NAFTRAC y MEXTRAC sobre las emisoras (E26) no se adopta: elevó la volatilidad de
+Acciones México de 16.3% a 21.2%. Las cifras absolutas dependen del día de rebalanceo: según la fase de la rejilla
+mensual, la cartera completa de igual peso rinde de 7.3% a 9.6% anual (Hoffstein, Faber y Braun, 2020); la
+equivalencia se sostiene en 18 de 21 fases (igual peso) y en las 21 (tendencia).
+
+**Cuántos instrumentos y cuáles (E27, E28).** Dejar un solo ETF por índice (no SPY, CSPX e IVVPESO juntos; no NAFTRAC
+y MEXTRAC juntos) no se adopta: el lugar liberado lo ocupa el siguiente instrumento más líquido (IWM, CEMEX), la
+caída de la cartera de igual peso queda 2.6 puntos peor que la completa y la equivalencia se sostiene en 6 de 21
+fases. El número de instrumentos se evaluó de 1 a 30 por clase y con un número dinámico por clase: cada enero, el
+menor número cuyo error de seguimiento ex ante frente a la clase completa no supera 5% anual (Elton y Gruber, 1977).
+El dinámico usa 24.9 instrumentos en promedio (22 hoy), cumple la equivalencia en igual peso y tendencia, en 20 de 21
+fases, y desde 2000 rinde 0.46 y 0.15 puntos menos que la completa (k = 3: 0.85 y 0.78). Usa 1 instrumento en CETES y
+crédito, 1 a 2 en bonos y Udibonos, unos 3 en FIBRAs y activos reales, y de 5 a 6 en promedio en emisoras de México y
+ETF de países, como anticipa la literatura (Domian, Louton y Racine, 2007). Con un solo ETF en su clase, la compra en
+títulos enteros en BBVA queda dentro de la banda desde 2 millones de pesos (1 millón con k = 3).
+
+**Compras pequeñas (E29).** La herramienta se usa con menos de 50 mil pesos. BBVA permite comprar ETF, acciones y
+FIBRAs por monto en pesos (verificado en la app; no aparece en sus documentos públicos) y Cetesdirecto vende deuda
+desde 100 pesos, de modo que la plataforma es BBVA para renta variable y Cetesdirecto para deuda; GBM+ deja de
+recomendarse. El límite pasa a ser el mínimo de 100 pesos por instrumento (un Udibono cuesta unos 895 pesos). Con
+tendencia, 1 instrumento por clase (unas 10 compras) es equivalente a la cartera completa desde 1 mil pesos; con igual
+peso por clase hace falta el número dinámico (23 a 25 instrumentos) y al menos 9 mil pesos, el monto desde el que cabe
+un Udibono (E29b, malla de 1 mil pesos). La herramienta propone ese monto mínimo como parte de la recomendación. La pestaña «Mi cartera»
+muestra todas las opciones de cada clase con su lugar en la regla, precio por título, compra mínima, liquidez y
+rendimiento de 12 meses, y ofrece dos modos para el número de instrumentos: recomendado según el monto y el esquema,
+o elegido por el usuario con la indicación de si está respaldado (E28 y E29).
 
 **Hallazgos principales.**
 
-1. **El ordenamiento superior al azar es frecuente; la ganancia neta y robusta, no.** El IC es significativo en la
-   mayoría de los mercados, pero ninguna especificación alcanza evidencia fuerte.
-2. **La ventaja de la lista original de EE. UU. proviene de su selección ex post.** Con la misma regla aplicada en
-   cada fecha y en el mismo periodo, el Sharpe a 1 semana pasa de 0.65 a 0.26 y deja de ser significativo (E1b); la estrategia sólo larga pasa de una razón de
-   información de 0.73 a −0.16 (E9). El momentum de 6 meses ordena bien en la lista actual (IC 0.023) y mal en la de
-   cada fecha (−0.017); comprar y mantener las 11 acciones actuales multiplicó la inversión por 5.2 desde mayo de
-   2020, frente a 3.0 de las 12 mayores conocidas en mayo de 2020 (sesgo de supervivencia; Brown et al., 1992).
-3. **La operación importa más que la señal.** Con la misma señal, la banda de no operación elevó el Sharpe neto en
-   los 9 casos evaluados (E14); en México a 1 semana los costos (19.3% anual) superaban la ganancia bruta (16.4%).
-4. **Liquidez.** Restringir el universo a las emisoras más líquidas en cada fecha (E7) y añadir variables de
-   liquidez y volumen (E12) mejoran el resultado de México y su estabilidad (E10, D7).
-5. **México supera las pruebas individuales, no las de familia.** Intervalos que excluyen el cero, alfa tras
-   factores de 8.5–8.9% anual (t ≈ 2.0) y Sharpe positivo en las 5 trayectorias combinatorias; pero SPA p = 0.13 y
-   probabilidad de sobreajuste de 0.73 entre 45 variantes. La especificación se definió tras observar resultados:
-   su validación debe ser prospectiva.
-6. **Resultados negativos.** Descartar emisoras por su historial (E8), LambdaRank (E15), índices de riesgo
-   adicionales (E11) y la elección anidada del tamaño del universo (E13) no mejoran el resultado.
-7. **La dirección del mercado no es predecible** y el horizonte de 1 día no es explotable por costos.
+1. **Ordenar mejor que el azar es frecuente; ganar de forma operable, no.** El IC es significativo en la mayoría de
+   los mercados, pero ninguna especificación alcanza evidencia fuerte y sólo México a 1 mes tiene evidencia operable.
+2. **La ejecución realista cambia el resultado.** Con la operación al día siguiente de la señal, el long-short de
+   México a 1 semana pasa de 0.87 a 0.46 (D8): parte de la señal de corto plazo es rebote de precios en emisoras poco
+   líquidas (Jegadeesh, 1990; Lehmann, 1990). Los plazos de 1 mes en adelante son los robustos.
+3. **La ventaja de la lista original de EE. UU. proviene de su selección ex post.** En el mismo periodo, a 1 semana,
+   la lista elegida hoy obtiene 1.15 y la regla aplicada en cada fecha 0.23 (E1b); sólo de compra, 1.06 frente a
+   0.06 (E9). Comprar y mantener las 11 acciones actuales multiplicó la inversión por 5.2 desde mayo de 2020, frente a
+   3.0 de las 12 mayores conocidas entonces (Brown et al., 1992).
+4. **La operación importa más que la señal.** La banda de no operación mejora los 9 casos evaluados (E14).
+5. **México supera algunas pruebas, no todas.** Con ejecución al día siguiente, su intervalo de confianza incluye el
+   cero y el alfa tras factores no es significativo; la probabilidad de sobreajuste bajó de 0.73 a 0.37. Su
+   validación debe ser prospectiva.
+6. **Plazos largos.** De 3 a 24 meses el orden mejora en ETF y países, en línea con el momentum de mediano plazo
+   (Jegadeesh y Titman, 1993; Asness, Moskowitz y Pedersen, 2013), pero en el periodo de prueba no superó a mantener
+   sólo acciones de EE. UU.
+7. **En la asignación conviene diversificar y rebalancear, no predecir.** El pronóstico no mejora la asignación entre
+   clases; comprar CETES directamente rindió más que el portafolio tradicional de BBVA (E22), y unos 25
+   instrumentos, con un número distinto por clase, bastan para replicar la cartera completa (E25, E28).
+8. **Resultados negativos.** Descartar emisoras por su historial (E8), LambdaRank (E15), índices de riesgo
+   adicionales (E11), la elección anidada del tamaño del universo (E13) y la inclinación del modelo en carteras
+   balanceadas (E18–E20) no mejoran el resultado.
 
 **Potencia del seguimiento en tiempo real.** Con n emisoras, el IC de una fecha tiene una desviación de ≈ 1/√(n−1).
 Detectar un IC de 0.04 con 95% de confianza y 80% de potencia exige ~350 semanas independientes con 12 emisoras
@@ -137,10 +201,14 @@ make schedule       # ejecución diaria con systemd (opcional)
 | `stockcast run --market all --no-eval` | Reestimación y pronóstico de los horizontes activos (diario) |
 | `stockcast compare --market us` | Comparación de especificaciones fuera de muestra y frente al azar |
 | `stockcast ablation --market us` | Contribución marginal por familia de variables |
-| `stockcast research --market mx --exp E14` | Experimentos sobre los pronósticos fuera de muestra (E8–E10, E13–E15) |
+| `stockcast research --market mx --exp E14` | Experimentos sobre los pronósticos fuera de muestra (E8–E10, E13–E15) y plazos largos con combinación de plazos (`--exp E23`) |
+| `stockcast research --market multiactivo --exp E18` | Carteras balanceadas en dólares (E18), en pesos con CETES (E19) o en la cartera única en pesos (`--market cartera_mx --exp E20`); se recalculan tras cada comparación del mercado |
 | `stockcast diagnose --market mx` | Diagnóstico de la señal (D1–D7) |
 | `stockcast report` | Genera `docs/RESULTS.md` y `docs/VARIABLES.md` |
 | `stockcast predict --market mx` | Pronóstico con los modelos almacenados, sin reestimar |
+| `stockcast rebalance --cartera mi_cartera.csv --esquema "1/N" --k 3` | Operaciones para llevar la cartera actual (CSV: activo, monto en pesos) a una cartera objetivo de la cartera total, con banda de tolerancia de 2 pp. Con `--k`, cartera simplificada de k instrumentos por clase (E25), en títulos enteros o fracciones y con la plataforma de cada operación; también en la pestaña «Mi cartera» del panel |
+| `stockcast assistant "¿Qué significa 3 por clase?"` | Asistente de preguntas sobre la herramienta con un modelo local (Ollama, qwen2.5:7b): responde con la documentación, la presentación y el estado vigente, y cita la fuente de cada afirmación; también en la pestaña «Preguntas» del panel. Experimental: 83% de respuestas correctas y 83% con cita correcta en 30 preguntas fijadas de antemano (meta de citas: 90%; PREREGISTRO §21). `--eval evaluacion` repite la evaluación |
+| `stockcast research --market cartera_total --exp E25` | Cartera simplificada por clase, liquidez y plataforma (E25), prioridad del vehículo diversificado (`--exp E26`), un vehículo por índice (`--exp E27`) número de instrumentos por clase (`--exp E28`) montos de hasta 50 mil pesos (`--exp E29`) y monto mínimo recomendado (`--exp E29b`) |
 | `stockcast orders --market us --capital 10000` | Órdenes de la cartera en CSV; `--submit` las envía a Alpaca en modo simulado |
 | `stockcast data` / `stockcast news` | Actualización de datos o de titulares |
 
@@ -165,6 +233,14 @@ la API gratuita y quedan excluidas. Validación: correlación de rangos liquidez
 (<https://www.banxico.org.mx/SieAPIRest/service/v1/token>), almacenado fuera del repositorio en
 `~/.config/stockcast.env` (`BANXICO_TOKEN=...`, permisos 600), que el servicio de systemd lee automáticamente.
 
+**Reproducibilidad de los datos (`snapshot.py`).** Yahoo Finance ajusta los precios de forma retroactiva y Banxico y
+FRED revisan sus series, por lo que una cifra calculada con la caché de una fecha puede no reproducirse con la de otra.
+Cada evaluación semanal y cada experimento guardan una copia fechada de los datos del mercado en
+`data/snapshots/<mercado>/<fecha>/`, con la huella SHA-256 de cada archivo y la versión del código; el resultado del
+experimento (`research_*.json`) registra la copia usada. Para reproducir una cifra:
+`STOCKCAST_DATA_DIR=data/snapshots/cartera_total/2026-12-01 stockcast research --market cartera_total --exp E26`. Se
+conservan las 8 copias más recientes por mercado (`snapshots.keep`).
+
 ## Estructura del repositorio
 
 ```
@@ -178,7 +254,11 @@ src/stockcast/
   compare.py · gate.py   comparación de especificaciones y criterio de evidencia
   experiments.py         registro de experimentos y evaluación por etapas
   ablation.py            contribución marginal por familia de variables (descriptiva)
-  research.py            experimentos sobre pronósticos fuera de muestra (E8–E10, E13–E15)
+  research.py            experimentos sobre pronósticos fuera de muestra (E8–E10, E13–E15, E23), carteras balanceadas (E18–E22) y cartera simplificada (E25–E29)
+  rebalance.py           rebalanceo de la cartera del usuario hacia una cartera objetivo
+  simplified.py          cartera simplificada: regla de selección por clase, número dinámico, compra por monto y plataforma (E25–E29)
+  assistant.py           asistente de preguntas local: fragmentos de la documentación, búsqueda BM25 y respuesta citada (Ollama)
+  snapshot.py            copias fechadas de los datos de cada evaluación (reproducibilidad)
   diagnostics.py         diagnóstico de la señal (D1–D7): factores, bootstrap, SPA, Romano-Wolf, PBO, CPCV
   pipeline.py            reestimación y pronóstico
   parallel.py            ejecución paralela de tareas independientes
@@ -197,7 +277,7 @@ Los datos (`data/`), modelos y resultados (`artifacts/`) y bitácoras (`logs/`) 
 
 | Documento | Contenido |
 |---|---|
-| [`docs/PREREGISTRO.md`](docs/PREREGISTRO.md) | Registro de experimentos (E1–E16), diagnósticos (D1–D7) y decisiones |
+| [`docs/PREREGISTRO.md`](docs/PREREGISTRO.md) | Registro de experimentos (E1–E29b), diagnósticos (D1–D8), restricciones operativas y decisiones |
 | [`docs/RESULTS.md`](docs/RESULTS.md) | Resultados por mercado, horizonte y especificación |
 | [`docs/presentacion/`](docs/presentacion/README.md) | Fuente de la presentación del proyecto |
 | [`docs/VARIABLES.md`](docs/VARIABLES.md) | Diccionario de variables |

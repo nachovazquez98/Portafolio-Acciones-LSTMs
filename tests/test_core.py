@@ -386,3 +386,367 @@ def test_band_core_keeps_positions_within_band():
     _, turn1, _ = _band_core(S, R, top_k=1, band=1)
     assert turn0[1] > 0 and turn1[1] == 0          # sin banda cambia; con banda conserva la posición larga
     assert turn1[2] > 0                             # fuera de la banda se rebalancea
+
+
+def test_own_area_features_map_each_asset_and_use_only_past(prices):
+    from stockcast.features import own_area_features
+    cal = pd.date_range("2017-06-01", "2021-12-31", freq="D")
+    rates = pd.DataFrame({"US": 1.0, "MX": 7.0}, index=cal)
+    rates.loc["2019-06-01":, "MX"] = 8.0
+    fx = pd.DataFrame({"US": 1.0, "MX": 0.05}, index=cal)
+    area = {"AAA": "US", "BBB": "MX", "CCC": "MX", "DDD": "US"}
+    p = build_panel(prices, cb_rates=rates, asset_area=area, fx=fx, horizons=[5])
+    d = pd.Timestamp("2019-07-01")
+    assert p.loc[(d, "BBB"), "oa_carry"] == pytest.approx(7.0)
+    assert p.loc[(d, "AAA"), "oa_carry"] == pytest.approx(0.0)
+    assert p.loc[(d, "BBB"), "oa_cb_chg90"] == pytest.approx(100.0)
+    # una alza posterior no altera las variables de fechas previas
+    later = rates.copy()
+    later.loc["2020-06-01":, "MX"] = 12.0
+    q = build_panel(prices, cb_rates=later, asset_area=area, fx=fx, horizons=[5])
+    cols = [c for c in p.columns if c.startswith("oa_")]
+    early = p.index.get_level_values("date") < "2020-06-01"
+    pd.testing.assert_frame_equal(p.loc[early, cols], q.loc[early, cols])
+
+
+def test_allocation_weights_sum_to_one_and_trend_moves_to_safe():
+    from stockcast.research import _holm, target_weights
+    cols = ["SPY", "IEF", "SHY", "GLD"]
+    S = np.array([0.01, 0.0, -0.01, 0.02])
+    V = np.array([0.16, 0.07, 0.02, 0.15])
+    T = np.array([0.05, -0.02, 0.01, -0.10])
+    for sch in ("1/N", "paridad de riesgo", "60/40", "tendencia", "modelo"):
+        assert target_weights(sch, S, V, T, cols).sum() == pytest.approx(1.0)
+    rp = target_weights("paridad de riesgo", S, V, T, cols)
+    tr = target_weights("tendencia", S, V, T, cols)
+    assert tr[1] == 0 and tr[3] == 0 and tr[2] == pytest.approx(rp[1] + rp[2] + rp[3])
+    md = target_weights("modelo", S, V, T, cols)
+    assert md[3] / rp[3] > md[2] / rp[2]          # mayor pronóstico ajustado por riesgo, mayor inclinación
+    assert _holm([0.01, 0.04, 0.03]) == pytest.approx([0.03, 0.06, 0.06])
+
+
+def test_coupon_index_duration_and_class_budgets():
+    from stockcast.data.banxico import coupon_holding_index
+    from stockcast.research import target_weights
+    d = pd.bdate_range("2020-01-01", periods=3)
+    idx = coupon_holding_index(pd.Series([8.0, 8.0, 9.0], index=d), years=10)
+    # alza de 100 pb: pérdida cercana a la duración modificada de un bono a la par a 10 años (~6.5)
+    assert -0.075 < idx.iloc[2] / idx.iloc[1] - 1 < -0.055
+    cols = ["CETES28", "BONOM10", "BONOM3", "SPY"]
+    G = np.array(["CETES", "Bonos M", "Bonos M", "Acciones"])
+    V = np.array([0.004, 0.09, 0.04, 0.16])
+    S = np.array([0.0, 0.01, 0.0, 0.02])
+    T = np.array([0.1, -0.1, 0.1, 0.1])
+    rp = target_weights("paridad de riesgo", S, V, T, cols, groups=G, exclude=("CETES28",))
+    assert rp[0] == 0 and rp[1] + rp[2] == pytest.approx(0.5) and rp[3] == pytest.approx(0.5)
+    tr = target_weights("tendencia", S, V, T, cols, safe="CETES28", groups=G, exclude=("CETES28",))
+    assert tr[0] == pytest.approx(rp[1]) and tr[1] == 0
+
+
+def test_rebalance_band_and_cash_offset(monkeypatch):
+    from stockcast import rebalance
+    monkeypatch.setattr(rebalance, "targets", lambda *a, **k: pd.Series(
+        {"CETES28": 0.10, "BONOM10": 0.40, "NAFTRACISHRS.MX": 0.30, "SPY": 0.20}))
+    hold = pd.DataFrame({"activo": ["BONOM10", "SPY", "WALMEX.MX", "efectivo"], "monto": [41.0, 10.0, 20.0, 29.0]})
+    t, s = rebalance.plan(hold, "paridad de riesgo", band=0.02, market_key="cartera_mx")
+    t = t.set_index("activo")
+    assert t.loc["BONOM10", "operacion"] == "Mantener"           # 41% frente a 40%: dentro de la banda
+    assert t.loc["SPY", "monto_operacion"] == pytest.approx(10.0)
+    assert t.loc["NAFTRACISHRS.MX", "peso_objetivo"] == pytest.approx(0.10)   # 30% de la clase menos 20% en WALMEX
+    assert t["monto_operacion"].sum() == pytest.approx(0.0)       # compras y ventas compensadas con CETES 28
+    assert s["valor_total"] == pytest.approx(100.0)
+
+
+def test_execution_lag_target_is_next_session_return(prices):
+    p0 = build_panel(prices, horizons=[5], lag=0)
+    p1 = build_panel(prices, horizons=[5], lag=1)
+    c = prices[prices["ticker"] == "AAA"].set_index("date")["close"]
+    d = c.index[300]
+    assert p0.loc[(d, "AAA"), "y_5"] == pytest.approx(np.log(c.iloc[305] / c.iloc[300]), rel=1e-5)
+    assert p1.loc[(d, "AAA"), "y_5"] == pytest.approx(np.log(c.iloc[306] / c.iloc[301]), rel=1e-5)
+    feats = [x for x in p0.columns if not x.startswith("y_")]
+    pd.testing.assert_frame_equal(p0[feats], p1[feats])     # las variables explicativas no cambian
+
+
+def test_bbva_profiles_debt_share_and_class_costs():
+    from stockcast.research import target_weights
+    cols = ["CETES28", "CETES91", "BONOM10", "NAFTRACISHRS.MX", "SPY"]
+    G = np.array(["CETES", "CETES", "Bonos M", "Acciones México", "Acciones globales"])
+    V = np.array([0.004, 0.006, 0.09, 0.18, 0.16])
+    S = np.zeros(5)
+    T = np.ones(5)
+    w = target_weights("perfil moderado (BBVA)", S, V, T, cols, safe="CETES28", groups=G, exclude=("CETES28",))
+    assert w[[1, 2]].sum() == pytest.approx(0.69) and w[[3, 4]].sum() == pytest.approx(0.31)
+    assert w[1] == pytest.approx(0.345) and w[3] == pytest.approx(0.155)       # igual presupuesto por clase
+    trad = target_weights("perfil tradicional (BBVA)", S, V, T, cols, safe="CETES28", groups=G, exclude=("CETES28",))
+    assert trad[0] == pytest.approx(1.0)
+
+
+def test_rebalance_counts_bbva_fund_by_class(monkeypatch):
+    from stockcast import rebalance
+    monkeypatch.setattr(rebalance, "targets", lambda *a, **k: pd.Series(
+        {"CETES91": 0.20, "BONOM10": 0.30, "NAFTRACISHRS.MX": 0.20, "SPY": 0.30}))
+    monkeypatch.setattr(rebalance, "bbva_funds", lambda: {"BBVACR": {"clases": {"Acciones globales": 0.6,
+                                                                                 "Bonos M": 0.3, "Alternativos": 0.1}}})
+    hold = pd.DataFrame({"activo": ["BBVACR", "efectivo"], "monto": [50.0, 50.0]})
+    t, s = rebalance.plan(hold, "1/N", band=0.0, market_key="cartera_mx")
+    t = t.set_index("activo")
+    # Alternativos (5% del total) reduce todos los objetivos; el fondo cubre 30% en Acciones globales y 15% en Bonos M
+    assert "SPY" not in t.index        # el fondo ya cubre (30%) el objetivo de la clase (30% × 0.95): no se compra
+    assert t.loc["BONOM10", "peso_objetivo"] == pytest.approx(0.30 * 0.95 - 0.15)
+    assert t.loc["BBVACR", "operacion"] == "Mantener"
+    assert s["exposicion_conservada"]["Alternativos"] == pytest.approx(0.05)
+
+
+def _toy_panel(dates, avail: dict) -> pd.DataFrame:
+    """Panel mínimo: `avail` = {activo: primera fecha disponible}."""
+    rows = [(d, t) for d in dates for t, first in avail.items() if d >= first]
+    idx = pd.MultiIndex.from_tuples(rows, names=["date", "ticker"])
+    return pd.DataFrame({"vol_63": 0.2, "sma200_ratio": 0.01, "close": 100.0}, index=idx)
+
+
+def test_simplified_selection_keeps_incumbent_unless_strict_vehicle():
+    from stockcast import simplified
+    dates = list(pd.date_range("2016-01-04", "2018-12-31", freq="MS"))
+    first = {"NAFTRACISHRS.MX": dates[0], "MEXTRAC09.MX": pd.Timestamp("2017-01-01"), "WALMEX.MX": dates[0],
+             "AMXB.MX": dates[0], "CETES28": dates[0], "CETES91": dates[0]}
+    panel = _toy_panel(dates, first)
+    sectors = {t: "Acciones México" for t in first if t.endswith(".MX")} | {"CETES28": "CETES", "CETES91": "CETES"}
+    liq = {"NAFTRACISHRS.MX": 3, "MEXTRAC09.MX": 1, "WALMEX.MX": 5, "AMXB.MX": 4}
+    key = lambda d: (lambda t: liq.get(t, 0))  # noqa: E731
+    base = simplified.selection(panel, dates, sectors, 2, key)
+    strict = simplified.selection(panel, dates, sectors, 2, key, strict=True)
+    d17 = pd.Timestamp("2017-02-01")
+    # 2016: sin MEXTRAC; NAFTRAC (vehículo) + la más líquida; deuda por plazo
+    assert base[dates[0]] == {"NAFTRACISHRS.MX", "WALMEX.MX", "CETES28", "CETES91"}
+    # 2017: la permanencia conserva WALMEX con la regla de E25; el vehículo estricto la desplaza por MEXTRAC
+    assert base[d17] >= {"NAFTRACISHRS.MX", "WALMEX.MX"} and "MEXTRAC09.MX" not in base[d17]
+    assert strict[d17] >= {"NAFTRACISHRS.MX", "MEXTRAC09.MX"} and "WALMEX.MX" not in strict[d17]
+
+
+def test_simplified_buy_whole_units_and_fractions():
+    from stockcast import simplified
+    w = pd.Series({"SPY": 0.5, "CETES28": 0.5})
+    px = pd.Series({"SPY": 14_000.0, "CETES28": 10.0})
+    sectors = {"SPY": "Acciones globales", "CETES28": "CETES"}
+    whole = simplified.buy(w, px, sectors, 20_000, udi=8.5, fractional=set())
+    frac = simplified.buy(w, px, sectors, 20_000, udi=8.5)          # por monto (BBVA, §22): todo salvo la deuda
+    # títulos enteros: 0 de SPY (cuesta 14 mil > 10 mil); el sobrante va a CETES 28
+    assert whole.set_index("activo").loc["SPY", "titulos"] == 0
+    assert abs(whole["monto"].sum() - 20_000) < 10
+    assert simplified.deviation(whole)["desviacion_total"] == pytest.approx(0.5)
+    assert simplified.deviation(frac)["desviacion_total"] < 1e-9
+    assert simplified.platform("SPY", "Acciones globales", 20_000, {"SPY"}).startswith("BBVA, por monto")
+    assert simplified.platform("CETES28", "CETES", 20_000, {"SPY"}) == "Cetesdirecto"
+    # mínimo de compra: 50 pesos de SPY no se compran; tope por clase según el monto (Udibonos: un título)
+    small = simplified.buy(w, px, sectors, 100, udi=8.5, min_order=100)
+    assert small.set_index("activo").loc["SPY", "monto"] == 0
+    caps = simplified.class_caps({"SPY": "Acciones globales", "UDIBONO3": "Udibonos"}, 2_000, udi=8.5)
+    assert caps == {"Acciones globales": 10, "Udibonos": 1}
+
+
+def test_snapshot_roundtrip(tmp_path, monkeypatch):
+    from stockcast import config, snapshot
+    data = tmp_path / "data"
+    data.mkdir()
+    p = pd.DataFrame({"date": pd.to_datetime(["2026-01-02", "2026-01-05"] * 2), "ticker": ["SPY"] * 2 + ["XYZ"] * 2,
+                      "open": 1.0, "high": 1.0, "low": 1.0, "close": [1.0, 2.0, 3.0, 4.0], "volume": 10.0})
+    p.to_parquet(data / "prices.parquet", index=False)
+    pd.DataFrame({"x": [1.0]}).to_parquet(data / "fred.parquet")
+    monkeypatch.setattr(snapshot, "root", lambda: tmp_path / "snaps")
+    import os
+    from pathlib import Path
+    monkeypatch.setattr(config, "path", lambda name: Path(os.environ.get("STOCKCAST_DATA_DIR") or data))
+    monkeypatch.setattr(snapshot, "_tickers", lambda m: ["SPY"])
+    monkeypatch.setattr(config, "market", lambda k: config.Market(k, k, "USD", "SPY", ["SPY"], [], {}))
+    monkeypatch.delenv("STOCKCAST_DATA_DIR", raising=False)
+    man = snapshot.save("toy", "2026-01-06")
+    assert man["emisoras"] == 1 and {"prices.parquet", "fred.parquet"} <= set(man["archivos"])
+    with snapshot.use("toy", "2026-01-06") as m2:
+        assert m2["huella"] == man["huella"]
+        assert snapshot.save("toy")["huella"] == man["huella"]   # dentro de una copia no se crea otra
+        got = pd.read_parquet(config.path("data") / "prices.parquet")
+        assert set(got["ticker"]) == {"SPY"}
+    assert snapshot.available("toy") == ["2026-01-06"]
+    assert snapshot.save("toy", "2026-01-06")["copia"] == "toy/2026-01-06"     # mismos datos: se reutiliza
+    p.assign(close=p["close"] * 2).to_parquet(data / "prices.parquet", index=False)
+    man2 = snapshot.save("toy", "2026-01-06")                                   # datos revisados el mismo día
+    assert man2["huella"] != man["huella"] and man2["copia"].startswith("toy/2026-01-06_")
+    assert len(snapshot.available("toy")) == 2
+
+
+def test_session_counts_drop_debt_only_holidays():
+    from stockcast import simplified
+    d = pd.to_datetime(["2026-12-31", "2027-01-01", "2027-01-04"])
+    mixed = pd.DataFrame({"CETES28": [1.0, 1.0, 1.0], "SPY": [1.0, np.nan, 1.0]}, index=d)
+    assert simplified.session_counts(mixed).tolist() == [2, 0, 2]          # 1 de enero: sólo deuda
+    debt_only = pd.DataFrame({"CETES28": [1.0, 1.0, 1.0], "CETES91": [1.0, 1.0, 1.0]}, index=d)
+    assert simplified.session_counts(debt_only).tolist() == [2, 2, 2]     # mercado de CETES: sin cambio
+
+
+def test_daily_nav_tracks_held_asset():
+    from stockcast import research
+    days = pd.bdate_range("2026-01-01", periods=60)
+    px = pd.Series(100 * 1.001 ** np.arange(60), index=days)
+    idx = pd.MultiIndex.from_product([days, ["A"]], names=["date", "ticker"])
+    panel = pd.DataFrame({"close": px.values, "vol_63": 0.2, "sma200_ratio": 0.1}, index=idx)
+    pred = pd.DataFrame({"q0.5": 0.0}, index=idx)
+    nav = research._daily_nav("1/N", pred, panel, list(days[::20]), {"cost_bps": 0})
+    lag = int(research.config.load().get("execution_lag", 0))
+    # 100% en A desde la ejecución: el valor sigue al precio
+    assert nav.iloc[-1] / nav.iloc[0] == pytest.approx(px.iloc[-1] / px.iloc[lag], rel=1e-9)
+
+
+def test_one_per_index_keeps_one_vehicle_per_index():
+    from stockcast import simplified
+    idx = pd.bdate_range("2018-01-01", "2021-03-01")
+    g = np.arange(len(idx))
+    close = pd.DataFrame({"SPY": 100 * np.exp(0.0004 * g), "CSPX.MX": 100 * np.exp(0.0005 * g),
+                          "IVVPESOISHRS.MX": 100 * np.exp(0.0003 * g), "NAFTRACISHRS.MX": 50 * np.exp(0.0001 * g),
+                          "MEXTRAC09.MX": 50 * np.exp(0.0002 * g)}, index=idx)
+    liq = {"SPY": (9e6, 0), "CSPX.MX": (5e6, 0), "IVVPESOISHRS.MX": (3e6, 0), "NAFTRACISHRS.MX": (8e6, 0),
+           "MEXTRAC09.MX": (1e6, 0)}
+    key = liq.get
+    d = pd.Timestamp("2021-02-01")
+    by_cost = simplified.one_per_index(close, "costo")(d, list(close.columns), key)
+    by_liq = simplified.one_per_index(close, "liquidez")(d, list(close.columns), key)
+    # costo: CSPX (mayor rendimiento) entre sustitutos; MEXTRAC no cumple liquidez mínima → NAFTRAC por liquidez
+    assert by_cost == {"SPY", "IVVPESOISHRS.MX", "MEXTRAC09.MX"}
+    # entre variantes cambiarias se conserva la más líquida; con liquidez, SPY y NAFTRAC
+    assert by_liq == {"CSPX.MX", "IVVPESOISHRS.MX", "MEXTRAC09.MX"}
+
+
+def test_dynamic_k_follows_tracking_error_threshold():
+    from stockcast import simplified
+    rng = np.random.default_rng(0)
+    idx = pd.date_range("2015-01-31", periods=48, freq="ME")
+    common = rng.normal(0, 0.04, 48)
+    close_like = pd.DataFrame({f"A{i}": common + rng.normal(0, 0.002, 48) for i in range(4)} |
+                              {f"B{i}": rng.normal(0, 0.08, 48) for i in range(6)}, index=idx)
+    fn_tight = simplified.dynamic_k(close_like, tau=0.05)
+    d = pd.Timestamp("2019-01-15")
+    # clase casi idéntica (deuda o vehículos amplios): basta 1; clase con riesgo propio alto: se requieren más
+    assert fn_tight("A", [f"A{i}" for i in range(4)], d) == 1
+    kb = fn_tight("B", [f"B{i}" for i in range(6)], d)
+    assert 3 <= kb <= 6
+    assert simplified.dynamic_k(close_like, tau=1.0)("B", [f"B{i}" for i in range(6)], d) == 1
+    # selection usa el número por clase
+    dates = list(pd.date_range("2016-01-04", "2016-03-01", freq="MS"))
+    first = {"NAFTRACISHRS.MX": dates[0], "WALMEX.MX": dates[0], "AMXB.MX": dates[0], "CETES28": dates[0],
+             "CETES91": dates[0]}
+    panel = _toy_panel(dates, first)
+    sectors = {"NAFTRACISHRS.MX": "Acciones México", "WALMEX.MX": "Acciones México", "AMXB.MX": "Acciones México",
+               "CETES28": "CETES", "CETES91": "CETES"}
+    rec: list = []
+    sel = simplified.selection(panel, dates, sectors, 0, lambda d: (lambda t: 0),
+                               k_fn=lambda cls, order, d: 1 if cls == "CETES" else 3, ks_record=rec)
+    assert sel[dates[0]] == {"CETES28", "NAFTRACISHRS.MX", "WALMEX.MX", "AMXB.MX"}
+    assert {r["clase"]: r["k"] for r in rec} == {"CETES": 1, "Acciones México": 3}
+
+
+def test_assistant_chunks_search_and_scoring():
+    from stockcast import assistant
+    md = ("## 19. Resultados\n\n### E27 · Un vehículo\n\nLa regla no se adopta: caída 2.6 puntos peor.\n\n"
+          "## 15. E25\n\n**Resultado original de E25 (sustituido).** Cifra vieja 35.8%.\n\n"
+          "**Hallazgo.** Texto vigente sobre CETES.")
+    ch = assistant._split_markdown("PREREGISTRO", md)
+    labels = [c["fuente"] for c in ch]
+    assert "PREREGISTRO · 19. E27 · Un vehículo" in labels            # la subsección conserva el número de sección
+    assert not any("35.8" in c["texto"] for c in ch)                    # resultados sustituidos fuera del índice
+    assert any("vigente sobre CETES" in c["texto"] for c in ch)
+    idx = assistant.Index(ch)
+    assert idx.search("¿Por qué no se adopta la regla de un vehículo?")[0]["fuente"].startswith("PREREGISTRO · 19")
+    item = {"clave": [["2.6"]], "fuente": ["PREREGISTRO · 19"]}
+    res = {"respuesta": "No se adopta: la caída es 2,6 puntos peor [1].",
+           "fuentes": [{"n": 1, "fuente": "PREREGISTRO · 19. E27 · Un vehículo"}]}
+    assert assistant.score(item, res) == {"correcta": True, "cita_correcta": True}
+    none = {"clave": [["no hay respaldo"]], "fuente": [], "sin_respaldo": True}
+    assert assistant.score(none, {"respuesta": assistant.NO_SUPPORT, "fuentes": []}) == {"correcta": True,
+                                                                                         "cita_correcta": True}
+
+
+def test_rebalance_plan_with_explicit_target(monkeypatch):
+    from stockcast import rebalance, simplified
+    monkeypatch.setattr(simplified, "udi_value", lambda: 8.95)
+    monkeypatch.setattr(rebalance, "bbva_funds", lambda: {})
+    target = pd.DataFrame({"peso": [0.5, 0.5], "precio": [14_000.0, 10.0]}, index=["SPY", "CETES28"])
+    plan, summ = rebalance.plan(pd.DataFrame({"activo": ["efectivo"], "monto": [2_000.0]}), "tendencia",
+                                market_key="cartera_total", target=target, label="1 por clase")
+    spy = plan.set_index("activo").loc["SPY"]
+    assert spy["operacion"] == "Comprar" and spy["titulos"] == pytest.approx(1_000 / 14_000)   # fracción por monto
+    assert spy["donde_comprar"].startswith("BBVA, por monto")
+    assert summ["cartera"] == "tendencia, 1 por clase"
+
+
+def test_plazos_simulate_inflation_and_costs():
+    """Si todos los bloques siguen a la UDI, el resultado real es cero; la comisión y el ISR lo reducen."""
+    import numpy as np
+    from stockcast import plazos as P
+    n = 60
+    udi = np.linspace(1.0, 1.3, n)
+    prices = np.repeat(udi[:, None], len(P.BLOCKS), axis=1)
+    w = P.weights(36, 0.5)
+    assert abs(w.sum() - 1) < 1e-12 and w[P.BLOCKS.index("Deuda largo plazo")] > 0
+    assert P.weights(6, 0.0)[0] == 1.0
+    sim = P.simulate(prices, udi, 12, w, commission=0.0, isr=0.0)
+    assert np.allclose(sim["real"], 0.0)
+    costly = P.simulate(prices, udi, 12, w)
+    assert (costly["real"] < 0).all()
+    disc = P.simulate(prices, udi, 12, w, amount=5_000, titles=np.full_like(prices, 50.0), udi_today=udi[-1],
+                      commission=0.0, isr=0.0)
+    assert (disc["real"] <= 1e-9).all() and disc["deviation"].mean() < 0.05
+
+
+def test_plazos_choose_and_horizon():
+    from stockcast import plazos as P
+    rows = [{"acciones": 0.0, "peor_real": -0.01, "mediana_real": 0.0, "gana_inflacion": 0.4},
+            {"acciones": 0.5, "peor_real": -0.10, "mediana_real": 0.02, "gana_inflacion": 0.6}]
+    assert P.choose(rows)["acciones"] == 0.5 and not P.choose(rows)["siempre_gano"]
+    rows[0]["peor_real"] = 0.0
+    assert P.choose(rows)["acciones"] == 0.0 and P.choose(rows)["siempre_gano"]
+    assert P.horizon_for(20) == 18 and P.horizon_for(0.5) is None and P.class_of(36) == "mediano"
+
+
+def test_plazos_kataoka_and_direct_weights():
+    from stockcast import plazos as P
+    rows = [{"acciones": 0.0, "cuantil_5": -0.02, "mediana_real": 0.01},
+            {"acciones": 0.5, "cuantil_5": -0.01, "mediana_real": 0.05},
+            {"acciones": 0.8, "cuantil_5": -0.01 + 1e-9, "mediana_real": 0.05 + 1e-9}]
+    assert P.kataoka(rows)["acciones"] == 0.5          # mayor cuantil; empate numérico → menos acciones
+    assert P.cetes_for(1) == "CETES28" and P.cetes_for(9) == "CETES182" and P.cetes_for(60) == "CETES364"
+    w = P.direct_weights(12, 0.2)
+    assert np.isclose(w.sum(), 1) and np.isclose(w[0], 0.8) and w[1] == w[2] == 0
+    w = P.direct_weights(36, 0.4)
+    assert np.allclose(w[:3], 0.2) and np.allclose(w[3:], 0.2)
+
+
+def test_plazos_allocate_quincena():
+    from stockcast import plazos as P
+    w = P.direct_weights(60, 0.2)          # 80% deuda en tercios, 20% acciones
+    out = P.allocate(1_000, np.zeros(5), w, trader=True)
+    assert np.isclose(out["compra"].sum() + out["a_reserva"], 1_000) and out["compra"][3:].sum() == 0
+    assert np.isclose(out["reserva"], 200) and np.isclose(out["a_reserva"], 200) and "primera compra" in out["nota"]
+    out = P.allocate(1_000, np.zeros(5), w, trader=True, reserve=2_900)
+    assert out["reserva"] == 0
+    assert out["reserva_usada"] == 2_900 and out["compra"][3:].sum() > 2_900
+    out = P.allocate(1_000, np.array([0, 0, 0, 500, 500.0]), w, trader=False)   # acciones arriba de su peso
+    assert out["compra"][3:].sum() == 0 and np.isclose(out["compra"].sum(), 1_000)
+    e32 = {"montos": {str(h): {"monto_minimo": 100, "monto_minimo_sin_custodia": 100, "malla": {
+        "100": {"eleccion": {"acciones": 0.2, "vehiculo": "fondos de renta variable"},
+                "si_no_hay_custodia": {"acciones": 0.5, "vehiculo": "BBVA Trader"}}}} for h in P.HORIZONS}}
+    r = P.recommend(e32, 60, 5_000, "No se sabe (peor caso)")
+    assert r["vehiculo"] == "fondos de renta variable" and "Fondo" in r["instrumentos"][3]
+    assert P.recommend(e32, 60, 50, "No")["eleccion"]["acciones"] == 0.5
+
+
+def test_plazos_plan_quincena_shared_trader():
+    from stockcast import plazos as P
+    w = P.direct_weights(60, 0.5)
+    b = lambda a: {"aportacion": a, "tenencias": np.zeros(5), "pesos": w, "trader": P.DIRECT_TRADER, "usa_trader": True}
+    out = P.plan_quincena([b(1_000), b(1_000)], reserve=0.0)            # 500 + 500 a acciones < 3 mil
+    assert np.isclose(out["a_reserva"], 1_000) and all(c[3:].sum() == 0 for c in out["compras"])
+    out = P.plan_quincena([b(1_000), b(1_000)], reserve=2_500)           # 2,500 + 1,000 ≥ 3 mil: compra conjunta
+    assert out["reserva"] == 0 and np.isclose(sum(c[3:].sum() for c in out["compras"]), 3_500)
+    assert np.isclose(out["compras"][0][3:].sum(), out["compras"][1][3:].sum())
+    out = P.plan_quincena([b(1_000)], started=True)
+    assert np.isclose(out["compras"][0].sum(), 1_000) and out["a_reserva"] == 0

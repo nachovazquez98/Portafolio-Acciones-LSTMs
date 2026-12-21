@@ -45,6 +45,16 @@ class Market:
     reference: bool = False              # referencia metodológica: se evalúa, nunca emite señales
     liquidity_features: bool = False     # familia de liquidez y volumen (lq_; experimento E12)
     caveat: str | None = None            # advertencia metodológica que el panel muestra con las señales
+    # activo -> área del BIS (p. ej., EWW -> MX): variables del banco central y de la divisa propios (familia oa_,
+    # experimento E17)
+    asset_area: dict[str, str] = field(default_factory=dict)
+    # comparaciones de carteras balanceadas que se recalculan tras cada comparación (p. ej., [E18, E19] o [E20])
+    allocation: list[str] = field(default_factory=list)
+    fx_convert: list[str] = field(default_factory=list)  # activos en dólares convertidos a la moneda del mercado
+    fx_ticker: str | None = None         # tipo de cambio de la conversión (p. ej., MXN=X: pesos por dólar)
+    # dónde se compra cada instrumento (regla de disponibilidad, docs/PREREGISTRO.md §5): {clase o activo: canal}
+    venue: dict[str, str] = field(default_factory=dict)
+    cost_bps_by_class: dict[str, float] = field(default_factory=dict)  # costo por clase de activo (cartera en pesos)
 
 
 @lru_cache(maxsize=1)
@@ -54,7 +64,10 @@ def load() -> dict[str, Any]:
 
 
 def path(name: str) -> Path:
-    p = ROOT / load()["paths"][name]
+    """Directorio de `name` (data, artifacts). STOCKCAST_DATA_DIR sustituye el de datos, p. ej., por una copia fechada
+    de una evaluación anterior (stockcast.snapshot) para reproducir sus cifras."""
+    override = os.environ.get("STOCKCAST_DATA_DIR") if name == "data" else None
+    p = Path(override) if override else ROOT / load()["paths"][name]
     p.mkdir(parents=True, exist_ok=True)
     return p
 

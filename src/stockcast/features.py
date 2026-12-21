@@ -116,6 +116,27 @@ def central_bank_features(rates: pd.DataFrame, breadth_days: int = 90) -> pd.Dat
     return out.rename_axis("date")
 
 
+def own_area_features(rates: pd.DataFrame, fx: pd.DataFrame | None = None) -> pd.DataFrame:
+    """Banco central y divisa del área de cada activo (familia «área propia», prefijo oa_; experimento E17).
+
+    Devuelve un formato largo indexado por (date, area), con calendario diario y sólo información disponible en t:
+    - oa_cb_chg30, oa_cb_chg90: variación de la tasa de política propia a 30 y 90 días (pb).
+    - oa_carry: diferencial de la tasa propia frente a la Reserva Federal (puntos porcentuales; Koijen et al., 2018).
+    - oa_carry_chg90: variación a 90 días del diferencial (pb).
+    - oa_fx_ret21, oa_fx_ret63: apreciación logarítmica de la divisa local frente al dólar a ~1 y ~3 meses.
+    """
+    r = rates.sort_index()
+    carry = r.sub(r["US"], axis=0) if "US" in r else pd.DataFrame(index=r.index)
+    feats = {"oa_cb_chg30": (r - r.shift(30)) * 100, "oa_cb_chg90": (r - r.shift(90)) * 100,
+             "oa_carry": carry, "oa_carry_chg90": (carry - carry.shift(90)) * 100}
+    if fx is not None and not fx.empty:
+        lf = np.log(fx.sort_index().reindex(r.index.union(fx.index)).ffill()).reindex(r.index)
+        feats["oa_fx_ret21"] = lf - lf.shift(30)
+        feats["oa_fx_ret63"] = lf - lf.shift(91)
+    long = pd.concat({k: v.rename_axis(index="date", columns="area").stack() for k, v in feats.items()}, axis=1)
+    return long
+
+
 def fred_features(fred: pd.DataFrame) -> pd.DataFrame:
     """Niveles suavizados y variaciones a 30 días de las series de estrés e incertidumbre de FRED.
 
@@ -144,8 +165,13 @@ def build_panel(prices: pd.DataFrame, macro_close: pd.DataFrame | None = None,
                 cb_rates: pd.DataFrame | None = None, horizons: list[int] = (1, 5, 10, 21),
                 news_daily: pd.DataFrame | None = None, fred: pd.DataFrame | None = None,
                 breadth_days: int = 90, fundamentals: pd.DataFrame | None = None,
-                liquidity: bool = False, earnings: pd.DataFrame | None = None) -> pd.DataFrame:
-    """Panel con variables explicativas X y dependientes y_<h>, indexado por (date, ticker)."""
+                liquidity: bool = False, earnings: pd.DataFrame | None = None,
+                asset_area: dict[str, str] | None = None, fx: pd.DataFrame | None = None,
+                lag: int = 0) -> pd.DataFrame:
+    """Panel con variables explicativas X y dependientes y_<h>, indexado por (date, ticker).
+
+    `lag`: retraso de ejecución en días hábiles; y_<h> es el rendimiento logarítmico del cierre de t + lag al de
+    t + lag + h (rendimiento ejecutable con la señal calculada al cierre de t)."""
     frames = []
     for t, g in prices.sort_values("date").groupby("ticker"):
         g = g.set_index("date")
@@ -154,7 +180,7 @@ def build_panel(prices: pd.DataFrame, macro_close: pd.DataFrame | None = None,
             f = f.join(liquidity_features(g))
         logc = np.log(g["close"])
         for h in horizons:
-            f[f"y_{h}"] = logc.shift(-h) - logc
+            f[f"y_{h}"] = logc.shift(-h - lag) - logc.shift(-lag)
         f["close"] = g["close"]
         f["ticker"] = t
         frames.append(f)
@@ -176,6 +202,13 @@ def build_panel(prices: pd.DataFrame, macro_close: pd.DataFrame | None = None,
         calendar_extra.append(fred_features(fred))
     for extra in calendar_extra:
         panel = panel.merge(extra, left_on="date", right_index=True, how="left")
+
+    if asset_area and cb_rates is not None and not cb_rates.empty:
+        # variables del banco central y la divisa del área de cada activo; áreas sin dato quedan vacías
+        oa = own_area_features(cb_rates, fx).reset_index()
+        panel["area"] = panel["ticker"].map(asset_area)
+        panel = panel.merge(oa, on=["date", "area"], how="left").drop(columns="area").copy()
+        panel["oa_carry_rank"] = panel.groupby("date")["oa_carry"].rank(pct=True)
 
     if news_daily is not None and not news_daily.empty:
         panel = panel.merge(news_daily, on=["date", "ticker"], how="left")

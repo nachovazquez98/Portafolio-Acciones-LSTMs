@@ -139,8 +139,10 @@ def submit_alpaca(orders: pd.DataFrame) -> pd.DataFrame:
 
 
 def orders_cli(market_key: str, capital: float, horizon: int, top_k: int, no_short: bool, submit: bool) -> pd.DataFrame:
-    from stockcast import pipeline
-    orders = build_orders(market_key, capital, horizon, top_k, allow_short=not no_short)
+    from stockcast import config, pipeline
+    # mercados operados desde México: sin venta en corto (no verificada como disponible para personas físicas)
+    orders = build_orders(market_key, capital, horizon, top_k,
+                          allow_short=not (no_short or config.market(market_key).long_only))
     out = pipeline.artifacts_dir(market_key) / f"orders_h{horizon}.csv"
     orders.to_csv(out, index=False)
     log.info("Órdenes almacenadas en %s", out)

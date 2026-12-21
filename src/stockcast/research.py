@@ -10,6 +10,11 @@ E8 · Descarte de emisoras con información pasada. En cada fecha t se calcula, 
 E9 · Cartera sólo larga. Compra de las top_k emisoras con carteras traslapadas, neta de costos sobre la rotación;
      rendimiento activo frente al promedio equiponderado del universo y frente al índice del mercado. Prueba de
      permutación: selección aleatoria de top_k emisoras en cada fecha con los mismos costos.
+E18 · Cartera balanceada multiactivo en dólares: 1/N, paridad de riesgo, 60/40, tendencia y paridad de riesgo con
+     inclinación del modelo; prueba de permutación de la inclinación y corrección de Holm sobre los horizontes.
+E19 · La comparación de E18 en pesos, con CETES 28 de Banxico como activo seguro y tasa libre de riesgo.
+E20 · Cartera única en pesos con todos los instrumentos comprables: presupuesto de riesgo por clase y rebalanceo
+     mensual; insumo del módulo de rebalanceo (rebalance.py).
 """
 from __future__ import annotations
 
@@ -21,6 +26,7 @@ import numpy as np
 import pandas as pd
 
 from stockcast import config, evaluation, pipeline
+from stockcast.simplified import session_counts
 
 log = logging.getLogger(__name__)
 SKILL_WINDOW = 504      # dos años de días hábiles
@@ -98,7 +104,7 @@ def _long_only(pred: pd.DataFrame, y_step: pd.Series, horizon: int, top_k: int, 
     Con `rng`, las top_k emisoras se eligen al azar en cada fecha (distribución nula de la prueba de permutación).
     Implementación con arreglos: fechas × emisoras."""
     score = pred["q0.5"].unstack("ticker").sort_index()
-    counts = score.notna().sum(axis=1)
+    counts = session_counts(score)          # sin feriados con sólo deuda (simplified.session_counts)
     dates = list(counts[counts >= 2 * top_k].index)[::step]
     ret = np.expm1(y_step.dropna().unstack("ticker")).reindex(index=dates, columns=score.columns)
     has_ret = ret.notna().any(axis=1).to_numpy()
@@ -163,6 +169,12 @@ def e9(market_key: str, n_perm: int = 300, seed: int = 0) -> dict:
 
 
 def _save(market_key: str, exp: str, out: dict) -> None:
+    """Resultado del experimento con la copia de datos usada (stockcast.snapshot): copia, huella y versión del código."""
+    from stockcast import snapshot
+    try:
+        out["datos"] = snapshot.stamp(market_key)
+    except Exception as e:   # la copia no debe impedir registrar el resultado
+        log.warning("[%s] sin copia de datos para %s: %s", market_key, exp, e)
     (pipeline.artifacts_dir(market_key) / f"research_{exp}.json").write_text(
         json.dumps(out, indent=2, ensure_ascii=False, default=str))
 
@@ -283,7 +295,7 @@ def _band_ls(pred: pd.DataFrame, y_step: pd.Series, top_k: int, band: int, cost_
     Una emisora entra a la pata larga si está entre las top_k y permanece mientras siga entre las top_k + band
     (simétrico en la pata corta). Con band = 0 se reduce al rebalanceo completo."""
     score = pred["q0.5"].unstack("ticker").sort_index()
-    counts = score.notna().sum(axis=1)
+    counts = session_counts(score)          # sin feriados con sólo deuda (simplified.session_counts)
     dates = list(counts[counts >= 2 * (top_k + band)].index)[::step]
     R = np.expm1(y_step.dropna().unstack("ticker")).reindex(index=dates, columns=score.columns).to_numpy()
     S = score.reindex(dates).to_numpy()
@@ -375,4 +387,1337 @@ def e15(market_key: str) -> dict:
                  res["anidada vigente"]["ic"], res["anidada vigente"]["sharpe_ls"], res["lambdarank"]["ic"],
                  res["lambdarank"]["sharpe_ls"], res["lambdarank"]["p_sharpe"])
     _save(market_key, "E15", out)
+    return out
+
+
+# --- E18 y E19: cartera balanceada multiactivo (diseño del 28 de noviembre de 2026, docs/PREREGISTRO.md) ---
+ALLOC_LAMBDA = 0.5      # intensidad de la inclinación del modelo sobre la paridad de riesgo, fijada ex ante
+SCHEMES = ("1/N", "paridad de riesgo", "60/40", "tendencia", "modelo")
+SAFE = "__seguro__"     # columna del activo seguro externo (CETES 28 en E19)
+# E22: proporción de deuda de los perfiles de BBVA Invest (PDF con datos al 2 de octubre de 2026)
+PROFILES = {"perfil tradicional (BBVA)": 1.0, "perfil conservador (BBVA)": 0.85, "perfil moderado (BBVA)": 0.69,
+            "perfil agresivo (BBVA)": 0.54}
+DEBT_CLASSES = {"CETES", "Bonos M", "Udibonos", "Bonos globales", "Crédito global", "Bonos gubernamentales", "Crédito"}
+BBVA_REPORTED = {"perfil tradicional (BBVA)": (0.0404, 0.1066), "perfil conservador (BBVA)": (0.0586, 0.1459),
+                 "perfil moderado (BBVA)": (0.0688, 0.1640), "perfil agresivo (BBVA)": (0.0786, 0.1817)}
+BBVA_DATE = "2026-10-02"
+
+
+def _period_return(series: pd.Series, dates: list, lag: int | None = None) -> np.ndarray:
+    """Rendimiento de una serie de precios entre cada fecha de la rejilla y la siguiente (último valor observado),
+    medido con el mismo retraso de ejecución que los demás activos (`execution_lag` días hábiles)."""
+    lag = int(config.load().get("execution_lag", 0)) if lag is None else lag
+    s = series.dropna().sort_index()
+    shifted = pd.DatetimeIndex(dates) + pd.offsets.BDay(lag) if lag else pd.DatetimeIndex(dates)
+    lv = s.reindex(s.index.union(shifted)).ffill().reindex(shifted).to_numpy()
+    out = np.full(len(dates), np.nan)
+    out[:-1] = lv[1:] / lv[:-1] - 1
+    return out
+
+
+def target_weights(scheme: str, S: np.ndarray, V: np.ndarray, T: np.ndarray, cols: list[str], lam: float = ALLOC_LAMBDA,
+                   rng: np.random.Generator | None = None, safe: str | None = "SHY", groups: np.ndarray | None = None,
+                   exclude: tuple = (), pair: tuple[str, str] = ("SPY", "IEF")) -> np.ndarray:
+    """Pesos objetivo de una fecha (sólo largos, suman 1). S: pronóstico mediano; V: volatilidad de 63 días; T: precio
+    frente a su media de 200 días. `safe`: activo que recibe la parte sin tendencia (columna de `cols`).
+
+    `groups` (clase de cada activo): 1/N y paridad de riesgo con igual presupuesto por clase (inverso de la volatilidad
+    dentro de cada clase). `exclude`: activos fuera de los presupuestos (p. ej., el activo seguro). `pair`: 60/40."""
+    w = np.zeros(len(cols))
+    keep = np.array([c != SAFE and c not in exclude for c in cols])
+    valid = np.flatnonzero(~np.isnan(S) & ~np.isnan(V) & (V > 0) & keep)
+    if len(valid) == 0:
+        return w
+    rp, eq = np.zeros(len(cols)), np.zeros(len(cols))
+    if groups is None:
+        rp[valid] = (1 / V[valid]) / np.sum(1 / V[valid])
+        eq[valid] = 1 / len(valid)
+    else:
+        classes = sorted(set(groups[valid]))
+        for g in classes:
+            m = valid[groups[valid] == g]
+            rp[m] = (1 / V[m]) / np.sum(1 / V[m]) / len(classes)
+            eq[m] = 1 / (len(m) * len(classes))
+    if scheme == "1/N":
+        w = eq
+    elif scheme == "paridad de riesgo":
+        w = rp
+    elif scheme == "60/40":
+        i, j = cols.index(pair[0]), cols.index(pair[1])
+        if i in valid and j in valid:
+            w[i], w[j] = 0.6, 0.4
+    elif scheme == "tendencia":   # Faber (2007): sin tendencia, al activo seguro
+        w = rp.copy()
+        fail = valid[~(T[valid] > 0)]
+        moved = w[fail].sum()
+        w[fail] = 0
+        w[cols.index(safe)] += moved
+    elif scheme in PROFILES:   # E22: proporción deuda/renta variable de BBVA Invest, igual riesgo por clase en cada parte
+        debt = PROFILES[scheme]
+        if debt >= 1.0 and safe in cols:
+            w[cols.index(safe)] = 1.0           # tradicional: fondo de liquidez → CETES 28
+            return w
+        G = groups if groups is not None else np.array(["–"] * len(cols))
+        for share, is_debt in ((debt, True), (1 - debt, False)):
+            part = valid[np.array([(G[j] in DEBT_CLASSES) == is_debt for j in valid], dtype=bool)]
+            classes = sorted(set(G[part]))
+            for g in classes:
+                m = part[G[part] == g]
+                w[m] = share * (1 / V[m]) / np.sum(1 / V[m]) / len(classes)
+        if w.sum() > 0:
+            w = w / w.sum()
+    elif scheme == "modelo":
+        u = np.zeros(len(cols))
+        order = valid[np.argsort(S[valid] / V[valid])]
+        u[order] = np.arange(len(order)) / max(len(order) - 1, 1)
+        if rng is not None:
+            u[valid] = rng.permutation(u[valid])
+        w = rp * (1 + lam * (2 * u - 1))
+        w = w / w.sum()
+    return w
+
+
+def alloc_backtest(pred: pd.DataFrame, panel: pd.DataFrame, horizon: int, schemes=SCHEMES, cost_bps: float = 5,
+                   fx: pd.Series | None = None, safe_price: pd.Series | None = None, rng=None, step: int = 5,
+                   min_assets: int = 5, safe: str | None = None, groups: dict | None = None, exclude: tuple = (),
+                   pair: tuple[str, str] = ("SPY", "IEF"), class_costs: dict | None = None,
+                   dates: list | None = None) -> pd.DataFrame:
+    """Rendimiento neto por periodo de rebalanceo (`step` días hábiles) de cada esquema, con carteras traslapadas al
+    horizonte del pronóstico.
+
+    `fx` (pesos por dólar): convierte los rendimientos a pesos. `safe_price`: índice del activo seguro externo
+    (CETES 28), que sustituye a SHY en la cartera de tendencia; `safe`: activo seguro dentro del universo."""
+    score = pred["q0.5"].unstack("ticker").sort_index()
+    cols = list(score.columns) + ([SAFE] if safe_price is not None else [])
+    counts = session_counts(score)          # sin feriados de la BMV con sólo deuda de Banxico (§17)
+    dates = list(counts[counts >= min_assets].index)[::step] if dates is None else list(dates)   # rejilla común (E25)
+    S = score.reindex(index=dates, columns=cols).to_numpy()
+    V = panel["vol_63"].unstack("ticker").reindex(index=dates, columns=cols).to_numpy()
+    T = panel["sma200_ratio"].unstack("ticker").reindex(index=dates, columns=cols).to_numpy()
+    R = np.expm1(panel[f"y_{step}"].unstack("ticker")).reindex(index=dates, columns=cols).to_numpy()
+    if fx is not None:
+        R = (1 + R) * (1 + _period_return(fx, dates))[:, None] - 1
+    if safe_price is not None:
+        R[:, cols.index(SAFE)] = _period_return(safe_price, dates)
+    safe = safe or (SAFE if safe_price is not None else "SHY")
+    G = np.array([(groups or {}).get(c, "–") for c in cols]) if groups else None
+    n = max(horizon // step, 1)
+    # costo por activo: el de su clase si se especifica (p. ej., deuda en Cetesdirecto), si no, el del mercado
+    c = np.array([(class_costs or {}).get((groups or {}).get(col, ""), cost_bps) for col in cols]) / 1e4
+    out = {}
+    for sch in schemes:
+        live: deque = deque(maxlen=n)
+        w_prev = np.zeros(len(cols))
+        rets = []
+        for i in range(len(dates)):
+            live.append(target_weights(sch, S[i], V[i], T[i], cols, rng=rng if sch == "modelo" else None, safe=safe,
+                                       groups=G, exclude=exclude, pair=pair))
+            w = np.mean(live, axis=0)
+            dw = np.abs(w - w_prev)
+            w_prev = w
+            held = w > 0
+            if not held.any() or np.isnan(R[i, held]).all():
+                rets.append(np.nan)
+                continue
+            rets.append(float(np.nansum(w[held] * R[i, held])) - float(np.sum(dw * c)))
+        out[sch] = rets
+    return pd.DataFrame(out, index=pd.DatetimeIndex(dates, name="date")).dropna(how="all")
+
+
+def _perf(r: pd.Series, rf: pd.Series, ppy: float) -> dict:
+    r = r.dropna()
+    ex = (r - rf.reindex(r.index)).dropna()     # sin tasa libre de riesgo en la fecha: el periodo no cuenta
+    eq = (1 + r).cumprod()
+    return {"rendimiento_anual": float(eq.iloc[-1] ** (ppy / len(r)) - 1), "volatilidad": float(r.std() * np.sqrt(ppy)),
+            # sin riesgo frente a la tasa libre de riesgo (p. ej., la propia cartera de CETES 28) el Sharpe no está definido
+            "sharpe": _sharpe(ex, ppy) if ex.std() * np.sqrt(ppy) >= 1e-3 else float("nan"),
+            "caida_maxima": float((eq / eq.cummax() - 1).min())}
+
+
+def _holm(p: list[float]) -> list[float]:
+    order = np.argsort(p)
+    m, adj, run = len(p), [0.0] * len(p), 0.0
+    for rank, i in enumerate(order):
+        run = max(run, min(1.0, (m - rank) * p[i]))
+        adj[i] = run
+    return adj
+
+
+def _allocation(market_key: str, exp: str, investor: str, n_perm: int = 300, seed: int = 0) -> dict:
+    from stockcast.data import fred, market
+    cfg, mkt, oos, panel, _, _, cost = _inputs(market_key)
+    rng = np.random.default_rng(seed)
+    fx = safe_price = None
+    if investor == "MXN":
+        from stockcast.data import banxico
+        fx = market.close_matrix(market.load_prices(["MXN=X"], refresh=False))["MXN=X"]
+        cet = banxico.cetes_prices(refresh=False)
+        safe_price = cet[cet["ticker"] == "CETES28"].set_index("date")["close"]
+    else:
+        rf_rate = fred.load_fred(series={"DGS3MO": ""}, refresh=False, cache_name=f"fred_{market_key}")["DGS3MO"]
+    out = {"market": market_key, "experiment": exp, "moneda": investor, "lambda": ALLOC_LAMBDA, "rows": []}
+    for h, pred in oos.groupby("horizon"):
+        pred = pred.drop(columns="horizon")
+        bt = alloc_backtest(pred, panel, h, cost_bps=cost, fx=fx, safe_price=safe_price)
+        if investor == "MXN":
+            rf = pd.Series(_period_return(safe_price, list(bt.index)), index=bt.index)
+        else:
+            rf = (rf_rate.reindex(rf_rate.index.union(bt.index)).ffill().reindex(bt.index) / 100 * 5 / 252)
+        perf = {s: _perf(bt[s], rf, PPY_W) for s in SCHEMES}
+        active = bt["modelo"] - bt["paridad de riesgo"]
+        ir = _sharpe(active, PPY_W)
+        null = []
+        for _ in range(n_perm):
+            nb = alloc_backtest(pred, panel, h, schemes=("modelo",), cost_bps=cost, fx=fx, safe_price=safe_price,
+                                rng=rng)
+            null.append(_sharpe(nb["modelo"] - bt["paridad de riesgo"].reindex(nb.index), PPY_W))
+        p = float((1 + np.sum(np.array(null) >= ir)) / (n_perm + 1))
+        row = {"horizon": int(h), "carteras": perf, "ir_modelo_vs_paridad": ir, "p_ir": p,
+               "activo_anual": float(active.mean() * PPY_W),
+               "ir_modelo_vs_1N": _sharpe(bt["modelo"] - bt["1/N"], PPY_W),
+               "semanas": int(len(bt)), "desde": str(bt.index.min().date()), "hasta": str(bt.index.max().date())}
+        out["rows"].append(row)
+        log.info("[%s] %s h=%d Sharpe: %s | IR modelo vs paridad %.2f (p=%.3f)", market_key, exp, h,
+                 {s: round(v["sharpe"], 2) for s, v in perf.items()}, ir, p)
+    adj = _holm([r["p_ir"] for r in out["rows"]])
+    for r, a in zip(out["rows"], adj):
+        r["p_ir_holm"] = a
+    out["decision"] = ("candidata para seguimiento prospectivo" if any(r["ir_modelo_vs_paridad"] > 0 and r["p_ir_holm"] < 0.05
+                                                                       for r in out["rows"]) else "no adoptada")
+    _save(market_key, exp, out)
+    return out
+
+
+def _daily_nav(scheme: str, pred: pd.DataFrame, panel: pd.DataFrame, dates: list, kw: dict) -> pd.Series:
+    """Valor diario de una cartera rebalanceada en `dates` (base 1): los pesos objetivo de cada fecha se operan al
+    cierre de la sesión siguiente (retraso de ejecución) y se mantienen, con su deriva por precios, hasta el siguiente
+    rebalanceo; el costo se cobra sobre el cambio de pesos. Para medir rendimientos entre fechas exactas (E22)."""
+    lag = int(config.load().get("execution_lag", 0))
+    score = pred["q0.5"].unstack("ticker")
+    cols = list(score.columns)
+    C = panel["close"].unstack("ticker").reindex(columns=cols).sort_index().ffill()
+    S = score.reindex(index=dates, columns=cols).to_numpy()
+    V = panel["vol_63"].unstack("ticker").reindex(index=dates, columns=cols).to_numpy()
+    T = panel["sma200_ratio"].unstack("ticker").reindex(index=dates, columns=cols).to_numpy()
+    groups = kw.get("groups") or {}
+    G = np.array([groups.get(c, "–") for c in cols]) if groups else None
+    cc = np.array([(kw.get("class_costs") or {}).get(groups.get(c, ""), kw.get("cost_bps", 0)) for c in cols]) / 1e4
+    days = C.index
+    exec_pos = [min(days.searchsorted(d) + lag, len(days) - 1) for d in dates]
+    nav = pd.Series(np.nan, index=days)
+    value, w_prev = 1.0, np.zeros(len(cols))
+    for i, d in enumerate(dates):
+        w = target_weights(scheme, S[i], V[i], T[i], cols, safe=kw.get("safe"), groups=G,
+                           exclude=kw.get("exclude", ()), pair=kw.get("pair", ("SPY", "IEF")))
+        start = exec_pos[i]
+        stop = exec_pos[i + 1] if i + 1 < len(dates) else len(days) - 1
+        value *= 1 - float(np.sum(np.abs(w - w_prev) * cc))
+        px = C.iloc[start:stop + 1].to_numpy()
+        rel = np.where(np.isfinite(px / px[0]), px / px[0], 1.0)
+        held = rel @ w + (1 - w.sum())
+        nav.iloc[start:stop + 1] = value * held
+        value = float(nav.iloc[stop])
+        drift = w * rel[-1]
+        w_prev = drift / drift.sum() if drift.sum() > 0 else w
+    return nav.dropna()
+
+
+def e18(market_key: str = "multiactivo") -> dict:
+    """E18 · Cartera balanceada en dólares: 1/N, paridad de riesgo, 60/40, tendencia y paridad con inclinación."""
+    return _allocation(market_key, "E18", "USD")
+
+
+def e19(market_key: str = "multiactivo") -> dict:
+    """E19 · La misma comparación en pesos, con CETES 28 (Banxico) como activo seguro y tasa libre de riesgo."""
+    return _allocation(market_key, "E19", "MXN")
+
+
+E20_SPEC = {"safe": "CETES28", "exclude": ("CETES28",), "pair": ("NAFTRACISHRS.MX", "BONOM10"), "horizon": 21,
+            "step": 21}
+
+
+def e20(market_key: str = "cartera_mx", n_perm: int = 300, seed: int = 0) -> dict:
+    """E20 · Cartera única en pesos: presupuesto de riesgo por clase, rebalanceo mensual, CETES 28 como activo seguro y
+    tasa libre de riesgo, 60/40 local (NAFTRAC y Bono M a 10 años). Decisión sólo a 1 mes (subastas de deuda)."""
+    cfg, mkt, oos, panel, _, _, cost = _inputs(market_key)
+    sp = E20_SPEC
+    h, step = sp["horizon"], sp["step"]
+    ppy = 252 / step
+    pred = oos[oos["horizon"] == h].drop(columns="horizon")
+    kw = dict(cost_bps=cost, step=step, safe=sp["safe"], groups=mkt.sectors, exclude=sp["exclude"], pair=sp["pair"],
+              class_costs=mkt.cost_bps_by_class)
+    bt = alloc_backtest(pred, panel, h, schemes=SCHEMES + tuple(PROFILES), **kw)
+    close = panel["close"].unstack("ticker")[sp["safe"]]
+    rf = pd.Series(_period_return(close, list(bt.index)), index=bt.index)
+    perf = {s_: _perf(bt[s_], rf, ppy) for s_ in SCHEMES + tuple(PROFILES)}
+    # E22: rendimiento acumulado a 12 y 24 meses a la fecha del PDF de BBVA Invest, frente al publicado por BBVA, con el
+    # valor diario de la cartera en las fechas exactas de la ventana (corrección del 1-dic-2026: la suma de periodos
+    # mensuales abarcaba 13 periodos, unos 384 días, y rebasaba la fecha de corte; PREREGISTRO §17)
+    lim = pd.Timestamp(BBVA_DATE)
+    comp, windows = {}, {}
+    for prof, (r12, r24) in BBVA_REPORTED.items():
+        nav = _daily_nav(prof, pred, panel, list(bt.index), kw)
+        acc = {}
+        for m_ in (12, 24):
+            a, b = nav.index[nav.index <= lim - pd.DateOffset(months=m_)].max(), nav.index[nav.index <= lim].max()
+            acc[m_] = float(nav[b] / nav[a] - 1)
+            windows[m_] = {"desde": str(a.date()), "hasta": str(b.date())}
+        comp[prof] = {"reconstruido_12m": acc[12], "bbva_12m": r12, "reconstruido_24m": acc[24], "bbva_24m": r24}
+    active = bt["modelo"] - bt["paridad de riesgo"]
+    ir = _sharpe(active, ppy)
+    rng = np.random.default_rng(seed)
+    null = [_sharpe(alloc_backtest(pred, panel, h, schemes=("modelo",), rng=rng, **kw)["modelo"]
+                    - bt["paridad de riesgo"], ppy) for _ in range(n_perm)]
+    p = float((1 + np.sum(np.array(null) >= ir)) / (n_perm + 1))
+    row = {"horizon": int(h), "carteras": perf, "ir_modelo_vs_paridad": ir, "p_ir": p, "p_ir_holm": p,
+           "activo_anual": float(active.mean() * ppy), "ir_modelo_vs_1N": _sharpe(bt["modelo"] - bt["1/N"], ppy),
+           "semanas": int(len(bt)), "periodos": "mensuales", "desde": str(bt.index.min().date()),
+           "hasta": str(bt.index.max().date()), "comparacion_bbva": comp, "fecha_bbva": str(lim.date()),
+           "ventanas_bbva": windows}
+    out = {"market": market_key, "experiment": "E20", "moneda": "MXN", "lambda": ALLOC_LAMBDA, "rows": [row],
+           "decision": "candidata para seguimiento prospectivo" if ir > 0 and p < 0.05 else "no adoptada"}
+    log.info("[%s] E20 Sharpe: %s | IR modelo vs paridad %.2f (p=%.3f)", market_key,
+             {k: round(v["sharpe"], 2) for k, v in perf.items()}, ir, p)
+    _save(market_key, "E20", out)
+    return out
+
+
+def current_allocation(panel: pd.DataFrame, forecasts: pd.DataFrame, market_key: str | None = None) -> pd.DataFrame:
+    """Composición vigente de las cinco carteras balanceadas con el último cierre (horizonte × cartera × activo).
+
+    Usa el pronóstico mediano vigente de cada horizonte y la volatilidad de 63 días y la tendencia de 200 días del
+    último dato de cada activo. Sin carteras traslapadas: es la cartera objetivo de la fecha. Con E20 en el mercado,
+    aplica su especificación (presupuesto por clase, CETES 28 como activo seguro, 60/40 local)."""
+    mkt = config.market(market_key) if market_key else None
+    spec = E20_SPEC if mkt is not None and "E20" in mkt.allocation else {}
+    last = panel.groupby(level="ticker").tail(1).reset_index(level="date", drop=True)
+    rows = []
+    for h, f in forecasts.groupby("horizon"):
+        f = f.set_index("ticker")
+        cols = sorted(set(f.index) & set(last.index))
+        S = np.log1p(f.loc[cols, "ret_q0.5"].to_numpy(dtype=float))
+        V = last.loc[cols, "vol_63"].to_numpy(dtype=float)
+        T = last.loc[cols, "sma200_ratio"].to_numpy(dtype=float)
+        G = np.array([mkt.sectors.get(c, "–") for c in cols]) if spec else None
+        safe = spec.get("safe") or ("SHY" if "SHY" in cols else None)
+        for sch in SCHEMES + (tuple(PROFILES) if spec else ()):
+            w = target_weights(sch, S, V, T, cols, safe=safe, groups=G, exclude=spec.get("exclude", ()),
+                               pair=spec.get("pair", ("SPY", "IEF")))
+            rows += [{"horizon": int(h), "cartera": sch, "ticker": t, "peso": float(x)} for t, x in zip(cols, w) if x > 0]
+    return pd.DataFrame(rows)
+
+
+# --- E23: plazos largos y combinación de plazos (diseño del 28 de noviembre de 2026, docs/PREREGISTRO.md §10) ---
+LONG_HORIZONS = (63, 126, 189, 252, 504)
+COMBO_HORIZONS = (5, 10, 21, 63, 126, 252)
+
+
+def _add_long_targets(market_key: str, panel: pd.DataFrame, horizons, lag: int) -> pd.DataFrame:
+    """Añade y_<h> (rendimiento ejecutable de t + lag a t + lag + h) para plazos que no están en el panel."""
+    mkt = config.market(market_key)
+    px = pipeline.market_prices(mkt, refresh=False)
+    close = (px[px["ticker"].isin(mkt.tickers)].pivot_table(index="date", columns="ticker", values="close")
+             .sort_index().ffill(limit=5))
+    logc = np.log(close)
+    out = panel.copy()
+    for h in horizons:
+        y = (logc.shift(-h - lag) - logc.shift(-lag)).stack().rename(f"y_{h}")
+        out[f"y_{h}"] = y.reindex(out.index).astype("float32").to_numpy()
+    return out
+
+
+def e23(market_key: str, n_perm: int = 300, seed: int = 0) -> dict:
+    """E23 · Plazos de 3 a 24 meses y combinación de plazos, con cartera sólo de compra y rebalanceo mensual."""
+    from stockcast import parallel
+    from stockcast.features import feature_columns
+    cfg, mkt, oos_short, panel, _, top_k, cost = _inputs(market_key)
+    lag = int(cfg.get("execution_lag", 0))
+    q = cfg["quantiles"]
+    panel = _add_long_targets(market_key, panel, LONG_HORIZONS, lag)
+    feats = feature_columns(panel)
+    eligible = cfg["gate"]["engines"]
+
+    def task(h):   # en procesos hijos: LightGBM no se inicializa en el proceso principal
+        o = {e: evaluation.oos_predictions(panel, feats, h, e, q, pipeline._model_params(e), cfg["model"]["cv_splits"])
+             for e in ("ridge", "lightgbm")}
+        qc = [f"q{x}" for x in q]
+        ens = o["lightgbm"].copy()
+        ens[qc] = (o["lightgbm"][qc] + o["ridge"].loc[ens.index, qc]) / 2
+        o["ensemble"] = ens
+        nested, _, _ = evaluation.nested_selection({e: o[e] for e in eligible if e in o})
+        return h, nested
+
+    preds = dict(parallel.map_tasks(task, LONG_HORIZONS))
+    for h, g in oos_short.groupby("horizon"):
+        preds[int(h)] = g.drop(columns="horizon")
+    y_m = panel["y_21"]                       # rendimiento mensual ejecutable: base de las carteras
+    ppy = 12.0
+    rng = np.random.default_rng(seed)
+    borrow = cfg["backtest"]["borrow_bps_annual"]
+
+    def evaluate(name, pred, horizon):
+        bt = _long_only(pred, y_m, horizon, top_k, cost, None, step=21)
+        if bt.empty:
+            return None
+        ir = _sharpe(bt["activo_universo"], ppy)
+        null = np.array([_sharpe(_long_only(pred, y_m, horizon, top_k, cost, None, rng, step=21)["activo_universo"], ppy)
+                         for _ in range(n_perm)])
+        ls = evaluation.backtest(pred, horizon, top_k, cost, None, borrow, y_step=y_m, step=21)
+        m = evaluation.metrics(pred, q) if "y" in pred else {}
+        eq = (1 + bt["larga"]).cumprod()
+        return {"senal": name, "horizon": int(horizon), "ic": m.get("ic"), "sharpe_larga": _sharpe(bt["larga"], ppy),
+                "rendimiento_anual": float(eq.iloc[-1] ** (ppy / len(eq)) - 1),
+                "caida_maxima": float((eq / eq.cummax() - 1).min()),
+                "ir_frente_universo": ir, "p_ir": float((1 + np.sum(null >= ir)) / (n_perm + 1)),
+                "activo_anual": float(bt["activo_universo"].mean() * ppy),
+                "sharpe_long_short": _sharpe(ls["long_short"], ppy) if "long_short" in ls else None,
+                "meses": int(len(bt)), "desde": str(bt.index.min().date()), "hasta": str(bt.index.max().date())}
+
+    rows = [evaluate(f"plazo de {h} días", preds[h], h) for h in LONG_HORIZONS]
+    # combinación: promedio del percentil del pronóstico en cada plazo, con igual peso; se mantiene un mes
+    ranks = [preds[h]["q0.5"].groupby(level="date").rank(pct=True).rename(h) for h in COMBO_HORIZONS if h in preds]
+    combo = pd.concat(ranks, axis=1).dropna()
+    cpred = pd.DataFrame({"q0.5": combo.mean(axis=1)})
+    cpred["y"] = y_m.reindex(cpred.index)       # rendimiento realizado a un mes (plazo de tenencia de la combinación)
+    for x in q:                                 # sólo el valor central ordena; el intervalo no aplica a la combinación
+        cpred[f"q{x}"] = cpred["q0.5"]
+    rows.append(evaluate("combinación de plazos", cpred, 21))
+    rows = [r for r in rows if r]
+    adj = _holm([r["p_ir"] for r in rows])
+    for r, a in zip(rows, adj):
+        r["p_ir_holm"] = a
+        r["decision"] = "candidata" if r["ir_frente_universo"] > 0 and a < 0.05 else "no adoptada"
+        log.info("[%s] E23 %-22s IC %s | sólo compra: Sharpe %.2f, IR %.2f (p Holm %.3f) | L-S %s", market_key,
+                 r["senal"], None if r["ic"] is None else round(r["ic"], 3), r["sharpe_larga"], r["ir_frente_universo"],
+                 a, None if r["sharpe_long_short"] is None else round(r["sharpe_long_short"], 2))
+    out = {"market": market_key, "experiment": "E23", "rows": rows}
+    _save(market_key, "E23", out)
+    return out
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# E25 · Cartera simplificada por clase, liquidez y plataforma (docs/PREREGISTRO.md §15); E26 · vehículo estricto (§16)
+E25_SPEC = {"market": "cartera_total", "ks": (1, 2, 3), "schemes": ("1/N", "tendencia"),
+            "compare": ("perfil moderado (BBVA)",), "horizon": 21, "step": 21, "block": 6, "n_boot": 5000,
+            "n_rand": 300, "margin_ret": -0.01, "margin_dd": -0.02, "amounts": (50_000, 200_000, 1_000_000),
+            "benchmarks": ("SPY", "NAFTRACISHRS.MX", "CETES28"), "start": "2016-01-01"}
+
+
+def _stationary_boot_mean(x: np.ndarray, n_boot: int, block: float, rng) -> np.ndarray:
+    """Medias de remuestreo estacionario por bloques (Politis y Romano, 1994) con longitud media `block`."""
+    return x[_stationary_boot_idx(len(x), n_boot, block, rng)].mean(axis=1)
+
+
+def _stationary_boot_idx(n: int, n_boot: int, block: float, rng) -> np.ndarray:
+    pos = np.arange(n)
+    starts = rng.integers(n, size=(n_boot, n))
+    new = rng.random((n_boot, n)) < 1 / block
+    new[:, 0] = True
+    last = np.maximum.accumulate(np.where(new, pos, 0), axis=1)
+    return (np.take_along_axis(starts, last, axis=1) + pos - last) % n
+
+
+def _simple_context(refresh: bool) -> dict:
+    """Insumos comunes de E25 y E26: panel de la cartera total, rejillas (principal desde 2016 y completa), cartera
+    completa de referencia, tasa libre de riesgo y clave de liquidez."""
+    from stockcast import simplified
+    from stockcast.data import market
+    sp = E25_SPEC
+    mk = sp["market"]
+    m = config.market(mk)
+    if refresh:   # instrumentos del universo y cotizaciones locales del SIC
+        market.load_prices(sorted(set(simplified.local_quotes(m.tickers).values())), refresh=True)
+    panel = pipeline.load_inputs(mk, refresh=False, with_news=False)["panel"]
+    key_of_date, liq_loc = simplified.liquidity_key(m, refresh=False)
+    h, step = sp["horizon"], sp["step"]
+    cost = m.cost_bps if m.cost_bps is not None else config.load()["backtest"]["cost_bps"]
+    pred_full = pd.DataFrame({"q0.5": 0.0}, index=panel.index)
+    counts = simplified.session_counts(pred_full["q0.5"].unstack("ticker"))
+    grid_all = list(counts[counts >= 5].index)[::step]
+    grid = [d for d in grid_all if d >= pd.Timestamp(sp["start"])]
+    base = dict(cost_bps=cost, step=step, safe="CETES28", groups=m.sectors, pair=("NAFTRACISHRS.MX", "BONOM10"),
+                class_costs=m.cost_bps_by_class)
+    close = panel["close"].unstack("ticker")
+    ctx = {"m": m, "mk": mk, "panel": panel, "sectors": m.sectors, "key": key_of_date, "liq_loc": liq_loc,
+           "h": h, "ppy": 252 / step, "close": close, "avail": simplified.availability(panel), "base": base,
+           "pred_full": pred_full, "sessions": list(counts[counts >= 5].index)}
+    for name, g, schemes in (("main", grid, sp["schemes"] + sp["compare"]), ("all", grid_all, sp["schemes"])):
+        kw = {**base, "dates": g}
+        full = alloc_backtest(pred_full, panel, h, schemes=schemes, exclude=("CETES28",), **kw)
+        rf = pd.Series(_period_return(close["CETES28"], list(full.index)), index=full.index)
+        ctx[name] = {"grid": g, "kw": kw, "full": full, "rf": rf}
+    return ctx
+
+
+def _simple_run(ctx: dict, period: str, sel_rows: dict, schemes) -> pd.DataFrame:
+    """Backtest de una selección (fecha → instrumentos); CETES 28, activo seguro de la tendencia, se añade fuera de
+    los presupuestos por clase si la selección no lo incluye (como en la cartera completa)."""
+    p = ctx[period]
+    excl = ()
+    if not any("CETES28" in v for v in sel_rows.values()):
+        sel_rows, excl = {d: set(v) | {"CETES28"} for d, v in sel_rows.items()}, ("CETES28",)
+    idx = pd.MultiIndex.from_tuples([(d, t) for d in p["grid"] for t in sorted(sel_rows.get(d, ()))],
+                                    names=["date", "ticker"])
+    return alloc_backtest(pd.DataFrame({"q0.5": 0.0}, index=idx), ctx["panel"], ctx["h"], schemes=schemes,
+                          exclude=excl, **p["kw"])
+
+
+def _compare_full(ctx: dict, period: str, bt: pd.DataFrame, s: str, rng) -> dict:
+    """Simplificada frente a completa: diferencia de rendimiento con IC al 90% (remuestreo estacionario), caída y
+    error de seguimiento."""
+    sp, p, ppy = E25_SPEC, ctx[period], ctx["ppy"]
+    a, b = bt[s].reindex(p["full"].index), p["full"][s]
+    diff = (a - b).dropna().to_numpy()
+    boot = _stationary_boot_mean(diff, sp["n_boot"], sp["block"], rng) * ppy
+    pa, pb = _perf(a, p["rf"], ppy), _perf(b, p["rf"], ppy)
+    lo, hi = np.quantile(boot, [0.05, 0.95])
+    d_ret = pa["rendimiento_anual"] - pb["rendimiento_anual"]
+    d_dd = pa["caida_maxima"] - pb["caida_maxima"]
+    return {"cartera": s, "simplificada": pa, "completa": pb, "diferencia_rendimiento": d_ret,
+            "diferencia_media_anual": float(diff.mean() * ppy), "ic90": [float(lo), float(hi)],
+            "diferencia_caida": d_dd,
+            "p_diferencia": float(np.mean(np.abs(boot - boot.mean()) >= abs(diff.mean() * ppy))),
+            "seguimiento": float((a - b).std() * np.sqrt(ppy)),
+            "equivalencia": ("demostrada" if lo > sp["margin_ret"] and d_dd >= sp["margin_dd"] else
+                             "puntual" if d_ret >= sp["margin_ret"] and d_dd >= sp["margin_dd"] else "no")}
+
+
+def e25(market_key: str | None = None, refresh: bool = False, seed: int = 0) -> dict:
+    """E25 · Cartera simplificada: k instrumentos por clase (vehículo diversificado, liquidez en México, plazo) frente
+    a la cartera completa; regla de liquidez frente a selecciones al azar; montos reales y fracciones (§15)."""
+    from stockcast import simplified
+    sp = E25_SPEC
+    ctx = _simple_context(refresh)
+    mk, panel, sectors, ppy = ctx["mk"], ctx["panel"], ctx["sectors"], ctx["ppy"]
+    main = ctx["main"]
+    full, rf, close = main["full"], main["rf"], ctx["close"]
+    schemes = sp["schemes"] + sp["compare"]
+    rng = np.random.default_rng(seed)
+    out = {"market": mk, "experiment": "E25", "universo": len(ctx["m"].tickers),
+           "desde": str(full.index.min().date()), "hasta": str(full.index.max().date()), "meses": int(len(full)),
+           "completa": {s: _perf(full[s], rf, ppy) for s in schemes}, "h1": [], "h2": [],
+           "referencias": {t: _perf(pd.Series(_period_return(close[t], list(full.index)), index=full.index), rf, ppy)
+                           for t in sp["benchmarks"] if t in close}}
+    strict = False   # regla de E25; la regla vigente del panel (E26) está en simplified.STRICT_VEHICLE
+    pvals = []
+    for k in sp["ks"]:
+        sel = simplified.selection(panel, main["grid"], sectors, k, ctx["key"], strict, ctx["avail"])
+        bt = _simple_run(ctx, "main", sel, schemes)
+        for s in schemes:
+            row = {"k": k, **_compare_full(ctx, "main", bt, s, rng),
+                   "instrumentos_medios": float(np.mean([len(v) for v in sel.values()]))}
+            if s in sp["schemes"]:
+                pvals.append(row["p_diferencia"])
+            else:
+                row.pop("equivalencia")
+            out["h1"].append(row)
+            log.info("[E25] k=%d %-24s %.2f%% vs %.2f%% (IC90 %.2f a %.2f pp) caída %.1f%% vs %.1f%% → %s", k, s,
+                     100 * row["simplificada"]["rendimiento_anual"], 100 * row["completa"]["rendimiento_anual"],
+                     100 * row["ic90"][0], 100 * row["ic90"][1], 100 * row["simplificada"]["caida_maxima"],
+                     100 * row["completa"]["caida_maxima"], row.get("equivalencia", "comparación"))
+    tested = [r for r in out["h1"] if "equivalencia" in r]
+    for r, a in zip(tested, _holm(pvals)):
+        r["p_holm"] = a
+    # sensibilidad: historia completa del panel (mismas reglas)
+    allp = ctx["all"]
+    out["sensibilidad"] = {"desde": str(allp["full"].index.min().date()), "meses": int(len(allp["full"])), "rows": []}
+    for k in sp["ks"]:
+        sel = simplified.selection(panel, allp["grid"], sectors, k, ctx["key"], strict, ctx["avail"])
+        bt = _simple_run(ctx, "all", sel, sp["schemes"])
+        out["sensibilidad"]["rows"] += [{"k": k, **_compare_full(ctx, "all", bt, s, rng)} for s in sp["schemes"]]
+    # sensibilidad a la fase de la rejilla mensual (azar del calendario de rebalanceo; Hoffstein, Faber y Braun, 2020):
+    # las 21 rejillas posibles del periodo principal, con k = 3
+    out["fases"] = []
+    for off in range(sp["step"]):
+        g = [d for d in ctx["sessions"][off::sp["step"]] if d >= pd.Timestamp(sp["start"])]
+        kw_ = {**ctx["base"], "dates": g}
+        full_ = alloc_backtest(ctx["pred_full"], panel, ctx["h"], schemes=sp["schemes"], exclude=("CETES28",), **kw_)
+        ctx["fase"] = {"grid": g, "kw": kw_, "full": full_,
+                       "rf": pd.Series(_period_return(close["CETES28"], list(full_.index)), index=full_.index)}
+        sel = simplified.selection(panel, g, sectors, 3, ctx["key"], strict, ctx["avail"])
+        bt = _simple_run(ctx, "fase", sel, sp["schemes"])
+        for s in sp["schemes"]:
+            c = _compare_full(ctx, "fase", bt, s, rng)
+            out["fases"].append({"fase": off, "cartera": s, "completa": c["completa"]["rendimiento_anual"],
+                                 "simplificada": c["simplificada"]["rendimiento_anual"],
+                                 "caida_completa": c["completa"]["caida_maxima"],
+                                 "caida_simplificada": c["simplificada"]["caida_maxima"],
+                                 "diferencia_rendimiento": c["diferencia_rendimiento"], "ic90": c["ic90"],
+                                 "diferencia_caida": c["diferencia_caida"], "equivalencia": c["equivalencia"]})
+    ctx.pop("fase")
+    # H2: regla completa frente a 300 órdenes al azar (k = 1), con el mismo calendario y la misma permanencia
+    perf1 = {r["cartera"]: r["simplificada"] for r in out["h1"] if r["k"] == 1}
+    null = {s: [] for s in sp["schemes"]}
+    tickers = sorted(sectors)
+    for _ in range(sp["n_rand"]):
+        rank = dict(zip(tickers, rng.permutation(len(tickers))))
+        # clases renombradas: sin prioridad de vehículo ni de plazo, sólo el orden al azar
+        sel = simplified.selection(panel, main["grid"], {t: sectors[t] + " " for t in tickers}, 1,
+                                   lambda d: (lambda t: rank[t]), avail=ctx["avail"])
+        bt = _simple_run(ctx, "main", sel, sp["schemes"])
+        for s in sp["schemes"]:
+            null[s].append(_perf(bt[s].reindex(full.index), rf, ppy))
+    for s in sp["schemes"]:
+        sh = np.array([x["sharpe"] for x in null[s]])
+        rr = np.array([x["rendimiento_anual"] for x in null[s]])
+        out["h2"].append({"cartera": s, "sharpe_regla": perf1[s]["sharpe"], "sharpe_azar_mediana": float(np.median(sh)),
+                          "percentil_sharpe": float(np.mean(sh < perf1[s]["sharpe"])),
+                          "rendimiento_regla": perf1[s]["rendimiento_anual"],
+                          "rendimiento_azar_mediana": float(np.median(rr)),
+                          "percentil_rendimiento": float(np.mean(rr < perf1[s]["rendimiento_anual"])),
+                          "decision": "regla adoptada" if perf1[s]["sharpe"] > np.median(sh) else "regla no superior"})
+        log.info("[E25] H2 %s: Sharpe regla %.2f vs azar mediana %.2f (percentil %.0f%%)", s, perf1[s]["sharpe"],
+                 np.median(sh), 100 * out["h2"][-1]["percentil_sharpe"])
+    # decisión H1: menor k con equivalencia demostrada en ambas carteras; si no, menor con equivalencia puntual
+    eq = {k: {r["equivalencia"] for r in tested if r["k"] == k} for k in sp["ks"]}
+    k_dem = [k for k in sp["ks"] if eq[k] == {"demostrada"}]
+    k_pun = [k for k in sp["ks"] if eq[k] <= {"demostrada", "puntual"}]
+    out["k_elegido"] = k_dem[0] if k_dem else (k_pun[0] if k_pun else None)
+    out["evidencia_h1"] = "demostrada" if k_dem else ("débil (puntual)" if k_pun else "sin equivalencia")
+    # H4: cartera vigente con montos reales, títulos enteros (BBVA) y fracciones en ETF del SIC (GBM+)
+    k_use = out["k_elegido"] or sp["ks"][-1]
+    cur = simplified.current(panel, mk, ks=(k_use,), schemes=sp["schemes"], strict=strict)
+    udi = simplified.udi_value()
+    out["vigente"] = {"fecha": str(pd.Timestamp(cur["fecha"].iloc[0]).date()), "k": k_use, "carteras": {}}
+    for s, c in cur.groupby("cartera"):
+        ws, px = c.set_index("ticker")["peso"], c.set_index("ticker")["precio"]
+        sic = set(c.loc[c["sic"], "ticker"])
+        sim = {str(amt): {"BBVA (títulos enteros)": simplified.deviation(simplified.buy(ws, px, sectors, amt, udi,
+                                                                                         set())),
+                          "GBM+ (fracciones en ETF del SIC)":
+                              simplified.deviation(simplified.buy(ws, px, sectors, amt, udi, sic))}
+               for amt in sp["amounts"]}
+        out["vigente"]["carteras"][s] = {
+            "pesos": {r.ticker: {"peso": r.peso, "clase": r.clase, "precio": r.precio,
+                                 "liquidez_mexico_mdp": r.liquidez_mexico / 1e6}
+                      for r in c.sort_values("peso", ascending=False).itertuples()},
+            "montos": sim}
+    out["monto_minimo_bbva"] = {
+        s: min([int(a) for a, v in c["montos"].items() if not v["BBVA (títulos enteros)"]["fuera_de_banda"]],
+               default=None) for s, c in out["vigente"]["carteras"].items()}
+    _save(mk, "E25", out)
+    return out
+
+
+def e26(market_key: str | None = None, refresh: bool = False, seed: int = 0) -> dict:
+    """E26 · Prioridad estricta del vehículo diversificado frente a la regla de E25 (§16): riesgo propio de la clase
+    Acciones México (H5a), equivalencia con la cartera completa (H5b) y error de seguimiento (H5c)."""
+    from stockcast import simplified
+    sp = E25_SPEC
+    ctx = _simple_context(refresh)
+    mk, panel, sectors, ppy = ctx["mk"], ctx["panel"], ctx["sectors"], ctx["ppy"]
+    cls = "Acciones México"
+    R = np.expm1(panel[f"y_{sp['step']}"].unstack("ticker"))
+    rng = np.random.default_rng(seed)
+    out = {"market": mk, "experiment": "E26", "clase": cls, "principal": [], "sensibilidad": []}
+    for period, key in (("main", "principal"), ("all", "sensibilidad")):
+        p = ctx[period]
+        for k in sp["ks"]:
+            sels = {rule: simplified.selection(panel, p["grid"], sectors, k, ctx["key"], rule == "estricta",
+                                               ctx["avail"]) for rule in ("E25", "estricta")}
+            bts = {rule: _simple_run(ctx, period, sel, sp["schemes"]) for rule, sel in sels.items()}
+            sleeve = {}
+            for rule, sel in sels.items():   # rendimiento mensual de la clase: igual peso entre sus elegidos
+                r = pd.Series({d: R.loc[d, [t for t in sel[d] if sectors.get(t) == cls]].mean()
+                               for d in p["grid"] if d in R.index}).dropna()
+                sleeve[rule] = r
+            vol = {rule: float(r.std() * np.sqrt(ppy)) for rule, r in sleeve.items()}
+            members = {rule: sorted({t for d in p["grid"] for t in sel[d] if sectors.get(t) == cls})
+                       for rule, sel in sels.items()}
+            last = {rule: sorted(t for t in sel[p["grid"][-1]] if sectors.get(t) == cls) for rule, sel in sels.items()}
+            for s in sp["schemes"]:
+                cmp = {rule: _compare_full(ctx, period, bt, s, rng) for rule, bt in bts.items()}
+                # H5c: diferencia del error de seguimiento entre reglas (estricta − E25), remuestreo pareado
+                full = p["full"][s]
+                da = (bts["estricta"][s].reindex(full.index) - full).to_numpy()
+                db = (bts["E25"][s].reindex(full.index) - full).to_numpy()
+                ok = ~np.isnan(da) & ~np.isnan(db)
+                idx = _stationary_boot_idx(int(ok.sum()), sp["n_boot"], sp["block"], rng)
+                te = (da[ok][idx].std(axis=1) - db[ok][idx].std(axis=1)) * np.sqrt(ppy)
+                row = {"k": k, "cartera": s,
+                       "volatilidad_clase": vol, "h5a": vol["estricta"] < vol["E25"],
+                       "equivalencia": {r: c["equivalencia"] for r, c in cmp.items()},
+                       "h5b": cmp["estricta"]["equivalencia"] == "demostrada",
+                       "rendimiento": {r: c["simplificada"]["rendimiento_anual"] for r, c in cmp.items()},
+                       "caida": {r: c["simplificada"]["caida_maxima"] for r, c in cmp.items()},
+                       "ic90_frente_completa": {r: c["ic90"] for r, c in cmp.items()},
+                       "seguimiento": {r: c["seguimiento"] for r, c in cmp.items()},
+                       "dif_seguimiento_ic90": [float(x) for x in np.quantile(te, [0.05, 0.95])],
+                       "completa": cmp["E25"]["completa"]["rendimiento_anual"],
+                       "instrumentos_clase": members, "clase_al_final": last}
+                out[key].append(row)
+                log.info("[E26] %s k=%d %-10s vol. clase %.1f%% (E25) → %.1f%% (estricta); rend. %.2f%% → %.2f%%; "
+                         "seguimiento %.2f → %.2f; equivalencia %s → %s", key, k, s, 100 * vol["E25"],
+                         100 * vol["estricta"], 100 * row["rendimiento"]["E25"], 100 * row["rendimiento"]["estricta"],
+                         100 * row["seguimiento"]["E25"], 100 * row["seguimiento"]["estricta"],
+                         row["equivalencia"]["E25"], row["equivalencia"]["estricta"])
+    k3 = [r for r in out["principal"] if r["k"] == 3]
+    out["adoptada"] = bool(k3) and all(r["h5a"] and r["h5b"] for r in k3)
+    out["decision"] = ("regla del vehículo estricto adoptada" if out["adoptada"] else
+                       "se conserva la regla de E25")
+    log.info("[E26] decisión: %s", out["decision"])
+    _save(mk, "E26", out)
+    return out
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# E27 · Un solo vehículo por índice; E28 · número de instrumentos por clase, fijo o dinámico (docs/PREREGISTRO.md §18)
+E28_FIXED = (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 15, 20, 30)
+E28_TAU = 0.05                  # umbral principal del número dinámico (error de seguimiento ex ante por clase)
+E28_TAU_SENS = (0.025, 0.10)    # sensibilidad (descriptiva)
+E28_AMOUNTS = (50_000, 200_000, 1_000_000, 2_000_000)
+E28_MIN_SEARCH = (50_000, 100_000, 200_000, 500_000, 1_000_000, 2_000_000, 5_000_000)
+MIN_PHASES = 14
+
+
+def _phase_contexts(ctx: dict) -> list[str]:
+    """Las 21 rejillas posibles del periodo principal con su cartera completa (Hoffstein, Faber y Braun, 2020)."""
+    sp, names = E25_SPEC, []
+    for off in range(sp["step"]):
+        g = [d for d in ctx["sessions"][off::sp["step"]] if d >= pd.Timestamp(sp["start"])]
+        kw_ = {**ctx["base"], "dates": g}
+        full_ = alloc_backtest(ctx["pred_full"], ctx["panel"], ctx["h"], schemes=sp["schemes"], exclude=("CETES28",),
+                               **kw_)
+        name = f"fase{off}"
+        ctx[name] = {"grid": g, "kw": kw_, "full": full_,
+                     "rf": pd.Series(_period_return(ctx["close"]["CETES28"], list(full_.index)), index=full_.index)}
+        names.append(name)
+    return names
+
+
+def _index_of(t: str) -> str:
+    from stockcast import simplified
+    for name, subs in simplified.INDEX_GROUPS.items():
+        if any(t in s for s in subs):
+            return name
+    return t
+
+
+def e27(market_key: str | None = None, refresh: bool = False, seed: int = 0) -> dict:
+    """E27 · Un solo vehículo por índice (§18). Nivel individual (H6): ¿el costo neto de 3 años anticipa el siguiente
+    año frente al vehículo más líquido? Nivel de grupo (H7): diversificación, equivalencia, fases y seguimiento."""
+    from stockcast import simplified
+    sp = E25_SPEC
+    ctx = _simple_context(refresh)
+    mk, panel, sectors, ppy, close = ctx["mk"], ctx["panel"], ctx["sectors"], ctx["ppy"], ctx["close"]
+    rng = np.random.default_rng(seed)
+    out = {"market": mk, "experiment": "E27", "grupos": {k: [list(s) for s in v] for k, v in
+                                                          simplified.INDEX_GROUPS.items()}, "h6": [], "h7": []}
+    # H6: costo neto pasado frente al vehículo más líquido, rendimiento de los 12 meses siguientes (historia completa)
+    rec: list = []
+    simplified.selection(panel, ctx["all"]["grid"], sectors, 3, ctx["key"], False, ctx["avail"],
+                         exclude_fn=simplified.one_per_index(close, "costo", rec))
+    sessions = close.index
+    seen = set()
+    for r in rec:
+        if r["por_costo"] is None or (r["fecha"].year, r["indice"], tuple(r["miembros"])) in seen:
+            continue
+        seen.add((r["fecha"].year, r["indice"], tuple(r["miembros"])))
+        i0 = sessions.searchsorted(r["fecha"]) + 1          # ejecución al día siguiente
+        i1 = i0 + 252
+        if i1 >= len(sessions):
+            continue
+        fwd = {t: float(close[t].iloc[i1] / close[t].iloc[i0] - 1) for t in r["miembros"]
+               if pd.notna(close[t].iloc[i0]) and pd.notna(close[t].iloc[i1])}
+        if r["por_costo"] not in fwd or r["por_liquidez"] not in fwd:
+            continue
+        out["h6"].append({"año": r["fecha"].year, "indice": r["indice"], "miembros": r["miembros"],
+                          "rend_3a": r["rend_3a"], "por_costo": r["por_costo"], "por_liquidez": r["por_liquidez"],
+                          "siguiente_12m": fwd,
+                          "costo_menos_liquidez": fwd[r["por_costo"]] - fwd[r["por_liquidez"]],
+                          "costo_menos_promedio": fwd[r["por_costo"]] - float(np.mean(list(fwd.values())))})
+    differ = [x["costo_menos_liquidez"] for x in out["h6"] if x["por_costo"] != x["por_liquidez"]]
+    out["h6_resumen"] = {"observaciones": len(out["h6"]), "difieren": len(differ),
+                         "media_costo_menos_liquidez": float(np.mean(differ)) if differ else None,
+                         "favorables": int(sum(x > 0 for x in differ)),
+                         "media_costo_menos_promedio": float(np.mean([x["costo_menos_promedio"] for x in out["h6"]]))
+                         if out["h6"] else None}
+    crit = "costo" if not differ or np.mean(differ) >= 0 else "liquidez"
+    out["criterio"] = crit
+    log.info("[E27] H6: %d observaciones, %d con distinto elegido, media costo − liquidez %s → criterio %s",
+             len(out["h6"]), len(differ), out["h6_resumen"]["media_costo_menos_liquidez"], crit)
+    # H7: regla «un vehículo por índice» frente a E25
+    R = np.expm1(panel[f"y_{sp['step']}"].unstack("ticker"))
+    excl = simplified.one_per_index(close, crit)
+    groups_cls = ("Acciones globales", "Acciones México")
+    for period, label in (("main", "principal"), ("all", "sensibilidad")):
+        p = ctx[period]
+        for k in sp["ks"]:
+            sels = {"E25": simplified.selection(panel, p["grid"], sectors, k, ctx["key"], False, ctx["avail"]),
+                    "un vehículo por índice": simplified.selection(panel, p["grid"], sectors, k, ctx["key"], False,
+                                                                   ctx["avail"], exclude_fn=excl)}
+            bts = {rule: _simple_run(ctx, period, sel, sp["schemes"]) for rule, sel in sels.items()}
+            div = {}
+            for rule, sel in sels.items():
+                div[rule] = {}
+                for cls in groups_cls:
+                    rr = pd.Series({d: R.loc[d, [t for t in sel[d] if sectors.get(t) == cls]].mean()
+                                    for d in p["grid"] if d in R.index}).dropna()
+                    idx = [len({_index_of(t) for t in sel[d] if sectors.get(t) == cls}) for d in p["grid"]]
+                    n = [len([t for t in sel[d] if sectors.get(t) == cls]) for d in p["grid"]]
+                    div[rule][cls] = {"volatilidad": float(rr.std() * np.sqrt(ppy)),
+                                      "indices_distintos_medios": float(np.mean(idx)),
+                                      "instrumentos_medios": float(np.mean(n)),
+                                      "al_final": sorted(t for t in sel[p["grid"][-1]] if sectors.get(t) == cls)}
+            for s in sp["schemes"]:
+                cmp = {rule: _compare_full(ctx, period, bt, s, rng) for rule, bt in bts.items()}
+                full = p["full"][s]
+                da = (bts["un vehículo por índice"][s].reindex(full.index) - full).to_numpy()
+                db = (bts["E25"][s].reindex(full.index) - full).to_numpy()
+                ok = ~np.isnan(da) & ~np.isnan(db)
+                idx = _stationary_boot_idx(int(ok.sum()), sp["n_boot"], sp["block"], rng)
+                te = (da[ok][idx].std(axis=1) - db[ok][idx].std(axis=1)) * np.sqrt(ppy)
+                row = {"periodo": label, "k": k, "cartera": s, "diversificacion": div,
+                       "equivalencia": {r: c["equivalencia"] for r, c in cmp.items()},
+                       "rendimiento": {r: c["simplificada"]["rendimiento_anual"] for r, c in cmp.items()},
+                       "caida": {r: c["simplificada"]["caida_maxima"] for r, c in cmp.items()},
+                       "ic90_frente_completa": {r: c["ic90"] for r, c in cmp.items()},
+                       "seguimiento": {r: c["seguimiento"] for r, c in cmp.items()},
+                       "dif_seguimiento_ic90": [float(x) for x in np.quantile(te, [0.05, 0.95])],
+                       "completa": cmp["E25"]["completa"]["rendimiento_anual"],
+                       "caida_completa": cmp["E25"]["completa"]["caida_maxima"]}
+                out["h7"].append(row)
+                log.info("[E27] %s k=%d %-10s rend. %.2f%% → %.2f%% (completa %.2f%%); caída %.1f%% → %.1f%%; "
+                         "IC90 %s; equivalencia %s → %s", label, k, s, 100 * row["rendimiento"]["E25"],
+                         100 * row["rendimiento"]["un vehículo por índice"], 100 * row["completa"],
+                         100 * row["caida"]["E25"], 100 * row["caida"]["un vehículo por índice"],
+                         np.round(100 * np.array(row["ic90_frente_completa"]["un vehículo por índice"]), 2),
+                         row["equivalencia"]["E25"], row["equivalencia"]["un vehículo por índice"])
+    # H7c: fases, k = 3
+    out["fases"] = []
+    for name in _phase_contexts(ctx):
+        sel = simplified.selection(panel, ctx[name]["grid"], sectors, 3, ctx["key"], False, ctx["avail"],
+                                   exclude_fn=excl)
+        bt = _simple_run(ctx, name, sel, sp["schemes"])
+        for s in sp["schemes"]:
+            c = _compare_full(ctx, name, bt, s, rng)
+            out["fases"].append({"fase": int(name[4:]), "cartera": s, "completa": c["completa"]["rendimiento_anual"],
+                                 "simplificada": c["simplificada"]["rendimiento_anual"],
+                                 "diferencia_rendimiento": c["diferencia_rendimiento"], "ic90": c["ic90"],
+                                 "diferencia_caida": c["diferencia_caida"], "equivalencia": c["equivalencia"]})
+    out["fases_equivalentes"] = {s: int(sum(f["equivalencia"] == "demostrada" for f in out["fases"]
+                                            if f["cartera"] == s)) for s in sp["schemes"]}
+    k3 = [r for r in out["h7"] if r["periodo"] == "principal" and r["k"] == 3]
+    h7b = all(r["equivalencia"]["un vehículo por índice"] == "demostrada" for r in k3)
+    h7c = all(v >= MIN_PHASES for v in out["fases_equivalentes"].values())
+    out["h7b"], out["h7c"] = h7b, h7c
+    out["adoptada"] = bool(h7b and h7c)
+    out["decision"] = "regla «un vehículo por índice» adoptada" if out["adoptada"] else "se conserva la regla de E25"
+    log.info("[E27] fases equivalentes %s; H7b %s, H7c %s → %s", out["fases_equivalentes"], h7b, h7c, out["decision"])
+    _save(mk, "E27", out)
+    return out
+
+
+def e28(market_key: str | None = None, refresh: bool = False, seed: int = 0, one_index: bool | None = None,
+        criterion: str | None = None) -> dict:
+    """E28 · Número de instrumentos por clase (§18): k fijo de 1 a 30 y número dinámico por clase (error de seguimiento
+    ex ante ≤ τ; Elton y Gruber, 1977), con la regla de selección del resultado de E27."""
+    from stockcast import simplified
+    sp = E25_SPEC
+    ctx = _simple_context(refresh)
+    mk, panel, sectors = ctx["mk"], ctx["panel"], ctx["sectors"]
+    one_index = simplified.ONE_PER_INDEX if one_index is None else one_index
+    criterion = criterion or simplified.COST_CRITERION
+    rng = np.random.default_rng(seed)
+    phases = _phase_contexts(ctx)
+    cands = [("fijo", k) for k in E28_FIXED] + [("dinámico", t) for t in (E28_TAU,) + E28_TAU_SENS]
+    out = {"market": mk, "experiment": "E28", "regla_e27": {"un_vehiculo_por_indice": one_index,
+                                                             "criterio": criterion},
+           "tau_principal": E28_TAU, "candidatos": []}
+    udi = simplified.udi_value()
+    for kind, val in cands:
+        kw = simplified.rule_kwargs(panel, k_rule=val if kind == "dinámico" else int(val), one_index=one_index,
+                                    criterion=criterion)
+        k_int = int(val) if kind == "fijo" else 0
+        row = {"tipo": kind, "valor": val, "etiqueta": f"k = {val}" if kind == "fijo" else f"dinámico τ = {val:.1%}",
+               "principal": {}, "sensibilidad": {}, "fases_equivalentes": {}}
+        krec: list = []
+        sel = simplified.selection(panel, ctx["main"]["grid"], sectors, k_int, ctx["key"], False, ctx["avail"],
+                                   ks_record=krec, **kw)
+        row["instrumentos_medios"] = float(np.mean([len(v) for v in sel.values()]))
+        row["instrumentos_al_final"] = len(sel[ctx["main"]["grid"][-1]])
+        if krec:
+            kr = pd.DataFrame(krec).drop_duplicates(["clase", "fecha"])
+            row["k_por_clase"] = {c: {"medio": float(g["k"].mean()), "min": int(g["k"].min()),
+                                      "max": int(g["k"].max()), "disponibles": float(g["disponibles"].mean()),
+                                      "ultimo": int(g.sort_values("fecha")["k"].iloc[-1])}
+                                  for c, g in kr.groupby("clase")}
+        bt = _simple_run(ctx, "main", sel, sp["schemes"])
+        for s in sp["schemes"]:
+            c = _compare_full(ctx, "main", bt, s, rng)
+            row["principal"][s] = {"rendimiento": c["simplificada"]["rendimiento_anual"],
+                                   "caida": c["simplificada"]["caida_maxima"],
+                                   "volatilidad": c["simplificada"]["volatilidad"],
+                                   "completa": c["completa"]["rendimiento_anual"],
+                                   "caida_completa": c["completa"]["caida_maxima"],
+                                   "diferencia": c["diferencia_rendimiento"], "ic90": c["ic90"],
+                                   "diferencia_caida": c["diferencia_caida"], "seguimiento": c["seguimiento"],
+                                   "equivalencia": c["equivalencia"]}
+        sel_all = simplified.selection(panel, ctx["all"]["grid"], sectors, k_int, ctx["key"], False, ctx["avail"],
+                                       **kw)
+        bt_all = _simple_run(ctx, "all", sel_all, sp["schemes"])
+        for s in sp["schemes"]:
+            c = _compare_full(ctx, "all", bt_all, s, rng)
+            row["sensibilidad"][s] = {"rendimiento": c["simplificada"]["rendimiento_anual"],
+                                      "completa": c["completa"]["rendimiento_anual"],
+                                      "diferencia": c["diferencia_rendimiento"], "equivalencia": c["equivalencia"]}
+        cnt = {s: 0 for s in sp["schemes"]}
+        for name in phases:
+            sel_p = simplified.selection(panel, ctx[name]["grid"], sectors, k_int, ctx["key"], False, ctx["avail"],
+                                         **kw)
+            bt_p = _simple_run(ctx, name, sel_p, sp["schemes"])
+            for s in sp["schemes"]:
+                cnt[s] += _compare_full(ctx, name, bt_p, s, rng)["equivalencia"] == "demostrada"
+        row["fases_equivalentes"] = cnt
+        # (d) compra con montos reales, cartera vigente
+        cur = simplified.current(panel, mk, ks=(val if kind == "dinámico" else int(val),), schemes=sp["schemes"],
+                                 strict=False, one_index=one_index)
+        row["montos"], row["monto_minimo_bbva"] = {}, {}
+        for s, cc in cur.groupby("cartera"):
+            ws, px = cc.set_index("ticker")["peso"], cc.set_index("ticker")["precio"]
+            sic = set(cc.loc[cc["sic"], "ticker"])
+            row["montos"][s] = {str(a): {"BBVA": simplified.deviation(simplified.buy(ws, px, sectors, a, udi, set())),
+                                         "GBM+": simplified.deviation(simplified.buy(ws, px, sectors, a, udi, sic))}
+                                for a in E28_AMOUNTS}
+            row["monto_minimo_bbva"][s] = next(
+                (a for a in E28_MIN_SEARCH
+                 if not simplified.deviation(simplified.buy(ws, px, sectors, a, udi, set()))["fuera_de_banda"]), None)
+            row.setdefault("vigente", {})[s] = sorted(ws.index)
+        row["a"] = all(row["principal"][s]["equivalencia"] == "demostrada" for s in sp["schemes"])
+        row["b"] = all(v >= MIN_PHASES for v in cnt.values())
+        row["c"] = all(row["sensibilidad"][s]["diferencia"] >= sp["margin_ret"] for s in sp["schemes"])
+        row["cumple"] = bool(row["a"] and row["b"] and row["c"])
+        out["candidatos"].append(row)
+        log.info("[E28] %-18s instr. %.1f | 1/N %.2f%% (IC90 %.2f a %.2f) %s | tend. %.2f%% %s | fases %s | "
+                 "desde 2000 %.2f / %.2f | mínimo BBVA %s → %s", row["etiqueta"], row["instrumentos_medios"],
+                 100 * row["principal"]["1/N"]["rendimiento"], 100 * row["principal"]["1/N"]["ic90"][0],
+                 100 * row["principal"]["1/N"]["ic90"][1], row["principal"]["1/N"]["equivalencia"],
+                 100 * row["principal"]["tendencia"]["rendimiento"], row["principal"]["tendencia"]["equivalencia"],
+                 cnt, 100 * row["sensibilidad"]["1/N"]["diferencia"], 100 * row["sensibilidad"]["tendencia"]["diferencia"],
+                 row["monto_minimo_bbva"], "cumple" if row["cumple"] else "no cumple")
+    elig = [r for r in out["candidatos"] if r["cumple"] and (r["tipo"] == "fijo" or r["valor"] == E28_TAU)]
+    if elig:
+        best = min(elig, key=lambda r: (round(r["instrumentos_medios"], 1),
+                                        np.mean([r["principal"][s]["seguimiento"] for s in sp["schemes"]])))
+        out["recomendado"] = {"tipo": best["tipo"], "valor": best["valor"], "etiqueta": best["etiqueta"]}
+    else:
+        out["recomendado"] = {"tipo": "fijo", "valor": 3, "etiqueta": "k = 3 (ningún candidato cumple)"}
+    log.info("[E28] recomendado: %s", out["recomendado"]["etiqueta"])
+    _save(mk, "E28", out)
+    return out
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# E29 · Cartera simplificada con montos de hasta 50 mil pesos (docs/PREREGISTRO.md §22)
+E29_CANDIDATES = (("dinámico", 0.05), ("fijo", 1), ("fijo", 2), ("fijo", 3))
+
+
+def e29(market_key: str | None = None, refresh: bool = False, seed: int = 0) -> dict:
+    """E29 · Con poco dinero, el mínimo por compra (100 pesos; Udibonos, un título) limita los instrumentos por clase.
+    Para cada monto y candidato: equivalencia con la cartera completa, fases, historia desde 2000 y desviación de la
+    compra vigente por monto en BBVA y Cetesdirecto (§22)."""
+    from stockcast import simplified
+    sp = E25_SPEC
+    ctx = _simple_context(refresh)
+    mk, panel, sectors = ctx["mk"], ctx["panel"], ctx["sectors"]
+    rng = np.random.default_rng(seed)
+    udi = simplified.udi_value()
+    phases = _phase_contexts(ctx)
+    out = {"market": mk, "experiment": "E29", "udi": udi, "minimo_por_compra": simplified.MIN_ORDER,
+           "montos": {}}
+    for amount in simplified.AMOUNTS_SMALL:
+        caps = simplified.class_caps(sectors, amount, udi)
+        rows = []
+        for kind, val in E29_CANDIDATES:
+            kw = simplified.rule_kwargs(panel, k_rule=val, one_index=False, amount=amount, sectors=sectors, udi=udi)
+            row = {"tipo": kind, "valor": val,
+                   "etiqueta": f"k = {val}" if kind == "fijo" else f"dinámico τ = {val:.0%}", "principal": {},
+                   "sensibilidad": {}, "fases_equivalentes": {}}
+            sel = simplified.selection(panel, ctx["main"]["grid"], sectors, 0, ctx["key"], False, ctx["avail"], **kw)
+            row["instrumentos_medios"] = float(np.mean([len(v) for v in sel.values()]))
+            bt = _simple_run(ctx, "main", sel, sp["schemes"])
+            sel_all = simplified.selection(panel, ctx["all"]["grid"], sectors, 0, ctx["key"], False, ctx["avail"],
+                                           **kw)
+            bt_all = _simple_run(ctx, "all", sel_all, sp["schemes"])
+            for s in sp["schemes"]:
+                c = _compare_full(ctx, "main", bt, s, rng)
+                row["principal"][s] = {"rendimiento": c["simplificada"]["rendimiento_anual"],
+                                       "caida": c["simplificada"]["caida_maxima"],
+                                       "diferencia": c["diferencia_rendimiento"], "ic90": c["ic90"],
+                                       "diferencia_caida": c["diferencia_caida"], "seguimiento": c["seguimiento"],
+                                       "equivalencia": c["equivalencia"]}
+                ca = _compare_full(ctx, "all", bt_all, s, rng)
+                row["sensibilidad"][s] = {"diferencia": ca["diferencia_rendimiento"],
+                                          "equivalencia": ca["equivalencia"]}
+            cnt = {s: 0 for s in sp["schemes"]}
+            for name in phases:
+                sel_p = simplified.selection(panel, ctx[name]["grid"], sectors, 0, ctx["key"], False, ctx["avail"],
+                                             **kw)
+                bt_p = _simple_run(ctx, name, sel_p, sp["schemes"])
+                for s in sp["schemes"]:
+                    cnt[s] += _compare_full(ctx, name, bt_p, s, rng)["equivalencia"] == "demostrada"
+            row["fases_equivalentes"] = cnt
+            row["cumple"] = {s: bool(row["principal"][s]["equivalencia"] == "demostrada" and cnt[s] >= MIN_PHASES
+                                     and row["sensibilidad"][s]["diferencia"] >= sp["margin_ret"])
+                             for s in sp["schemes"]}
+            cur = simplified.current(panel, mk, ks=(val,), schemes=sp["schemes"], strict=False, one_index=False,
+                                     amount=amount)
+            row["compra"], row["vigente"] = {}, {}
+            for s, cc in cur.groupby("cartera"):
+                ws, px = cc.set_index("ticker")["peso"], cc.set_index("ticker")["precio"]
+                row["compra"][s] = simplified.deviation(simplified.buy(ws, px, sectors, amount, udi,
+                                                                       min_order=simplified.MIN_ORDER))
+                row["vigente"][s] = sorted(ws.index)
+            rows.append(row)
+            log.info("[E29] %6d %-14s instr. %.1f | 1/N %.2f%% %s fases %d desde 2000 %.2f | tend. %.2f%% %s fases %d "
+                     "desde 2000 %.2f | desviación compra %.1f%% / %.1f%%", amount, row["etiqueta"],
+                     row["instrumentos_medios"], 100 * row["principal"]["1/N"]["rendimiento"],
+                     row["principal"]["1/N"]["equivalencia"], cnt["1/N"], 100 * row["sensibilidad"]["1/N"]["diferencia"],
+                     100 * row["principal"]["tendencia"]["rendimiento"], row["principal"]["tendencia"]["equivalencia"],
+                     cnt["tendencia"], 100 * row["sensibilidad"]["tendencia"]["diferencia"],
+                     100 * row["compra"].get("1/N", {}).get("desviacion_total", np.nan),
+                     100 * row["compra"].get("tendencia", {}).get("desviacion_total", np.nan))
+        rec = {}
+        for s in sp["schemes"]:
+            ok = [r for r in rows if r["cumple"][s]]
+            if ok:
+                best = min(ok, key=lambda r: (round(r["instrumentos_medios"], 1), r["tipo"] != "dinámico"))
+                rec[s] = best["etiqueta"]
+            else:
+                rec[s] = None
+        out["montos"][str(amount)] = {"tope_por_clase": caps, "candidatos": rows, "recomendado": rec}
+        log.info("[E29] %6d recomendado: %s", amount, rec)
+    for s in sp["schemes"]:
+        ok = [int(a) for a, v in out["montos"].items() if v["recomendado"][s]]
+        out.setdefault("monto_minimo_equivalente", {})[s] = min(ok) if ok else None
+    _save(mk, "E29", out)
+    return out
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# E29b · Monto mínimo recomendado: malla de 1 a 50 mil pesos (docs/PREREGISTRO.md §24)
+E29B_AMOUNTS = tuple(range(1_000, 50_001, 1_000))
+
+
+def _min_robust(passes: dict) -> int | None:
+    """Menor monto desde el cual todos los montos mayores de la malla cumplen."""
+    best = None
+    for a in sorted(passes, reverse=True):
+        if not passes[a]:
+            break
+        best = a
+    return best
+
+
+def e29b(market_key: str | None = None, refresh: bool = False, seed: int = 0) -> dict:
+    """E29b · Monto mínimo con respaldo de cada configuración y monto mínimo recomendado por esquema (§24)."""
+    import zlib
+    from stockcast import parallel, simplified
+    sp = E25_SPEC
+    ctx = _simple_context(refresh)
+    panel, sectors = ctx["panel"], ctx["sectors"]
+    udi = simplified.udi_value()
+    phases = _phase_contexts(ctx)
+    size = pd.Series(sectors).value_counts().to_dict()
+    configs = simplified.MANUAL_OPTIONS
+    rep, task_of = {}, {}
+    for cfg in configs:
+        for a in E29B_AMOUNTS:
+            caps = simplified.class_caps(sectors, a, udi)
+            eff = tuple(sorted((c, min(v, size[c] if isinstance(cfg, float) else cfg)) for c, v in caps.items()))
+            rep.setdefault((cfg, eff), a)
+            task_of[(cfg, a)] = (cfg, eff)
+    tasks = [(cfg, a) for (cfg, eff), a in rep.items()]
+    log.info("[E29b] %d estimaciones distintas para %d configuraciones × %d montos", len(tasks), len(configs),
+             len(E29B_AMOUNTS))
+
+    def run(task):
+        cfg, a = task
+        rng = np.random.default_rng(seed + zlib.crc32(f"{cfg}-{a}".encode()))
+        kw = simplified.rule_kwargs(panel, k_rule=cfg, one_index=False, amount=a, sectors=sectors, udi=udi)
+        sel = simplified.selection(panel, ctx["main"]["grid"], sectors, 0, ctx["key"], False, ctx["avail"], **kw)
+        bt = _simple_run(ctx, "main", sel, sp["schemes"])
+        sel_all = simplified.selection(panel, ctx["all"]["grid"], sectors, 0, ctx["key"], False, ctx["avail"], **kw)
+        bt_all = _simple_run(ctx, "all", sel_all, sp["schemes"])
+        row = {"instrumentos_medios": float(np.mean([len(v) for v in sel.values()])), "esquemas": {}}
+        cnt = {s: 0 for s in sp["schemes"]}
+        for name in phases:
+            sel_p = simplified.selection(panel, ctx[name]["grid"], sectors, 0, ctx["key"], False, ctx["avail"], **kw)
+            bt_p = _simple_run(ctx, name, sel_p, sp["schemes"])
+            for s in sp["schemes"]:
+                cnt[s] += _compare_full(ctx, name, bt_p, s, rng)["equivalencia"] == "demostrada"
+        for s in sp["schemes"]:
+            c = _compare_full(ctx, "main", bt, s, rng)
+            ca = _compare_full(ctx, "all", bt_all, s, rng)
+            ok = (c["equivalencia"] == "demostrada" and cnt[s] >= MIN_PHASES
+                  and ca["diferencia_rendimiento"] >= sp["margin_ret"])
+            row["esquemas"][s] = {"rendimiento": c["simplificada"]["rendimiento_anual"],
+                                  "caida": c["simplificada"]["caida_maxima"], "equivalencia": c["equivalencia"],
+                                  "ic90": c["ic90"], "fases": cnt[s], "desde_2000": ca["diferencia_rendimiento"],
+                                  "cumple": bool(ok)}
+        return row
+
+    results = dict(zip(rep.keys(), parallel.map_tasks(run, tasks)))
+    out = {"market": ctx["mk"], "experiment": "E29b", "udi": udi, "montos": list(E29B_AMOUNTS),
+           "estimaciones": len(tasks), "malla": {}, "minimo": {}, "recomendado": {}, "monto_minimo_recomendado": {}}
+    for cfg in configs:
+        lab = simplified.config_label(cfg)
+        out["malla"][lab] = {str(a): results[task_of[(cfg, a)]] for a in E29B_AMOUNTS}
+        out["minimo"][lab] = {s: _min_robust({a: out["malla"][lab][str(a)]["esquemas"][s]["cumple"]
+                                               for a in E29B_AMOUNTS}) for s in sp["schemes"]}
+    for a in E29B_AMOUNTS:
+        out["recomendado"][str(a)] = {}
+        for s in sp["schemes"]:
+            ok = [(out["malla"][simplified.config_label(c)][str(a)]["instrumentos_medios"], not isinstance(c, float), c)
+                  for c in configs if out["malla"][simplified.config_label(c)][str(a)]["esquemas"][s]["cumple"]]
+            out["recomendado"][str(a)][s] = simplified.config_label(min(ok)[2]) if ok else None
+    for s in sp["schemes"]:
+        out["monto_minimo_recomendado"][s] = _min_robust({a: out["recomendado"][str(a)][s] is not None
+                                                          for a in E29B_AMOUNTS})
+    log.info("[E29b] monto mínimo recomendado: %s", out["monto_minimo_recomendado"])
+    for lab, v in out["minimo"].items():
+        log.info("[E29b] %-36s mínimo con respaldo: %s", lab, v)
+    _save(ctx["mk"], "E29b", out)
+    return out
+
+
+def _plazos_grid(inp: dict, fund_cost: dict | None = None, retention: float | None = None, isr: float | None = None,
+                 start: str | None = None, us_gap: float = 0.0) -> dict:
+    """E30 sobre una variante: métricas de los 11 candidatos y elección por plazo (§26)."""
+    from stockcast import plazos as P
+    gross = inp["gross"].copy()
+    if us_gap:   # corrección del índice construido de EE. UU. antes de la cotización de IVVPESO (§27)
+        first = pd.Timestamp(inp["validation"]["desde"])
+        r = gross["Acciones EE. UU."].pct_change().fillna(0.0)
+        r[r.index < first] -= us_gap / 252
+        lvl = (1 + r).cumprod()
+        gross["Acciones EE. UU."] = lvl / lvl.loc[first] * gross["Acciones EE. UU."].loc[first]
+    net = P.net_index(gross, fund_cost=fund_cost, retention=P.RETENTION if retention is None else retention)
+    q = P.quincenas(net.index, start or P.START)
+    prices, udi = net.loc[q].to_numpy(), inp["udi"].loc[q].to_numpy()
+    years = len(q) / 24
+    out = {}
+    for h in P.HORIZONS:
+        rows = []
+        for e in P.EQUITY_SHARES:
+            sim = P.simulate(prices, udi, h, P.weights(h, e), isr=P.ISR_GAIN if isr is None else isr)
+            rows.append({"acciones": e, **P.summarize(sim, h, years)})
+        out[str(h)] = {"candidatos": rows, "eleccion": P.choose(rows), "clase": P.class_of(h)}
+    return out
+
+
+def e30(market_key: str | None = None, refresh: bool = False, seed: int = 0) -> dict:
+    """E30 · Plazo y combinación dentro de BBVA con aportación quincenal (§26); sensibilidades descriptivas."""
+    from stockcast import plazos as P
+    from stockcast.data import banxico, market
+    inp = P.load_inputs()
+    net = P.net_index(inp["gross"])
+    last = net.index[-1]
+    prev = net.index[net.index <= last - pd.Timedelta(days=365)][-1]
+    fondos = {}
+    for b in P.FUND_COST:
+        lv = net[b]
+        row = {"12m": float(lv.loc[last] / lv.loc[prev] - 1)}
+        for y in ("2023", "2024", "2025"):
+            yr = lv.loc[y]
+            row[y] = float(yr.iloc[-1] / lv.loc[:str(int(y) - 1)].iloc[-1] - 1)
+        fondos[b] = {"equivalente": row, "publicado": P.PUBLISHED.get(b, {})}
+    v = inp["validation"]
+    gap = v["rend_anual_construido"] - v["rend_anual_ivvpeso"]
+    out = {"market": P.MARKET, "experiment": "E30", "inicio": P.START, "fin": str(last.date()),
+           "validacion": {"eeuu": v, "fondos": fondos},
+           "variantes": {}}
+    variants = {"principal": {}, "costo_fondos_1.7": {"fund_cost": {b: P.FUND_COST_SENS for b in P.FUND_COST}},
+                "desde_2010": {"start": "2010-01-01"}, "sin_isr": {"retention": 0.0, "isr": 0.0},
+                "eeuu_corregido": {"us_gap": gap}}
+    for name, kw in variants.items():
+        out["variantes"][name] = _plazos_grid(inp, **kw)
+    # Udibono a 3 años (más cercano al fondo UDI; datos desde 2008), añadido tras la validación (§27)
+    u3 = market.close_matrix(banxico.government_prices(["UDIBONO3"], refresh=False))["UDIBONO3"]
+    g3 = inp["gross"].copy()
+    g3["Udibonos"] = u3.reindex(u3.index.union(g3.index)).ffill().reindex(g3.index)
+    g3 = g3.dropna()
+    out["variantes"]["udibono_3"] = _plazos_grid({**inp, "gross": g3}, start=str((g3.index[0] + pd.Timedelta(days=40)).date()))
+    for h, r in out["variantes"]["principal"].items():
+        c = r["eleccion"]
+        log.info("[E30] %2s meses (%s): acciones %3.0f%% · gana a la inflación %.0f%% · peor %.1f%% · mediana %.1f%%%s",
+                 h, r["clase"], 100 * c["acciones"], 100 * c["gana_inflacion"], 100 * c["peor_real"],
+                 100 * c["mediana_real"], "" if c["siempre_gano"] else " · ninguno ganó siempre")
+    _save(P.MARKET, "E30", out)
+    return out
+
+
+def e31(market_key: str | None = None, refresh: bool = False, seed: int = 0) -> dict:
+    """E31 · Monto quincenal mínimo con títulos enteros, mínimos de BBVA Trader y custodia (§26)."""
+    from stockcast import plazos as P
+    path = pipeline.artifacts_dir(P.MARKET) / "research_E30.json"
+    e30_out = json.loads(path.read_text())["variantes"]["principal"]
+    inp = P.load_inputs()
+    net = P.net_index(inp["gross"])
+    net_fund = P.net_index(inp["gross"], equity_fund=True)
+    q = P.quincenas(net.index)
+    udi = inp["udi"].loc[q].to_numpy()
+    today = float(inp["udi"].iloc[-1])
+    titles = np.zeros((len(q), len(P.BLOCKS)))
+    titles[:, list(P.TRADER_IDX)] = inp["titles"].loc[q].to_numpy()
+    years = len(q) / 24
+    scen = {"sin_custodia": dict(prices=net.loc[q].to_numpy(), custody=False, discrete=True),
+            "con_custodia": dict(prices=net.loc[q].to_numpy(), custody=True, discrete=True),
+            "con_custodia_fondos_rv": dict(prices=net_fund.loc[q].to_numpy(), custody=False, discrete=False,
+                                           commission=0.0)}
+    out = {"market": P.MARKET, "experiment": "E31", "montos": list(P.AMOUNTS), "udi_hoy": today, "plazos": {}}
+    for h in P.HORIZONS:
+        ch = e30_out[str(h)]["eleccion"]
+        w = P.weights(h, ch["acciones"])
+        res = {"acciones": ch["acciones"], "siempre_gano_e30": ch["siempre_gano"], "escenarios": {}}
+        for name, kw in scen.items():
+            grid = {}
+            for a in P.AMOUNTS:
+                sim = P.simulate(kw["prices"], udi, h, w, amount=a, titles=titles, udi_today=today,
+                                 custody=kw["custody"], discrete=kw["discrete"],
+                                 commission=kw.get("commission", P.COMMISSION))
+                s = P.summarize(sim, h, years)
+                s["cumple"] = bool(s["desviacion_media"] <= P.BAND and (not ch["siempre_gano"] or s["peor_real"] >= 0))
+                grid[str(a)] = s
+            passes = {a: grid[str(a)]["cumple"] for a in P.AMOUNTS}
+            res["escenarios"][name] = {"malla": grid, "monto_minimo": _min_robust(passes)}
+        out["plazos"][str(h)] = res
+        log.info("[E31] %2s meses (acciones %3.0f%%): monto mínimo %s", h, 100 * ch["acciones"],
+                 {k: v["monto_minimo"] for k, v in res["escenarios"].items()})
+    _save(P.MARKET, "E31", out)
+    return out
+
+
+def _us_corrected(inp: dict, gap: float) -> pd.DataFrame:
+    """Índices brutos con el índice construido de EE. UU. corregido por su sobrestimación (§27)."""
+    gross = inp["gross"].copy()
+    first = pd.Timestamp(inp["validation"]["desde"])
+    r = gross["Acciones EE. UU."].pct_change().fillna(0.0)
+    r[r.index < first] -= gap / 252
+    lvl = (1 + r).cumprod()
+    gross["Acciones EE. UU."] = lvl / lvl.loc[first] * gross["Acciones EE. UU."].loc[first]
+    return gross
+
+
+def _e32a(gross: pd.DataFrame, direct: pd.DataFrame, udi_s: pd.Series, key: str) -> dict:
+    """E32a sobre una variante: candidatos en toda la muestra, selección antes de 2015 y prueba desde 2015 (§28),
+    con Cetesdirecto y, como comparación, con los fondos de deuda de BBVA de §26."""
+    from stockcast import plazos as P
+    q = P.quincenas(gross.index)
+    udi = udi_s.loc[q].to_numpy()
+    years = len(q) / 24
+    split = pd.Timestamp(P.SPLIT)
+    bbva = P.net_index(gross).loc[q].to_numpy()
+    out = {}
+    for h in P.HORIZONS:
+        prices = P.direct_net(direct, gross, h).loc[q].to_numpy()
+        res = {"clase": P.class_of(h), "cete": P.cetes_for(h)}
+        for name, px, wfn, tr in (("cetesdirecto", prices, P.direct_weights, P.DIRECT_TRADER),
+                                  ("fondos_bbva", bbva, P.weights, None)):
+            full, train, test, sims = [], [], [], []
+            for e in P.EQUITY_SHARES:
+                sim = P.simulate(px, udi, h, wfn(h, e), trader=tr)
+                st, en = q[sim["start"]], q[sim["start"] + 2 * h]
+                m_tr, m_te = np.asarray(en < split), np.asarray(st >= split)
+                full.append({"acciones": e, **P.summarize(sim, h, years)})
+                train.append({"acciones": e, **P.summarize(sim, h, years, m_tr)})
+                test.append({"acciones": e, **P.summarize(sim, h, years, m_te)})
+                sims.append((sim["real"], m_te))
+            sel = P.kataoka(train, key)
+            i = P.EQUITY_SHARES.index(sel["acciones"])
+            real, m_te = sims[i]
+            res[name] = {"eleccion_total": P.kataoka(full, key), "eleccion_seleccion": sel,
+                         "prueba_eleccion": test[i], "prueba_solo_deuda": test[0],
+                         "excedencia_prueba": float(np.mean(real[m_te] < sel[key])) if m_te.any() else None,
+                         "candidatos_total": full}
+        out[str(h)] = res
+    return out
+
+
+def e32(market_key: str | None = None, refresh: bool = False, seed: int = 0) -> dict:
+    """E32 · Deuda en Cetesdirecto, pérdida tolerable estimada (Kataoka, 1963) y monto por quincena (§28)."""
+    from stockcast import plazos as P
+    inp = P.load_inputs()
+    gross = inp["gross"]
+    direct = P.load_direct(gross.index)
+    v = inp["validation"]
+    gap = v["rend_anual_construido"] - v["rend_anual_ivvpeso"]
+    out = {"market": P.MARKET, "experiment": "E32", "inicio": P.START, "fin": str(gross.index[-1].date()),
+           "corte": P.SPLIT, "variantes": {
+               "principal": _e32a(gross, direct, inp["udi"], "cuantil_5"),
+               "alfa_10": _e32a(gross, direct, inp["udi"], "cuantil_10"),
+               "eeuu_corregido": _e32a(_us_corrected(inp, gap), direct, inp["udi"], "cuantil_5")}}
+    for h, r in out["variantes"]["principal"].items():
+        c, t, b = r["cetesdirecto"]["eleccion_total"], r["cetesdirecto"], r["fondos_bbva"]
+        log.info("[E32a] %2s meses: acciones %3.0f%% · cuantil 5%% %.1f%% · mediana %.1f%% · gana %.0f%% | prueba: "
+                 "acciones %3.0f%% · excedencia %.0f%% · mediana %.1f%% (fondos BBVA %.1f%%)", h, 100 * c["acciones"],
+                 100 * c["cuantil_5"], 100 * c["mediana_real"], 100 * c["gana_inflacion"],
+                 100 * t["eleccion_seleccion"]["acciones"], 100 * (t["excedencia_prueba"] or 0),
+                 100 * t["prueba_eleccion"]["mediana_real"], 100 * b["prueba_eleccion"]["mediana_real"])
+    # E32b · monto por quincena con fricciones; BBVA Trader en el peor escenario de custodia (maximin)
+    q = P.quincenas(gross.index)
+    udi = inp["udi"].loc[q].to_numpy()
+    today = float(inp["udi"].iloc[-1])
+    years = len(q) / 24
+    titles = np.zeros((len(q), len(P.DIRECT)))
+    titles[:, list(P.DIRECT_TRADER)] = inp["titles"].loc[q].to_numpy()
+    out["montos"] = {}
+    for h in P.HORIZONS:
+        out["montos"][str(h)] = _amount_grid(P.direct_net(direct, gross, h).loc[q].to_numpy(),
+                                             P.direct_net(direct, gross, h, equity_fund=True).loc[q].to_numpy(),
+                                             P.direct_weights, P.DIRECT_TRADER, titles, udi, today, years, h)
+        log.info("[E32b] %2s meses: monto mínimo para ganar %s (sin custodia: %s)", h,
+                 out["montos"][str(h)]["monto_minimo"], out["montos"][str(h)]["monto_minimo_sin_custodia"])
+    _save(P.MARKET, "E32", out)
+    return out
+
+
+def _amount_grid(px_tr: np.ndarray, px_fd: np.ndarray, wfn, trader: tuple, titles: np.ndarray, udi: np.ndarray,
+                 today: float, years: float, h: int) -> dict:
+    """E32b/E32c en un plazo: por monto, elección de Kataoka entre porcentaje en acciones × vehículo, con BBVA Trader
+    en el peor escenario de custodia (maximin) y, aparte, sin custodia; monto mínimo para ganar (§28 y §30)."""
+    from stockcast import plazos as P
+    grid = {}
+    for a in P.AMOUNTS:
+        robust, free = [], []
+        for e in P.EQUITY_SHARES:
+            w = wfn(h, e)
+            kw = dict(amount=a, titles=titles, udi_today=today, trader=trader)
+            s0 = P.summarize(P.simulate(px_tr, udi, h, w, custody=False, **kw), h, years)
+            s1 = P.summarize(P.simulate(px_tr, udi, h, w, custody=True, **kw), h, years)
+            fd = P.summarize(P.simulate(px_fd, udi, h, w, discrete=False, commission=0.0, **kw), h, years)
+            worst = {"cuantil_5": min(s0["cuantil_5"], s1["cuantil_5"]),
+                     "mediana_real": min(s0["mediana_real"], s1["mediana_real"]),
+                     "gana_inflacion": min(s0["gana_inflacion"], s1["gana_inflacion"])}
+            robust += [{"acciones": e, "vehiculo": "BBVA Trader", **worst, "sin_custodia": s0},
+                       {"acciones": e, "vehiculo": "fondos de renta variable", **{k: fd[k] for k in worst}}]
+            free += [{"acciones": e, "vehiculo": "BBVA Trader", **s0},
+                     {"acciones": e, "vehiculo": "fondos de renta variable", **fd}]
+        grid[str(a)] = {"eleccion": P.kataoka(robust), "si_no_hay_custodia": P.kataoka(free)}
+    passes = {a: grid[str(a)]["eleccion"]["mediana_real"] >= 0 for a in P.AMOUNTS}
+    passes_free = {a: grid[str(a)]["si_no_hay_custodia"]["mediana_real"] >= 0 for a in P.AMOUNTS}
+    return {"malla": grid, "monto_minimo": _min_robust(passes), "monto_minimo_sin_custodia": _min_robust(passes_free)}
+
+
+def e32c(market_key: str | None = None, refresh: bool = False, seed: int = 0) -> dict:
+    """E32c · Opción «todo en BBVA» por monto: deuda en fondos de BBVA (§26) con el diseño de E32b (§30)."""
+    from stockcast import plazos as P
+    inp = P.load_inputs()
+    gross = inp["gross"]
+    q = P.quincenas(gross.index)
+    udi = inp["udi"].loc[q].to_numpy()
+    today = float(inp["udi"].iloc[-1])
+    years = len(q) / 24
+    titles = np.zeros((len(q), len(P.BLOCKS)))
+    titles[:, list(P.TRADER_IDX)] = inp["titles"].loc[q].to_numpy()
+    px_tr = P.net_index(gross).loc[q].to_numpy()
+    px_fd = P.net_index(gross, equity_fund=True).loc[q].to_numpy()
+    out = {"market": P.MARKET, "experiment": "E32c", "inicio": P.START, "fin": str(gross.index[-1].date()),
+           "montos": {}}
+    for h in P.HORIZONS:
+        out["montos"][str(h)] = _amount_grid(px_tr, px_fd, P.weights, P.TRADER_IDX, titles, udi, today, years, h)
+        m = out["montos"][str(h)]
+        log.info("[E32c] %2s meses: monto mínimo para ganar %s (sin custodia: %s)", h, m["monto_minimo"],
+                 m["monto_minimo_sin_custodia"])
+    _save(P.MARKET, "E32c", out)
     return out

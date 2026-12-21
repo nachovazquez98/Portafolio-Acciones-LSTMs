@@ -52,6 +52,19 @@ def run(market_key: str, refresh: bool = False, engines: list[str] | None = None
                                                    cc["permutations"]))
         if eng == "nested" and not bt_df.empty:
             nested_bt[h] = bt_df          # trayectoria de la especificación en uso (selección anidada), para el panel
+        lo = {}
+        if eng == "nested" and mkt.long_only and y_step is not None:
+            # cartera operable sin venta en corto: compra de las top_k frente al promedio del universo, misma prueba
+            # de permutación con selección al azar y mismos costos (Israel y Moskowitz, 2013)
+            from stockcast import research
+            rng = np.random.default_rng(0)
+            lb = research._long_only(oos, y_step, h, top_k, cost, None)
+            if not lb.empty:
+                ir = research._sharpe(lb["activo_universo"], research.PPY_W)
+                null = np.array([research._sharpe(research._long_only(oos, y_step, h, top_k, cost, None, rng)
+                                                  ["activo_universo"], research.PPY_W) for _ in range(cc["permutations"])])
+                lo = {"sharpe_long_only": research._sharpe(lb["larga"], research.PPY_W), "ir_long_only": ir,
+                      "p_value_ir_long_only": float((1 + np.sum(null >= ir)) / (len(null) + 1))}
         if "long_short" in bt_df:
             ls_series[(h, eng)] = bt_df["long_short"]
             ppy[(h, eng)] = bt_df.attrs.get("periods_per_year", 252 / h)
@@ -69,6 +82,7 @@ def run(market_key: str, refresh: bool = False, engines: list[str] | None = None
             "sharpe_equal_weight": bt.get("equiponderado", {}).get("sharpe"),
             # rotación media por periodo (1 = renovación total de la cartera); determina el peso de los costos
             "turnover": float(bt_df["rotacion"].mean()) if "rotacion" in bt_df else None,
+            **lo,
             **(extra or {}),
         }
         rows.append(row)
@@ -154,6 +168,14 @@ def run(market_key: str, refresh: bool = False, engines: list[str] | None = None
         # (research.py): filtros de emisoras con información pasada y carteras sólo largas
         no = pd.concat([o.assign(horizon=h) for h, o in nested_oos.items()])
         no.to_parquet(pipeline.artifacts_dir(market_key) / "oos_nested.parquet")
+        if mkt.allocation:
+            # comparación de carteras balanceadas (E18 en dólares; E19 en pesos con CETES 28) con los nuevos pronósticos
+            from stockcast import research
+            for exp in mkt.allocation:
+                try:
+                    getattr(research, exp.lower())(market_key)
+                except Exception as e:   # E19 y E20 requieren la caché de Banxico (BANXICO_TOKEN)
+                    log.warning("[%s] %s no disponible: %s", market_key, exp, e)
     df = pd.DataFrame(rows)
     out = pipeline.artifacts_dir(market_key) / "comparison.json"
     if out.exists():  # conserva especificaciones y horizontes de ejecuciones previas no repetidos en ésta
@@ -201,11 +223,13 @@ def report(path=None) -> str:
 
 
 def screen(market_key: str, n_perm: int = 100) -> tuple[bool, list[dict]]:
-    """Etapa 1 (prueba preliminar, segundos): Ridge y `n_perm` permutaciones del IC.
+    """Etapa 1 (prueba preliminar): Ridge y `n_perm` permutaciones del IC; si Ridge no la supera, LightGBM.
 
     Condición necesaria para la rentabilidad long-short: un ordenamiento superior al azar en algún horizonte. Si
-    no se cumple, se omiten LightGBM y la ablación (detención temprana, como en *successive halving* y
-    Hyperband). La etapa no genera falsos positivos; sólo reduce el cómputo.
+    no se cumple, se omiten la comparación completa y la ablación (detención temprana, como en *successive halving*
+    y Hyperband). La etapa no genera falsos positivos; sólo reduce el cómputo. La segunda especificación se añadió
+    el 28 de noviembre de 2026: en el mercado multiactivo, Ridge (IC 0.009) descartó un universo con ordenamiento no
+    lineal (LightGBM, IC 0.07 a 0.09) y evidencia moderada en la evaluación completa.
     """
     cfg = config.load()
     g = cfg["gate"]
@@ -214,14 +238,24 @@ def screen(market_key: str, n_perm: int = 100) -> tuple[bool, list[dict]]:
     panel, mkt = inputs["panel"], inputs["market"]
     feats = feature_columns(panel)
     top_k = mkt.top_k or cfg["backtest"]["top_k"]
-    rows = []
-    for h in cfg["compare"]["horizons"]:
-        oos = evaluation.oos_predictions(panel, feats, h, "ridge", q, pipeline._model_params("ridge"),
-                                         cfg["model"]["cv_splits"])
+    def task(t):
+        eng, h = t
+        oos = evaluation.oos_predictions(panel, feats, h, eng, q, pipeline._model_params(eng), cfg["model"]["cv_splits"])
         rnd = evaluation.random_test(oos, h, top_k, 0, n_perm)
-        rows.append({"horizon": h, "ic": rnd["ic"], "p_value_ic": rnd["p_value_ic"]})
-        log.info("[%s] prueba preliminar h=%d ic=%.3f p=%.3f", market_key, h, rnd["ic"], rnd["p_value_ic"])
-    ok = any(r["p_value_ic"] < g["max_p_ic"] and r["ic"] >= g.get("min_ic", 0) for r in rows)
+        return {"horizon": h, "engine": eng, "ic": rnd["ic"], "p_value_ic": rnd["p_value_ic"]}
+
+    rows = []
+    for eng in ("ridge", "lightgbm"):
+        # en procesos hijos, como la comparación: LightGBM (OpenMP) no se inicializa en el proceso principal, que
+        # después crea procesos por fork
+        new = parallel.map_tasks(task, [(eng, h) for h in cfg["compare"]["horizons"]])
+        for r in new:
+            log.info("[%s] prueba preliminar %s h=%d ic=%.3f p=%.3f", market_key, eng, r["horizon"], r["ic"],
+                     r["p_value_ic"])
+        rows += new
+        ok = any(r["p_value_ic"] < g["max_p_ic"] and r["ic"] >= g.get("min_ic", 0) for r in rows)
+        if ok:
+            break
     return ok, rows
 
 
@@ -234,7 +268,10 @@ def evaluate(market_key: str, force: bool = False) -> dict:
     """
     from stockcast import ablation, experiments, gate
 
-    core = market_key in config.load()["gate"]["core_markets"]
+    g0 = config.load()["gate"]
+    # mercados núcleo y del panel: evaluación semanal en cualquier estado (suspendidos, nunca descartados); los del
+    # panel conservan el umbral de mercado candidato en el criterio de evidencia (gate.decide)
+    core = market_key in g0["core_markets"] or market_key in g0.get("panel_markets", [])
     if config.market(market_key).requires == "banxico":
         from stockcast.data import banxico
         if not banxico.token():

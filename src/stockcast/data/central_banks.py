@@ -36,6 +36,32 @@ BANKS = {
     "HR": "Banco Nacional de Croacia", "BG": "Banco Nacional de Bulgaria",
 }
 
+# Cotización de la divisa de cada área en Yahoo Finance: (símbolo, True si cotiza en dólares por unidad local).
+# Los demás símbolos cotizan en unidades locales por dólar. Las economías con tipo de cambio fijo (Hong Kong, Arabia
+# Saudita, Catar, Emiratos) se incluyen sin tratamiento especial: su variación es prácticamente nula.
+FX_QUOTE = {
+    "XM": ("EURUSD=X", True), "GB": ("GBPUSD=X", True), "AU": ("AUDUSD=X", True), "NZ": ("NZDUSD=X", True),
+    "JP": ("JPY=X", False), "CA": ("CAD=X", False), "CH": ("CHF=X", False), "SE": ("SEK=X", False),
+    "NO": ("NOK=X", False), "DK": ("DKK=X", False), "HK": ("HKD=X", False), "SG": ("SGD=X", False),
+    "MY": ("MYR=X", False), "KR": ("KRW=X", False), "TW": ("TWD=X", False), "CN": ("CNY=X", False),
+    "IN": ("INR=X", False), "ID": ("IDR=X", False), "TH": ("THB=X", False), "PH": ("PHP=X", False),
+    "MX": ("MXN=X", False), "BR": ("BRL=X", False), "CL": ("CLP=X", False), "PE": ("PEN=X", False),
+    "ZA": ("ZAR=X", False), "TR": ("TRY=X", False), "PL": ("PLN=X", False), "IL": ("ILS=X", False),
+    "SA": ("SAR=X", False), "QA": ("QAR=X", False), "AE": ("AED=X", False),
+}
+
+
+def usd_per_local(fx_close: pd.DataFrame, areas: list[str]) -> pd.DataFrame:
+    """Matriz fecha × área con el valor en dólares de una unidad de la divisa local (EE. UU. = 1)."""
+    out = {}
+    for a in areas:
+        if a == "US":
+            out[a] = pd.Series(1.0, index=fx_close.index)
+        elif a in FX_QUOTE and FX_QUOTE[a][0] in fx_close:
+            s = fx_close[FX_QUOTE[a][0]].where(lambda x: x > 0)
+            out[a] = s if FX_QUOTE[a][1] else 1 / s
+    return pd.DataFrame(out, index=fx_close.index)
+
 
 def _fetch(freq: str, start: str) -> pd.DataFrame:
     r = requests.get(BIS_URL.format(freq=freq, start=start), timeout=60)

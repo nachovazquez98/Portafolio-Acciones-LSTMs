@@ -10,7 +10,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from stockcast import pipeline
+from stockcast import config, pipeline
 from stockcast.data import market
 
 
@@ -22,7 +22,12 @@ def realized(market_key: str) -> pd.DataFrame:
     fh = pd.read_parquet(path)
     if fh.empty:
         return fh
-    prices = market.load_prices(sorted(fh["ticker"].unique()), refresh=False)
+    m = config.market(market_key)
+    if m.requires == "banxico" or m.fx_convert:   # deuda de Banxico y ETF del SIC en pesos, como en la estimación
+        prices = pipeline.market_prices(m, refresh=False)
+        prices = prices[prices["ticker"].isin(set(fh["ticker"]))]
+    else:
+        prices = market.load_prices(sorted(fh["ticker"].unique()), refresh=False)
     close = market.close_matrix(prices)
     last_day = close.index.max()
     fh = fh[pd.to_datetime(fh["target_date"]) <= last_day].copy()
@@ -36,7 +41,13 @@ def realized(market_key: str) -> pd.DataFrame:
         return s.asof(row[col]) if s is not None else np.nan
 
     fh["close_target"] = fh.apply(px, axis=1, col="target_date")
-    fh["ret_real"] = fh["close_target"] / fh["close"] - 1
+    if "entry_date" in fh:   # rendimiento ejecutable: desde el cierre de la sesión siguiente a la señal
+        fh["entry_date"] = pd.to_datetime(fh["entry_date"])
+        entry = fh.apply(px, axis=1, col="entry_date")
+        fh["close_entry"] = entry.where(fh["entry_date"].notna(), fh["close"])
+    else:
+        fh["close_entry"] = fh["close"]
+    fh["ret_real"] = fh["close_target"] / fh["close_entry"] - 1
     return fh.dropna(subset=["ret_real"])
 
 

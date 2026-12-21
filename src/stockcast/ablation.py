@@ -29,6 +29,7 @@ GROUPS = {
     "fundamentales": "Fundamentales punto en el tiempo (SEC: ventaja competitiva)",
     "resultados": "Sorpresa de utilidades y días desde el reporte (SEC)",
     "liquidez": "Liquidez y volumen (monto operado, Amihud, rotación, diferencial de Corwin y Schultz)",
+    "area_propia": "Banco central y divisa del área del activo (ciclo de tasas, diferencial frente a la Fed, divisa)",
 }
 
 
@@ -47,6 +48,8 @@ def group_of(col: str) -> str:
         return "liquidez"
     if col.startswith("er_"):
         return "resultados"
+    if col.startswith("oa_"):
+        return "area_propia"
     return "tecnicos"
 
 

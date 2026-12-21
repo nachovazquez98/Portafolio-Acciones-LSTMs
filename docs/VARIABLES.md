@@ -2,6 +2,18 @@
 
 Variables explicativas disponibles. Cada mercado excluye las familias sin contribución marginal fuera de muestra (pestaña *Validación empírica* del panel o `stockcast ablation`). Todas se construyen exclusivamente con información disponible al cierre de cada fecha.
 
+## Banco central y divisa del área del activo
+
+| Código | Nombre | Definición |
+|---|---|---|
+| `oa_carry` | Diferencial de tasas frente a la Fed | Tasa de política del país menos la de la Reserva Federal, en puntos porcentuales (Koijen et al., 2018). |
+| `oa_carry_chg90` | Variación del diferencial de tasas | Cambio a 90 días del diferencial frente a la Fed, en pb. |
+| `oa_carry_rank` | Diferencial de tasas relativo | Percentil del diferencial frente a la Fed entre los activos del mercado en la fecha. |
+| `oa_cb_chg30` | Tasa del banco central propio, variación a 30 días | Variación en puntos base de la tasa de política del país del activo (BIS). |
+| `oa_cb_chg90` | Tasa del banco central propio, variación a 90 días | Fase de alzas o recortes del banco central del país del activo (BIS). |
+| `oa_fx_ret21` | Divisa propia frente al dólar, 1 mes | Apreciación logarítmica de la divisa del país frente al dólar en ~21 días hábiles. |
+| `oa_fx_ret63` | Divisa propia frente al dólar, 3 meses | Apreciación logarítmica de la divisa del país frente al dólar en ~63 días hábiles. |
+
 ## Estrés e incertidumbre
 
 | Código | Nombre | Definición |
@@ -15,6 +27,8 @@ Variables explicativas disponibles. Cada mercado excluye las familias sin contri
 | `f_DGS30_chg30` | Tasa del Tesoro a 30 años: cambio 30 d | Cambio en 30 días de «Tasa del Tesoro a 30 años» (FRED, serie DGS30). |
 | `f_DGS3MO_chg30` | Tasa del Tesoro a 3 meses: cambio 30 d | Cambio en 30 días de «Tasa del Tesoro a 3 meses» (FRED, serie DGS3MO). |
 | `f_DGS5_chg30` | Tasa del Tesoro a 5 años: cambio 30 d | Cambio en 30 días de «Tasa del Tesoro a 5 años» (FRED, serie DGS5). |
+| `f_NFCI_chg30` | Índice de condiciones financieras (Reserva Federal de Chicago): cambio 30 d | Cambio en 30 días de «Índice de condiciones financieras (Reserva Federal de Chicago)» (FRED, serie NFCI). |
+| `f_STLFSI4_chg30` | Índice de estrés financiero (Reserva Federal de San Luis): cambio 30 d | Cambio en 30 días de «Índice de estrés financiero (Reserva Federal de San Luis)» (FRED, serie STLFSI4). |
 | `f_T10Y2Y_chg30` | Pendiente curva Tesoro 10a-2a: cambio 30 d | Cambio en 30 días de «Pendiente curva Tesoro 10a-2a» (FRED, serie T10Y2Y). |
 | `f_T10YIE_chg30` | Inflación implícita a 10 años (breakeven): cambio 30 d | Cambio en 30 días de «Inflación implícita a 10 años (breakeven)» (FRED, serie T10YIE). |
 | `f_USEPUINDXD` | Índice de incertidumbre de política económica (EE. UU.): nivel | Valor actual de «Índice de incertidumbre de política económica (EE. UU.)» (FRED, serie USEPUINDXD). Promedio de 30 días; más alto = más incertidumbre de política económica |
@@ -47,6 +61,10 @@ Variables explicativas disponibles. Cada mercado excluye las familias sin contri
 
 | Código | Nombre | Definición |
 |---|---|---|
+| `m_ACWI_ret21` | ACWI: retorno 1 mes | Retorno logarítmico de ACWI en los últimos 30 días naturales. |
+| `m_ACWI_ret5` | ACWI: retorno 1 semana | Retorno logarítmico de ACWI en los últimos 7 días naturales. |
+| `m_AOR_ret21` | AOR: retorno 1 mes | Retorno logarítmico de AOR en los últimos 30 días naturales. |
+| `m_AOR_ret5` | AOR: retorno 1 semana | Retorno logarítmico de AOR en los últimos 7 días naturales. |
 | `m_BVSP_ret21` | Bovespa (Brasil): retorno 1 mes | Retorno logarítmico de Bovespa (Brasil) en los últimos 30 días naturales. |
 | `m_BVSP_ret5` | Bovespa (Brasil): retorno 1 semana | Retorno logarítmico de Bovespa (Brasil) en los últimos 7 días naturales. |
 | `m_CLF_ret21` | Petróleo WTI: retorno 1 mes | Retorno logarítmico de Petróleo WTI en los últimos 30 días naturales. |
@@ -81,8 +99,14 @@ Variables explicativas disponibles. Cada mercado excluye las familias sin contri
 | `m_MXX_ret5` | IPC (Bolsa Mexicana): retorno 1 semana | Retorno logarítmico de IPC (Bolsa Mexicana) en los últimos 7 días naturales. |
 | `m_N225_ret21` | Nikkei 225 (Japón): retorno 1 mes | Retorno logarítmico de Nikkei 225 (Japón) en los últimos 30 días naturales. |
 | `m_N225_ret5` | Nikkei 225 (Japón): retorno 1 semana | Retorno logarítmico de Nikkei 225 (Japón) en los últimos 7 días naturales. |
+| `m_NAFTRACISHRSMX_ret21` | NAFTRACISHRSMX: retorno 1 mes | Retorno logarítmico de NAFTRACISHRSMX en los últimos 30 días naturales. |
+| `m_NAFTRACISHRSMX_ret5` | NAFTRACISHRSMX: retorno 1 semana | Retorno logarítmico de NAFTRACISHRSMX en los últimos 7 días naturales. |
 | `m_NDX_ret21` | Nasdaq-100: retorno 1 mes | Retorno logarítmico de Nasdaq-100 en los últimos 30 días naturales. |
 | `m_NDX_ret5` | Nasdaq-100: retorno 1 semana | Retorno logarítmico de Nasdaq-100 en los últimos 7 días naturales. |
+| `m_OVX_ret21` | OVX: retorno 1 mes | Retorno logarítmico de OVX en los últimos 30 días naturales. |
+| `m_OVX_ret5` | OVX: retorno 1 semana | Retorno logarítmico de OVX en los últimos 7 días naturales. |
+| `m_SKEW_ret21` | SKEW: retorno 1 mes | Retorno logarítmico de SKEW en los últimos 30 días naturales. |
+| `m_SKEW_ret5` | SKEW: retorno 1 semana | Retorno logarítmico de SKEW en los últimos 7 días naturales. |
 | `m_STOXX50E_ret21` | Euro Stoxx 50: retorno 1 mes | Retorno logarítmico de Euro Stoxx 50 en los últimos 30 días naturales. |
 | `m_STOXX50E_ret5` | Euro Stoxx 50: retorno 1 semana | Retorno logarítmico de Euro Stoxx 50 en los últimos 7 días naturales. |
 | `m_TIP_ret21` | Bonos ligados a inflación (ETF TIP): retorno 1 mes | Retorno logarítmico de Bonos ligados a inflación (ETF TIP) en los últimos 30 días naturales. |
@@ -90,7 +114,13 @@ Variables explicativas disponibles. Cada mercado excluye las familias sin contri
 | `m_TNX` | Tasa del Tesoro de EE. UU. a 10 años: nivel | Valor actual de Tasa del Tesoro de EE. UU. a 10 años. |
 | `m_TNX_chg21` | Tasa del Tesoro de EE. UU. a 10 años: cambio 1 mes | Cambio en puntos de Tasa del Tesoro de EE. UU. a 10 años en los últimos 30 días naturales. |
 | `m_VIX` | VIX (volatilidad esperada del S&P 500): nivel | Valor actual de VIX (volatilidad esperada del S&P 500). |
+| `m_VIX3M_ret21` | VIX3M: retorno 1 mes | Retorno logarítmico de VIX3M en los últimos 30 días naturales. |
+| `m_VIX3M_ret5` | VIX3M: retorno 1 semana | Retorno logarítmico de VIX3M en los últimos 7 días naturales. |
 | `m_VIX_chg21` | VIX (volatilidad esperada del S&P 500): cambio 1 mes | Cambio en puntos de VIX (volatilidad esperada del S&P 500) en los últimos 30 días naturales. |
+| `m_VVIX_ret21` | VVIX: retorno 1 mes | Retorno logarítmico de VVIX en los últimos 30 días naturales. |
+| `m_VVIX_ret5` | VVIX: retorno 1 semana | Retorno logarítmico de VVIX en los últimos 7 días naturales. |
+| `m_VXN_ret21` | VXN: retorno 1 mes | Retorno logarítmico de VXN en los últimos 30 días naturales. |
+| `m_VXN_ret5` | VXN: retorno 1 semana | Retorno logarítmico de VXN en los últimos 7 días naturales. |
 
 ## Sorpresa de utilidades y días desde el reporte
 

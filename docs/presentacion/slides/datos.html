@@ -1,17 +1,17 @@
 <section id="datos">
 <p class="eyebrow">Fases 1 y 2 · Datos</p>
-<h2 class="title" style="margin-bottom:30px;">Datos utilizados: uso, procesamiento y control de calidad</h2>
-<table class="data" style="font-size:20px;">
-<tr class="head"><th style="width:22%">Dato y fuente</th><th style="width:30%">Uso</th><th style="width:48%">Procesamiento y control de calidad</th></tr>
-<tr><td>Precios y volumen diarios · Yahoo Finance</td><td>Rendimiento a pronosticar; tendencia, riesgo, técnicos, liquidez</td><td>Desde 2000; actualización incremental, una consulta por emisora ante límites de solicitudes; ajuste por splits y dividendos</td></tr>
-<tr><td>Índices, VIX, divisas y petróleo · Yahoo Finance</td><td>Entorno del mercado</td><td>Cambios a 7 y 30 días; los niveles sólo en tasas y VIX</td></tr>
-<tr><td>Tasas de ~40 bancos centrales · BIS</td><td>Política monetaria</td><td>Variaciones a 30 y 90 días e índice de difusión de recortes y alzas; nunca niveles</td></tr>
-<tr><td>Crédito, curva de tasas, tasa real, incertidumbre · FRED</td><td>Estrés financiero</td><td>Incorporadas con su rezago de publicación</td></tr>
-<tr><td>Acciones en circulación, estados financieros y utilidades · SEC</td><td>Tamaño de las empresas de EE. UU.; experimentos con fundamentales y utilidades</td><td>Por fecha de presentación; seis controles de calidad (diapositiva siguiente)</td></tr>
-<tr><td>Factores de Fama y French · Kenneth French</td><td>Diagnóstico: ganancia propia tras factores conocidos</td><td>Rendimientos diarios compuestos al periodo de la cartera</td></tr>
-<tr><td>CETES · Banxico; titulares · Google News</td><td>Mercado de contraste; contexto en el panel</td><td>Los titulares no entran al modelo: historia insuficiente</td></tr>
+<h2 class="title">Ocho fuentes públicas y gratuitas, cada una con un uso definido</h2>
+<table class="t">
+<tr class="h"><th style="text-align:left; width:20%">Fuente</th><th style="text-align:left; width:44%">Datos</th><th style="text-align:left; width:36%">Uso en el sistema</th></tr>
+<tr><td style="text-align:left">Yahoo Finance</td><td style="text-align:left">Acciones, ETF del SIC y de la BMV, NAFTRAC, FIBRAs, índices, divisas</td><td style="text-align:left">Rendimiento a pronosticar; tendencia, riesgo, liquidez, entorno</td></tr>
+<tr><td style="text-align:left">BIS</td><td style="text-align:left">Tasas de política de ~40 bancos centrales</td><td style="text-align:left">Ciclo monetario global y de cada país</td></tr>
+<tr><td style="text-align:left">FRED</td><td style="text-align:left">Crédito, curva de tasas, tasa real, incertidumbre</td><td style="text-align:left">Estrés financiero</td></tr>
+<tr><td style="text-align:left">SEC</td><td style="text-align:left">Acciones en circulación, estados financieros, utilidades</td><td style="text-align:left">Tamaño histórico de las empresas de EE. UU.</td></tr>
+<tr><td style="text-align:left">Banxico</td><td style="text-align:left">CETES, Bonos M, Udibonos y valor de la UDI</td><td style="text-align:left">Deuda gubernamental; tasa libre de riesgo</td></tr>
+<tr><td style="text-align:left">BBVA y Cetesdirecto</td><td style="text-align:left">Fichas de fondos y portafolios; reglas de operación</td><td style="text-align:left">Perfiles de referencia; desglose de fondos; restricciones</td></tr>
+<tr><td style="text-align:left">Kenneth French</td><td style="text-align:left">Factores de Fama y French y momentum</td><td style="text-align:left">Diagnóstico: ganancia propia tras factores</td></tr>
+<tr><td style="text-align:left">Google News</td><td style="text-align:left">Titulares de prensa</td><td style="text-align:left">Contexto en el panel; no entra al modelo</td></tr>
 </table>
-<p class="source" style="margin-top:22px;">Universos: México, las 20 más líquidas de 26 emisoras del IPC; EE. UU., las 12 de mayor tamaño del S&amp;P 500 y el Nasdaq-100, en cada fecha. Referencias y mercados de contraste: listas originales, Reino Unido, Alemania y Japón.</p>
-<div class="footer"><p>stockcast · Retornos de corte transversal</p><p class="pg"></p></div>
-<aside>Todas las fuentes son públicas y gratuitas, salvo el registro de identificación que exige la SEC. Regla común: cada dato entra al modelo en la fecha en que se conoció, con un día de rezago. Los indicadores se expresan como cambios y no como niveles, para que sean comparables en el tiempo. El tamaño histórico de las empresas sólo puede reconstruirse en EE. UU., porque la SEC publica las acciones en circulación de cada reporte; en las demás bolsas se usa la liquidez, cuya correlación de rangos con el tamaño es de 0.86 en EE. UU. (2010–2026).</aside>
+<div class="footer"><p>stockcast · Desempeño relativo de acciones e instrumentos</p><p class="pg"></p></div>
+<aside>Todas las fuentes son públicas y gratuitas; la SEC sólo exige un registro de identificación y Banxico un token gratuito. Desde 2000, con actualización incremental diaria. Los indicadores se expresan como cambios y no como niveles, para que sean comparables en el tiempo. Las fichas de BBVA se transcribieron con su fecha y dirección de origen; los portafolios de BBVA Invest publican su proporción de deuda y renta variable y sus rendimientos netos.</aside>
 </section>

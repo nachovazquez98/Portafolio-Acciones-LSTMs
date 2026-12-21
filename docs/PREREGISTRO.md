@@ -1,6 +1,6 @@
 # Registro de experimentos y decisiones
 
-Registro de cada experimento evaluado: fecha de definición, hipótesis, especificación, regla de decisión y
+Registro de cada experimento evaluado (E1–E20): fecha de definición, hipótesis, especificación, regla de decisión y
 resultado. Todas las variantes, incluidas las descartadas, forman parte de la familia de pruebas de su mercado y
 cuentan en el Deflated Sharpe, en la prueba SPA y en la probabilidad de sobreajuste. Las especificaciones y los
 umbrales se fijaron en `config/settings.yaml` antes de cada estimación; cuando una decisión se tomó después de
@@ -73,3 +73,1412 @@ incorpora al modelo; se evaluará con datos posteriores al 27 de noviembre de 20
    Abdi y Ranaldo, 2017).
 5. **Activación:** ninguna especificación se activa por decisión; la regla de evidencia y la histéresis de 3 de 4
    semanas determinan si emite señales. Al 27 de noviembre de 2026, México está en observación y EE. UU. suspendido.
+
+## 4. Experimentos con otros instrumentos negociables (diseño del 28 de noviembre de 2026)
+
+Diseño fijado antes de cualquier estimación. Instrumentos: ETF que cotizan en EE. UU., negociables en la cuenta de
+simulación de Alpaca y, para un inversionista en México, en el Sistema Internacional de Cotizaciones (SIC). Datos:
+precios diarios ajustados por distribuciones (Yahoo Finance), tasas de política del BIS, tipos de cambio de Yahoo
+Finance (desde diciembre de 2003) y curva del Tesoro de FRED. Cada experimento forma una familia de pruebas propia
+en el Deflated Sharpe.
+
+**E17 · Índices de países con variables del banco central propio.**
+
+- Hipótesis: el ciclo monetario y el diferencial de tasas de cada país ordenan los rendimientos de sus índices
+  accionarios (Bernanke y Kuttner, 2005; Koijen, Moskowitz, Pedersen y Vrugt, 2018), en un corte transversal más
+  amplio que el de las acciones individuales (Asness, Moskowitz y Pedersen, 2013; Bhojraj y Swaminathan, 2006).
+- Universo: un ETF por país, el más antiguo de la familia iShares MSCI (40 países; SPY para EE. UU.). Cada ETF entra
+  en la fecha de su primera cotización y permanece mientras la mediana de su monto operado en 126 días sea de al
+  menos 1 millón de dólares (desfase de un día).
+- Variables: las de la especificación vigente (técnicas, liquidez y volumen, mercado, bancos centrales, FRED) más la
+  familia «área propia»: variación a 30 y 90 días de la tasa del banco central del país, diferencial frente a la
+  Reserva Federal, su variación a 90 días y su posición en el corte transversal, y variación a 21 y 63 días de la
+  divisa frente al dólar. Sin dato en el BIS (Singapur, Taiwán, Catar, Emiratos) las variables quedan vacías, sin
+  imputación.
+- Cartera: long-short de 6 ETF por pata (20% del universo), banda de no operación, 10 pb por operación y 50 pb
+  anuales de préstamo; cartera sólo larga frente al promedio equiponderado (análisis E9).
+- Regla de decisión: criterio de evidencia de los mercados candidatos (IC ≥ 0.02 con p < 0.05; Sharpe ≥ 0.3 con
+  p < 0.05) e histéresis de 3 de 4 semanas. La ablación de la familia «área propia» es descriptiva.
+- Limitación conocida: los ETF de Rusia (ERUS, RSX; suspendidos en 2022) y Colombia (GXG) no tienen historia
+  disponible; el universo omite esos casos (sesgo de supervivencia acotado a 3 de 43 países).
+
+**E18 · Cartera balanceada multiactivo.**
+
+- Hipótesis: la señal del modelo, usada como inclinación sobre una cartera de paridad de riesgo, mejora la relación
+  rendimiento-riesgo frente a la misma cartera sin inclinación. La referencia exigente es 1/N (DeMiguel, Garlappi y
+  Uppal, 2009).
+- Universo (17 ETF con historia en Yahoo Finance, entrada en la primera cotización): acciones de EE. UU. de gran y
+  pequeña capitalización (SPY, IWM), desarrollados (EFA) y emergentes (EEM); Tesoro corto, medio y largo (SHY, IEF,
+  TLT), bonos indexados a inflación (TIP) y bonos gubernamentales internacionales (BWX); corporativos de grado de
+  inversión (LQD) y de alto rendimiento (HYG), deuda emergente en dólares (EMB) e hipotecarios (MBB); oro (GLD),
+  plata (SLV), materias primas (DBC) y bienes raíces (VNQ). Ampliado de 13 a 17 el mismo 28 de noviembre, antes de
+  la estimación. Excluidos: bitcoin (sin ETF negociable antes de enero de 2024 y calendario de siete días), ETF que
+  replican el mismo activo (IAU, GSG) y deuda mexicana (sin series en Yahoo Finance; véase E19).
+- Modelo: la especificación vigente con la curva del Tesoro de FRED y la volatilidad de tasas (MOVE); long-short de
+  3 por pata con banda, 5 pb por operación.
+- Carteras comparadas, todas sólo largas, rebalanceo semanal, 5 pb sobre la rotación y las mismas fechas fuera de
+  muestra:
+  1. 1/N.
+  2. Paridad de riesgo simple: pesos proporcionales al inverso de la volatilidad de 63 días (Maillard, Roncalli y
+     Teïletche, 2010; Asness, Frazzini y Pedersen, 2012). Cartera base de la comparación.
+  3. 60/40 (SPY/IEF).
+  4. Tendencia: paridad de riesgo sobre los activos con precio por encima de su media de 200 días; el resto, en SHY
+     (Faber, 2007; Moskowitz, Ooi y Pedersen, 2012).
+  5. Modelo: peso de paridad de riesgo × (1 + λ(2u − 1)), con u la posición (0 a 1) del pronóstico mediano dividido
+     entre la volatilidad de 63 días y λ = 0.5, fijado ex ante; renormalizado a 100%. Carteras traslapadas al
+     horizonte del pronóstico.
+- Regla de decisión: la inclinación se considera candidata para seguimiento prospectivo si la razón de información
+  de su rendimiento activo frente a la paridad de riesgo es positiva con p < 0.05 tras la corrección de Holm sobre
+  los tres horizontes. Prueba de permutación: posiciones u reasignadas al azar entre activos en cada fecha (300
+  réplicas). Se informan rendimiento, volatilidad, Sharpe sobre la tasa a 3 meses y caída máxima de las cinco
+  carteras.
+
+**E19 · Cartera balanceada desde la perspectiva de un inversionista en México.**
+
+- Hipótesis: las conclusiones de E18 se mantienen al medir en pesos, con CETES como activo seguro; la cobertura
+  natural del peso frente al dólar en episodios de estrés modifica el riesgo de los activos en dólares.
+- Datos: rendimientos de los 17 ETF convertidos a pesos con el tipo de cambio USD/MXN (Yahoo Finance); índice de
+  rendimiento de mantener CETES a 28 días (Banxico, SIE, el mismo módulo del mercado de CETES). Los ETF son
+  accesibles en el SIC; los CETES, en subasta directa.
+- Carteras: las cinco de E18, con el mismo pronóstico del modelo (el orden entre activos en dólares no depende de la
+  divisa de medición). En la cartera de tendencia, la parte sin tendencia se asigna a CETES 28 en lugar de SHY. Los
+  CETES no entran en la paridad de riesgo (su volatilidad casi nula concentraría la cartera).
+- Medición: Sharpe sobre CETES 28, volatilidad y caída máxima en pesos; misma prueba de permutación y misma regla de
+  decisión que E18.
+
+## 5. Regla de disponibilidad y cartera única (28 de noviembre de 2026)
+
+**Regla de disponibilidad.** Sólo se analizan instrumentos que un inversionista residente en México puede comprar:
+deuda gubernamental en Cetesdirecto (o con intermediario), acciones, FIBRAs y ETF locales en la BMV, y ETF extranjeros
+listados en el SIC (GBM+, BBVA Trader). La cotización en el SIC se verificó para cada ETF (clave con sufijo .MX). De
+57 ETF, 55 cotizan en el SIC; se retiran DBC (materias primas) y NORW (Noruega). DBC se sustituye por GCC (materias
+primas, desde 2008, operación diaria en el SIC). [Corrección del 1 de diciembre de 2026: la verificación confundió GCC
+con la clave de Grupo Cementos de Chihuahua; GCC no está listado en el SIC y se sustituye por COMT (§15 y §16).] Es una restricción de factibilidad, no de desempeño: E17 y E18 se
+reestiman con los universos corregidos. Varios ETF del SIC operan con poco volumen local; el costo de 10 a 25 pb por
+operación es un supuesto que debe contrastarse con los diferenciales observados en la plataforma.
+
+**E20 · Cartera única en pesos con todos los instrumentos comprables.**
+
+- Objetivo: administrar una sola cartera y decidir entre qué activos mover recursos, como en la asignación
+  estratégica y táctica de la banca patrimonial (Brinson, Hood y Beebower, 1986; Ibbotson y Kaplan, 2000).
+- Universo (36 instrumentos, entrada en la primera fecha con dato):
+  - Banxico (Cetesdirecto): CETES a 28, 91, 182 y 364 días; Bonos M a 3, 5, 10, 20 y 30 años; Udibonos a 3, 10, 20
+    y 30 años. Índices de rendimiento de plazo constante reconstruidos con la tasa de la subasta (fecha de
+    liquidación, posterior a la subasta: sin información anticipada), devengo más efecto de primer orden del cambio
+    de tasa con la duración de un bono a la par; Udibonos en UDIS convertidos a pesos con el valor diario de la UDI.
+  - BMV: NAFTRAC (IPC) y las cinco FIBRAs líquidas (FUNO11, FIBRAPL14, FMTY14, FIBRAMQ12, DANHOS13).
+  - SIC: los 17 ETF de E18 (GCC en lugar de DBC; COMT desde el 1 de diciembre de 2026, §16), convertidos a pesos con el tipo de cambio USD/MXN.
+- Limitación registrada: la tasa de cada plazo de Bonos M y Udibonos sólo se observa en su subasta; entre subastas el
+  índice sólo devenga, lo que subestima su volatilidad y su correlación. Por ello la decisión se toma únicamente con
+  el horizonte de 1 mes y rebalanceo mensual.
+- Modelo: la especificación vigente (panel con LightGBM, Ridge y ensamble, selección anidada), costo de 20 pb por
+  operación.
+- Carteras (sólo largas, rebalanceo mensual): presupuesto de riesgo por clase (9 clases: CETES, Bonos M, Udibonos,
+  acciones de México, FIBRAs, acciones globales, bonos globales, crédito global, activos reales) con 1/N por clase,
+  paridad de riesgo por clase (igual presupuesto por clase, inverso de la volatilidad dentro de cada clase), 60/40
+  local (NAFTRAC y Bono M a 10 años), tendencia (la parte sin tendencia, a CETES 28) y paridad de riesgo por clase
+  con la inclinación del modelo (λ = 0.5). CETES 28 es el activo seguro y la tasa libre de riesgo; no entra en los
+  presupuestos de riesgo.
+- Regla de decisión: la inclinación es candidata si su razón de información frente a la paridad de riesgo por clase
+  es positiva con p < 0.05 (prueba de permutación, 300 réplicas), a 1 mes.
+- Uso operativo: el módulo de rebalanceo compara la cartera actual del usuario con la cartera objetivo elegida y
+  propone las operaciones, con banda de tolerancia de 2 puntos porcentuales por activo (Donohue y Yip, 2003; Masters,
+  2003) y costos estimados. Las acciones mexicanas individuales se asignan a la clase «acciones de México».
+
+## 6. Resultados de E17 a E20 y decisiones (28 de noviembre de 2026)
+
+Universos definitivos tras la regla de disponibilidad (§5). Selección anidada, cartera con banda de no operación,
+periodo fuera de muestra de diciembre de 2018 a noviembre de 2026. Sharpe a 1 semana · 2 semanas · 1 mes.
+
+| Id | Resultado | Decisión |
+|---|---|---|
+| E17 · países (39 ETF) | IC 0.024 · 0.027 · 0.029 (p = 0.003); Sharpe long-short −0.06 · 0.02 · −0.23, superior a carteras aleatorias (p = 0.02) pero no a cero; pronóstico ingenuo −0.19 a −0.21; Deflated Sharpe ≤ 23% (9 pruebas). Sólo larga frente al promedio de países: razón de información −0.05 · −0.12 · 0.26; frente a ACWI, negativa. La familia «área propia» es la de mayor aporte en la ablación (+0.010 de IC y +0.23 de Sharpe) | Suspendido; evaluación semanal. La política monetaria propia contiene información, pero no compensa los costos |
+| Multiactivo (17 ETF) | IC 0.085 · 0.107 · 0.101 (p = 0.003); Sharpe long-short 0.55 (p = 0.030) · 0.56 (p = 0.027) · 0.44 (p = 0.063); Deflated Sharpe 50% · 52% · 39%. Advertencia: una cartera long-short fija (pronóstico ingenuo) obtiene 0.29, pues el corte transversal mezcla primas de distintas clases de activo | En observación (evidencia moderada a 1 y 2 semanas, 1 de 1 evaluaciones); requiere 3 de 4 semanas para emitir órdenes |
+| E18 · carteras en dólares | Sharpe sobre la tasa a 3 meses (1 semana): 1/N 0.39; paridad de riesgo 0.03; 60/40 0.72; tendencia −0.09 (caída máxima −8.0%, la menor); modelo 0.02. Razón de información del modelo frente a la paridad de riesgo −0.07 · −0.34 · −0.30 | No adoptada: el modelo supera a inclinaciones aleatorias (p = 0.01) pero no a la cartera sin inclinación |
+| E19 · carteras en pesos | Sharpe sobre CETES 28: 1/N −0.15; paridad de riesgo −0.46; 60/40 0.19; tendencia −0.39; modelo −0.47. Sólo la 60/40 superó a CETES ajustando por riesgo; la conversión a pesos duplicó la volatilidad de la paridad de riesgo (5.8% a 11.7%) | No adoptada |
+| Cartera única en pesos (36 instrumentos) | IC 0.084 · 0.024 · 0.039 (p = 0.003); Sharpe long-short −0.31 · −0.20 · 0.09 | Suspendida como estrategia long-short; se conserva para asignación y rebalanceo |
+| E20 · carteras en pesos, rebalanceo mensual | 1/N por clase: 9.4% anual, volatilidad 5.6%, Sharpe 0.29, caída máxima −7.2%. Paridad de riesgo por clase: 8.5%, 5.3%, 0.15, −7.0%. 60/40 local: 9.4%, 10.7%, 0.19, −16.4%. Tendencia: 8.2%, 3.7%, 0.10, −2.9%. Modelo: 8.0%, 4.5%, 0.06, −5.7%. Razón de información del modelo −0.39 (p = 0.15) | No adoptada. La volatilidad de Bonos M y Udibonos está subestimada (precios de subasta) |
+
+**Lectura.** En los cuatro universos de instrumentos el modelo ordena mejor que el azar, pero ese orden no mejora la
+asignación entre clases de activo neta de costos, en línea con DeMiguel, Garlappi y Uppal (2009). Entre las carteras
+sin pronóstico, la diversificación por clase en pesos (E20) obtuvo la mejor relación entre rendimiento y caída máxima
+(1/N por clase, −7.2%; tendencia, −2.9%), frente a −16.4% de la 60/40 local. El valor práctico de la herramienta en
+este frente es la asignación estratégica y el rebalanceo disciplinado, no la predicción.
+
+**Cambio de procedimiento (decisión tomada tras observar resultados, 28 de noviembre de 2026).** La prueba
+preliminar usaba sólo Ridge; en el mercado multiactivo descartó un universo con ordenamiento no lineal (Ridge, IC
+0.009; LightGBM, 0.07 a 0.09) que en la evaluación completa alcanzó evidencia moderada. La prueba preliminar es un
+atajo de cómputo, no un criterio de inferencia: desde esta fecha, si Ridge no la supera, se intenta con LightGBM. Los
+mercados descartados antes con Ridge se volverán a cribar al cumplirse su periodo de reevaluación (180 días). El
+mercado multiactivo no emite órdenes hasta reunir evidencia prospectiva en 3 de 4 semanas.
+
+**Integración en el sistema.** Países, multiactivo y la cartera única en pesos son mercados del panel
+(`gate.panel_markets`): se reestiman a diario con pronósticos informativos y se evalúan cada semana; emiten órdenes
+sólo con estado «activo». E18, E19 y E20 se recalculan tras cada comparación de su mercado. La composición vigente de
+las cinco carteras se actualiza en cada reestimación y alimenta el módulo de rebalanceo (`stockcast rebalance` y
+pestaña «Mi cartera»). Limitación: el rebalanceo no impone montos mínimos ni títulos enteros.
+
+## 7. E21 · Multiactivo sólo de compra (diseño del 28 de noviembre de 2026, antes de la estimación)
+
+- Motivo: la estrategia long-short del multiactivo requiere venta en corto, que en general no está disponible para
+  personas físicas en las plataformas del SIC; la versión operable desde México es la sólo de compra.
+- Especificación: procedimiento de E9 sobre los pronósticos anidados del multiactivo. Compra semanal de los 3 ETF mejor
+  ordenados, carteras traslapadas al horizonte, 5 pb sobre la rotación. Comparación con el promedio equiponderado de
+  los 17 ETF (razón de información) y con AOR (cartera balanceada de iShares, 60/40 global).
+- Regla de decisión: candidata para seguimiento prospectivo si la razón de información frente al promedio es
+  positiva con p < 0.05 tras la corrección de Holm sobre los tres horizontes. Prueba de permutación: 3 ETF elegidos
+  al azar en cada fecha con los mismos costos (300 réplicas). Cuenta como 3 pruebas adicionales de la familia
+  multiactivo.
+
+**Resultado de E21 (28 de noviembre de 2026).** Diciembre de 2018 a noviembre de 2026, 395 a 398 semanas.
+
+| Horizonte | Sharpe sólo de compra | Razón de información frente al promedio de 17 ETF | p (Holm) | Frente a AOR |
+|---|---|---|---|---|
+| 1 semana | 0.48 | 0.19 (activo 2.2% anual) | 0.040 | 0.00 |
+| 2 semanas | 0.68 | 0.56 (activo 6.6% anual) | 0.009 | 0.39 |
+| 1 mes | 0.63 | 0.34 (activo 3.4% anual) | 0.040 | 0.16 |
+
+Decisión según la regla registrada: candidata para seguimiento prospectivo en los tres horizontes. Diagnóstico
+descriptivo posterior (no modifica la regla): la cartera compra SPY en 78% a 91% de las semanas e IWM en 58% a 65%; su
+ventaja frente al promedio refleja en buena medida una inclinación persistente a acciones de EE. UU., cuyo rendimiento
+fue alto en el periodo. Frente a mantener sólo SPY en las mismas fechas, rinde menos (7.8% a 12.8% anual frente a
+16.8% a 18.0%; razón de información de −0.30 a −0.75) con una caída máxima similar (−32.5% a −34.4% frente a −31.7%).
+En consecuencia, no se presenta como cartera recomendable: el seguimiento prospectivo debe compararla también con
+SPY, y la cartera para administrar recursos sigue siendo la cartera única en pesos (E20).
+
+## 8. D8 · Retraso de ejecución (diagnóstico del 28 de noviembre de 2026)
+
+Motivo: la señal se calcula con el cierre del día t (ejecución diaria a las 17:30), por lo que la primera operación
+posible ocurre en la sesión siguiente. La liquidación en México es T+1 desde el 27 de mayo de 2024 (Grupo BMV); afecta
+la disponibilidad del efectivo, no el precio de ejecución. Procedimiento: mismos pronósticos anidados, misma
+construcción (banda y sólo compra) y mismos costos; el rendimiento de cada posición se mide desde el cierre de t + r
+(r = 0, 1, 2 días hábiles).
+
+| Mercado y construcción | r = 0 (supuesto actual) | r = 1 | r = 2 |
+|---|---|---|---|
+| México, long-short con banda (1 sem · 2 sem · 1 mes) | 0.87 · 0.81 · 0.67 | 0.45 · 0.57 · 0.49 | −0.09 · 0.20 · 0.30 |
+| México, sólo compra | 1.08 · 0.87 · 0.90 | 0.95 · 0.82 · 0.86 | 0.50 · 0.58 · 0.77 |
+| Multiactivo, long-short con banda | 0.56 · 0.57 · 0.45 | 0.64 · 0.57 · 0.42 | 0.64 · 0.63 · 0.59 |
+| Multiactivo, sólo compra | 0.49 · 0.70 · 0.64 | 0.52 · 0.72 · 0.61 | 0.68 · 0.74 · 0.65 |
+
+Lectura: la señal long-short de México a 1 semana pierde la mitad de su Sharpe con un día de retraso y desaparece con
+dos; la de mayor plazo y la cartera sólo de compra se degradan menos. El patrón es compatible con una reversión de muy
+corto plazo asociada a la microestructura de emisoras menos líquidas (rebote entre precios de compra y venta;
+Jegadeesh, 1990; Lehmann, 1990). El multiactivo no se degrada. Implicación: las cifras con r = 0 sobrestiman lo
+operable en México; el supuesto realista es r = 1. Propuesta pendiente de decisión: adoptar r = 1 como supuesto de
+evaluación de todos los mercados y reevaluar el criterio de evidencia.
+
+## 9. Decisiones del 28 de noviembre de 2026: retraso de ejecución, costos de plataforma y perfiles de BBVA
+
+**Retraso de ejecución (adoptado).** Variable dependiente: rendimiento del cierre de t + 1 al de t + 1 + h
+(`execution_lag: 1`); la purga de la validación cubre h + 1 días. Todas las comparaciones, diagnósticos y carteras
+se reestiman con este supuesto; las cifras previas de este registro corresponden a ejecución en el mismo cierre.
+
+**Costos de plataforma (antes de la reestimación).** Comisiones publicadas: GBM+, hasta 0.25% + IVA por operación;
+BBVA Trader, 0.23% + IVA (0.18% + IVA desde 1 millón de pesos); Cetesdirecto, sin comisión. Supuesto para
+instrumentos de la BMV y del SIC operados desde México: 30 pb por operación (comisión con IVA más diferencial). Deuda
+gubernamental en Cetesdirecto: 5 pb (diferencial de venta anticipada). Se aplica a países, multiactivo y la cartera
+única en pesos (con costo por clase de activo); México conserva 25 pb y EE. UU. 10 pb (operación directa en EE. UU.).
+No se modela la retención de 10% del ISR sobre ganancias en BMV y SIC ni la retención sobre intereses de la deuda.
+
+**E22 · Perfiles de BBVA Invest con instrumentos comprables.** Cuatro carteras con la proporción deuda/renta variable
+publicada por BBVA Invest (PDF con datos al 2 de octubre de 2026): tradicional 100/0, conservador 85/15, moderado
+69/31 y agresivo 54/46. Reconstrucción: el tradicional en CETES 28 (BBVA lo invierte en su fondo de liquidez); en los
+demás, la parte de deuda se reparte con igual presupuesto de riesgo entre CETES, Bonos M, Udibonos, bonos globales y
+crédito global, y la de renta variable entre acciones de México, FIBRAs, acciones globales y activos reales
+(inverso de la volatilidad dentro de cada clase). Rebalanceo mensual y costos por clase, como E20. Comparación
+descriptiva con los rendimientos netos publicados por BBVA a 12 y 24 meses (BBVA: tradicional 4.04% y 10.66%;
+conservador 5.86% y 14.59%; moderado 6.88% y 16.40%; agresivo 7.86% y 18.17%), que ya descuentan comisiones e
+impuestos. Uso: opciones de cartera objetivo en el módulo de rebalanceo; no son pruebas de hipótesis.
+
+## 10. E23 · Plazos largos y combinación de plazos (diseño del 28 de noviembre de 2026, antes de la estimación)
+
+- Hipótesis: el modelo ordena también a 3, 6, 9, 12 y 24 meses, y una señal que combina plazos cortos y largos forma
+  una cartera más sólida que cualquier plazo aislado (momentum de 3 a 12 meses: Jegadeesh y Titman, 1993; reversión
+  de largo plazo: De Bondt y Thaler, 1985; combinación de señales: Grinold y Kahn, 2000).
+- Plazos: 63, 126, 189, 252 y 504 días hábiles. Variable dependiente: rendimiento ejecutable (cierre de t + 1 al de
+  t + 1 + h), con purga de h + 1 días; misma especificación y selección anidada que los plazos cortos.
+- Combinación (fijada ex ante): en cada fecha, promedio de la posición relativa (percentil) del pronóstico mediano en
+  los plazos de 1 semana, 2 semanas, 1, 3, 6 y 12 meses, con igual peso.
+- Cartera: sólo de compra (operable sin venta en corto), las top_k del mercado, rebalanceo mensual y carteras
+  traslapadas al plazo (Jegadeesh y Titman, 1993); la combinación se mantiene un mes. Costos del mercado. Se informa
+  también el long-short como referencia.
+- Mercados: México, EE. UU., multiactivo, países y cartera única en pesos.
+- Regla de decisión: un plazo o la combinación es candidato si la razón de información frente al promedio
+  equiponderado del universo es positiva con p < 0.05 tras la corrección de Holm sobre las 6 pruebas de cada mercado
+  (prueba de permutación: top_k elegidas al azar, 300 réplicas). Cuenta en la familia de pruebas de cada mercado.
+- Limitación anticipada: con el 40% final de la muestra como periodo de prueba (unos 8 a 10 años), el plazo de
+  24 meses aporta menos de 5 periodos independientes; su resultado es sólo descriptivo.
+
+## 11. Restricciones operativas verificadas y criterio sólo de compra (28 de noviembre de 2026)
+
+| Restricción | Verificación | Fuente | Consecuencia en el sistema |
+|---|---|---|---|
+| Venta en corto | Permitida por la regulación mediante préstamo de valores (casas de bolsa, Banxico, Circular 115/2002 y modificaciones); no se encontró documentación de que BBVA Trader o GBM+ la ofrezcan a personas físicas | CNBV; Banxico; páginas de BBVA y GBM | No se ofrece: los mercados operados desde México (México, listas de referencia de México, multiactivo, países, cartera única en pesos) son sólo de compra; el long-short queda como medida de la señal |
+| Venta anticipada de deuda gubernamental | Cetesdirecto permite vender CETES, Bonos, Bondes y Udibonos antes del vencimiento, sin penalización y a precio de mercado, con instrucción antes de las 13:00 y hasta tres días hábiles antes del vencimiento; los CETES comprados por domiciliación no se venden antes de su primer vencimiento | cetesdirecto.com | El rebalanceo mensual de la deuda es factible; costo de 5 pb por el precio de mercado. El rebalanceo advierte las dos restricciones |
+| Liquidación de los fondos de BBVA | BBVALIQ: el mismo día; BBVAC+, BBVAGF, BBVACR y BBVAC: 48 horas hábiles después de la ejecución | Fichas PDF de cada fondo | Un traspaso desde estos fondos tarda dos días hábiles; compatible con rebalanceo mensual |
+| Liquidación en BMV y SIC | T+1 desde el 27 de mayo de 2024 (la página de BBVA aún indica 48 horas) | Grupo BMV | Sólo afecta la disponibilidad del efectivo; la ejecución se modela con un día de retraso |
+| Comisiones | GBM+ hasta 0.25% + IVA; BBVA Trader 0.23% + IVA (0.18% + IVA desde 1 millón de pesos); Cetesdirecto sin comisión | GBM; BBVA | 30 pb en BMV y SIC; 5 pb en deuda gubernamental |
+
+**Criterio de evidencia en mercados sólo de compra.** Se conserva el orden (IC ≥ 0.02 con p < 0.05) y se sustituye el
+Sharpe long-short por la razón de información de la cartera sólo de compra frente al promedio del universo (umbral de
+0.3 y p < 0.05 frente a selecciones al azar con los mismos costos). Sin un Deflated Sharpe propio de esa cartera, el
+nivel máximo es «moderada». Fundamento: con restricciones a la venta en corto, la parte aprovechable de una anomalía
+es la del lado largo (Miller, 1977; Israel y Moskowitz, 2013).
+
+## 12. Fundamento de las decisiones del 28 de noviembre de 2026
+
+| Decisión | Evidencia propia | Literatura |
+|---|---|---|
+| Ejecución con un día de retraso | D8: el Sharpe de México a 1 semana cae de 0.87 a 0.45 con un día y a −0.09 con dos; el multiactivo no se degrada | Costo de implementación (Perold, 1988); reversión de corto plazo y rebote de precios en emisoras poco líquidas (Jegadeesh, 1990; Lehmann, 1990; Lo y MacKinlay, 1990) |
+| Costos de plataforma de 30 pb | Comisiones publicadas por GBM y BBVA con IVA | Los costos eliminan buena parte de las anomalías de alta rotación (Novy-Marx y Velikov, 2016) |
+| Sólo compra en mercados operados desde México | Venta en corto no verificada; E21: la versión sólo de compra del multiactivo supera al promedio, no a SPY | Miller (1977); Israel y Moskowitz (2013) |
+| Regla de disponibilidad | 55 de 57 ETF en el SIC; deuda en Cetesdirecto | — (restricción de factibilidad) |
+| Perfiles de BBVA como carteras objetivo | Proporciones y rendimientos publicados por BBVA (E22) | La política de asignación explica la mayor parte del desempeño (Brinson, Hood y Beebower, 1986; Ibbotson y Kaplan, 2000) |
+| Desglose de fondos por clase en el rebalanceo | Composición «% por activo» de cada ficha | Bandas de tolerancia (Donohue y Yip, 2003; Masters, 2003) |
+| Plazos de 3 a 24 meses y combinación (E23) | Pendiente de estimación con regla fijada | Momentum de 3 a 12 meses (Jegadeesh y Titman, 1993); reversión de largo plazo (De Bondt y Thaler, 1985); combinación de señales (Grinold y Kahn, 2000; Asness, Moskowitz y Pedersen, 2013) |
+
+## 13. Resultados con ejecución al día siguiente, costos de plataforma y criterio sólo de compra (28 de noviembre de 2026)
+
+Todos los mercados se reestimaron con la variable dependiente ejecutable (§9). Plazos de 1 semana · 2 semanas · 1 mes;
+selección anidada; diciembre de 2018 (o la primera fecha del mercado) a noviembre de 2026.
+
+| Especificación | Orden (IC) | Long-short neto | Sólo compra: razón de información frente al universo | Estado |
+|---|---|---|---|---|
+| México, 20 de mayor liquidez | 0.056 · 0.064 · 0.048 | 0.46 · 0.35 · 0.39 | −0.06 · −0.11 · **0.33** (p = 0.003) | En observación (1 mes, moderada) |
+| México, lista fija de 26 (referencia) | 0.034 · 0.020 · 0.031 | −0.44 · 0.15 · 0.16 | −0.51 · −0.12 · 0.46 | Referencia |
+| EE. UU., 12 de mayor capitalización | 0.022 · 0.038 · 0.004 | 0.19 · 0.28 · −0.07 | 0.06 · 0.16 · −0.23 (E9) | Suspendido |
+| EE. UU., lista original (referencia) | 0.054 · 0.031 · 0.045 | 1.32 · 0.70 · 0.46 | 1.06 · 0.74 · 0.89 (E9) | Referencia |
+| Multiactivo, 17 ETF | 0.081 · 0.089 · 0.069 | −0.03 · 0.29 · −0.09 | −0.75 · 0.13 · −0.30 | Suspendido |
+| Países, 39 ETF | 0.018 · 0.007 · 0.031 | −1.20 · −1.70 · −0.79 | −1.67 · −1.39 · −0.21 | Suspendido |
+| Cartera única en pesos | 0.066 · 0.046 · 0.013 | −0.65 · −0.14 · −0.31 | −0.93 · −0.06 · 0.03 | Suspendida (asignación y rebalanceo) |
+
+**Lectura.** El retraso de ejecución confirma D8: la ventaja de corto plazo de México se reduce (long-short de 0.85 a
+0.46 a 1 semana) y la cartera operable desde México, sólo de compra, tiene evidencia sólo a 1 mes (razón de
+información 0.33; Sharpe 0.80; 16.9% anual frente a 13.3% del promedio de las 20 emisoras; caída máxima −25.1% frente a
+−30.5%). Con 30 pb por operación, el multiactivo y los países pierden su ganancia de corto plazo. En EE. UU., la lista
+elegida hoy amplía su ventaja aparente (mismo periodo, octubre de 2021 a noviembre de 2026, 1 semana: 1.15 frente a
+0.23 de la regla en cada fecha), lo que refuerza la conclusión de sesgo de selección (Brown et al., 1992).
+
+**Diagnóstico (D1–D7), México principal.** Intervalo de 90% del Sharpe long-short: [−0.15, 1.09] · [−0.23, 0.92] ·
+[−0.13, 0.90] (incluye el cero); alfa tras factores 5.0% · 3.6% · 3.1% anual, no significativo (t ≈ 0.9 a 1.2);
+validación combinatoria: media 0.06 · 0.26 · 0.36, con trayectorias negativas sólo a 1 semana; SPA de la familia
+p = 0.67; probabilidad de sobreajuste 0.37. EE. UU. principal: intervalos que incluyen el cero, alfa no significativo,
+SPA p = 0.24, probabilidad de sobreajuste 0.53.
+
+**Banda de no operación (E14).** Sigue mejorando los 9 casos (p = 0.003 a 0.007): México, lista fija −0.62 → −0.44,
+−0.16 → 0.15, −0.04 → 0.16; México, 20 más líquidas 0.05 → 0.44, −0.04 → 0.22, 0.23 → 0.60; EE. UU., lista original
+1.07 → 1.32, 0.10 → 0.70, 0.39 → 0.46.
+
+**Carteras balanceadas (E18–E20).** La inclinación del modelo sigue sin mejorar ninguna cartera. E20 en pesos, mensual:
+igual peso por clase 8.1% anual (caída −12.0%); tendencia 8.1% (−4.3%); 60/40 local 9.7% (−16.2%); CETES 28 7.9%.
+
+**E22 · Perfiles de BBVA reconstruidos con instrumentos comprables** (acumulado al 18 de septiembre de 2026; BBVA, al 2
+de octubre, neto de comisiones e impuestos; los reconstruidos son netos de costos de operación, no de impuestos):
+
+| Perfil | Reconstruido 12 m | BBVA 12 m | Reconstruido 24 m | BBVA 24 m |
+|---|---|---|---|---|
+| Tradicional (CETES 28 directo frente a BBVALIQ) | 7.4% | 4.0% | 17.4% | 10.7% |
+| Conservador | 4.6% | 5.9% | 12.7% | 14.6% |
+| Moderado | 6.8% | 6.9% | 17.5% | 16.4% |
+| Agresivo | 8.9% | 7.9% | 22.1% | 18.2% |
+
+Lectura: comprar CETES directamente rindió 3.4 puntos más al año que el portafolio tradicional de BBVA en los
+últimos 12 meses; en los perfiles con renta variable las diferencias son pequeñas y de signo mixto, en un periodo
+corto. La comparación es descriptiva: BBVA descuenta impuestos y la reconstrucción no.
+
+**E23 · Plazos largos y combinación (sólo compra, mensual).** Candidatos según la regla (razón de información > 0 con
+p de Holm < 0.05):
+
+| Mercado | 3 m | 6 m | 9 m | 12 m | 24 m | Combinación |
+|---|---|---|---|---|---|---|
+| México | 0.44 | 0.05 | 0.52 | 0.57 | 0.57 | **0.73** (candidata) |
+| EE. UU. | −0.10 | −0.23 | −0.10 | 0.13 | 0.22 | −0.54 |
+| Multiactivo | **0.36** | **0.35** | **0.50** | **0.66** | **0.73** | **0.48** |
+| Países | **0.56** | **0.43** | **0.54** | 0.18 | **0.52** | −0.05 |
+| Cartera única en pesos | **0.15** | **0.18** | **0.58** | **0.51** | **0.90** | **0.25** |
+
+Diagnóstico posterior (descriptivo, no modifica la regla): el multiactivo a 12 meses compra SPY en 86% de los meses y
+rinde 11.5% anual frente a 17.5% de SPY; los países a 12 meses diversifican (Europa 44%, Asia-Pacífico 35%) pero también
+rinden menos que SPY (9.9% frente a 17.5%); la cartera única a 24 meses diversifica entre FIBRAs, deuda y ETF y rinde
+10.4% anual con caída máxima de −6.8%, frente a 8.0% de CETES 28, con la volatilidad de la deuda subestimada. La
+combinación de plazos en México (24.4% anual, caída −35.6%) es el único candidato de acciones. Ninguno se activa:
+pasan a seguimiento prospectivo con comparación adicional frente a SPY y CETES 28.
+
+**Correcciones de cómputo de esta reestimación.** (1) El rendimiento del activo seguro y de la tasa libre de riesgo en
+E19 y E20 se mide con el mismo retraso de ejecución que el resto. (2) Un periodo sin tasa libre de riesgo ya no se
+rellena con cero en el Sharpe. (3) El Sharpe no se informa cuando la cartera no tiene riesgo frente a la tasa libre
+de riesgo (perfil tradicional = CETES 28).
+
+## 14. E24 · Cartera total con todos los instrumentos comprables (diseño del 28 de noviembre de 2026, antes de la estimación)
+
+- Objetivo: que la asignación, el pronóstico y el rebalanceo cubran todos los instrumentos comprables desde México con
+  datos públicos, con BBVA como plataforma prioritaria y GBM+ como alternativa.
+- Universo: los 36 de la cartera única en pesos (E20); las 26 emisoras del IPC del proyecto (BMV); los 38 ETF de países
+  del SIC distintos de SPY; y los ETF de la BMV con datos en Yahoo Finance: MEXTRAC (acciones de México), IVVPESO
+  (S&P 500 con cobertura cambiaria) y CSPX (S&P 500, SIC). Total: 103 instrumentos. Los ETF del SIC cotizados en dólares
+  se convierten a pesos; IVVPESO y CSPX ya cotizan en pesos.
+- Permanencia (punto en el tiempo, desfase de un día): monto operado mediano de 126 días de al menos 2 millones de pesos
+  en los instrumentos con volumen; la deuda gubernamental de Banxico, sin volumen publicado, permanece siempre.
+- Clases (10): las 9 de E20 más «Acciones por país» (ETF de países); las emisoras de la BMV, MEXTRAC e IVVPESO en
+  «Acciones México» o «Acciones globales» según su exposición (IVVPESO y CSPX: acciones globales).
+- Costos: 30 pb en BMV y SIC; 5 pb en deuda gubernamental. Sólo compra.
+- Evaluación: la misma de E20 (cinco carteras más los cuatro perfiles de BBVA, rebalanceo mensual) y la de E23 (plazos
+  de 3 a 24 meses y combinación); mismas reglas de decisión. Familia de pruebas propia.
+- Uso: universo del módulo de rebalanceo («Mi cartera»).
+
+**Resultado de E24 · cartera total (103 instrumentos; 28 de noviembre de 2026).** Prueba preliminar no superada (mejor
+IC 0.019 con LightGBM, bajo el mínimo de 0.02): mezclar todos los instrumentos diluye el orden, como en E2. Evaluación
+completa según el diseño: IC 0.019 · 0.013 · 0.035; sólo compra, razón de información −1.52 · −0.72 · −0.21 (sin
+evidencia en plazos cortos). Carteras en pesos (E20, mensual): igual peso por clase 8.6% anual (caída −12.3%);
+tendencia 8.1% (−5.6%); 60/40 local 9.7% (−16.2%); CETES 28 7.9%; inclinación del modelo 7.5% (no adoptada, razón de
+información −0.53). Perfiles de BBVA reconstruidos a 12 meses: 7.4%, 4.3%, 6.3% y 8.1% (BBVA: 4.0%, 5.9%, 6.9% y 7.9%).
+Plazos largos (E23): candidatos a 6, 9, 12 y 24 meses (razón de información 0.61, 0.71, 0.83 y 0.44; p de Holm 0.020);
+no a 3 meses ni la combinación. Diagnóstico a 12 meses (descriptivo): 87% en renta variable (países 33%, México 32%,
+FIBRAs 13%), 13.9% anual con caída −20.6%, frente a 10.4% del promedio de los 103, 9.1% de NAFTRAC, 8.0% de CETES 28 y
+16.9% de SPY. Varios de sus ETF más frecuentes (EIRL, EWO, ENZL) operan con poco volumen, por lo que el costo de 30 pb
+puede ser insuficiente. Decisión: universo de «Mi cartera»; los plazos de 6 a 24 meses pasan a seguimiento
+prospectivo frente a SPY, NAFTRAC y CETES 28.
+
+## 15. E25 · Cartera simplificada por clase, liquidez y plataforma (diseño del 1 de diciembre de 2026, antes de la estimación)
+
+**Verificación previa de disponibilidad (1 de diciembre de 2026).** Cada ETF del universo se contrastó con el listado
+público de emisoras del SIC de BIVA (`biva.mx/emisoras/sic`, 3,836 claves) y con las cotizaciones del SIC en Yahoo
+Finance (sufijo `.MX`). Resultado: 54 de los 55 ETF del SIC están listados y activos. **GCC (WisdomTree Enhanced
+Commodity) no está listado en el SIC**: la clave «GCC» en la BMV corresponde a Grupo Cementos de Chihuahua, lo que
+produjo el falso positivo de la verificación del 28 de noviembre. GCC no es comprable desde México y se sustituye por
+**COMT** (iShares GSCI Commodity Dynamic Roll, listado en el SIC, historia desde octubre de 2014). Se incorpora además
+**FIBRATC14** (ETF de FIBRAs de BBVA, BMV, desde 2014) como vehículo diversificado de la clase FIBRAs. La disponibilidad
+por plataforma no tiene fuente pública instrumento por instrumento: BBVA Trader y GBM+ dan acceso al SIC y a la BMV, por
+lo que todo instrumento listado se considera operable en ambas, sujeto a confirmación en el buscador de cada aplicación.
+
+- Objetivo: determinar si una cartera con pocos instrumentos por clase conserva el desempeño de la cartera por clase
+  completa, con instrumentos elegidos por una regla verificable (vehículo diversificado, liquidez en México, plazo),
+  y si GBM+ aporta algo frente a BBVA.
+- Universo: el de E24 con COMT en lugar de GCC y FIBRATC14 añadido (104 instrumentos). Datos en pesos.
+- Carteras base: igual peso por clase y tendencia (las de mejor desempeño en E24), con el mismo presupuesto por clase
+  que la cartera completa; rebalanceo mensual, ejecución al día siguiente, costos de plataforma (30 pb en BMV y SIC;
+  5 pb en deuda), sólo compra. El perfil moderado de BBVA se informa como comparación.
+- Regla de selección dentro de cada clase (punto en el tiempo): se repite al inicio de cada año calendario con datos
+  anteriores a la fecha.
+  1. Vehículo diversificado primero: en Acciones México, NAFTRAC y MEXTRAC antes que emisoras individuales; en FIBRAs,
+     FIBRATC14 antes que FIBRAs individuales.
+  2. Liquidez en México: monto operado mediano de 252 días en la BMV o en el SIC (cotización `.MX`), que es la liquidez
+     relevante para quien compra desde México (Amihud, 2002). Sin operación local, el instrumento queda al final.
+  3. Deuda gubernamental (sin volumen publicado): plazo más corto primero (CETES 28, 91, 182, 364; Bonos M y Udibonos
+     de 3 años en adelante).
+  4. Permanencia: el instrumento elegido se conserva mientras siga entre los 2k primeros de su clase, para no rotar por
+     diferencias pequeñas de liquidez.
+- Variantes: k = 1, 2 y 3 instrumentos por clase, frente a la cartera completa (todos los instrumentos de la clase).
+- Periodo principal: enero de 2016 a octubre de 2026, el anunciado en el plan presentado al usuario antes de estimar
+  (la primera redacción de esta sección lo omitió). Sensibilidad: historia completa del panel desde 2000, con menos
+  instrumentos disponibles en los primeros años.
+- Pronóstico: no interviene (carteras de igual peso por clase y tendencia), por lo que el experimento usa el panel de
+  precios y no los pronósticos fuera de muestra.
+
+**Hipótesis y criterios (fijados antes de estimar).**
+
+| # | Pregunta | Medición | Criterio |
+|---|---|---|---|
+| H1 | ¿k instrumentos por clase equivalen a la cartera completa? | Diferencia de rendimiento anual (simplificada − completa) con intervalo de confianza al 90% por remuestreo estacionario por bloques (Politis y Romano, 1994; bloque medio de 6 meses, 5,000 réplicas); diferencia de caída máxima | Equivalencia demostrada: límite inferior del intervalo > −1 punto anual y caída máxima a lo más 2 puntos peor (prueba de dos unilaterales, Schuirmann, 1987). Equivalencia puntual: sólo las estimaciones puntuales cumplen. Se elige el menor k con equivalencia demostrada; si ninguno la alcanza, el menor con equivalencia puntual, declarado como evidencia débil |
+| H2 | ¿La regla de liquidez supera a elegir al azar? | Rendimiento y Sharpe de la regla frente a 300 selecciones al azar de k = 1 por clase, con el mismo calendario | La regla se adopta si su Sharpe supera la mediana de las selecciones al azar; se informa el percentil |
+| H3 | ¿GBM+ aporta frente a BBVA? | Instrumentos: ninguno exclusivo verificable con fuentes públicas. Costo: 0.25% + IVA (GBM+) frente a 0.23% + IVA (BBVA). Fracciones: GBM informa fracciones de acciones de EE. UU. desde 20 pesos en Trading Global (fuente de 2022) | GBM+ se recomienda para un instrumento sólo si con títulos enteros en BBVA la desviación frente al peso objetivo supera la banda de 2 puntos y las fracciones la corrigen (H4) |
+| H4 | ¿Cuánto se pierde con montos reales? | Con los precios del último cierre, compra en títulos enteros de la cartera vigente para 50 mil, 200 mil y 1 millón de pesos; deuda en múltiplos del valor nominal (CETES 10 pesos; Bonos M 100 pesos; Udibonos 100 UDIS) | Se informa la desviación total frente a la cartera objetivo y el efectivo sobrante; monto mínimo recomendado: el menor con desviación por instrumento dentro de la banda de 2 puntos |
+
+- Pruebas múltiples: H1 forma una familia de 6 comparaciones (3 valores de k × 2 carteras); la decisión usa intervalos
+  al 90% sin ajuste porque se trata de equivalencia (cada comparación debe cumplir por sí misma). Se informan además los
+  valores p de diferencia con corrección de Holm (Holm, 1979).
+- Referencias de comparación: cartera completa, SPY, NAFTRAC y CETES 28 (compra y mantenimiento) y perfil moderado.
+- Fundamento: la cartera 1/N es difícil de superar (DeMiguel, Garlappi y Uppal, 2009); la diversificación adicional
+  decrece rápidamente con el número de activos (Evans y Archer, 1968; Statman, 1987), y un ETF amplio ya concentra esa
+  diversificación dentro de su clase.
+- Limitaciones fijadas de antemano: catálogos de plataforma vigentes, no históricos; la liquidez del SIC en Yahoo
+  Finance empieza en 2008–2010 para los ETF antiguos y en 2024 para algunos (p. ej., COMT), por lo que esos quedan al
+  final de la regla de liquidez hasta tener historia local; los resultados de E18 a E24 se calcularon con GCC y se
+  revisan con la sustitución.
+- Uso: ninguno hasta decidir con el usuario; el módulo de rebalanceo y el panel no cambian por este experimento.
+
+**Resultado original de E25 (1 de diciembre de 2026; sustituido por el recálculo de §17, que corrige la rejilla de feriados y la reselección anual; las cifras vigentes son las de §17).** Periodo enero de 2016 a
+octubre de 2026 (135 meses), rebalanceo mensual, ejecución al día siguiente, costos de plataforma.
+
+| Cartera | Instrumentos | Rendimiento anual | Caída máxima | Diferencia frente a la completa (IC 90%) | Equivalencia |
+|---|---|---|---|---|---|
+| Igual peso por clase, completa | ~100 | 8.2% | −12.3% | — | — |
+| Igual peso por clase, k = 1 | 10 | 7.4% | −12.2% | −0.8 puntos (−2.1 a 0.4) | puntual |
+| Igual peso por clase, k = 2 | 19 | 7.3% | −12.1% | −0.8 (−1.5 a 0.1) | puntual |
+| Igual peso por clase, k = 3 | 29 | 8.0% | −13.1% | −0.2 (−0.8 a 0.5) | demostrada |
+| Tendencia, completa | ~100 | 6.7% | −8.9% | — | — |
+| Tendencia, k = 1 | 10 | 6.6% | −12.1% | −0.1 (−1.0 a 0.8); caída 3.2 puntos peor | no |
+| Tendencia, k = 2 | 19 | 6.3% | −11.8% | −0.4 (−1.0 a 0.4); caída 2.9 puntos peor | no |
+| Tendencia, k = 3 | 29 | 6.9% | −8.5% | +0.2 (−0.4 a 0.7) | demostrada |
+
+- Referencias del mismo periodo: SPY 15.3% (caída −27.7%), NAFTRAC 6.6% (−34.6%), CETES 28 7.4%, perfil moderado
+  reconstruido 6.6% (−10.8%).
+- H1: k = 3 es el menor número con equivalencia demostrada en ambas carteras; con 1 o 2 instrumentos por clase la
+  cartera de tendencia pierde su menor caída (3 puntos peor) y la de igual peso rinde 0.8 puntos menos. Ninguna
+  diferencia es significativa tras Holm. Sensibilidad 2000–2026 (328 meses): con k = 3 la diferencia es −0.8 puntos
+  (−1.3 a −0.2) en igual peso y −0.7 (−1.1 a 0.0) en tendencia, con caídas equivalentes; la equivalencia en
+  rendimiento no se sostiene en la historia larga, por lo que la evidencia de H1 es moderada.
+- H2: la regla de liquidez no supera a la selección al azar en igual peso (percentil 31% del Sharpe) y la iguala en
+  tendencia (percentil 52%). Elegir por liquidez no mejora el rendimiento; su justificación es la ejecución (menor
+  diferencial de compra y venta), que el backtest no distingue porque cobra el mismo costo a todos los instrumentos.
+  Es coherente con la prima por iliquidez de Amihud (2002).
+- H3: ningún instrumento es exclusivo de una plataforma con fuentes públicas; BBVA tiene la menor comisión (0.23% +
+  IVA frente a 0.25% + IVA). GBM+ ofrece fracciones de acciones y ETF de EE. UU. desde 20 pesos (Trading USA, mediante
+  DriveWealth; guía de GBM de 2022 y comparativa de 2026).
+- H4 (cartera vigente al 27 de noviembre de 2026, k = 3): desviación total frente a la cartera objetivo con títulos
+  enteros en BBVA: 35.8% con 50 mil pesos, 9.0% con 200 mil y 1.6% con 1 millón (igual peso); con fracciones en los ETF
+  del SIC (GBM+): 5.3%, 0.8% y 0.1%. La causa es el precio por título: SPY cuesta 14,350 pesos e IWM 5,394, más que el
+  3.3% objetivo de una cartera de 200 mil pesos. En deuda, el valor nominal del Udibono (100 UDIS, unos 850 pesos)
+  domina la desviación residual con 50 mil pesos. Monto mínimo con títulos enteros (todas las desviaciones dentro de
+  2 puntos): 1 millón en igual peso; en tendencia, ninguno de los montos probados (el sobrante en CETES 28 excede 2
+  puntos aun con 1 millón, 2.3%).
+- Sustitución de GCC por COMT: efecto de +0.1 puntos en la cartera completa (8.1% con GCC, 8.2% con COMT).
+- Cartera vigente con k = 3 (igual peso por clase): NAFTRAC, WALMEX y AMX; FUNO, FIBRA Prologis y FIBRA Macquarie;
+  CETES 28, 91 y 182; Bonos M de 3, 5 y 10 años; Udibonos de 3, 10 y 20 años; SPY, IWM y EEM; EWJ, EWZ e INDA; SHY, IEF
+  y TLT; LQD, HYG y EMB; GLD, SLV y VNQ. MEXTRAC y FIBRATC14 no entran: FIBRATC14 no supera el filtro de permanencia de
+  E24 (monto operado de 0.14 millones diarios) y MEXTRAC no superaba el filtro en 2016, cuando se eligieron WALMEX y
+  AMX, que la regla de permanencia conserva. Los ETF de crédito y de bonos globales casi no operan en el SIC (monto
+  mediano cercano a cero): se compran a precio del mercado de origen con el diferencial del intermediario.
+- Decisión: pendiente de acordar con el usuario (sin cambios en el panel ni en el módulo de rebalanceo).
+
+**Hallazgo de reproducibilidad (1 de diciembre de 2026).** La evaluación semanal automática del lunes 30 de noviembre
+(`scripts/run_daily.sh`, temporizador `stockcast.timer`) reestimó los mercados con datos actualizados y regeneró E20 de
+la cartera total: igual peso por clase 9.5% (caída −10.5%) y tendencia 8.4% (−4.3%) en el mismo periodo (diciembre de
+2018 a octubre de 2026), frente a 8.6% (−12.3%) y 8.1% (−5.6%) registrados en §14 el 28 de noviembre. El cálculo es
+reproducible con los datos vigentes. La causa no está aislada: candidatos son la actualización de datos (precios
+ajustados de Yahoo Finance, series de Banxico) y las correcciones de código del 28 al 30 de noviembre; no se conservó
+la versión de datos del 28 para separarlas. Las cifras de §14 corresponden a esa fecha. Pendiente: versionar los datos
+de cada evaluación (huella de los archivos de caché) para que toda cifra documentada sea reproducible.
+
+## 16. Decisiones del 1 de diciembre de 2026 y E26 · Prioridad del vehículo diversificado (diseño antes de la estimación)
+
+**Decisiones acordadas con el usuario tras E25.**
+
+1. Corrección de disponibilidad en todo el proyecto: COMT sustituye a GCC en el multiactivo (E18, E19), la cartera
+   única en pesos (E20) y la cartera total (E24); FIBRATC14 se incorpora a la cartera total (104 instrumentos). E18 a
+   E25 se recalculan con el universo corregido (resultados en §17).
+2. Opción «cartera simplificada» en «Mi cartera»: 3 instrumentos por clase como valor predeterminado (equivalencia
+   demostrada en E25); 1 y 2 se muestran con la advertencia de que la cartera de tendencia pierde su menor caída.
+3. Plataforma: BBVA por omisión; GBM+ sólo para los ETF del SIC cuando el monto invertido es menor a 1 millón de pesos,
+   el monto desde el cual la compra en títulos enteros queda dentro de la banda de 2 puntos (E25, H4).
+4. Prioridad del vehículo diversificado: experimento E26 (abajo), con diseño fijado antes de estimar.
+5. Copia fechada de los datos de cada evaluación y experimento (`stockcast.snapshot`; `data/snapshots/<mercado>/<fecha>`
+   con huella SHA-256 por archivo y versión del código). Cada resultado de `research_*.json` registra la copia usada.
+
+**E26 · Diseño.** Motivación (declarada como posterior a E25): con la regla de E25, MEXTRAC no superaba el filtro de
+permanencia en enero de 2016; se eligieron WALMEX y AMX, que la regla de permanencia conservó en los años siguientes,
+de modo que la clase Acciones México quedó con dos emisoras individuales junto a NAFTRAC.
+
+- Regla evaluada («vehículo estricto»): en cada selección anual, los vehículos diversificados disponibles de la clase
+  (Acciones México: NAFTRAC y MEXTRAC; FIBRAs: FIBRATC14) ocupan los primeros lugares con independencia de la
+  permanencia; los lugares restantes (k menos los vehículos) siguen la regla de E25 (liquidez en México y permanencia
+  entre los 2k primeros de los instrumentos que no son vehículo). Las demás clases no cambian.
+- Todo lo demás es idéntico a E25: universo (104, ya corregido en la configuración), periodo principal de enero de 2016
+  a octubre de 2026, sensibilidad desde 2000, rebalanceo mensual, ejecución al día siguiente, costos de plataforma,
+  sólo compra, igual peso por clase y tendencia, k = 1, 2 y 3.
+- Fundamento: una emisora individual conserva riesgo idiosincrásico que un índice amplio diversifica (Evans y Archer,
+  1968; Campbell, Lettau, Malkiel y Xu, 2001), y los inversionistas individuales tienden a diversificar de menos
+  (Goetzmann y Kumar, 2008).
+
+| # | Pregunta | Medición | Criterio |
+|---|---|---|---|
+| H5a | ¿El vehículo estricto reduce el riesgo propio de la clase Acciones México? | Volatilidad anualizada del rendimiento mensual de la clase en la cartera simplificada (igual peso entre sus instrumentos elegidos), regla estricta frente a regla de E25 | Menor volatilidad con la regla estricta |
+| H5b | ¿Se conserva la equivalencia con la cartera completa? | Criterio H1 de E25 (límite inferior del IC al 90% > −1 punto anual y caída máxima a lo más 2 puntos peor) | Equivalencia demostrada en ambas carteras |
+| H5c | ¿Cambia el seguimiento de la cartera completa? | Error de seguimiento (desviación estándar anualizada de la diferencia mensual de rendimiento frente a la completa) e IC al 90% de su diferencia entre reglas por remuestreo estacionario por bloques (bloque medio de 6 meses, 5,000 réplicas) | Descriptivo |
+
+- Decisión (fijada antes de estimar): la regla estricta sustituye a la de E25 en la cartera simplificada si, con
+  k = 3 y en ambas carteras (igual peso por clase y tendencia), se cumplen H5a y H5b. En otro caso se conserva la regla
+  de E25. Los valores k = 1 y 2 y la sensibilidad desde 2000 se informan sin intervenir en la decisión.
+- Limitaciones fijadas de antemano: NAFTRAC y MEXTRAC replican el mismo índice (S&P/BMV IPC), por lo que con k = 3 la
+  clase queda con dos vehículos casi idénticos y una emisora; la cartera completa pondera por igual las emisoras de la
+  clase, no por capitalización, por lo que un vehículo ponderado por capitalización puede aumentar el error de
+  seguimiento aunque reduzca el riesgo propio de la clase (de ahí que H5c sea descriptivo).
+
+## 17. Resultados del 1 de diciembre de 2026: universo corregido, correcciones de cómputo, E25 y E26
+
+Copias de datos usadas (`data/snapshots/`, huella SHA-256): multiactivo `5c242c60`, cartera única en pesos
+`e15cb909`, cartera total `7a5daf5a`. Cada `research_*.json` registra su copia; las cifras de esta sección se
+reproducen con `STOCKCAST_DATA_DIR=data/snapshots/<mercado>/2026-12-01`.
+
+**Correcciones de cómputo halladas durante el recálculo** (no cambian el diseño de ningún experimento; corrigen su
+implementación):
+
+1. **Feriados en la rejilla de rebalanceo.** Los índices de deuda de Banxico se extienden a todos los días hábiles,
+   incluidos los feriados de la BMV (1 de enero, Viernes Santo), en los que ningún otro instrumento cotiza. Cuando una
+   fecha de rebalanceo caía en un feriado, toda cartera quedaba ese periodo sólo en deuda: 4 de 136 meses en
+   2016–2026 (1-ene-2019, 2-abr-2021, 7-abr-2023, 1-ene-2026) y 9 de 329 desde 2000. Afectaba a los mercados con deuda
+   de Banxico (cartera única y cartera total: E20, E22, E23, E24, E25 y las pruebas sólo de compra). Corrección: la
+   rejilla usa sólo sesiones con al menos un instrumento de mercado (`simplified.session_counts`, aplicada a todas las
+   rejillas); un mercado sólo de deuda (CETES) no cambia.
+2. **Selección anual de la cartera simplificada.** Cuando la primera fecha del año era uno de esos feriados, las clases
+   sin dato ese día no se volvían a elegir y conservaban la selección del año anterior (2019 y 2026). Corrección: cada
+   clase se elige en su primera fecha del año con instrumentos disponibles.
+3. **Ventana de E22.** El acumulado «a 12 meses» sumaba 13 periodos mensuales (unos 384 días) y el último rebasaba la
+   fecha de corte de BBVA; un corrimiento de 4 días en la rejilla movía el resultado hasta 3 puntos. Corrección: valor
+   diario de la cartera (pesos de cada rebalanceo con su deriva por precios, ejecución al día siguiente y costos) leído
+   en las fechas exactas de la ventana (2-oct-2025 a 2-oct-2026 y 2-oct-2024 a 2-oct-2026). Verificación: el perfil
+   tradicional reproduce CETES 28 directo (7.1%) y el resultado varía a lo más 0.6 puntos a 12 meses entre rejillas
+   distintas, frente a 3 puntos antes.
+4. **Reproducibilidad.** E25 descargaba cotizaciones al ejecutarse; ahora usa la caché (las cotizaciones locales `.MX`
+   se actualizan con `stockcast data`). Una copia con datos distintos dentro del mismo día se guarda como
+   `<fecha>_<hhmmss>`, para que toda huella registrada conserve su copia.
+
+Con GCC y la rejilla anterior se reproducen exactamente las cifras de E22 del 28 de noviembre (4.6%, 6.8% y 8.9% a 12
+meses): los datos de esa ventana no cambiaron, y la diferencia del hallazgo de reproducibilidad (§15) proviene de la
+sustitución de GCC (+0.4 a +1.2 puntos a 12 meses) y de la alineación de la rejilla (corrección 3).
+
+**Sensibilidad a la fase de la rejilla (azar del calendario de rebalanceo; Hoffstein, Faber y Braun, 2020).** Con las
+21 rejillas mensuales posibles de 2016–2026, la cartera completa de igual peso por clase rinde de 7.3% a 9.6% anual y
+la de tendencia, de 6.2% a 8.4%; la rejilla usada (la primera sesión del periodo) da el mínimo. Las cifras absolutas de
+E20, E24 y E25 tienen por ello una incertidumbre de calendario de ±1 punto; las comparaciones entre carteras sobre la
+misma rejilla son estables (con k = 3, diferencia frente a la completa de −0.3 a +0.5 puntos en igual peso y de −0.2 a
++0.7 en tendencia, en las 21 fases).
+
+**Mercados reestimados con COMT y la rejilla corregida** (selección anidada; 1 semana · 2 semanas · 1 mes):
+
+| Especificación | Orden (IC) | Sólo compra: razón de información frente al universo | Estado |
+|---|---|---|---|
+| Multiactivo, 17 ETF | 0.072 · 0.046 · 0.023 | −1.12 · −0.14 · −0.31 | Suspendido |
+| Cartera única en pesos, 36 | 0.049 · 0.011 · 0.013 | −1.43 · −0.30 · 0.24 | Suspendida |
+| Cartera total en pesos, 104 | 0.015 · 0.012 · 0.044 | −1.53 · −0.90 · −0.05 | Suspendida |
+
+**Carteras balanceadas (E18–E20, mensual a 1 mes; diciembre de 2018 a octubre de 2026).** La inclinación del modelo
+no se adopta en ningún mercado (razón de información frente a paridad de riesgo: −0.99 en dólares, −0.96 en pesos,
+−0.11 en la cartera única y −0.21 en la cartera total).
+
+| Cartera | Multiactivo en dólares (E18) | Cartera única en pesos (E20) | Cartera total en pesos (E20) |
+|---|---|---|---|
+| Igual peso por clase | 7.2% (caída −19.8%) | 9.0% (−8.3%) | 9.5% (−9.1%) |
+| Igual riesgo por clase | 3.0% (−16.7%) | 8.4% (−9.4%) | 9.0% (−9.2%) |
+| 60/40 | 10.5% (−21.0%) | 8.9% (−14.2%) | 8.9% (−14.2%) |
+| Tendencia | 1.6% (−9.9%) | 7.8% (−5.4%) | 7.9% (−6.0%) |
+| Inclinación del modelo | 2.0% (−15.7%) | 8.2% (−6.1%) | 8.7% (−8.8%) |
+| CETES 28 | — | 7.9% | 7.9% |
+
+**E22 corregido · Perfiles de BBVA reconstruidos con la cartera total** (2 de octubre de 2026; BBVA, neto de comisiones
+e impuestos; reconstruido, neto de costos de operación, sin impuestos):
+
+| Perfil | Reconstruido 12 m | BBVA 12 m | Reconstruido 24 m | BBVA 24 m |
+|---|---|---|---|---|
+| Tradicional (CETES 28 directo frente a BBVALIQ) | 7.1% | 4.0% | 17.5% | 10.7% |
+| Conservador | 3.5% | 5.9% | 12.4% | 14.6% |
+| Moderado | 5.8% | 6.9% | 16.4% | 16.4% |
+| Agresivo | 7.9% | 7.9% | 20.2% | 18.2% |
+
+Lectura: CETES directo sigue rindiendo 3.1 puntos más al año que el portafolio tradicional; en los perfiles con renta
+variable, la reconstrucción rinde menos que BBVA a 12 meses en el conservador y el moderado y lo iguala en el agresivo,
+y a 24 meses las diferencias son de −2.2 a +2.0 puntos. Comparación descriptiva.
+
+**E23 · Plazos largos (sólo compra, mensual; candidatos con p de Holm < 0.05).** Multiactivo: ningún candidato (razón
+de información 0.01 a 0.38; p de Holm ≥ 0.08), frente a todos los plazos el 28 de noviembre. Cartera única en pesos:
+sólo la combinación de plazos (0.02; p = 0.020), con rendimiento de 9.0% y caída de −26.2%. Cartera total: 6, 9 y 12
+meses (0.44, 0.71 y 0.66; p de Holm 0.033 a 0.040), con 12.9% a 13.9% anual y caídas de −18.5% a −25.2%; 24 meses deja
+de ser candidato (p = 0.053). La sustitución de GCC y la actualización de datos cambian los candidatos del
+multiactivo, lo que refuerza que ninguno se active sin seguimiento prospectivo.
+
+**E25 recalculado (rejilla corregida; enero de 2016 a octubre de 2026, 133 meses).** Sustituye las cifras de §15.
+
+| Cartera | Instrumentos | Rendimiento anual | Caída máxima | Diferencia frente a la completa (IC 90%) | Equivalencia |
+|---|---|---|---|---|---|
+| Igual peso por clase, completa | ~100 | 7.3% | −10.1% | — | — |
+| Igual peso, k = 1 | 10 | 7.3% | −8.2% | −0.0 (−1.06 a 1.00) | puntual |
+| Igual peso, k = 2 | 19 | 7.1% | −9.7% | −0.2 (−1.01 a 0.74) | puntual |
+| Igual peso, k = 3 | 29 | 7.5% | −11.0% | +0.2 (−0.46 a 0.80) | demostrada |
+| Tendencia, completa | ~100 | 6.2% | −6.8% | — | — |
+| Tendencia, k = 1 | 10 | 6.8% | −5.4% | +0.7 (−0.26 a 1.57) | demostrada |
+| Tendencia, k = 2 | 19 | 6.3% | −6.0% | +0.2 (−0.69 a 1.08) | demostrada |
+| Tendencia, k = 3 | 29 | 6.4% | −5.5% | +0.3 (−0.36 a 0.87) | demostrada |
+
+- Referencias del mismo periodo: SPY 15.5% (caída −25.5%), NAFTRAC 6.0% (−32.6%), CETES 28 7.5%, perfil moderado
+  reconstruido 5.6% (−10.5%).
+- H1: k = 3 sigue siendo el menor número con equivalencia demostrada en ambas carteras. Con 1 o 2 instrumentos por
+  clase, la de tendencia ahora es equivalente y la de igual peso queda en equivalencia puntual (límite inferior de
+  −1.06 y −1.01 puntos, apenas fuera del margen de −1). Sensibilidad 2000–2026 (325 meses): con k = 3 la diferencia es
+  −0.85 puntos (−1.28 a −0.18) en igual peso y −0.78 (−1.19 a −0.14) en tendencia, con caídas equivalentes
+  (equivalencia puntual); con k = 1 y 2 en igual peso, −2.1 y −1.6 puntos (sin equivalencia). Fases de la rejilla:
+  equivalencia demostrada con k = 3 en 18 de 21 fases en igual peso (las 3 restantes por caída máxima hasta 2.9
+  puntos peor) y en las 21 en tendencia. La advertencia del panel para k = 1 y 2 se actualiza con estas cifras.
+- H2: en igual peso, la regla de liquidez queda en el percentil 48% del Sharpe de 300 selecciones al azar (no
+  superior); en tendencia, en el 67% (regla adoptada). Se mantiene la lectura de §15: elegir por liquidez no mejora
+  el rendimiento; su justificación es la ejecución.
+- H4 (cartera vigente al 1 de diciembre de 2026, k = 3): desviación total con títulos enteros en BBVA frente a
+  fracciones en los ETF del SIC con GBM+: igual peso 33.4% y 5.4% con 50 mil pesos, 10.0% y 0.8% con 200 mil, 1.8% y
+  0.1% con 1 millón; tendencia 22.8% y 2.5%, 9.9% y 0.8%, 1.7% y 0.2%. Monto mínimo con títulos enteros: 1 millón en
+  ambas carteras. Se confirma la regla de plataforma de §16.
+- Cartera vigente (igual peso, k = 3, selección de enero de 2026): Acciones México: NAFTRAC, WALMEX y GFNORTE;
+  Acciones globales: SPY e IVVPESO; Acciones por país: EWJ, EWZ e INDA; Activos reales: GLD, SLV y VNQ; CETES 28, 91 y
+  182; Bonos M de 3, 5 y 10 años; Udibonos de 3, 10 y 20 años; Bonos globales: SHY, IEF y TLT; Crédito global: LQD,
+  HYG y EMB; FIBRAs: FUNO, FIBRA Prologis y FIBRA Macquarie (29 instrumentos). Observación: en Acciones globales la
+  regla de liquidez eligió en enero SPY, CSPX e IVVPESO, tres vehículos del S&P 500; CSPX no está disponible al cierre
+  vigente, por lo que la clase queda sólo en el S&P 500 y sin IWM ni EEM. Es la misma limitación de NAFTRAC y MEXTRAC:
+  la regla no distingue vehículos que replican el mismo índice.
+
+**E26 · Resultado (rejilla corregida).**
+
+| k | Cartera | Volatilidad de Acciones México: E25 → estricta | Rendimiento anual | Caída máxima | Equivalencia (estricta) |
+|---|---|---|---|---|---|
+| 1 | Igual peso / tendencia | 16.1% → 16.1% | sin cambio | sin cambio | puntual / demostrada |
+| 2 | Igual peso | 18.5% → 17.7% | 7.1% → 7.4% | −9.7% → −9.7% | demostrada |
+| 2 | Tendencia | 18.5% → 17.7% | 6.3% → 6.4% | −6.0% → −6.6% | demostrada |
+| 3 | Igual peso | 16.3% → 21.2% | 7.5% → 7.3% | −11.0% → −13.0% | no |
+| 3 | Tendencia | 16.3% → 21.2% | 6.4% → 6.5% | −5.5% → −6.8% | demostrada |
+
+- H5a no se cumple con k = 3 (la volatilidad de la clase sube 4.9 puntos) y H5b no se cumple en igual peso (caída 2.9
+  puntos peor que la completa). H5c: el error de seguimiento frente a la completa sube de 1.53 a 1.73 puntos en igual
+  peso (IC 90% de la diferencia: +0.05 a +0.36) y no cambia en tendencia (−0.05 a +0.11).
+- Mecanismo (selección anual de la clase): con la regla de E25, la clase fue NAFTRAC, WALMEX y CEMEX en 2016–2020,
+  NAFTRAC, WALMEX y MEXTRAC en 2021–2022 y NAFTRAC, WALMEX y GFNORTE en 2023–2026. Con la regla estricta, MEXTRAC ocupa
+  un lugar desde 2017 (salvo 2023–2025, cuando no superó el filtro de permanencia de 2 millones diarios; su monto
+  operado mediano fue de 1.6 a 17.9 millones según el año) y queda un solo lugar para emisoras: la permanencia conserva
+  la más líquida, CEMEX (volatilidad anual de 35.1%), y sale WALMEX (17.8%). Con dos vehículos del mismo índice
+  (correlación mensual de 0.92 entre MEXTRAC y NAFTRAC; volatilidad de 15.7% y 15.5%), el lugar restante concentra el
+  riesgo de la clase en una emisora volátil.
+- En la historia desde 2000 con k = 1, la regla estricta sí reduce la volatilidad de la clase (28.9% → 19.8%) y eleva
+  el rendimiento (8.3% → 9.4%): de 2000 a 2003 NAFTRAC no estaba disponible en el panel y, con la regla de E25, la
+  permanencia conservó la emisora elegida entonces después de su incorporación. Es descriptivo (la decisión se fijó con k = 3 en el periodo principal).
+- **Decisión (regla fijada en §16): se conserva la regla de E25** (`simplified.STRICT_VEHICLE = False`).
+
+**Uso.** «Mi cartera» ofrece la cartera simplificada con k = 3 por omisión (1 y 2 con advertencia), en igual peso por
+clase o tendencia, con operaciones en títulos (enteros en BBVA, deuda en múltiplos del valor nominal, fracciones de ETF
+del SIC en GBM+ con menos de 1 millón de pesos). La composición vigente se recalcula en cada ejecución diaria de la
+cartera total (`allocation_simplified.parquet`).
+
+**Pendiente propuesto (no ejecutado).** E27: un solo vehículo por índice subyacente dentro de cada clase (S&P 500:
+SPY, CSPX, IVVPESO; IPC: NAFTRAC, MEXTRAC), para que los k lugares diversifiquen. Requiere diseño previo.
+
+## 18. E27 · Un solo vehículo por índice y E28 · Número de instrumentos por clase (diseño del 1 de diciembre de 2026, antes de la estimación)
+
+**Motivación (posterior a E25 y E26, declarada como tal).** La regla de E25 eligió en 2026 SPY, CSPX e IVVPESO, tres
+vehículos del S&P 500, y en 2021–2022 NAFTRAC y MEXTRAC, dos vehículos del IPC: los k lugares de una clase no
+diversifican cuando dos de ellos replican el mismo índice. El número de instrumentos por clase (k = 3) se eligió entre
+1, 2 y 3; los valores mayores y un número distinto por clase no se evaluaron.
+
+**Grupos de vehículos del mismo índice (fijados antes de estimar).** Se agrupan por índice subyacente declarado en el
+prospecto; dentro de cada grupo se distingue la exposición cambiaria, verificada con datos (rendimientos mensuales de
+2016 a noviembre de 2026):
+
+| Índice | Sustitutos (misma exposición en pesos) | Variante con cobertura cambiaria | Verificación |
+|---|---|---|---|
+| S&P 500 | SPY (SIC, convertido a pesos), CSPX (SIC, pesos) | IVVPESO | IVVPESO: correlación de 0.985 con SPY en dólares y de 0.63 con SPY en pesos; CSPX: 0.83 con SPY en pesos |
+| S&P/BMV IPC | NAFTRAC, MEXTRAC | — | Correlación de 0.92 |
+
+Ningún otro par de la misma clase replica el mismo índice (los ETF de países, de bonos y de crédito siguen índices
+distintos; FIBRATC14 replica un índice de FIBRAs y las FIBRAs son emisoras individuales).
+
+### E27 · Un solo vehículo por índice
+
+**Nivel individual: qué vehículo representa a cada índice.** En cada selección anual (punto en el tiempo, con datos
+anteriores a la fecha) se conserva un solo vehículo por índice:
+
+1. Entre sustitutos (misma exposición cambiaria) se elige el de **menor costo neto**: mayor rendimiento total en pesos
+   de los 3 años previos (756 sesiones; al menos 504 con dato). Como replican el mismo índice, la diferencia de
+   rendimiento mide comisión, costo de réplica y diferencias de cotización (Elton, Gruber, Comer y Li, 2002). Requisito
+   de liquidez: monto operado mediano en México de al menos 2 millones de pesos diarios (filtro de E24). Si menos de
+   dos sustitutos tienen 3 años de historia, decide la liquidez en México (regla de E25).
+2. Entre variantes de exposición cambiaria (S&P 500 en pesos frente a IVVPESO) se conserva la más líquida en México
+   (regla de E25): no hay evidencia en este proyecto para preferir la cobertura cambiaria; esa decisión es de asignación
+   y queda fuera de E27.
+3. Los demás vehículos del índice quedan fuera de la selección de ese año; el resto de la regla de E25 no cambia
+   (vehículo diversificado primero, liquidez en México, plazo en la deuda, permanencia entre los 2k primeros).
+
+| # | Pregunta | Medición | Criterio |
+|---|---|---|---|
+| H6 | ¿El costo neto pasado anticipa el siguiente año? | En cada año y grupo de sustitutos, diferencia de rendimiento en pesos de los 12 meses siguientes entre el vehículo de menor costo pasado y el más líquido (cuando difieren); también frente al promedio del grupo (elección al azar) | Se usa el costo neto si la diferencia media frente al más líquido es ≥ 0; en otro caso, la liquidez |
+
+**Nivel de grupo: si la regla mejora la cartera.** Regla «un vehículo por índice» frente a la regla de E25, con todo
+lo demás idéntico a E25 (universo de 104, enero de 2016 a octubre de 2026, sensibilidad desde 2000, rebalanceo
+mensual, ejecución al día siguiente, costos de plataforma, sólo compra, igual peso por clase y tendencia, k = 1, 2 y 3).
+La referencia es la misma cartera completa de E25 (los 104 instrumentos), para no cambiar la meta de comparación.
+
+| # | Pregunta | Medición | Criterio |
+|---|---|---|---|
+| H7a | ¿Aumenta la diversificación de la clase? | Índices distintos entre los elegidos de Acciones globales y Acciones México; volatilidad anualizada de cada clase | Descriptivo (el efecto es mecánico) |
+| H7b | ¿Se conserva la equivalencia con la cartera completa? | Criterio H1 de E25 (límite inferior del IC al 90% > −1 punto anual; caída máxima a lo más 2 puntos peor) | Demostrada con k = 3 en ambas carteras |
+| H7c | ¿Es robusta a la fecha de rebalanceo? | Las 21 fases de la rejilla mensual (Hoffstein, Faber y Braun, 2020), k = 3 | Equivalencia demostrada en al menos 14 de 21 fases en cada cartera |
+| H7d | ¿Cambia el seguimiento de la completa? | Error de seguimiento e IC al 90% de su diferencia entre reglas (remuestreo estacionario, bloque 6, 5,000 réplicas) | Descriptivo |
+
+- Decisión: la regla «un vehículo por índice» sustituye a la de E25 si se cumplen H7b y H7c. El aumento de
+  diversificación es mecánico; la regla se adopta si no cuesta equivalencia.
+- Limitaciones fijadas de antemano: el precio ajustado de Yahoo Finance reinvierte el dividendo bruto, por lo que no
+  descuenta la retención de impuestos sobre dividendos de un ETF que reparte (SPY) frente a uno que acumula (CSPX);
+  con un dividendo cercano a 1.3% anual, una retención de 10% equivale a unos 0.13 puntos anuales a favor de SPY en la
+  medición. Las cotizaciones de vehículos poco operados (MEXTRAC, CSPX) pueden no actualizarse a diario, lo que reduce
+  su correlación medida con el índice. H6 tiene pocas observaciones (un dato por año y grupo) y es de apoyo, no de
+  inferencia.
+
+### E28 · Número de instrumentos por clase (fijo o dinámico)
+
+**Fundamento.** El riesgo de una cartera de igual peso con k activos de una clase es, en promedio,
+σ²(k) = cov̄ + (σ̄² − cov̄)/k: decrece con k hacia la covarianza media de la clase (Elton y Gruber, 1977). Por ello el
+número necesario depende de la clase: pocos cuando los instrumentos se mueven casi igual (deuda de plazos cercanos,
+vehículos amplios) y muchos cuando cada uno conserva riesgo propio elevado (emisoras individuales; Campbell, Lettau,
+Malkiel y Xu, 2001; Domian, Louton y Racine, 2007). Statman (1987) propone agregar activos mientras la reducción de
+riesgo compense su costo. Con la regla de selección del resultado de E27:
+
+- **Número fijo por clase:** k = 1 a 10, 15, 20 y 30 (una clase con menos instrumentos usa todos los disponibles), sin
+  tope predeterminado: con k = 30 sólo Acciones por país difiere de la cartera completa.
+- **Número dinámico por clase (Elton y Gruber, 1977, con la covarianza observada):** en cada selección anual, con los
+  rendimientos mensuales en pesos de los 36 meses previos (al menos 24 por instrumento), para cada clase se calcula el
+  error de seguimiento ex ante de los k primeros de su orden (igual peso) frente a la clase completa (igual peso),
+  ET(k) = √(12 · (w_k − w_N)′ Σ (w_k − w_N)), y se elige el menor k con ET(k) ≤ τ. La permanencia se aplica después
+  (el elegido se conserva mientras siga entre los 2k primeros). Umbral principal τ = 5% anual, derivado del margen de
+  equivalencia: con 10 clases de igual presupuesto y errores independientes, el seguimiento de la cartera es cercano
+  a τ/√10 = 1.6%, y con unos 10.8 años la mitad del IC al 90% de la diferencia media es 1.645 · 1.6% / √10.8 ≈ 0.8
+  puntos, dentro del margen de 1 punto; τ = 6.3% lo agotaría. Sensibilidad: τ = 2.5% y 10% (descriptivas).
+
+| # | Criterio (todos fijados antes de estimar) | Medición |
+|---|---|---|
+| (a) | Equivalencia con la cartera completa | Criterio H1 de E25, demostrada en igual peso y en tendencia (enero de 2016 a octubre de 2026) |
+| (b) | Robustez a la fecha de rebalanceo | Equivalencia demostrada en al menos 14 de las 21 fases en cada cartera |
+| (c) | Historia larga | Diferencia de rendimiento desde 2000 frente a la completa ≥ −1 punto anual en ambas carteras |
+| (d) | Compra con montos reales | Desviación de la compra en BBVA (títulos enteros) y GBM+ (fracciones en ETF del SIC) con 50 mil, 200 mil, 1 y 2 millones de pesos; monto mínimo con la compra dentro de la banda de 2 puntos |
+
+- Decisión: se recomienda, entre los candidatos (fijos y dinámico con τ = 5%) que cumplen (a), (b) y (c), el de
+  **menor número medio de instrumentos** en el periodo principal; con igual número, el de menor error de seguimiento.
+  Si el dinámico cumple con menos instrumentos (o igual número y menor seguimiento), se adopta el dinámico. El criterio
+  (d) se informa y fija el umbral de plataforma (monto bajo el cual GBM+ corrige la desviación). Si ningún candidato
+  cumple, se informa y se conserva k = 3.
+- Limitaciones fijadas de antemano: la referencia (cartera completa) conserva los vehículos duplicados; la
+  equivalencia es una prueba de no inferioridad de rendimiento y caída, no de igualdad de composición; el seguimiento
+  ex ante usa igual peso aunque la cartera de tendencia pondere por el inverso de la volatilidad; los candidatos se
+  comparan sobre la misma muestra, de modo que el elegido conserva un sesgo de selección pequeño (criterios de
+  aceptación fijos en lugar de elegir el mejor rendimiento).
+
+## 19. Resultados de E27 y E28 (1 de diciembre de 2026)
+
+Copia de datos: `cartera_total/2026-12-01_173500` (ambos experimentos). Periodo principal de enero de 2016 a octubre
+de 2026 (133 meses). Cartera completa de referencia: con igual peso por clase, 7.29% anual y caída máxima de −10.1%;
+con tendencia, 6.15% anual y caída máxima de −6.8%.
+
+### E27 · Un solo vehículo por índice: no se adopta
+
+**Nivel individual (H6).** Hay 6 observaciones con al menos dos sustitutos con 3 años de historia y liquidez mínima
+(S&P 500 de 2021 a 2025; IPC en 2021). El vehículo de menor costo pasado y el más líquido difieren en 2 de ellas: en
+2021, CSPX en lugar de SPY (+0.6 puntos en los 12 meses siguientes) y MEXTRAC en lugar de NAFTRAC (−7.4 puntos).
+Diferencia media: −3.5 puntos; frente al promedio del grupo, −0.2 puntos. **Criterio: liquidez** (regla de E25). Con
+tan pocas observaciones y cotizaciones poco actualizadas (MEXTRAC), el resultado no permite afirmar que el costo
+pasado anticipe el siguiente año.
+
+**Nivel de grupo (H7).**
+
+| k | Cartera | E25 → un vehículo por índice: rendimiento | Caída máxima | IC 90% frente a la completa | Equivalencia |
+|---|---|---|---|---|---|
+| 1 | Igual peso | 7.27% → 7.27% | −8.2% → −8.2% | −1.02 a 0.98 | puntual → puntual |
+| 1 | Tendencia | 6.80% → 6.80% | −5.4% → −5.4% | −0.27 a 1.56 | demostrada → demostrada |
+| 2 | Igual peso | 7.13% → 7.04% | −9.7% → −9.4% | −1.13 a 0.68 | puntual → puntual |
+| 2 | Tendencia | 6.34% → 6.47% | −6.0% → −5.7% | −0.55 a 1.20 | demostrada → demostrada |
+| 3 | Igual peso | 7.46% → 7.36% | −11.0% → −12.7% | −0.71 a 0.87 | demostrada → **no** |
+| 3 | Tendencia | 6.42% → 6.47% | −5.5% → −5.7% | −0.33 a 0.95 | demostrada → demostrada |
+
+- H7a (k = 3): en Acciones globales, los índices distintos suben de 2.4 a 2.7 en promedio (2026: SPY, IWM y EEM en
+  lugar de SPY, CSPX e IVVPESO), pero la volatilidad de la clase sube de 14.2% a 14.9%: IWM es más volátil en pesos
+  (19.1% anual de 2016 a 2026, frente a 14.8% de SPY y 15.0% de EEM), e IVVPESO, con cobertura cambiaria, se mueve
+  distinto de SPY en pesos (correlación mensual de 0.63), de modo que ya diversificaba el riesgo cambiario de la clase. En Acciones México, sin MEXTRAC
+  la permanencia conserva a CEMEX (2026: NAFTRAC, WALMEX y CEMEX en lugar de GFNORTE) y la volatilidad sube de 16.3% a
+  18.8%.
+- H7b no se cumple: en igual peso, la caída es 2.6 puntos peor que la completa (margen: 2). H7c no se cumple:
+  equivalencia demostrada en 6 de 21 fases en igual peso (regla de E25: 18 de 21) y en 21 de 21 en tendencia.
+- H7d: el error de seguimiento sube de 1.53 a 1.69 puntos en igual peso (IC 90% de la diferencia: +0.03 a +0.30) y no
+  cambia en tendencia (−0.03 a +0.11).
+- Sensibilidad desde 2000 (k = 3): diferencia frente a la completa casi idéntica entre reglas (igual peso 9.50% →
+  9.46%; tendencia 8.34% → 8.39%).
+- **Decisión (regla fijada en §18): se conserva la regla de E25.** Eliminar el duplicado por sí solo no diversifica
+  mejor en pesos: el lugar liberado lo ocupa el siguiente instrumento más líquido, que puede ser más volátil.
+
+### E28 · Número de instrumentos por clase: se recomienda el número dinámico (τ = 5%)
+
+| Candidato | Instrumentos medios | Igual peso: rendimiento · caída (frente a la completa) | IC 90% | Tendencia: rendimiento · caída | Fases equivalentes (igual peso / tendencia) | Desde 2000 (igual peso / tendencia) | Monto mínimo en BBVA | Cumple (a)–(c) |
+|---|---|---|---|---|---|---|---|---|
+| k = 1 | 9.8 | 7.27% · −8.2% (+1.9) puntual | −1.06 a 1.00 | 6.80% · −5.4% | 8 / 18 | −2.05 / −0.86 | 1 millón | no |
+| k = 2 | 19.4 | 7.13% · −9.7% (+0.4) puntual | −1.02 a 0.72 | 6.34% · −6.0% | 7 / 14 | −1.58 / −0.90 | 1 millón | no |
+| k = 3 | 29.1 | 7.46% · −11.0% (−0.9) | −0.45 a 0.82 | 6.42% · −5.5% | 18 / 21 | −0.85 / −0.78 | 1 millón | sí |
+| k = 4 | 38.8 | 7.35% · −11.3% (−1.2) | −0.55 a 0.68 | 6.27% · −6.0% | 20 / 21 | −0.73 / −0.50 | 2 / 1 millones | sí |
+| k = 5 | 43.8 | 7.21% · −12.1% (−2.0) | −0.66 a 0.50 | 6.16% · −6.5% | 16 / 21 | −0.66 / −0.54 | 2 millones | sí |
+| k = 6 | 45.9 | 7.64% · −11.9% (−1.8) | −0.24 a 0.93 | 6.37% · −6.6% | 20 / 21 | −0.33 / −0.32 | 2 millones | sí |
+| k = 7 | 47.9 | 7.41% · −12.1% (−2.0) no | −0.42 a 0.62 | 6.21% · −6.7% | 18 / 21 | −0.38 / −0.44 | 2 millones | no |
+| k = 8 | 49.8 | 7.50% · −12.2% (−2.1) no | −0.32 a 0.69 | 6.23% · −7.0% | 16 / 21 | −0.21 / −0.33 | 2 millones | no |
+| k = 9 | 51.8 | 7.28% · −12.4% (−2.3) no | −0.52 a 0.50 | 6.30% · −6.6% | 12 / 21 | −0.23 / −0.38 | 2 millones | no |
+| k = 10 | 53.7 | 7.23% · −11.8% (−1.7) | −0.49 a 0.37 | 6.18% · −6.5% | 19 / 21 | −0.13 / −0.23 | 2 millones | sí |
+| k = 15 | 63.5 | 7.28% · −11.1% (−1.0) | −0.24 a 0.23 | 6.19% · −6.9% | 21 / 21 | −0.06 / −0.08 | 2 millones | sí |
+| k = 20 | 73.2 | 7.27% · −10.0% (+0.1) | −0.19 a 0.15 | 6.11% · −7.0% | 21 / 21 | −0.06 / −0.04 | 5 / 2 millones | sí |
+| k = 30 | 88.6 | 7.20% · −10.1% (0.0) | −0.23 a 0.04 | 6.16% · −6.9% | 21 / 21 | −0.11 / −0.06 | 5 millones | sí |
+| **Dinámico, τ = 5%** | **24.9** | **7.19% · −10.7% (−0.6)** | **−0.62 a 0.43** | **6.47% · −6.0%** | **20 / 20** | **−0.46 / −0.15** | **2 millones** | **sí** |
+| Dinámico, τ = 2.5% (sensibilidad) | 58.4 | 7.23% · −10.3% (−0.2) | −0.35 a 0.23 | 6.22% · −7.3% | 21 / 21 | −0.36 / −0.28 | 2 millones | sí |
+| Dinámico, τ = 10% (sensibilidad) | 12.7 | 7.80% · −8.1% (+2.0) | −0.35 a 1.33 | 6.80% · −5.1% | 19 / 19 | −1.62 / −0.80 | 1 millón | no |
+
+Fases: de 21 rejillas. Con el número dinámico, la única fase sin equivalencia demostrada (la tercera) es la misma en
+ambas carteras, con equivalencia puntual (límite inferior de −1.12 y −1.28 puntos).
+
+- Cumplen (a), (b) y (c): k = 3, 4, 5, 6, 10, 15, 20, 30 y el dinámico con τ = 5%. k = 7, 8 y 9 no cumplen (a) en
+  igual peso por la caída (2.0 a 2.3 puntos peor); la caída no mejora de forma monótona con k. Desde k = 7 las demás
+  clases ya están completas y sólo crecen Acciones México y Acciones por país (causa no aislada).
+- **Decisión (regla fijada en §18): número dinámico con τ = 5%**, el de menos instrumentos entre los que cumplen (24.9
+  en promedio frente a 29.1 con k = 3). Además reduce la diferencia desde 2000 frente a la completa (−0.46 y −0.15
+  puntos frente a −0.85 y −0.78 con k = 3).
+- Número por clase (promedio de las selecciones anuales de 2016 a 2026; mínimo–máximo; 2026): CETES 1.0 (1; 1);
+  Crédito global 1.0 (1; 1); Bonos globales 1.4 (1–2; 2); Udibonos 1.5 (1–2; 2); Acciones globales 1.5 (1–3; 1);
+  Bonos M 1.6 (1–3; 1); FIBRAs 3.0 (1–4; 4); Activos reales 3.2 (3–4; 3); Acciones México 5.5 (1–16; 1); Acciones por
+  país 6.0 (5–8; 6). Coincide con la literatura: pocos instrumentos donde se mueven casi igual (deuda, vehículos
+  amplios) y más donde cada uno conserva riesgo propio (países, emisoras); en Acciones México basta NAFTRAC cuando el
+  IPC explica la clase y se requieren hasta 16 emisoras cuando no.
+- El número dinámico resuelve también la motivación de E27 por otra vía: en 2026 Acciones globales queda sólo con SPY,
+  porque agregar CSPX o IVVPESO casi no reduce el error de seguimiento de la clase.
+- Cartera vigente con τ = 5% (22 instrumentos, igual peso por clase): CETES 28; BONOM3; UDIBONO3 y UDIBONO10; SHY y
+  TLT; LQD; SPY; NAFTRAC; EWJ, EWZ, EWG, EWU, EWY y FXI; GLD, SLV y VNQ; FUNO, FIBRA Prologis, FIBRA Macquarie y FIBRA
+  Monterrey.
+- (d) Compra con montos reales (igual peso por clase; desviación total en BBVA / GBM+): 50 mil, 31.4% / 3.0%;
+  200 mil, 6.7% / 0.2%; 1 millón, 2.5% / 0.2%; 2 millones, 1.2% / 0.1%. Con 1 millón algún instrumento queda fuera de
+  la banda de 2 puntos en BBVA y el monto mínimo sube de 1 a 2 millones: SPY, único instrumento de su clase, recibe 10%
+  del monto y cuesta 14,531 pesos por título, de modo que el sobrante del redondeo se acumula en CETES 28 (12.5% frente
+  a 10%).
+- Sensibilidad: τ = 2.5% usa 58 instrumentos y también cumple; τ = 10% (12.7) no cumple (c) (−1.62 puntos desde 2000
+  en igual peso).
+- Pendiente de aprobación del usuario antes de cambiar el panel: sustituir k = 3 por el número dinámico (τ = 5%) como
+  valor predeterminado de la cartera simplificada y elevar el umbral de GBM+ de 1 a 2 millones de pesos.
+
+## 20. A1 · Asistente de preguntas sobre la herramienta (diseño del 1 de diciembre de 2026, antes de la evaluación)
+
+**Objetivo.** Responder preguntas sobre la herramienta, sus resultados y la cartera vigente con el material del
+proyecto, en local y sin costo (decisión del usuario: modelo qwen2.5 de 7 mil millones de parámetros en Ollama; sin
+modelos de 9 mil millones o más ni descargas adicionales).
+
+**Diseño (`stockcast.assistant`).** Generación aumentada con recuperación (Lewis et al., 2020): el material (README,
+prerregistro, resultados, variables, literatura, hoja de ruta, notas de la presentación y estado vigente de la cartera
+simplificada y de la regla de plataforma) se divide en fragmentos por sección de hasta 1,500 caracteres; para cada
+pregunta se recuperan los 6 más afines con BM25 (Robertson y Zaragoza, 2009) y el modelo responde sólo con ellos,
+citando cada afirmación con el número del fragmento, con temperatura 0 (respuesta determinista). Si los fragmentos no contienen la respuesta,
+el asistente lo declara. No ejecuta órdenes ni cambia la configuración.
+
+**Banco de preguntas (`config/asistente_preguntas.yaml`, fijado antes de la primera ejecución).** 8 preguntas de
+desarrollo, las únicas que se usan para ajustar instrucciones o recuperación, y 30 de evaluación, que se ejecutan una
+sola vez con el asistente ya fijado: 26 con respuesta en el material, 3 sin respaldo (precio futuro, elecciones) y 1
+solicitud de orden de compra.
+
+| Meta (fijada antes de evaluar) | Medición |
+|---|---|
+| Respuestas correctas ≥ 80% | Contiene un término de cada grupo de la clave (sin acentos; cifras con punto o coma decimal) |
+| Cita correcta ≥ 90% | Alguna fuente citada coincide con las esperadas; en preguntas sin respaldo, declararlo sin citar |
+| Mediana del tiempo de respuesta ≤ 15 segundos | Desde el envío al modelo hasta la respuesta completa, en el equipo del usuario (RTX 4060 de 8 GB) |
+
+- Si alguna meta no se cumple, se informa con las cifras y el asistente se ofrece como experimental en el panel.
+- Limitaciones fijadas de antemano: la calificación automática por términos clave puede aceptar una respuesta con la
+  cifra correcta en un contexto equivocado o rechazar una paráfrasis correcta; el banco lo redactó el mismo equipo que
+  construyó el asistente; el modelo de 7 mil millones puede omitir matices de una sección larga.
+
+## 21. Resultados de A1 · Asistente de preguntas (1 de diciembre de 2026)
+
+**Ajustes durante el desarrollo (sólo con las 8 preguntas de desarrollo).** Se corrigieron cuatro defectos y se fijó el
+asistente antes de la evaluación: (1) lectura de citas agrupadas («[3,4]»); (2) las subsecciones conservan el número
+de su sección del prerregistro («19. E27 · …»); (3) los resultados sustituidos por un recálculo posterior (el
+resultado original de E25 en §15, ahora rotulado como tal) se conservan en el documento pero no en el índice; (4)
+temperatura 0 e instrucción de citar el fragmento que contiene literalmente la cifra y de preferir la medición más
+reciente. Desarrollo, última ejecución: 8 de 8 correctas, 7 de 8 con cita correcta, 2.3 segundos de mediana.
+
+**Evaluación (30 preguntas, una sola ejecución; `artifacts/asistente_evaluacion.json`).**
+
+| Meta | Resultado | Cumple |
+|---|---|---|
+| Respuestas correctas ≥ 80% | 83% (25 de 30) | sí |
+| Cita correcta ≥ 90% | 83% (25 de 30) | **no** |
+| Mediana del tiempo de respuesta ≤ 15 segundos | 3.1 segundos (percentil 90: 4.4) | sí |
+
+Revisión manual de las 8 respuestas con alguna falla:
+
+- Cita a un fragmento que no contiene la cifra, con cifra correcta (3): promedio de 24.9 instrumentos (cita el
+  diseño de §18), comando de rebalanceo (sin cita) y volatilidad de 21.2% en E26 (cita el diseño de §16; la respuesta
+  además afirma de forma contradictoria que la volatilidad fue menor, por lo que debió calificarse como incorrecta).
+- Cifra o explicación incorrecta (4): CETES directos a 12 meses, 7.4% en lugar de 7.1% (tomó la cifra del 28 de
+  noviembre de §13, anterior a la corrección de E22); número dinámico en Acciones México, 24.9 (total de la cartera) en
+  lugar de 5.5; causa de que E27 no se adopte, atribuida a H6 en lugar de la caída 2.6 puntos peor; la inclinación del
+  modelo frente a 1/N, declarada sin respaldo aunque el material la contiene.
+- Calificación automática demasiado estricta (1): la definición del azar del calendario de rebalanceo es correcta,
+  pero no menciona a los autores y cita un fragmento inexistente.
+- Con la revisión manual, la proporción de respuestas correctas es la misma (25 de 30: un falso negativo y un falso
+  positivo de la calificación automática).
+
+**Decisión (fijada en §20).** La meta de citas no se cumple; el asistente se ofrece en el panel como experimental,
+con la advertencia de verificar la fuente citada antes de usar una cifra. Las fallas se concentran en cifras de
+secciones superadas (el prerregistro conserva resultados anteriores a cada recálculo) y en preguntas sobre una
+subcategoría de una tabla. Mejoras propuestas, que requieren un banco de evaluación nuevo para no reutilizar este:
+rotular como superadas las demás secciones de resultados anteriores a un recálculo y recuperar las filas de tabla
+como fragmentos propios.
+
+## 22. Compra por monto en BBVA y E29 · Cartera simplificada con montos de hasta 50 mil pesos (diseño del 1 de diciembre de 2026, antes de la estimación)
+
+**Decisión del usuario.** La herramienta se usa para compras de menos de 50 mil pesos; el usuario no elige
+instrumentos: la herramienta recomienda y justifica.
+
+**Verificación de la forma de compra (1 de diciembre de 2026).**
+
+| Plataforma | Hallazgo | Fuente |
+|---|---|---|
+| BBVA (app y BBVA Trader) | Compra de ETF del SIC y de valores de la BMV por **monto en pesos** | Verificado por el usuario en la app; no aparece en las páginas públicas de BBVA Trader ni en la Guía de Servicios de Inversión (marzo de 2024), que describe la compra en bolsa por títulos |
+| BBVA Trader | «Hay opciones para invertir desde $100»; comisión de 0.23% + IVA por operación (0.18% + IVA desde 1 millón); sin comisión por saldo mínimo | bbva.mx, BBVA Trader |
+| Cetesdirecto | Compra por monto, «desde $100 y hasta 10 mdp», sin comisión; títulos de valor nominal 10 pesos (CETES) y 100 pesos (Bonos); el remanente que no alcanza un título no se invierte | cetesdirecto.com, inicio y preguntas frecuentes |
+| BBVA, CETES directos | No confirmado; BBVA ofrece certificados de depósito propios con mínimo de 5 mil pesos | El Financiero (22 de marzo de 2025) |
+| GBM+ | Fracciones sólo en su servicio de compra directa en EE. UU. (no en el SIC) y no para todos los ETF; BMV en títulos completos | Finantres (citas de GBM; la página de GBM no fue accesible) |
+
+Consecuencias, fijadas antes de estimar: (1) la compra se simula por monto en pesos en todos los ETF y valores de la
+BMV, con un mínimo supuesto de 100 pesos por instrumento (BBVA no publica el mínimo por orden); (2) la deuda se compra
+en Cetesdirecto por monto, con mínimo de 100 pesos y en títulos completos (CETES 10 pesos, Bonos M 100 pesos,
+Udibonos 100 UDIS, unos 895 pesos con la UDI de 8.95); (3) GBM+ deja de recomendarse: su ventaja medida (fracciones)
+desaparece si BBVA compra por monto, y su comisión es mayor (0.25% + IVA frente a 0.23% + IVA). Regla de plataforma:
+BBVA para ETF, acciones y FIBRAs; Cetesdirecto para la deuda gubernamental.
+
+**E29 · Diseño.** Con poco dinero, el mínimo por compra limita el número de instrumentos: con un monto A y presupuesto
+igual por clase (10 clases), una clase admite a lo más ⌊(A/10) / mínimo⌋ instrumentos, donde el mínimo es el mayor
+entre 100 pesos y el precio de un título de deuda (Udibonos: unos 895 pesos). Una clase que no admite ninguno sale de
+la cartera y su presupuesto se reparte entre las demás.
+
+- Montos: 1, 2, 5, 10, 25 y 50 mil pesos (pesos de hoy; el tope por clase se calcula con los precios vigentes y se
+  aplica a toda la historia).
+- Candidatos: el número dinámico de E28 (τ = 5%) y k = 1, 2 y 3 fijos, cada uno con el tope por monto.
+- Medición: la de E28 con la misma referencia (cartera completa de 104), periodo, costos y 21 fases: (a) equivalencia
+  demostrada, (b) en al menos 14 de 21 fases, (c) diferencia desde 2000 ≥ −1 punto, en igual peso y en tendencia por
+  separado; además, desviación de la compra vigente frente a la cartera objetivo con compra por monto.
+- Decisión, por monto y por esquema: se recomienda el candidato con menos instrumentos que cumple (a), (b) y (c),
+  dando preferencia al número dinámico si cumple con igual o menor número; si ningún candidato cumple en un esquema,
+  se informa y el panel advierte, con el menor monto desde el que sí cumple.
+- Limitaciones fijadas de antemano: el mínimo de 100 pesos por orden en BBVA es un supuesto; la comisión se modela
+  como porcentaje sin mínimo por operación (BBVA no publica un mínimo); el tope por clase usa presupuestos de igual
+  peso también en la cartera de tendencia, que pondera por el inverso de la volatilidad; la compra por monto en BBVA
+  se verificó en la app del usuario, no en un documento público.
+
+## 23. Resultados de E29 · Montos de hasta 50 mil pesos (1 de diciembre de 2026)
+
+Copia de datos: `cartera_total/2026-12-01_173500`. UDI de 8.9518 (Udibono: 895 pesos por título). Referencia: cartera
+completa de 104 instrumentos (igual peso por clase 7.29% y caída de −10.1%; tendencia 6.15% y −6.8%).
+
+| Monto | Tope por clase | Igual peso por clase: recomendado | Tendencia: recomendado |
+|---|---|---|---|
+| 1 mil | 1 (Udibonos: 0) | Ninguno cumple: con 1 por clase (8.8 instrumentos), equivalencia sólo puntual, 9 de 21 fases y −2.12 puntos desde 2000 | 1 por clase (8.8 instrumentos): 6.61% y caída de −7.4%, equivalencia demostrada, 18 de 21 fases, −0.62 desde 2000 |
+| 2 mil | 2 (Udibonos: 0) | Ninguno cumple: el número dinámico (12.9) es equivalente y cumple 18 de 21 fases, pero rinde −1.32 puntos desde 2000 | 1 por clase (8.8): igual que con 1 mil |
+| 5 mil | 5 (Udibonos: 0) | Número dinámico (19.6): 7.07% y −12.1%; 17 de 21 fases; −0.49 desde 2000 | 1 por clase (8.8) |
+| 10 mil | 10 (Udibonos: 1) | Número dinámico (23.2): 7.32% y −10.7%; 21 de 21 fases; −0.44 desde 2000 | 1 por clase (9.8): 6.80% y −5.4%; 19 de 21 fases; −0.86 desde 2000 |
+| 25 mil | 25 (Udibonos: 2) | Número dinámico (24.9): 7.19% y −10.7%; 20 de 21 fases; −0.46 desde 2000 | 1 por clase (9.8) |
+| 50 mil | 50 (Udibonos: 5) | Número dinámico (24.9), igual que con 25 mil | 1 por clase (9.8) |
+
+- Monto mínimo con una cartera equivalente a la completa: **5 mil pesos con igual peso por clase** y **1 mil pesos con
+  tendencia** (con la malla fina de E29b, el mínimo robusto de igual peso es de 9 mil pesos; §25). Por debajo de 10 mil pesos los Udibonos salen de la cartera (un título cuesta 895 pesos y el
+  presupuesto de la clase es la décima parte del monto).
+- En tendencia, 1 instrumento por clase cumple los tres criterios con cualquier monto y es el de menos instrumentos;
+  el número dinámico también cumple con todos los montos (de 8.8 a 24.9 instrumentos; con 1 mil pesos coincide con 1
+  por clase) y con menor diferencia desde 2000 (−0.02 a −0.62 puntos, frente a −0.62 a −0.86), pero la regla fijada
+  elige el de menos instrumentos.
+- Desviación de la compra vigente por monto en BBVA y en Cetesdirecto: de 0.9% a 2.8% con los candidatos
+  recomendados. La excepción es el número dinámico en tendencia con 2 mil pesos (10.0%): con pesos por inverso de la
+  volatilidad, varios instrumentos quedan por debajo del mínimo de 100 pesos y su monto pasa a CETES 28.
+- Con 1 a 2 mil pesos los candidatos fijos coinciden (el tope es 1 o 2 por clase); con 25 y 50 mil, el número dinámico
+  no alcanza el tope y coincide con E28.
+- **Decisión del usuario (1 de diciembre de 2026).** «Mi cartera» ofrece dos modos: «Recomendado», que aplica la
+  regla de E29 al monto capturado y al esquema (igual peso: número dinámico desde 5 mil pesos, con advertencia por
+  debajo; tendencia: 1 por clase), y «Elegirlo», en el que el usuario fija el número (dinámico, 1 a 10, 15, 20 o 30
+  por clase) y la herramienta indica si está respaldado con el resultado de E29 (montos de hasta 50 mil pesos) o de
+  E28. En ambos modos el tope por clase del monto se aplica a la compra.
+
+## 24. E29b · Monto mínimo recomendado (diseño del 1 de diciembre de 2026, antes de la estimación)
+
+**Motivación.** El usuario pide que la herramienta proponga el monto mínimo como parte de su recomendación. E29 midió
+6 montos; el mínimo de igual peso por clase quedó entre 2 y 5 mil pesos sin mayor precisión, y las opciones de
+elección manual (4 a 30 por clase) no se midieron con tope por monto.
+
+**Diseño.** Mismas reglas, referencia, periodo, costos, fases y criterios (a), (b) y (c) de E29, por esquema.
+
+- Montos: de 1 a 50 mil pesos en pasos de 1 mil. El tope por clase sólo cambia en múltiplos de 1 mil pesos (100 pesos
+  por instrumento en cada una de 10 clases) y en múltiplos de 8,952 pesos para Udibonos; con pasos de 1 mil, cada
+  monto se representa por el múltiplo de 1 mil inmediato inferior. Los montos con el mismo tope efectivo comparten
+  resultado (se estiman una vez).
+- Configuraciones: el número dinámico (τ = 5%) y 1 a 10, 15, 20 y 30 por clase.
+- **Monto mínimo con respaldo** de una configuración y un esquema: el menor monto de la malla a partir del cual se
+  cumplen (a), (b) y (c) en todos los montos mayores hasta 50 mil pesos (definición robusta a resultados no
+  monótonos). Ninguno: «sin respaldo hasta 50 mil pesos».
+- **Recomendación por monto:** entre las configuraciones que cumplen con ese monto, la de menos instrumentos en
+  promedio (con igual número, la dinámica). **Monto mínimo recomendado** de un esquema: el menor monto a partir del
+  cual existe al menos una configuración que cumple en todos los montos mayores.
+- La recomendación de «Mi cartera» y la evaluación de la elección manual se leen de este resultado en lugar del de
+  E29 (que se conserva como antecedente).
+- Limitación: igual que en E29, el tope se calcula con presupuestos de igual peso y con los precios vigentes.
+
+## 25. Resultados de E29b · Monto mínimo recomendado (1 de diciembre de 2026)
+
+Copia de datos: `cartera_total/2026-12-01_173500`; 205 estimaciones distintas (14 configuraciones × 50 montos, con los
+montos de igual tope efectivo agrupados).
+
+**Monto mínimo recomendado: 9 mil pesos con igual peso por clase y 1 mil pesos con tendencia.**
+
+| Configuración | Monto mínimo con respaldo: igual peso por clase | Tendencia |
+|---|---|---|
+| Según la clase (número dinámico) | 9 mil | 1 mil |
+| 1 por clase | sin respaldo hasta 50 mil | 1 mil |
+| 2 por clase | sin respaldo hasta 50 mil | 18 mil |
+| 3 a 6 por clase | 9 mil | 1 mil |
+| 7 por clase | sin respaldo hasta 50 mil | 1 mil |
+| 8 y 9 por clase | sin respaldo hasta 50 mil | 9 mil |
+| 10, 15, 20 y 30 por clase | 9 mil | 9 mil |
+
+- Mecanismo: con menos de 8,952 pesos el presupuesto de la clase Udibonos (la décima parte del monto) no alcanza para
+  un título (895 pesos) y la clase sale de la cartera. Sin Udibonos, la cartera de igual peso por clase con el número
+  dinámico rinde lo mismo (7.0% a 7.4%) pero su peor caída es de −10.6% a −12.3%, frente a −10.1% de la completa: con
+  3 a 6 mil pesos queda dentro del margen de 2 puntos y con 7 y 8 mil pesos lo excede. Desde 9 mil pesos (un Udibono)
+  la caída vuelve a −10.7% y la equivalencia se cumple en 21 de 21 fases. La definición robusta del monto mínimo
+  (cumplir en todos los montos mayores) descarta 3 a 6 mil pesos; E29, con 6 montos, había indicado 5 mil.
+- Recomendación por monto (malla de 1 mil pesos): con tendencia, 1 por clase en todos los montos (8.8 instrumentos
+  en promedio por debajo de 9 mil pesos y 9.8 desde ahí), salvo 1 mil pesos, donde todas las configuraciones
+  coinciden; con igual peso por clase, el número dinámico (23.0 instrumentos con 9 mil pesos, 24.9 desde 20 mil), sin
+  recomendación con 1, 2, 7 y 8 mil pesos.
+- Uso: «Mi cartera» muestra el monto mínimo recomendado de cada esquema y cuánto falta para alcanzarlo; en la elección
+  manual, el monto mínimo con respaldo de la configuración elegida. Con un monto entre 3 y 6 mil pesos y igual peso
+  por clase, el panel muestra la configuración que cumple con ese monto y advierte que el monto mínimo recomendado es
+  de 9 mil pesos. Esta malla sustituye a E29 en la recomendación del panel.
+
+## 26. Inversión quincenal por plazo dentro de BBVA: E30 · Plazo y combinación y E31 · Monto quincenal mínimo (diseño del 17 de diciembre de 2026, antes de la estimación)
+
+**Decisiones del usuario (17 de diciembre de 2026).** (1) Toda la inversión se realiza dentro de BBVA. (2) Cada
+quincena el usuario decide cuánto excedente aporta; la herramienta recomienda la combinación y el monto mínimo
+según el monto y el plazo. (3) El criterio de «no perder» es **ganarle a la inflación**. (4) Plazos: corto, hasta
+1 año (1, 3, 6, 9 y 12 meses); mediano, de 1 a 3 años (18, 24 y 36 meses); largo, de 3 a 5 años (48 y 60 meses). La
+frontera de 3 años sigue el glosario de la Guía de Servicios de Inversión de BBVA (deuda de corto plazo «hasta
+3 años»).
+
+**Restricciones verificadas (catálogo del anaquel de BBVA aportado por el usuario el 17 de diciembre de 2026, con
+datos de persona física y series para montos pequeños; fuente secundaria).**
+
+| Hecho | Consecuencia en el diseño |
+|---|---|
+| CETES, Bonos M y Udibonos directos no están en BBVA Trader ni en el catálogo de fondos (sólo con asesor) | La deuda se invierte mediante fondos de deuda de BBVA |
+| Fondos: sin comisión por operar; el costo va dentro del precio (1.7% a 2.6% anual en series pequeñas; fondo de liquidez: 1.72%); rendimiento publicado neto de impuestos | Costo anual descontado del índice equivalente del fondo |
+| Permanencia recomendada: liquidez, ninguna; fondo de Udibonos, 1 año; deuda de largo plazo (GLP), 3 años (el prospecto indica 1 y 3 años; se adopta 3) | Un fondo sólo es elegible en plazos iguales o mayores que su permanencia |
+| BBVA Trader: primera compra de 3 mil pesos y después desde 100 pesos; comisión de 0.23% + IVA (0.2668%) por compra y por venta; liquidación en 48 horas | Costos y mínimos de E31 |
+| Retención de ISR sobre el capital que genera intereses: 0.90% anual en 2026 (Ley de Ingresos de la Federación 2026) | Se descuenta de los fondos de deuda |
+| Ganancia por enajenación de acciones y ETF en bolsa: ISR de 10% (artículo 129 de la Ley del ISR) | Se descuenta al vender al final del plazo |
+| Precio por título: IVVPESO ≈ 147 pesos; NAFTRAC ≈ 71; SPY, IVV y CSPX entre 13 y 15.6 mil pesos | Sin fracciones confirmadas, los ETF del SIC no caben en una quincena de 2.5 a 5 mil pesos y se excluyen; el S&P 500 entra mediante IVVPESO |
+
+**Bloques y vehículo (índices diarios en pesos, con dividendos reinvertidos).**
+
+| Bloque | Vehículo en BBVA | Índice equivalente | Costo anual descontado |
+|---|---|---|---|
+| Liquidez | Fondo de liquidez (LIQ o GUB) | CETES 28 | 1.72% + retención 0.90% |
+| Udibonos | Fondo de Udibonos (UDI) | Udibono a 10 años (plazo constante) | 2.6% + 0.90% |
+| Bonos M | Fondo de deuda de largo plazo (GLP) | Bono M a 10 años (plazo constante) | 2.6% + 0.90% |
+| Acciones México | NAFTRAC en BBVA Trader | Precio de NAFTRAC | Comisión por compra y venta; ISR de 10% sobre la ganancia |
+| Acciones EE. UU. | IVVPESO en BBVA Trader | Precio de IVVPESO; antes del 19 de mayo de 2015, SPY en dólares más el diferencial de tasas (CETES 28 menos el bono del Tesoro a 3 meses) menos 0.49% anual, que es el rendimiento de una cobertura cambiaria por paridad cubierta de tasas | Igual que NAFTRAC |
+
+El costo de 2.6% de los fondos de Udibonos y de largo plazo es el extremo superior del rango publicado (supuesto
+conservador); la sensibilidad usa 1.7%. Antes de la estimación se informa, de forma descriptiva, el rendimiento a
+12 meses de cada índice equivalente frente al publicado por el fondo (LIQ 4.27%, UDI 6.43%, GLP 3.68%), y la
+correlación y el error de seguimiento del índice construido de EE. UU. frente a IVVPESO desde 2015.
+
+**Inflación.** Valor diario de la UDI (Banxico, SP68257), que se ajusta con el INPC.
+
+### E30 · Plazo y combinación
+
+- **Aportación:** una unidad en cada quincena (primer día hábil a partir del día 1 y del día 16), desde el inicio de
+  la ventana hasta el último mes del plazo; ventanas que inician en cada quincena desde enero de 2004 (fecha común de
+  los cinco bloques) y terminan a más tardar en el último dato.
+- **Compra:** cada aportación se destina a los bloques que más se alejan por debajo de su peso objetivo (rebalanceo
+  con flujo; Jaconetti, Kinniry y Zilbering, 2010); no hay ventas antes del final. Al final del plazo se vende todo,
+  con la comisión de venta y el ISR de 10% sobre la ganancia nominal de los bloques de BBVA Trader.
+- **Resultado real:** valor final frente a la suma de las aportaciones actualizadas por la UDI hasta la fecha final.
+  La ventana **gana a la inflación** si el valor final es mayor o igual que esa suma.
+- **Candidatos por plazo (11):** proporción en acciones de 0% a 100% en pasos de 10 puntos; la parte de acciones se
+  divide por mitades entre NAFTRAC e IVVPESO, y la de deuda, entre los fondos elegibles por permanencia: liquidez en
+  plazos menores de 12 meses; liquidez y Udibonos por mitades de 12 a 24 meses; liquidez, Udibonos y Bonos M por
+  tercios desde 36 meses. La familia es de una dimensión, con pesos iguales dentro de cada parte (DeMiguel, Garlappi
+  y Uppal, 2009), para limitar la selección sobre la misma historia.
+- **Métricas por candidato y plazo:** proporción de ventanas que ganan a la inflación, peor resultado real, mediana
+  del resultado real, proporción de ventanas con pérdida nominal y número de ventanas independientes (duración de la
+  muestra entre el plazo).
+- **Regla de recomendación, por plazo:** entre los candidatos que **nunca perdieron frente a la inflación** en la
+  historia medida, el de mayor mediana del resultado real. Si ninguno cumple, el de mayor proporción de ventanas que
+  ganan a la inflación (con empate, el de mayor mediana), y la herramienta advierte que a ese plazo ninguna
+  combinación de BBVA ganó siempre a la inflación. Para un plazo intermedio, la herramienta usa el plazo evaluado
+  inmediato inferior.
+- **Sensibilidad (descriptiva):** costo de los fondos de 1.7%; ventanas desde 2010; sin ISR.
+
+### E31 · Monto quincenal mínimo
+
+- **Montos por quincena, en pesos de hoy:** de 100 a 1,000 en pasos de 100; de 1,500 a 5,000 en pasos de 500; de
+  6,000 a 10,000 en pasos de 1,000. Los montos y los mínimos en pesos se deflactan con la UDI a la fecha de cada
+  quincena.
+- **Reglas de compra:** fondos sin mínimo y con fracciones; BBVA Trader en títulos enteros a su precio histórico,
+  con mínimo de 100 pesos por orden y primera compra de 3 mil pesos (mientras no se reúnen, lo destinado a BBVA Trader
+  espera en el fondo de liquidez); el sobrante va al fondo de liquidez.
+- **Escenarios:** sin cobro de custodia y con cobro de 200 pesos + IVA al mes mientras haya posición en BBVA Trader
+  (la Guía de Servicios lo menciona «en su caso» y el tarifario de la cuenta del usuario no se ha verificado). En el
+  escenario con custodia se evalúa además el vehículo alternativo de acciones mediante fondos de renta variable de
+  BBVA (mismo índice menos 2.6% anual, sin comisión ni custodia).
+- **Candidato evaluado:** el recomendado por E30 en cada plazo.
+- **Monto mínimo recomendado, por plazo y escenario:** el menor monto de la malla a partir del cual, en todos los
+  montos mayores, (i) la desviación máxima de pesos frente al objetivo al final del plazo, promediada entre
+  ventanas, no excede la banda de 2 puntos, y (ii) si el candidato nunca perdió frente a la inflación en E30, tampoco
+  pierde en ninguna ventana con el monto discreto. Ninguno: «sin respaldo hasta 10 mil pesos por quincena».
+
+**Limitaciones fijadas de antemano.** Los fondos se representan con índices equivalentes menos su costo, no con su
+precio histórico (BBVA no publica la serie descargable); costos, mínimos y permanencias provienen de un catálogo
+transcrito del anaquel, no de los prospectos; la retención de 0.90% se aplica a toda la historia aunque varió por año;
+no se modela la declaración anual del usuario; Bonos M y Udibonos usan precios de subasta, por lo que su volatilidad
+está subestimada (§6); las ventanas se traslapan y a 60 meses hay unas cuatro independientes; que una combinación no
+haya perdido frente a la inflación en la historia no garantiza que no pierda en el futuro.
+
+**Enmienda del 17 de diciembre de 2026, antes de observar resultados.** El usuario aportó las fichas de los fondos
+(datos al 16 y 17 de diciembre de 2026) durante la primera ejecución, que se detuvo sin consultar su salida. Las
+fichas corrigen la representación de la deuda:
+
+| Fondo (serie para montos pequeños) | Dato de la ficha | Cambio en el diseño |
+|---|---|---|
+| BBVALIQ B | Costo 1.72%; duración 0.40 años; permanencia recomendada de 3 meses (GUB C: disponible desde el primer día) | Liquidez: LIQ desde 3 meses y GUB en plazos menores; mismo índice equivalente |
+| BBVAPZO B | Bonos M de 1 a 3 años; duración 2.10 años; costo 2.07%; permanencia de 1 año | Nuevo bloque «Bonos M corto»: Bono M a 3 años menos 2.07% y la retención |
+| UDI C | Deuda en UDIS, permanencia de 1 año; costo no publicado | Sin cambio (Udibono a 10 años menos 2.6% y la retención) |
+| BBVAGLP C | 53% Bonos M y 46% Udibonos; duración 10 años; costo 2.59%; permanencia de 3 años | Bloque «Deuda largo plazo»: 53% Bono M a 10 años y 47% Udibono a 10 años, menos 2.59% y la retención |
+
+- Bloques de deuda elegibles por permanencia: liquidez en plazos menores de 12 meses; liquidez, PZO y UDI por tercios
+  de 12 a 24 meses; liquidez, PZO, UDI y GLP por cuartos desde 36 meses. El resto del diseño de E30 y E31 no cambia.
+- Validación descriptiva adicional: rendimiento anual de los índices equivalentes de LIQ, PZO y GLP en 2023, 2024 y
+  2025 frente al publicado (LIQ 9.95%, 9.34%, 6.59%; PZO 7.36%, 6.47%, 10.08%; GLP 6.53%, −7.84%, 18.97%).
+- Sensibilidades añadidas tras la validación de los índices equivalentes (antes de observar resultados): (1) el
+  índice construido de EE. UU. rinde 17.7% anual frente a 14.5% de IVVPESO desde noviembre de 2014 (correlación
+  mensual de 0.985), por lo que se corrige restando la diferencia antes de esa fecha; (2) el Udibono a 3 años (desde
+  2008) rinde a 12 meses, neto de costos, cerca de lo publicado por UDI C (6.2% frente a 6.43%; el de 10 años, 0.7%).
+- Hallazgo de cómputo: el panel de variables de la cartera total omite días de IVVPESO (1,766 de unos 2,900); los
+  índices de E30 y E31 se construyen con los precios originales.
+
+## 27. Resultados de E30 y E31 (17 de diciembre de 2026)
+
+Copia de datos: `cartera_total/2026-12-17`. Ventanas desde enero de 2004 hasta el 7 de diciembre de 2026 (552
+quincenas); a 1 mes hay 549 ventanas y a 60 meses 431 (unas 4.6 independientes).
+
+**Validación de los índices equivalentes (descriptiva).** EE. UU.: correlación mensual de 0.985 y seguimiento de
+2.6% anual frente a IVVPESO, pero 17.7% anual frente a 14.5% desde noviembre de 2014 (sobrestima 3.2 puntos). Fondos,
+índice equivalente frente a publicado: LIQ 8.8%, 8.7%, 5.9% frente a 9.95%, 9.34%, 6.59% en 2023–2025 (subestima de
+0.6 a 1.2 puntos); PZO 7.2%, 7.6%, 10.5% frente a 7.36%, 6.47%, 10.08%; GLP 1.5%, −1.7%, 14.4% frente a 6.53%,
+−7.84%, 18.97% (misma dirección, menor amplitud: precios de subasta); UDI a 12 meses 0.7% frente a 6.43% (con el
+Udibono a 3 años, 6.2%).
+
+**E30 · Ninguna combinación dentro de BBVA ganó siempre a la inflación, en ningún plazo.**
+
+| Plazo | Sólo deuda (fondos BBVA): gana a la inflación · peor · mediana | Elección de la regla de respaldo | Gana · peor · mediana |
+|---|---|---|---|
+| 1 mes | 42% · −1.1% · −0.1% | 70% en acciones | 54% · −14.0% · +0.1% |
+| 3 meses | 43% · −1.6% · −0.1% | 90% | 62% · −21.3% · +1.0% |
+| 12 meses | 47% · −6.7% · −0.1% | 80% | 76% · −28.8% · +2.8% |
+| 24 meses | 50% · −10.2% · −0.0% | 100% | 79% · −41.5% · +7.5% |
+| 60 meses | 40% · −11.8% · −2.6% | 100% | 90% · −28.7% · +13.7% |
+
+- Mecanismo: el fondo de liquidez descuenta 1.72% de costo y 0.90% de retención; lo que queda de CETES 28 apenas
+  iguala la inflación (mediana real de −0.1% a −3.4% con 100% en el fondo de liquidez). Como dato descriptivo, con
+  CETES directos (sólo la retención) la proporción de ventanas que ganan a la inflación sube de 42% a 57% a 1 mes,
+  de 39% a 66% a 12 meses y de 27% a 60% a 60 meses, y la mediana real pasa de −3.4% a +1.0% a 60 meses.
+- **La regla de respaldo prerregistrada no es utilizable.** Maximizar la proporción de ventanas que ganan a la
+  inflación (criterio de seguridad primero de Roy, 1952) elige 70% en acciones a 1 mes: la probabilidad sube de 42% a
+  54%, pero la peor pérdida real pasa de −1.1% a −14.0%. No respeta la intención de «no perder» y no se lleva al
+  panel.
+- Las sensibilidades (costo de fondos de 1.7%, desde 2010, sin ISR, EE. UU. corregido, Udibono a 3 años) no cambian
+  la conclusión: ningún candidato gana siempre, y la regla de respaldo elige de 50% a 100% en acciones en todos los
+  plazos.
+
+**E31 · Monto quincenal mínimo (con los candidatos de la regla de respaldo).**
+
+- Sin custodia: de 300 a 700 pesos por quincena en plazos de 3 a 12 meses; 3 mil pesos desde 18 meses (la primera
+  compra en BBVA Trader); 4,500 pesos a 1 mes. Con fondos de renta variable: 100 pesos en todos los plazos.
+- **Falla del criterio:** como ningún candidato ganó siempre en E30, la condición (ii) no aplicó y el monto mínimo
+  sólo revisó la desviación de pesos; por eso no detectó el efecto de la custodia, que es el dominante.
+- **Efecto de la custodia (200 pesos + IVA al mes), mediana real:**
+
+| Plazo · quincena | Sin custodia | Con custodia | Fondos de renta variable |
+|---|---|---|---|
+| 12 meses · 500 | +2.4% | −13.4% | +2.1% |
+| 12 meses · 2,500 | +2.8% | −1.6% | +2.1% |
+| 12 meses · 5,000 | +2.8% | +0.6% | +2.1% |
+| 24 meses · 1,000 | +7.0% | −4.4% | +5.3% |
+| 24 meses · 5,000 | +7.3% | +5.0% | +5.3% |
+| 60 meses · 1,000 | +12.8% | +0.2% | +7.1% |
+| 60 meses · 2,500 | +13.3% | +8.1% | +7.1% |
+
+  Si la custodia existe, con menos de 2,500 a 5,000 pesos por quincena los fondos de renta variable superan a BBVA
+  Trader; si no existe, BBVA Trader supera a los fondos en todos los montos desde 1,000 pesos.
+
+**Pendiente de decisión del usuario.** (1) Criterio de recomendación: dado que «ganar siempre a la inflación» no es
+alcanzable dentro de BBVA, se requiere una tolerancia de pérdida real por plazo, que es una preferencia del usuario y
+no un parámetro estimable (criterio de Telser, 1955: mayor mediana sujeta a un límite de pérdida); la nueva regla se
+prerregistrará y se validará fuera de muestra (elegir con datos hasta 2015 y medir de 2015 a 2026). (2) Si la deuda
+se mantiene en fondos de BBVA o se reconsidera CETES directos (Cetesdirecto). (3) Verificar la custodia en el
+tarifario o el estado de cuenta. La recomendación de «Mi cartera» no cambia hasta esas decisiones.
+
+## 28. E32 · Deuda en Cetesdirecto, pérdida tolerable estimada y monto por quincena (diseño del 18 de diciembre de 2026, antes de la estimación)
+
+**Decisiones del usuario (18 de diciembre de 2026).**
+- La deuda puede ir fuera de BBVA, en Cetesdirecto. Esto revierte la decisión de «todo dentro de BBVA» de §26 a la
+  vista de §27.
+- La pérdida tolerable por plazo la determina la herramienta.
+- La custodia de BBVA Trader no puede verificarse.
+
+**Bloques.**
+- **CETES:** el plazo del CETE es el más largo que no supera la meta, por empate de plazos (Redington, 1952): 28 días
+  a 1 mes, 91 días de 3 a 5 meses, 182 días de 6 a 9 meses y 364 días desde 12 meses.
+- **Bonos M a 3 años y Udibonos a 3 años:** sólo desde 36 meses, porque su duración (≈2.7 años) no supera el plazo.
+  Antes de octubre de 2007 no hay Udibono a 3 años y su peso usa el rendimiento del Bono M a 3 años.
+- **Costo de la deuda:** sólo la retención de ISR (0.90% anual). Cetesdirecto no cobra comisión ni custodia.
+- **Peso de la deuda:** partes iguales entre los instrumentos elegibles.
+- **Acciones:** igual que en §26, mitad NAFTRAC y mitad IVVPESO. Hay dos vehículos: BBVA Trader (comisión, ISR de 10%
+  sobre la ganancia, títulos enteros, primera compra de 3 mil y después órdenes desde 100) y los fondos de renta
+  variable de BBVA (2.6% anual).
+- Los índices son los mismos de E30 (precios originales de Banxico y de Yahoo; UDI para la inflación).
+
+**E32a · Combinación por plazo (aportación continua de una unidad real).**
+- **Candidatos:** de 0% a 100% en acciones, en pasos de 10 puntos.
+- **Regla (seguridad primero de Kataoka, 1963):** se elige el candidato con el mejor 5% peor de los resultados reales,
+  es decir, el cuantil 5% más alto entre ventanas. En empate decide la mayor mediana.
+  - La pérdida tolerable no es un parámetro elegido. Es un resultado: el cuantil 5% de la combinación elegida, que se
+    reporta como «en un mal caso, 1 de cada 20 ventanas, se pierde hasta X% frente a la inflación».
+  - α = 5% es la convención del valor en riesgo (Kupiec, 1995). La sensibilidad usa α = 10%.
+- **Validación fuera de muestra.**
+  - Se elige con las ventanas que terminan antes del 1 de enero de 2015 y se mide con las ventanas que empiezan desde
+    esa fecha. Así ninguna ventana de prueba comparte días con las de selección.
+  - Se reporta, por plazo:
+    - la proporción de ventanas de prueba por debajo del cuantil 5% de selección (la esperada es 5%; las ventanas se
+      traslapan, por lo que la prueba de Kupiec es sólo orientativa);
+    - la mediana, el cuantil 5% y la proporción que gana a la inflación en la prueba;
+    - la comparación, en la misma prueba, con la misma regla aplicada a los fondos de deuda de BBVA de §26.
+- **Recomendación:** la regla aplicada a toda la muestra, con la validación fuera de muestra como evidencia de su
+  desempeño.
+- **Sensibilidades:** α = 10% y el índice de EE. UU. corregido (§27).
+
+**E32b · Monto por quincena (pesos de hoy; malla de §26).**
+- **Candidatos por plazo y monto:** porcentaje en acciones × vehículo de acciones (BBVA Trader o fondos de renta
+  variable).
+- **Custodia:** como no puede verificarse, BBVA Trader se califica en el peor de los dos escenarios (sin custodia y
+  con 232 pesos al mes), un criterio maximin (Wald, 1950). Los fondos no pagan custodia.
+- **Regla:** la misma de E32a con fricciones: mayor cuantil 5% real y, en empate, mayor mediana.
+- **Monto mínimo para ganar:** el monto más chico desde el cual todos los montos mayores de la malla tienen mediana
+  real ≥ 0 con la combinación elegida. Si ningún monto lo cumple, se reporta como no alcanzable. Se reporta además
+  qué cambiaría si no hubiera custodia.
+
+**Limitaciones declaradas.**
+- **Compra continua de deuda:** Cetesdirecto compra títulos enteros (CETES de 10 pesos, Bonos M de 100 pesos, Udibonos
+  de 100 UDIS) y deja el remanente en BONDDIA, que es similar a CETES. La compra se modela continua.
+- **Impuesto anual omitido:** no se incluye el ISR anual sobre el interés real, que depende de la situación fiscal no
+  informada.
+- **Reserva de la primera compra:** se mantiene en CETES, aunque en la práctica estaría en la cuenta de BBVA.
+- **Pocas ventanas a plazos largos:** a 48–60 meses la selección tiene muy pocas ventanas independientes antes de
+  2015; la validación en esos plazos es débil.
+
+**Aclaración de implementación (18 de diciembre de 2026, tras la primera corrida y antes de reportar).** Cuando la
+parte en acciones nunca alcanza la primera compra de BBVA Trader (por ejemplo, 100 pesos por quincena a 1 mes), el
+dinero queda en CETES y el candidato equivale a 0% en acciones; la regla lo elegía por diferencias numéricas
+menores a 1e-9. Se consideran empate los valores iguales hasta 1e-6 y, en empate de cuantil y de mediana, se elige el
+menor porcentaje en acciones. No cambia el criterio.
+
+## 29. Resultados de E32 (18 de diciembre de 2026)
+
+Mismas ventanas que E30, de enero de 2004 al 17 de diciembre de 2026. Corte para la validación: 1 de enero de 2015.
+
+**E32a · Combinación por plazo, toda la muestra (regla de Kataoka, α = 5%), resultados reales.**
+
+| Plazo | Acciones | Cuantil 5% (mal caso) | Peor | Mediana | Gana a la inflación |
+|---|---|---|---|---|---|
+| 1 mes | 0% (CETES 28) | −0.4% | −1.0% | +0.1% | 57% |
+| 3 meses | 0% (CETES 91) | −0.8% | −1.4% | +0.2% | 60% |
+| 6 meses | 0% (CETES 182) | −1.2% | −2.1% | +0.5% | 67% |
+| 9 meses | 0% (CETES 182) | −1.4% | −2.3% | +0.6% | 69% |
+| 12 meses | 0% (CETES 364) | −2.3% | −3.6% | +0.8% | 68% |
+| 18 meses | 10% | −2.7% | −5.1% | +1.5% | 74% |
+| 24 meses | 10% | −2.9% | −5.8% | +1.7% | 75% |
+| 36 meses | 20% | −3.5% | −6.4% | +3.7% | 81% |
+| 48 meses | 50% | −1.8% | −15.3% | +6.7% | 90% |
+| 60 meses | 50% | −0.3% | −9.6% | +8.9% | 94% |
+
+**Validación fuera de muestra (elegir antes de 2015, medir desde 2015).**
+
+| Plazo | Elección | Por debajo del cuantil de selección | Mediana · cetesdirecto | Mediana · fondos BBVA (misma regla) |
+|---|---|---|---|---|
+| 1 mes | 0% | 4% | +0.1% | −0.0% |
+| 3 meses | 0% | 5% | +0.2% | −0.1% |
+| 6 meses | 0% | 11% | +0.6% | +0.1% |
+| 12 meses | 0% | 23% | +1.3% | −0.2% |
+| 24 meses | 0% | 32% | +2.9% | −0.9% |
+| 36 meses | 10% | 31% | +3.8% | −0.3% |
+| 48 meses | 10% | 32% | +5.0% | +0.9% |
+| 60 meses | 30% | 29% | +7.2% | +1.7% |
+
+- **La deuda en Cetesdirecto supera a los fondos de BBVA en todos los plazos de la prueba**, de 0.1 a 5.5 puntos en
+  la mediana real. Esto confirma, fuera de muestra, el mecanismo de §27: el costo de los fondos.
+- **La pérdida «en un mal caso» estimada antes de 2015 resultó optimista desde 6 meses.** Entre 11% y 32% de las
+  ventanas de prueba quedaron por debajo, frente al 5% esperado.
+  - Las excedencias terminan en 2016–2018 y en 2021–2023, años en que la inflación subió más rápido que la tasa de
+    los CETES. La muestra de selección (2004–2014) no tuvo un episodio así.
+  - Por eso la cifra que se reporta es la de toda la muestra, que ya incluye esos episodios, junto con la peor
+    observada. Aun así puede subestimar un episodio peor que los de 2017 y 2022.
+- A 36–60 meses, la parte en acciones elegida antes de 2015 mejoró la mediana de prueba frente a sólo deuda (3.8%
+  frente a 3.1%, 5.0% frente a 4.6% y 7.2% frente a 5.0%). Con pocas ventanas independientes, esta evidencia es débil.
+- **Sensibilidades:**
+  - Con α = 10%, la regla elige más acciones (60 meses: 60%; 24 meses: 30%).
+  - Con el índice de EE. UU. corregido, elige menos (48 meses: 40%; 60 meses: 50%; 36 meses: 10%).
+  - En ambas, de 1 a 12 meses queda en 0–10% en acciones.
+
+**E32b · Monto por quincena (BBVA Trader calificado con custodia, criterio maximin).**
+- **Monto mínimo para ganar a la inflación (mediana): 100 pesos en todos los plazos**, con o sin custodia. La deuda en
+  Cetesdirecto lo cumple sola, así que el monto no limita «ganar». Sólo decide el vehículo de acciones.
+- **Elección por plazo y monto:**
+  - De 1 a 12 meses: sólo CETES, con cualquier monto.
+  - De 18 a 36 meses: 10% en fondos de renta variable de BBVA.
+  - De 48 a 60 meses: 20% en fondos de renta variable de BBVA.
+  - Desde 10 mil pesos por quincena a 60 meses: 50% en BBVA Trader (cuantil 5% de −1.5%, mediana +7.7%).
+- **Si no hubiera custodia** (descriptivo), BBVA Trader sustituye a los fondos desde 500–2,500 pesos por quincena,
+  con más acciones: 10–20% a 18–36 meses y 30–50% a 48–60 meses, y medianas 0.5–4.6 puntos mayores.
+- Diferencia con E32a a 48–60 meses (50% en acciones sin fricciones): en el peor escenario de custodia, los fondos
+  de renta variable (2.6% anual) hacen preferible una parte menor en acciones.
+
+**Hallazgo sobre E25–E29b (huecos de IVVPESO en el panel).**
+- La causa es el filtro de liquidez punto en el tiempo de `cartera_total` (mediana del monto operado de 2 millones
+  de pesos diarios; `pipeline.point_in_time_universe`). No es un error de datos.
+- IVVPESO no lo cumple en 58 de las 135 fechas de rebalanceo desde 2016 (43%). En esas fechas, E25–E29b lo
+  excluyeron.
+- El rendimiento acumulado no está sesgado: 16.6% anual en el panel y en el precio original.
+- El efecto es de disponibilidad, no de nivel: esas carteras tuvieron menos acciones de EE. UU. de las que un
+  inversionista con montos pequeños puede comprar.
+- E30–E32 usan los precios originales y no tienen este problema.
+
+## 30. E32c · Opción «todo en BBVA» por monto y versión publicable (diseño del 20 de diciembre de 2026, antes de la estimación)
+
+**Solicitud del usuario (20 de diciembre de 2026).**
+- Cada quincena se captura el total por invertir y se reparte entre metas de corto, mediano y largo plazo.
+- Para cada meta se muestran dos opciones:
+  - **Opción A:** deuda en Cetesdirecto y acciones en BBVA (E32b).
+  - **Opción B:** todo dentro de BBVA.
+- Se publica una versión ligera en Streamlit Community Cloud, con una lista de pendientes.
+
+**E32c.**
+- **Diseño:** el mismo de E32b (malla de montos, porcentaje en acciones × vehículo, BBVA Trader calificado en el peor
+  escenario de custodia, regla de Kataoka con α = 5% y monto mínimo para ganar).
+- **Deuda:** en los fondos de BBVA de §26, con su elegibilidad por permanencia y su costo, en lugar de Cetesdirecto.
+- **Uso:** la opción B se reporta como comparación. La recomendación principal sigue siendo la opción A, por la
+  evidencia fuera de muestra de §29.
+
+**Reparto entre metas.**
+- El método es una preferencia del usuario y no un parámetro estimable (inversión por metas; Das et al., 2010).
+  Mientras el usuario no lo decida, la versión publicable usa partes iguales (1/N) con porcentajes editables.
+- **Limitación:** cada meta se simula por separado con su parte de la aportación, aunque la cuenta de BBVA Trader es
+  una sola. Con custodia, esto sobrestima su peso en montos pequeños. En la compra de cada quincena, la primera compra
+  de 3 mil pesos se aplica a la cuenta completa. La simulación conjunta queda pendiente (E33).
+
+## 31. Resultados de E32c y verificación de E32 (20 de diciembre de 2026)
+
+**E32 con datos al 18 de diciembre de 2026.** Tras separar la malla de montos en una función compartida, las
+elecciones y las cifras de E32a y de E32b son idénticas a las de §29.
+
+**E32c · Opción «todo en BBVA».** Cifras frente a la inflación. «Fondos RV» son los fondos de renta variable de BBVA.
+
+| Plazo | Elección (500 a 2,500 por quincena) | Mal caso (5%) | Mediana | Monto mínimo para ganar |
+|---|---|---|---|---|
+| 1–9 meses | sólo fondo de liquidez | −0.5% a −2.1% | −0.1% a −0.2% | no se alcanza |
+| 12 meses | 10% en fondos RV | −4.1% | +0.1% | 300 |
+| 18–24 meses | 10% en fondos RV | −5.4% a −5.8% | +0.3% | 200 |
+| 36 meses | 10% en fondos RV | −8.0% | −0.5% | 8 mil (50% en BBVA Trader) |
+| 48 meses | 50% en fondos RV | −7.1% | +1.4% | 100 |
+| 60 meses | 70% en fondos RV | −6.7% | +3.9% | 100 |
+
+- **Plazos de 1 a 9 meses:** con fondos de BBVA ninguna combinación ni monto gana a la inflación en la mediana,
+  porque el costo del fondo de liquidez la absorbe.
+- **Comparación con la opción A:** en todos los plazos la opción A tiene mejor mal caso y mejor mediana (§29). La
+  opción B se muestra sólo como comparación.

@@ -48,6 +48,19 @@ TECH = {
                 "promedio de 21 días."),
     "lq_dv21_rank": ("Liquidez relativa", "Percentil del monto operado entre las emisoras del mercado en la fecha."),
     "lq_amihud21_rank": ("Iliquidez relativa", "Percentil de la iliquidez de Amihud entre las emisoras del mercado."),
+    "oa_cb_chg30": ("Tasa del banco central propio, variación a 30 días", "Variación en puntos base de la tasa de "
+                    "política del país del activo (BIS)."),
+    "oa_cb_chg90": ("Tasa del banco central propio, variación a 90 días", "Fase de alzas o recortes del banco central "
+                    "del país del activo (BIS)."),
+    "oa_carry": ("Diferencial de tasas frente a la Fed", "Tasa de política del país menos la de la Reserva Federal, en "
+                 "puntos porcentuales (Koijen et al., 2018)."),
+    "oa_carry_chg90": ("Variación del diferencial de tasas", "Cambio a 90 días del diferencial frente a la Fed, en pb."),
+    "oa_carry_rank": ("Diferencial de tasas relativo", "Percentil del diferencial frente a la Fed entre los activos "
+                      "del mercado en la fecha."),
+    "oa_fx_ret21": ("Divisa propia frente al dólar, 1 mes", "Apreciación logarítmica de la divisa del país frente al "
+                    "dólar en ~21 días hábiles."),
+    "oa_fx_ret63": ("Divisa propia frente al dólar, 3 meses", "Apreciación logarítmica de la divisa del país frente al "
+                    "dólar en ~63 días hábiles."),
 }
 
 MACRO_NAMES = {

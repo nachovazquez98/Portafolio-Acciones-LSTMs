@@ -10,6 +10,7 @@ import numpy as np
 import pandas as pd
 
 from stockcast.models import make_model
+from stockcast.simplified import session_counts
 
 
 def walk_forward_splits(dates: pd.DatetimeIndex, n_splits: int, horizon: int, test_frac: float = 0.4):
@@ -26,10 +27,13 @@ def walk_forward_splits(dates: pd.DatetimeIndex, n_splits: int, horizon: int, te
 def oos_predictions(panel: pd.DataFrame, features: list[str], horizon: int, engine: str,
                     quantiles: list[float], params: dict, n_splits: int) -> pd.DataFrame:
     """Pronósticos fuera de muestra concatenados de todos los bloques."""
+    from stockcast import config
     target = f"y_{horizon}"
     dates = panel.index.get_level_values("date")
     out = []
-    for train_end, test_start, test_end in walk_forward_splits(dates, n_splits, horizon):
+    # purga: la variable dependiente abarca de t + lag a t + lag + h
+    gap = horizon + int(config.load().get("execution_lag", 0))
+    for train_end, test_start, test_end in walk_forward_splits(dates, n_splits, gap):
         train = panel[(dates <= train_end)].dropna(subset=[target])
         # contexto previo (las variables sólo usan el pasado; se conserva la interfaz por fecha)
         ctx = panel[(dates > test_start - pd.Timedelta(days=200)) & (dates <= test_end)]
@@ -126,7 +130,7 @@ def backtest(pred: pd.DataFrame, horizon: int, top_k: int, cost_bps: float,
         return backtest_overlapping(pred, horizon, top_k, cost_bps, y_step, step, borrow_bps_annual)
     med = "q0.5"
     # sólo fechas con suficientes emisoras (excluye fines de semana en que sólo cotizan criptoactivos)
-    counts = pred.groupby(level="date").size()
+    counts = session_counts(pred.assign(_n=1.0)["_n"].unstack("ticker"))   # sin feriados con sólo deuda
     dates = list(counts[counts >= 2 * top_k].index)[::horizon]
     borrow = borrow_bps_annual / 1e4 * horizon / 252
     c = cost_bps / 1e4
@@ -176,7 +180,7 @@ def backtest_overlapping(pred: pd.DataFrame, horizon: int, top_k: int, cost_bps:
     from collections import deque
 
     med = "q0.5"
-    counts = pred.groupby(level="date").size()
+    counts = session_counts(pred.assign(_n=1.0)["_n"].unstack("ticker"))   # sin feriados con sólo deuda
     dates = list(counts[counts >= 2 * top_k].index)[::step]
     n = max(horizon // step, 1)
     ys = y_step.dropna()
@@ -255,7 +259,7 @@ def backtest_band(pred: pd.DataFrame, top_k: int, band: int, cost_bps: float, y_
     (simétrico en la pata corta). Reduce la rotación sin cambiar la señal: en el experimento E14 aumentó el Sharpe
     neto en los 9 casos evaluados (3 mercados × 3 horizontes)."""
     score = pred["q0.5"].unstack("ticker").sort_index()
-    counts = score.notna().sum(axis=1)
+    counts = session_counts(score)          # sin feriados con sólo deuda (simplified.session_counts)
     dates = list(counts[counts >= 2 * top_k].index)[::step]
     ret = np.expm1(y_step.dropna().unstack("ticker")).reindex(index=dates, columns=score.columns)
     S, R = score.reindex(dates).to_numpy(), ret.to_numpy()
@@ -278,7 +282,7 @@ def band_random_test(pred: pd.DataFrame, top_k: int, band: int, y_step: pd.Serie
     construcción y el costo medio observado por periodo (sólo se contrasta la capacidad de selección)."""
     rng = np.random.default_rng(seed)
     score = pred["q0.5"].unstack("ticker").sort_index()
-    counts = score.notna().sum(axis=1)
+    counts = session_counts(score)          # sin feriados con sólo deuda (simplified.session_counts)
     dates = list(counts[counts >= 2 * top_k].index)[::step]
     R = np.expm1(y_step.dropna().unstack("ticker")).reindex(index=dates, columns=score.columns).to_numpy()
     S = score.reindex(dates).to_numpy()

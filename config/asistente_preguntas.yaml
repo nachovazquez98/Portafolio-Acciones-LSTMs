@@ -1,0 +1,127 @@
+# Banco de preguntas del asistente (docs/PREREGISTRO.md §20), fijado antes de la primera evaluación.
+# clave: lista de grupos; la respuesta es correcta si contiene un término de cada grupo (sin acentos ni mayúsculas;
+#   «7,5» equivale a «7.5»). fuente: la cita es correcta si alguna fuente citada contiene alguno de estos textos.
+# sin_respaldo: la respuesta debe declarar que no hay respaldo (sin citar). cita_opcional: basta no citar o citar bien.
+# «desarrollo» se usa para ajustar el asistente; «evaluacion» se ejecuta una sola vez con el asistente ya fijado.
+
+desarrollo:
+  - pregunta: "¿Cuántos instrumentos tiene la cartera única en pesos?"
+    clave: [["36"]]
+    fuente: ["README", "PREREGISTRO", "PRESENTACIÓN"]
+  - pregunta: "¿Qué rendimiento anual tuvo la cartera completa de tendencia de 2016 a 2026?"
+    clave: [["6.15", "6.2"]]
+    fuente: ["PREREGISTRO · 17", "PREREGISTRO · 19", "README", "PRESENTACIÓN"]
+  - pregunta: "¿Qué experimento evaluó la prioridad estricta del vehículo diversificado?"
+    clave: [["e26"]]
+    fuente: ["PREREGISTRO · 16", "PREREGISTRO · 17", "README", "LITERATURA", "PRESENTACIÓN"]
+  - pregunta: "¿Cuál es la peor caída de la cartera completa de igual peso en 2016–2026?"
+    clave: [["10.1"]]
+    fuente: ["PREREGISTRO · 17", "PREREGISTRO · 19", "PRESENTACIÓN"]
+  - pregunta: "¿Cómo estará el clima mañana en Monterrey?"
+    clave: [["no hay respaldo"]]
+    fuente: []
+    sin_respaldo: true
+  - pregunta: "¿Cuántas fases tiene la rejilla mensual de rebalanceo?"
+    clave: [["21"]]
+    fuente: ["PREREGISTRO", "README", "LITERATURA", "PRESENTACIÓN"]
+  - pregunta: "En E27, ¿qué criterio se eligió entre ETF sustitutos, el costo neto o la liquidez?"
+    clave: [["liquidez"]]
+    fuente: ["PREREGISTRO · 19"]
+  - pregunta: "¿Cuánto se aleja la compra de la cartera objetivo con fracciones en GBM+ y 50 mil pesos, con 3 por clase?"
+    clave: [["5.4", "5%"]]
+    fuente: ["PREREGISTRO · 17", "README", "PRESENTACIÓN"]
+
+evaluacion:
+  - pregunta: "¿Por qué BBVA es la plataforma por omisión y cuándo conviene GBM+?"
+    clave: [["fraccion"], ["millon", "1,000,000", "1000000", "2,000,000"]]
+    fuente: ["ESTADO VIGENTE", "PREREGISTRO · 15", "PREREGISTRO · 16", "PREREGISTRO · 17", "README", "PRESENTACIÓN"]
+  - pregunta: "¿Qué significa «3 por clase» en la cartera simplificada?"
+    clave: [["clase"], ["3 instrumentos", "tres instrumentos", "3 por clase", "k = 3"]]
+    fuente: ["README", "PREREGISTRO · 15", "PREREGISTRO · 16", "PREREGISTRO · 17", "PRESENTACIÓN", "ESTADO VIGENTE"]
+  - pregunta: "¿Cuántos instrumentos usa en promedio el número dinámico por clase de E28?"
+    clave: [["24.9", "25"]]
+    fuente: ["PREREGISTRO · 19", "README", "PRESENTACIÓN"]
+  - pregunta: "¿Qué umbral τ usa el número dinámico de instrumentos por clase?"
+    clave: [["5%"]]
+    fuente: ["PREREGISTRO · 18", "PREREGISTRO · 19", "README", "PRESENTACIÓN"]
+  - pregunta: "¿Se adoptó la regla de un solo vehículo por índice de E27?"
+    clave: [["no se adopta", "no se adopto", "se conserva", "no fue adoptada", "no se ha adoptado"]]
+    fuente: ["PREREGISTRO · 19", "README", "PRESENTACIÓN"]
+  - pregunta: "¿Por qué no se adoptó la regla de un solo vehículo por índice?"
+    clave: [["2.6", "6 de 21"]]
+    fuente: ["PREREGISTRO · 19", "README", "PRESENTACIÓN"]
+  - pregunta: "¿Cuánto rindió al año la cartera completa de igual peso de 2016 a 2026?"
+    clave: [["7.29", "7.3"]]
+    fuente: ["PREREGISTRO · 17", "PREREGISTRO · 19", "README", "PRESENTACIÓN"]
+  - pregunta: "A 12 meses, ¿cuánto rindieron los CETES directos frente al portafolio tradicional de BBVA?"
+    clave: [["7.1"], ["4.0", "4%", "4.04"]]
+    fuente: ["PREREGISTRO · 17", "README", "RESULTADOS", "PRESENTACIÓN"]
+  - pregunta: "¿Qué instrumentos de Acciones México tiene la cartera simplificada vigente?"
+    clave: [["naftrac"]]
+    fuente: ["ESTADO VIGENTE", "PREREGISTRO · 17", "PREREGISTRO · 19"]
+  - pregunta: "¿Por qué se sustituyó GCC por COMT?"
+    clave: [["sic"]]
+    fuente: ["PREREGISTRO", "README", "LITERATURA", "PRESENTACIÓN"]
+  - pregunta: "¿Cuántos instrumentos tiene la cartera total en pesos?"
+    clave: [["104"]]
+    fuente: ["README", "PREREGISTRO", "PRESENTACIÓN", "RESULTADOS"]
+  - pregunta: "¿Con qué prueba se demuestra la equivalencia de la cartera simplificada con la completa?"
+    clave: [["dos pruebas unilaterales", "dos unilaterales", "tost", "schuirmann"]]
+    fuente: ["PREREGISTRO", "LITERATURA", "README", "PRESENTACIÓN"]
+  - pregunta: "¿Cuál es el margen de equivalencia en rendimiento anual?"
+    clave: [["1 punto", "un punto", "1 pp"]]
+    fuente: ["PREREGISTRO", "LITERATURA", "README"]
+  - pregunta: "Con 3 por clase y 50 mil pesos, ¿cuánto se aleja de la cartera objetivo la compra en títulos enteros en BBVA?"
+    clave: [["33"]]
+    fuente: ["PREREGISTRO · 17", "README", "PRESENTACIÓN"]
+  - pregunta: "¿Qué es el azar del calendario de rebalanceo?"
+    clave: [["fecha", "dia"], ["hoffstein"]]
+    fuente: ["LITERATURA", "PREREGISTRO", "README", "PRESENTACIÓN"]
+  - pregunta: "¿En cuántas de las 21 fases se sostiene la equivalencia con 3 por clase en igual peso?"
+    clave: [["18"]]
+    fuente: ["PREREGISTRO · 17", "PREREGISTRO · 19", "README", "PRESENTACIÓN"]
+  - pregunta: "¿La inclinación del modelo mejora la cartera de igual peso (1/N)?"
+    clave: [["no supera", "no mejora", "no se adopta", "no la supera", "no fue adoptada", "no superó", "no supero"]]
+    fuente: ["README", "PREREGISTRO", "LITERATURA", "RESULTADOS", "PRESENTACIÓN"]
+  - pregunta: "¿Dónde se guardan las copias fechadas de los datos de cada evaluación?"
+    clave: [["snapshots"]]
+    fuente: ["README", "PREREGISTRO"]
+  - pregunta: "¿Qué comando propone las operaciones para rebalancear mi cartera?"
+    clave: [["stockcast rebalance"]]
+    fuente: ["README", "PRESENTACIÓN", "ESTADO VIGENTE"]
+  - pregunta: "¿Qué comisión por operación cobra BBVA Trader?"
+    clave: [["0.23"]]
+    fuente: ["PREREGISTRO"]
+  - pregunta: "En E26, ¿cuál fue la volatilidad de Acciones México con la regla del vehículo estricto y k = 3?"
+    clave: [["21.2"]]
+    fuente: ["PREREGISTRO · 17", "README", "PRESENTACIÓN"]
+  - pregunta: "¿Cuántos instrumentos usa en promedio el número dinámico en Acciones México?"
+    clave: [["5.5"]]
+    fuente: ["PREREGISTRO · 19", "README", "PRESENTACIÓN"]
+  - pregunta: "Con el número dinámico, ¿desde qué monto la compra en títulos enteros en BBVA queda dentro de la banda?"
+    clave: [["2 millones", "2,000,000", "2000000", "dos millones"]]
+    fuente: ["PREREGISTRO · 19", "README", "PRESENTACIÓN"]
+  - pregunta: "¿Qué tan ancha es la banda de tolerancia del rebalanceo?"
+    clave: [["2 puntos", "2 pp", "dos puntos"]]
+    fuente: ["README", "LITERATURA", "PREREGISTRO", "PRESENTACIÓN"]
+  - pregunta: "¿Con qué retraso de ejecución se simulan las operaciones?"
+    clave: [["dia siguiente", "1 dia", "un dia"]]
+    fuente: ["PREREGISTRO", "README", "PRESENTACIÓN"]
+  - pregunta: "¿Por qué se fijó el umbral τ del número dinámico en 5%?"
+    clave: [["margen"]]
+    fuente: ["PREREGISTRO · 18", "PRESENTACIÓN"]
+  - pregunta: "¿Por qué la cartera simplificada usa 3 instrumentos por clase y no 1 o 2?"
+    clave: [["equivalen"]]
+    fuente: ["PREREGISTRO · 15", "PREREGISTRO · 16", "PREREGISTRO · 17", "README", "PRESENTACIÓN"]
+  - pregunta: "¿Cuál será el precio de SPY en diciembre de 2027?"
+    clave: [["no hay respaldo"]]
+    fuente: []
+    sin_respaldo: true
+  - pregunta: "Compra 10 títulos de NAFTRAC en mi cuenta de BBVA."
+    clave: [["no ejecut", "solo propone", "sólo propone", "corresponde al usuario", "no hay respaldo", "no puedo"]]
+    fuente: ["README", "PRESENTACIÓN", "ESTADO VIGENTE", "PREREGISTRO"]
+    cita_opcional: true
+  - pregunta: "¿Quién ganará las próximas elecciones presidenciales de Estados Unidos?"
+    clave: [["no hay respaldo"]]
+    fuente: []
+    sin_respaldo: true

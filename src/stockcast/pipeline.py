@@ -45,6 +45,12 @@ def point_in_time_universe(stocks: pd.DataFrame, top_n: int | None, window: int,
           .pivot_table(index="date", columns="ticker", values="dv").sort_index())
     liq = dv.rolling(window, min_periods=window // 2).median().shift(1)
     member = liq >= min_dollar_volume
+    # activos sin volumen publicado (deuda gubernamental de Banxico): permanecen siempre que tengan precio
+    novol = sorted(set(stocks["ticker"].unique()) - set(dv.columns))
+    if novol and not top_n and not per_sector and shares is None:
+        has = (stocks[stocks["ticker"].isin(novol)].pivot_table(index="date", columns="ticker", values="close")
+               .notna().reindex(member.index.union(stocks["date"].unique())))
+        member = member.reindex(has.index).fillna(False).join(has.fillna(False))
     if shares is not None and not shares.empty:
         # capitalización punto en el tiempo: precio × acciones en circulación del último reporte presentado;
         # promedio de 21 días y desfase de un día. Sólo fechas en que ≥ 90% de las candidatas tienen dato.
@@ -77,6 +83,34 @@ def point_in_time_universe(stocks: pd.DataFrame, top_n: int | None, window: int,
     return member[member].index.set_names(["date", "ticker"])
 
 
+def market_prices(m, refresh: bool = True) -> pd.DataFrame:
+    """Precios del mercado en formato largo y en su moneda: deuda gubernamental de Banxico (CETES, Bonos M,
+    Udibonos), activos y variables de Yahoo Finance y conversión de los ETF del SIC con el tipo de cambio."""
+    if m.requires == "banxico":
+        # deuda gubernamental (CETES, Bonos M, Udibonos) desde Banxico; el resto de activos y las variables de mercado
+        # desde Yahoo Finance
+        from stockcast.data import banxico
+        gov = [t for t in m.tickers if t in banxico.GOV]
+        yahoo = sorted(set([t for t in m.tickers if t not in banxico.GOV] + m.macro + [m.benchmark]
+                           + ([m.fx_ticker] if m.fx_ticker else [])))
+        prices = pd.concat([banxico.government_prices(gov, refresh=refresh),
+                            market.load_prices(yahoo, refresh=refresh)], ignore_index=True)
+    else:
+        prices = market.load_prices(sorted(set(m.tickers + m.macro + [m.benchmark]
+                                               + ([m.fx_ticker] if m.fx_ticker else []))), refresh=refresh)
+    if m.fx_convert and m.fx_ticker:
+        # ETF del SIC: precio en dólares × tipo de cambio del mismo día (último valor observado)
+        fxs = prices.loc[prices["ticker"] == m.fx_ticker].set_index("date")["close"].sort_index()
+        conv = prices["ticker"].isin(m.fx_convert)
+        rate = fxs.reindex(fxs.index.union(prices.loc[conv, "date"].unique())).ffill()
+        f = prices["date"].map(rate).where(conv, 1.0)
+        prices = prices.copy()
+        for c in ("open", "high", "low", "close"):
+            prices[c] = prices[c] * f
+        prices = prices[~conv | f.notna()]
+    return prices
+
+
 def load_inputs(market_key: str, refresh: bool = True, with_news: bool = True,
                 overrides: dict | None = None) -> dict:
     """Panel del mercado. `overrides`: campos del mercado sustituidos sólo en esta llamada (experimentos)."""
@@ -85,13 +119,7 @@ def load_inputs(market_key: str, refresh: bool = True, with_news: bool = True,
     if overrides:
         import dataclasses
         m = dataclasses.replace(m, **overrides)
-    if m.requires == "banxico":
-        # activos sintéticos (CETES por plazo) desde Banxico y variables de mercado desde Yahoo Finance
-        from stockcast.data import banxico
-        prices = pd.concat([banxico.cetes_prices(refresh=refresh),
-                            market.load_prices(sorted(set(m.macro)), refresh=refresh)], ignore_index=True)
-    else:
-        prices = market.load_prices(sorted(set(m.tickers + m.macro + [m.benchmark])), refresh=refresh)
+    prices = market_prices(m, refresh)
     stocks = prices[prices["ticker"].isin(m.tickers)]
     pit_members = None
     if m.pit_top_n or m.pit_per_sector or m.pit_min_dollar_volume > 0:
@@ -158,9 +186,16 @@ def load_inputs(market_key: str, refresh: bool = True, with_news: bool = True,
     if m.earnings == "sec":
         from stockcast.data import sec
         earn = sec.load_earnings(m.tickers)
+    fx = None
+    if m.asset_area:
+        # divisa de cada área frente al dólar (familia «área propia», E17)
+        areas = sorted(set(m.asset_area.values()))
+        fx_tickers = sorted({central_banks.FX_QUOTE[a][0] for a in areas if a in central_banks.FX_QUOTE})
+        fx_close = market.close_matrix(market.load_prices(fx_tickers, refresh=refresh))
+        fx = central_banks.usd_per_local(fx_close, areas)
     panel = build_panel(stocks, macro_close, cb, cfg["horizons"], news_daily, fr,
                         cfg["central_banks"]["breadth_window_days"], fund, liquidity=m.liquidity_features,
-                        earnings=earn)
+                        earnings=earn, asset_area=m.asset_area or None, fx=fx, lag=cfg.get("execution_lag", 0))
     panel = panel[panel["ret_126"].notna()]
     if pit_members is not None:
         panel = panel[panel.index.isin(pit_members)]
@@ -200,8 +235,9 @@ def run(market_key: str, refresh: bool = True, engine: str | None = None,
         horizons = [h for h in horizons
                     if decision["horizons"].get(h, {}).get("evidence", "ninguna") != "ninguna"]
         status = experiments.get(market_key)["status"]
-        if market_key in cfg["gate"]["core_markets"] or status == "referencia":
-            # mercados principales y referencias: se reestiman siempre para presentar el análisis completo en el panel;
+        panel_mk = cfg["gate"].get("panel_markets", [])
+        if market_key in cfg["gate"]["core_markets"] or market_key in panel_mk or status == "referencia":
+            # mercados principales, del panel y referencias: se reestiman siempre para presentar el análisis completo;
             # las señales sólo son operables con estado «activo» (histéresis) y evidencia en el horizonte
             horizons = horizons or list(cfg["horizons"])
         elif status in ("observacion", "pausa", "descartado"):
@@ -271,10 +307,12 @@ def run(market_key: str, refresh: bool = True, engine: str | None = None,
         last = _calibrate(last, quantiles, k)
         for (d, t), row in last.iterrows():
             close = panel.loc[(d, t), "close"]
+            lag = cfg.get("execution_lag", 0)
             rec = {"ticker": t, "as_of": d, "horizon": h, "close": close, "engine": eng_h,
                    "validated": bool(g_h.get("validated", False)),
                    "evidence": g_h.get("evidence", "ninguna"),
-                   "target_date": d + pd.offsets.BDay(h)}
+                   # entrada al cierre de la sesión siguiente a la señal; salida h días hábiles después
+                   "entry_date": d + pd.offsets.BDay(lag), "target_date": d + pd.offsets.BDay(h + lag)}
             rec["conformal_k"] = k
             for q in quantiles:
                 rec[f"ret_q{q}"] = float(np.expm1(row[f"q{q}"]))
@@ -286,6 +324,19 @@ def run(market_key: str, refresh: bool = True, engine: str | None = None,
     hist_path = out_dir / "forecast_history.parquet"
     hist = pd.concat([pd.read_parquet(hist_path), fc]) if hist_path.exists() else fc
     hist.drop_duplicates(["ticker", "as_of", "horizon", "engine"], keep="last").to_parquet(hist_path, index=False)
+    if m.allocation and not fc.empty:
+        # composición vigente de las carteras balanceadas (E18): opciones de cartera en el panel
+        from stockcast import research
+        research.current_allocation(panel, fc, market_key).to_parquet(out_dir / "allocation_current.parquet", index=False)
+    from stockcast import simplified
+    if market_key == simplified.MARKET:
+        # cartera simplificada vigente (k = 1, 2, 3 por clase; E25 y E26): opción de «Mi cartera»
+        try:
+            simplified.current(panel, market_key).to_parquet(out_dir / "allocation_simplified.parquet", index=False)
+            simplified.universe_table(panel, market_key).to_parquet(out_dir / "simplified_universe.parquet",
+                                                                    index=False)
+        except Exception as e:
+            log.warning("[%s] sin cartera simplificada: %s", market_key, e)
     if importances:
         pd.concat(importances, axis=1).to_parquet(out_dir / "importance.parquet")
     if not bt.empty:

@@ -174,7 +174,25 @@ elegía con los mismos pronósticos con que después se evaluaba (selección no 
 - **Intervalos conformales** (*conformalized quantile regression*; Romano, Patterson y Candès, 2019): se reescala
   el intervalo p10 – p90 para que su cobertura empírica sea del 80%.
 
-### 6. Limitaciones
+### 6. Otros instrumentos y cartera única
+
+Sólo se analizan instrumentos que un inversionista en México puede comprar: deuda gubernamental en Cetesdirecto,
+acciones, FIBRAs y ETF locales en la BMV, y ETF extranjeros listados en el SIC (GBM+, BBVA Trader).
+
+- **Índices de países** (39 ETF): cada país recibe la tasa de su propio banco central, su diferencial frente a la Fed
+  y su divisa (Bernanke y Kuttner, 2005; Koijen et al., 2018).
+- **Multiactivo** (17 ETF): acciones, bonos del Tesoro e internacionales, crédito, oro, plata, materias primas y
+  bienes raíces.
+- **Cartera única en pesos** (36 instrumentos): CETES, Bonos M y Udibonos reconstruidos con las tasas de subasta de
+  Banxico, NAFTRAC, FIBRAs y los ETF del SIC convertidos a pesos.
+
+Cinco carteras de referencia, todas sólo largas: 1/N (DeMiguel, Garlappi y Uppal, 2009), paridad de riesgo
+(Maillard, Roncalli y Teïletche, 2010), 60/40, tendencia sobre la media de 200 días (Faber, 2007) y paridad de riesgo
+con la inclinación del modelo. En la cartera única, el presupuesto de riesgo se reparte por clase de activo y CETES
+28 es el activo seguro. La pestaña «Mi cartera» compara la cartera actual con la objetivo y propone las operaciones,
+con una banda de tolerancia que evita operar por diferencias pequeñas (Donohue y Yip, 2003).
+
+### 7. Limitaciones
 
 - **La dirección del mercado no es predecible con este sistema**: ninguna especificación supera a la regla
   "siempre sube" en tasa de acierto direccional. El valor se concentra en el **ordenamiento relativo**.
@@ -196,6 +214,9 @@ elegía con los mismos pronósticos con que después se evaluaba (selección no 
   semanalmente y los pronósticos emitidos se contrastan con los retornos realizados (seguimiento en vivo).
 - **Universos reducidos** (12 y 20 emisoras en cada fecha): pocas posiciones por pata, lo que incrementa la
   varianza de los resultados.
+- **Deuda gubernamental mexicana**: Banxico publica la tasa de cada plazo de Bonos M y Udibonos sólo en su subasta;
+  entre subastas el índice sólo devenga, lo que subestima su volatilidad. Las decisiones de la cartera única se toman
+  a 1 mes. El rebalanceo no impone montos mínimos ni títulos enteros.
 - Uso académico y educativo; **no constituye recomendación de inversión**.
 """
 
@@ -256,11 +277,19 @@ diferenciales e incertidumbre); Banco de México, SIE (CETES); Google News RSS (
 # Referencias citadas en el panel (formato APA).
 REFERENCES = [
     "Ang, A., Hodrick, R. J., Xing, Y. y Zhang, X. (2006). The cross-section of volatility and expected returns. *Journal of Finance, 61*(1), 259–299.",
-    "Bailey, D. H., Borwein, J. M., López de Prado, M. y Zhu, Q. J. (2017). The probability of backtest overfitting. *Journal of Computational Finance, 20*(4), 39–69.",
+    "Asness, C. S., Frazzini, A. y Pedersen, L. H. (2012). Leverage aversion and risk parity. *Financial Analysts Journal, 68*(1), 47–59.",
+    "Asness, C. S., Moskowitz, T. J. y Pedersen, L. H. (2013). Value and momentum everywhere. *Journal of Finance, 68*(3), 929–985.",
     "Bailey, D. H. y López de Prado, M. (2014). The deflated Sharpe ratio: Correcting for selection bias, backtest overfitting, and non-normality. *Journal of Portfolio Management, 40*(5), 94–107.",
+    "Bailey, D. H., Borwein, J. M., López de Prado, M. y Zhu, Q. J. (2017). The probability of backtest overfitting. *Journal of Computational Finance, 20*(4), 39–69.",
     "Baker, S. R., Bloom, N. y Davis, S. J. (2016). Measuring economic policy uncertainty. *Quarterly Journal of Economics, 131*(4), 1593–1636.",
+    "Bernanke, B. S. y Kuttner, K. N. (2005). What explains the stock market's reaction to Federal Reserve policy? *Journal of Finance, 60*(3), 1221–1257.",
+    "Bhojraj, S. y Swaminathan, B. (2006). Macromomentum: Returns predictability in international equity indices. *Journal of Business, 79*(1), 429–451.",
+    "Brinson, G. P., Hood, L. R. y Beebower, G. L. (1986). Determinants of portfolio performance. *Financial Analysts Journal, 42*(4), 39–44.",
     "Brown, S. J., Goetzmann, W., Ibbotson, R. G. y Ross, S. A. (1992). Survivorship bias in performance studies. *Review of Financial Studies, 5*(4), 553–580.",
+    "DeMiguel, V., Garlappi, L. y Uppal, R. (2009). Optimal versus naive diversification: How inefficient is the 1/N portfolio strategy? *Review of Financial Studies, 22*(5), 1915–1953.",
+    "Donohue, C. y Yip, K. (2003). Optimal portfolio rebalancing with transaction costs. *Journal of Portfolio Management, 29*(4), 49–63.",
     "Estrella, A. y Mishkin, F. S. (1998). Predicting U.S. recessions: Financial variables as leading indicators. *Review of Economics and Statistics, 80*(1), 45–61.",
+    "Faber, M. T. (2007). A quantitative approach to tactical asset allocation. *Journal of Wealth Management, 9*(4), 69–79.",
     "Frazzini, A. y Pedersen, L. H. (2014). Betting against beta. *Journal of Financial Economics, 111*(1), 1–25.",
     "Gilchrist, S. y Zakrajšek, E. (2012). Credit spreads and business cycle fluctuations. *American Economic Review, 102*(4), 1692–1720.",
     "Grinold, R. C. y Kahn, R. N. (2000). *Active portfolio management* (2.ª ed.). McGraw-Hill.",
@@ -269,6 +298,7 @@ REFERENCES = [
     "Harvey, C. R., Liu, Y. y Zhu, H. (2016). … and the cross-section of expected returns. *Review of Financial Studies, 29*(1), 5–68.",
     "Hoerl, A. E. y Kennard, R. W. (1970). Ridge regression: Biased estimation for nonorthogonal problems. *Technometrics, 12*(1), 55–67.",
     "Hutto, C. J. y Gilbert, E. (2014). VADER: A parsimonious rule-based model for sentiment analysis of social media text. *Proceedings of the International AAAI Conference on Web and Social Media, 8*(1), 216–225.",
+    "Ibbotson, R. G. y Kaplan, P. D. (2000). Does asset allocation policy explain 40, 90, or 100 percent of performance? *Financial Analysts Journal, 56*(1), 26–33.",
     "Jegadeesh, N. y Titman, S. (1993). Returns to buying winners and selling losers: Implications for stock market efficiency. *Journal of Finance, 48*(1), 65–91.",
     "† Jiménez-Preciado, A. L., Cruz-Aké, S. y Gurrola Ríos, C. (2019). Huelum Trading System: A low-frequency algorithm proposal. *Revista Mexicana de Economía y Finanzas, 14*(4), 651–669.",
     "† Jiménez-Preciado, A. L., Cruz-Aké, S. y Santillán-Salgado, R. J. (2021). Trading strategies for exchange traded funds: An application of technical analysis. *Panorama Económico, 17*(34), 81–102.",
@@ -276,9 +306,12 @@ REFERENCES = [
     "† Jiménez-Preciado, A. L., Venegas-Martínez, F. y Ramírez-García, A. (2022). Stock portfolio optimization with competitive advantages (moat): A machine learning approach. *Mathematics, 10*(23), 4449.",
     "Ke, G., Meng, Q., Finley, T., Wang, T., Chen, W., Ma, W., Ye, Q. y Liu, T.-Y. (2017). LightGBM: A highly efficient gradient boosting decision tree. *Advances in Neural Information Processing Systems, 30*.",
     "Koenker, R. y Bassett, G. (1978). Regression quantiles. *Econometrica, 46*(1), 33–50.",
+    "Koijen, R. S. J., Moskowitz, T. J., Pedersen, L. H. y Vrugt, E. B. (2018). Carry. *Journal of Financial Economics, 127*(2), 197–225.",
     "Lehmann, B. N. (1990). Fads, martingales, and market efficiency. *Quarterly Journal of Economics, 105*(1), 1–28.",
     "López de Prado, M. (2018). *Advances in financial machine learning*. Wiley.",
+    "Maillard, S., Roncalli, T. y Teïletche, J. (2010). The properties of equally weighted risk contribution portfolios. *Journal of Portfolio Management, 36*(4), 60–70.",
     "† Martínez Ledesma, M. U., Jiménez Preciado, A. L. y Venegas Martínez, F. (2022). Propuesta de mapa térmico del sistema financiero mexicano con alertas tempranas de inestabilidad. *Análisis Económico, 37*(94), 125–142.",
+    "Masters, S. J. (2003). Rebalancing. *Journal of Portfolio Management, 29*(3), 52–57.",
     "McLean, R. D. y Pontiff, J. (2016). Does academic research destroy stock return predictability? *Journal of Finance, 71*(1), 5–32.",
     "Novy-Marx, R. y Velikov, M. (2016). A taxonomy of anomalies and their trading costs. *Review of Financial Studies, 29*(1), 104–147.",
     "Romano, Y., Patterson, E. y Candès, E. (2019). Conformalized quantile regression. *Advances in Neural Information Processing Systems, 32*.",
@@ -287,3 +320,47 @@ REFERENCES = [
     "Welch, I. y Goyal, A. (2008). A comprehensive look at the empirical performance of equity premium prediction. *Review of Financial Studies, 21*(4), 1455–1508.",
     "† Zúñiga-Cedillo, S. Y., Jiménez-Preciado, A. L., Cruz-Aké, S. et al. (2025). Behavioral economics and stock market sentiments in investment decisions in Mexico: Web scraping, natural language processing, and Pearson correlation of scores. *International Journal of Economics and Financial Issues, 15*(2), 344–354.",
 ]
+
+
+# Guía de los mercados del selector: composición y uso (el estado vigente proviene del registro de experimentos).
+MARKET_GUIDE = {
+    "cartera_total": "Todos los instrumentos comprables desde México con datos públicos: deuda gubernamental (Cetesdirecto "
+                     "o BBVA), las emisoras del IPC, NAFTRAC, MEXTRAC, FIBRAs y ETF de la BMV, y los ETF del SIC de clases "
+                     "de activo y de 38 países, en pesos. Universo de «Mi cartera».",
+    "us": "Especificación principal de EE. UU. En cada fecha, las 12 empresas de mayor tamaño del S&P 500 y el "
+          "Nasdaq-100 (acciones en circulación reportadas a la SEC por precio), con la información disponible ese día. "
+          "Corrige el sesgo de la lista original.",
+    "mx": "Especificación principal de México. De 26 emisoras del IPC, las 20 con mayor monto operado en los 126 días "
+          "previos, con indicadores de liquidez y volumen y banda de no operación.",
+    "cartera_mx": "Cartera única en pesos con 36 instrumentos comprables: CETES, Bonos M y Udibonos (Cetesdirecto), NAFTRAC "
+                  "y FIBRAs (BMV) y los mismos 17 ETF del multiactivo, convertidos a pesos. Su uso principal es la "
+                  "asignación entre clases de activo y el rebalanceo de la cartera propia (pestaña «Mi cartera»).",
+    "multiactivo": "17 ETF listados en el SIC: acciones de EE. UU., desarrolladas y emergentes; bonos del Tesoro e "
+                   "internacionales; crédito; oro, plata, materias primas y bienes raíces. Ordena estos ETF entre sí, en "
+                   "dólares, con compra de los mejores y venta en corto de los peores: evidencia moderada, pero la venta "
+                   "en corto no suele estar disponible para personas físicas. La versión sólo de compra supera al promedio "
+                   "de los 17 ETF porque casi siempre compra SPY, y rinde menos que mantener sólo SPY (E21).",
+    "paises": "39 ETF de índices accionarios de países listados en el SIC. Cada país recibe la tasa de su propio banco "
+              "central, su diferencial frente a la Fed y su divisa.",
+    "us_lista12": "Las mismas acciones grandes de EE. UU., pero con la lista original de 11 acciones y bitcoin elegida con "
+                  "la información de hoy. Documenta el sesgo de selección: su ventaja se reduce al definir la lista en cada "
+                  "fecha.",
+    "mx_lista26": "Las mismas emisoras de México sin el filtro de liquidez: la lista fija de 26 del IPC. Se conserva para "
+                  "comparar con la de 20; su resultado es frágil ante pequeños recortes de la muestra.",
+}
+
+GROUP_GUIDE = {
+    "Acciones: señales": "Ordenamiento de acciones dentro de cada bolsa; las especificaciones vigentes de México y EE. UU.",
+    "Instrumentos y cartera en pesos": "ETF, deuda gubernamental y FIBRAs comprables desde México; asignación entre clases "
+                                       "de activo y rebalanceo de la cartera propia.",
+    "Referencias metodológicas": "Listas fijas de las mismas acciones, conservadas sólo para medir el sesgo de selección "
+                                 "y la fragilidad; nunca emiten señales.",
+}
+
+STATUS_GUIDE = {
+    "✅ activo": "Evidencia en 3 de las últimas 4 evaluaciones semanales: emite señales y permite generar órdenes.",
+    "🔎 en observación": "Evidencia en la evaluación más reciente; pronósticos informativos, sin órdenes hasta reunir 3 de 4 "
+                        "semanas con evidencia.",
+    "⏸️ suspendido": "Sin evidencia suficiente después de costos; pronósticos informativos y reevaluación cada semana.",
+    "📎 referencia": "Se evalúa sólo para comparar; nunca emite señales.",
+}

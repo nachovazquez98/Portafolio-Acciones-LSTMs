@@ -1,0 +1,69 @@
+# Fondos de BBVA México que forman los portafolios de BBVA Invest (fichas PDF públicas de portal.bbva.mx).
+# Uso: (1) desglose de una tenencia en fondos por clase de activo en el módulo de rebalanceo (`stockcast rebalance`
+# y pestaña «Mi cartera»); (2) comparación descriptiva de rendimientos con las carteras reconstruidas (E22).
+# Composición «% por activo» y principales posiciones transcritas de cada ficha; rendimientos de la serie PV
+# (persona física), netos de comisiones. Datos al 30 de octubre de 2026 salvo indicación.
+#
+# `clases`: desglose aproximado en las clases del proyecto. Reglas: efectivo y reporto → CETES; deuda México → Bonos
+# M (la deuda en UDIS identificada → Udibonos); deuda internacional → Bonos globales (incluye deuda cubierta al peso,
+# cuyo riesgo cambiario es menor que el de los ETF del SIC); multiactivos → mitad Bonos globales y mitad Acciones
+# globales; renta variable → Acciones México en la parte mexicana identificada y Acciones globales en el resto;
+# retorno absoluto → Alternativos (sin equivalente en el universo; se mantiene sin cambios).
+
+portafolios_bbva_invest:
+  fuente: "https://portal.bbva.mx/siabinternet/Repositorio/import/doctos/analisis/00028895.pdf"
+  fecha_datos: "2026-10-02"
+  perfiles:
+    tradicional: {deuda: 1.00, fondos: [BBVALIQ], rend_12m: 0.0404, rend_24m: 0.1066}
+    conservador: {deuda: 0.85, fondos: [BBVAC+, BBVAGF, BBVACR], rend_12m: 0.0586, rend_24m: 0.1459}
+    moderado: {deuda: 0.69, fondos: [BBVAC+, BBVAGF, BBVACR], rend_12m: 0.0688, rend_24m: 0.1640}
+    agresivo: {deuda: 0.54, fondos: [BBVAC+, BBVAGF, BBVACR], rend_12m: 0.0786, rend_24m: 0.1817}
+
+fondos:
+  BBVALIQ:
+    nombre: "Fondo Líquido Pesos"
+    fuente: "https://portal.bbva.mx/siabinternet/Repositorio/import/doctos/analisis/00016362.pdf"
+    tipo: "Deuda de corto plazo; liquidación el mismo día"
+    composicion: {Gubernamentales: 0.50, "Títulos bancarios": 0.26, Reporto: 0.06, Efectivo: 0.14, Otros: 0.03}
+    clases: {CETES: 1.00}
+    rend_pv: {r24m: 0.0631, r12m: 0.0504, acumulado_2026: 0.0487}   # tasas anualizadas publicadas
+  BBVAC+:
+    nombre: "Fondo Conservador+ (deuda gubernamental de EE. UU. en pesos)"
+    fuente: "https://portal.bbva.mx/siabinternet/Repositorio/import/doctos/analisis/00023941.pdf"
+    tipo: "Renta variable (ETF de deuda); cobertura cambiaria con futuros; liquidación a 48 horas"
+    posiciones: {VMSTX: 0.251, XTMXX: 0.245, MBIL: 0.186, PR1MX: 0.157, IB1MXX: 0.155, CSPXX: 0.003, Efectivo: 0.003}
+    clases: {"Bonos globales": 0.994, "Acciones globales": 0.003, CETES: 0.003}
+    rend_pv: {r24m: 0.0670, r12m: 0.0539, acumulado_2026: 0.0522}
+    anual: {2023: 0.105, 2024: 0.100, 2025: 0.075, "2026 (ene–oct)": 0.044}
+  BBVAGF:
+    nombre: "Fondo de Generación de Flujo"
+    fuente: "https://portal.bbva.mx/siabinternet/Repositorio/import/doctos/analisis/00022106.pdf"
+    tipo: "Renta variable (multiactivo); cobertura cambiaria parcial; liquidación a 48 horas"
+    composicion: {"Deuda internacional": 0.60, Multiactivos: 0.24, "Deuda México": 0.13, Efectivo: 0.03}
+    posiciones: {BBVACRE: 0.235, BBVAC+: 0.192, BBVAMLT: 0.125, BBVAGL4: 0.118, BBVAGB3: 0.078, EMBMXX: 0.061,
+                 LQDA: 0.061, BBVAUDI: 0.049, SDMXX: 0.035, BANDER: 0.024}
+    clases: {"Bonos globales": 0.72, "Acciones globales": 0.12, "Bonos M": 0.081, Udibonos: 0.049, CETES: 0.03}
+    rend_pv: {r24m: 0.1704, r12m: 0.0461, acumulado_2026: 0.0346}
+    anual: {2023: 0.114, 2024: 0.078, 2025: 0.127, "2026 (ene–oct)": 0.035}
+  BBVACR:
+    nombre: "Fondo de Crecimiento"
+    fuente: "https://portal.bbva.mx/siabinternet/Repositorio/import/doctos/analisis/00022107.pdf"
+    tipo: "Renta variable; cobertura cambiaria parcial; liquidación a 48 horas"
+    composicion: {"Renta variable": 0.75, "Deuda México": 0.15, "Retorno absoluto": 0.05, Efectivo: 0.04,
+                  "Deuda internacional": 0.01}
+    posiciones: {BBVAUS: 0.179, CSPXX: 0.169, BBVAGLP: 0.115, BBVARV: 0.100, IMEAX: 0.100, IJPAX: 0.066,
+                 AQSCU3M: 0.052, Efectivo: 0.040, BBVADLP: 0.040, MEXTRAC: 0.033}
+    clases: {"Acciones globales": 0.617, "Acciones México": 0.133, "Bonos M": 0.15, Alternativos: 0.05, CETES: 0.04,
+             "Bonos globales": 0.01}
+    rend_pv: {r24m: 0.2486, r12m: 0.0952, acumulado_2026: 0.0874}
+    anual: {2023: 0.140, 2024: 0.095, 2025: 0.145, "2026 (ene–oct)": 0.087}
+  BBVAC:
+    nombre: "Fondo Multiestrategia Conservador"
+    fuente: "https://portal.bbva.mx/siabinternet/Repositorio/import/doctos/analisis/00022111.pdf"
+    tipo: "Renta variable (multiactivo); liquidación a 48 horas"
+    composicion: {"Deuda internacional": 0.66, "Renta variable": 0.18, "Deuda México": 0.12, "Retorno absoluto": 0.04}
+    posiciones: {BBVAC+: 0.200, MBIL: 0.083, XTMXX: 0.083, VMSTX: 0.083, IB1MXX: 0.082, BBVACRE: 0.060,
+                 BBVAUS: 0.034, CSPXX: 0.032, BBVAMLT: 0.032, BBVAGL4: 0.030}
+    clases: {"Bonos globales": 0.66, "Acciones globales": 0.18, "Bonos M": 0.12, Alternativos: 0.04}
+    rend_pv: {r24m: 0.1679, r12m: 0.0596, acumulado_2026: 0.0489}
+    anual: {2023: 0.109, 2024: 0.089, 2025: 0.103, "2026 (ene–oct)": 0.049}

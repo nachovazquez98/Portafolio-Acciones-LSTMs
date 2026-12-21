@@ -172,7 +172,8 @@ def attribution(market_key: str) -> dict:
             days = ff.index
             comp = {}
             for d in y.index:
-                i = days.searchsorted(d, side="right")
+                # mismo periodo que la cartera: de t + lag a t + lag + 5
+                i = days.searchsorted(d, side="right") + int(config.load().get("execution_lag", 0))
                 win = ff.iloc[i:i + 5]
                 if len(win) == 5:
                     comp[d] = (1 + win).prod() - 1
@@ -309,7 +310,7 @@ def stock_costs(market_key: str) -> dict:
     top_k = mkt.top_k or cfg["backtest"]["top_k"]
     fixed = (mkt.cost_bps if mkt.cost_bps is not None else cfg["backtest"]["cost_bps"]) / 1e4
     borrow = cfg["backtest"]["borrow_bps_annual"] / 1e4 * 5 / 252
-    prices = pipeline.market.load_prices(mkt.tickers, refresh=False) if mkt.tickers else None
+    prices = pipeline.market_prices(mkt, refresh=False) if mkt.tickers else None
     oos = pd.read_parquet(pipeline.artifacts_dir(market_key) / "oos_nested.parquet")
     panel = pipeline.load_inputs(market_key, refresh=False, with_news=False)["panel"]
     if prices is None or prices.empty:
@@ -404,7 +405,8 @@ def cpcv(market_key: str, n_groups: int = 6, k_test: int = 2, engine: str = "ens
         purge = np.zeros(len(udates), dtype=bool)
         for g in combo:
             a, b = groups[g][0], groups[g][-1]
-            purge[max(0, a - h - 1):min(len(udates), b + h + 2)] = True
+            g = h + int(config.load().get("execution_lag", 0))   # la variable abarca de t + lag a t + lag + h
+            purge[max(0, a - g - 1):min(len(udates), b + g + 2)] = True
         train_dates = udates[~purge]
         test_dates = udates[test_pos]
         train = panel[dates.isin(train_dates)].dropna(subset=[target])

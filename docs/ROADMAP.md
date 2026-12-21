@@ -46,7 +46,17 @@ mercado con `universe: [...]` en la configuración; el criterio de evidencia det
 | Dependencia del ciclo monetario (hipótesis registrada, D5) | Evaluación con datos posteriores al 27 de noviembre de 2026; Jensen, Mercer y Johnson (1996) |
 | Compras y ventas de directivos, formulario 4 de la SEC (Cohen, Malloy y Pomorski, 2012) | Archivos trimestrales de la SEC de ~50 MB cada uno desde 2006; requiere un cargador propio |
 | Fecha de anuncio de resultados (8-K) para la sorpresa de utilidades (E16) | La fecha del 10-Q/10-K llega semanas después del anuncio; el comunicado 8-K no está en XBRL |
-| Tasa de CETES como tasa libre de riesgo en el Sharpe de México | Token de Banxico (ya disponible) |
+| Tasa de CETES como tasa libre de riesgo en el Sharpe de México | Token de Banxico (ya disponible); implementada en E19 y E20 para las carteras en pesos |
+| Validación prospectiva de los candidatos de plazo largo (E23) | México (combinación de plazos), multiactivo, países y cartera única en pesos, con comparación adicional frente a SPY y CETES 28 |
+| Plazos largos en el pipeline diario | Sólo si E23 se sostiene prospectivamente; requiere reestimar plazos de 3 a 24 meses en cada evaluación semanal |
+| Venta en corto para personas físicas | Confirmación contractual con BBVA Trader o GBM+; mientras tanto, los mercados operados desde México son sólo de compra |
+| Retención de ISR (10% sobre ganancias en BMV y SIC; retención sobre intereses de deuda) | Modelar el efecto fiscal del rebalanceo en la cartera única |
+| Lectura del estado de cuenta en PDF (BBVA, GBM) para «Mi cartera» | Requiere un ejemplo del formato de cada plataforma |
+| Precios diarios de Bonos M y Udibonos en mercado secundario | Vector de precios de PiP o Valmer (de pago); las tasas de subasta de Banxico subestiman la volatilidad entre subastas |
+| Montos mínimos y títulos enteros en el rebalanceo | Implementados en la cartera simplificada (E25): títulos enteros en BBVA, deuda en múltiplos del valor nominal y fracciones en GBM+ para los ETF del SIC. Pendiente: la cartera completa y la confirmación del lote mínimo de cada plataforma |
+| Disponibilidad por plataforma instrumento por instrumento | Sin fuente pública: confirmar en el buscador de BBVA Trader y GBM+ los 30 instrumentos de la cartera simplificada |
+| Costos observados en el SIC | Varios ETF del SIC operan con poco volumen local; contrastar el supuesto de 10 a 25 pb con los diferenciales de la plataforma |
+| Fondos de inversión de GBM y BBVA, TRACs de deuda | Sin serie pública gratuita de precios |
 | Sorpresas de política monetaria (Kuttner, 2001; Bauer y Swanson, 2023) | La serie pública de la Reserva Federal de San Francisco termina el 13 de diciembre de 2023: no cubre el periodo de prueba ni permite pronosticar |
 | Postura *hawkish/dovish* de comunicados de la Fed (Jiménez-Preciado et al., 2025) | Reconstrucción del histórico de comunicados desde 2013 |
 | Modelos fundacionales de series de tiempo (Chronos, TimesFM) | La evidencia de 2026 muestra ganancias marginales frente a la caminata aleatoria |
