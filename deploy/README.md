@@ -2,7 +2,7 @@
 
 ## Activo: panel en Streamlit Community Cloud, actualizado por GitHub Actions
 
-**Qué se publica.** El panel completo (`app/streamlit_app.py`, rama `main`), sin la pestaña «Preguntas», que requiere
+**Contenido publicado.** El panel completo (`app/streamlit_app.py`, rama `main`), sin la pestaña «Preguntas», que requiere
 el modelo local. Es independiente del equipo local.
 
 **Actualización diaria** (`.github/workflows/panel-publicado.yml`). De lunes a viernes a las 23:30 UTC, en los
@@ -16,7 +16,9 @@ Detalles del flujo:
 - El estado (`data/` y `artifacts/`) se conserva entre ejecuciones en la caché de Actions. La primera ejecución
   parte de la publicación `semilla-datos`.
 - Credenciales: secretos `BANXICO_TOKEN` y `SEC_USER_AGENT` del repositorio.
-- Ejecución manual: pestaña «Actions» de GitHub, luego «Versión publicada del panel» y luego «Run workflow».
+- Ejecución manual: pestaña «Actions» de GitHub, luego «Versión publicada del panel» y luego «Run workflow». La
+  casilla «Incluir la evaluación por etapas si es lunes» permite omitir la evaluación (≈30 minutos en lugar de
+  ≈2.5 horas).
 
 **Lectura en la nube** (`stockcast.publication`). Al iniciar, el panel descarga la rama `datos-publicados` y vuelve a
 revisarla cada hora. Las listas de índices se leen de la copia, sin descargarlas (`STOCKCAST_OFFLINE`), y los
@@ -67,8 +69,9 @@ automáticamente.
 
 ## Consideraciones
 
-- **Yahoo Finance** puede bloquear direcciones IP de proveedores de nube, incluido GitHub Actions. En ese caso, la
-  versión publicada conserva la última copia y la alternativa es el servidor privado.
+- **Yahoo Finance** puede bloquear direcciones IP de proveedores de nube. En la primera ejecución en GitHub Actions
+  (21 de diciembre de 2026) la descarga se completó en 8.5 minutos. Ante un bloqueo futuro, la versión publicada
+  conserva la última copia y la alternativa es el servidor privado.
 - **Repositorio público con Actions**: minutos ilimitados; los repositorios privados tienen una cuota mensual gratuita.
 - **Streamlit Community Cloud** publica la aplicación; con repositorio privado es posible restringir el acceso.
 - **Credenciales** (`BANXICO_TOKEN`, `ALPACA_API_KEY`): en los gestores de secretos de GitHub o Streamlit, nunca en el
