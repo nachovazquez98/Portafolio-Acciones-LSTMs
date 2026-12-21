@@ -57,11 +57,14 @@ jobs:
       - name: Actualización de datos
         run: stockcast data
 
+      # una evaluación que no concluye no impide la estimación ni la publicación
       - name: Evaluación por etapas (lunes)
+        timeout-minutes: 120
+        continue-on-error: true
         run: |
           if [ "$(date -u +%u)" = "1" ]; then
             for mk in $MERCADOS; do
-              timeout 3600 stockcast evaluate --market "$mk" || echo "::warning::evaluación de $mk sin concluir"
+              timeout 1500 stockcast evaluate --market "$mk" || echo "::warning::evaluación de $mk sin concluir"
             done
           fi
 
