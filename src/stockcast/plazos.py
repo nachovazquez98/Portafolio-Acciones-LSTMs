@@ -1,0 +1,433 @@
+"""Inversión quincenal por plazo dentro de BBVA (E30 y E31; PREREGISTRO §26).
+
+Bloques (índices diarios en pesos): fondo de liquidez (CETES 28), fondo de Udibonos (Udibono a 10 años) y fondo de
+deuda de largo plazo (Bono M a 10 años), cada uno neto de su costo anual y de la retención de ISR; NAFTRAC e IVVPESO
+en BBVA Trader, con comisión por compra y venta e ISR de 10% sobre la ganancia al vender. Antes de que IVVPESO
+cotizara (19 de mayo de 2015) se usa SPY en dólares más el diferencial de tasas (paridad cubierta) menos su comisión.
+
+Simulación: una aportación por quincena se destina a los bloques por debajo de su peso objetivo, en proporción a
+su faltante (rebalanceo con flujo); no hay ventas antes del final del plazo. El resultado real compara el valor
+final con las aportaciones actualizadas por la UDI.
+"""
+from __future__ import annotations
+
+import logging
+
+import numpy as np
+import pandas as pd
+
+from stockcast import config
+
+log = logging.getLogger(__name__)
+MARKET = "cartera_total"
+BLOCKS = ("Liquidez", "Bonos M corto", "Udibonos", "Deuda largo plazo", "Acciones México", "Acciones EE. UU.")
+SOURCE = {"Liquidez": "CETES28", "Bonos M corto": "BONOM3", "Udibonos": "UDIBONO10",
+          "Deuda largo plazo": {"BONOM10": 0.53, "UDIBONO10": 0.47},
+          "Acciones México": "NAFTRACISHRS.MX", "Acciones EE. UU.": "IVVPESOISHRS.MX"}
+VEHICLE = {"Liquidez": "fondo de liquidez (GUB C hasta 3 meses; LIQ B desde 3 meses)",
+           "Bonos M corto": "fondo de deuda de plazo (PZO B)", "Udibonos": "fondo de Udibonos (UDI C)",
+           "Deuda largo plazo": "fondo de deuda de largo plazo (GLP C)", "Acciones México": "NAFTRAC en BBVA Trader",
+           "Acciones EE. UU.": "IVVPESO en BBVA Trader"}
+TRADER = ("Acciones México", "Acciones EE. UU.")
+TRADER_IDX = tuple(BLOCKS.index(b) for b in TRADER)
+# rendimientos publicados en las fichas (serie para montos pequeños), para la validación descriptiva
+PUBLISHED = {"Liquidez": {"12m": 0.0427, "2023": 0.0995, "2024": 0.0934, "2025": 0.0659},
+             "Bonos M corto": {"12m": 0.0695, "2023": 0.0736, "2024": 0.0647, "2025": 0.1008},
+             "Udibonos": {"12m": 0.0643},
+             "Deuda largo plazo": {"12m": 0.0368, "2023": 0.0653, "2024": -0.0784, "2025": 0.1897}}
+FUND_COST = {"Liquidez": 0.0172, "Bonos M corto": 0.0207, "Udibonos": 0.026, "Deuda largo plazo": 0.0259}   # fichas
+FUND_COST_SENS = 0.017
+EQUITY_FUND_COST = 0.026          # vehículo alternativo de acciones (fondos de renta variable) en E31
+RETENTION = 0.009                 # retención de ISR 2026 sobre el capital (LIF 2026)
+COMMISSION = 0.0023 * 1.16        # BBVA Trader, 0.23% + IVA, por compra y por venta
+ISR_GAIN = 0.10                   # ganancia en bolsa (art. 129 LISR)
+IVV_FEE = 0.0049
+IVV_START = "2015-05-19"
+START = "2004-01-01"
+HORIZONS = (1, 3, 6, 9, 12, 18, 24, 36, 48, 60)
+CLASSES = {"corto": (1, 3, 6, 9, 12), "mediano": (18, 24, 36), "largo": (48, 60)}
+PERMANENCE = {"Liquidez": 0, "Bonos M corto": 12, "Udibonos": 12, "Deuda largo plazo": 36}   # meses mínimos
+EQUITY_SHARES = tuple(round(0.1 * i, 1) for i in range(11))
+AMOUNTS = tuple(range(100, 1_001, 100)) + tuple(range(1_500, 5_001, 500)) + tuple(range(6_000, 10_001, 1_000))
+MIN_ORDER, FIRST_TRADER, CUSTODY = 100.0, 3_000.0, 200.0 * 1.16   # pesos de hoy; custodia mensual
+BAND = 0.02
+UDI_ID, CETES28_RATE, US3M = "SP68257", "SF43936", "DGS3MO"
+# E32 (§28): deuda en Cetesdirecto, regla de Kataoka y validación fuera de muestra
+DIRECT = ("CETES", "Bonos M 3 años", "Udibonos 3 años", "Acciones México", "Acciones EE. UU.")
+DIRECT_TRADER = (3, 4)
+CETES_TERM = ((12, "CETES364"), (6, "CETES182"), (3, "CETES91"), (1, "CETES28"))   # (meses mínimos, CETE)
+DIRECT_BONDS_FROM = 36            # duración ≈ 2.7 años (Redington, 1952)
+ALPHA, ALPHA_SENS = 0.05, 0.10
+SPLIT = "2015-01-01"
+
+
+def debt_blocks(h: int) -> tuple[str, ...]:
+    """Fondos de deuda elegibles por permanencia en un plazo de `h` meses (§26)."""
+    return tuple(b for b, m in PERMANENCE.items() if m <= h)
+
+
+def weights(h: int, equity: float) -> np.ndarray:
+    """Pesos objetivo de un candidato: acciones por mitades (NAFTRAC, IVVPESO) y deuda en partes iguales entre los
+    fondos elegibles."""
+    debt = debt_blocks(h)
+    w = {b: (1 - equity) / len(debt) for b in debt}
+    w.update({b: equity / 2 for b in TRADER})
+    return np.array([w.get(b, 0.0) for b in BLOCKS])
+
+
+def quincenas(index: pd.DatetimeIndex, start: str = START) -> pd.DatetimeIndex:
+    """Primer día hábil con dato a partir de los días 1 y 16 de cada mes."""
+    idx = index[index >= pd.Timestamp(start)]
+    s = pd.Series(idx, index=idx)
+    key = idx.year * 100 + idx.month + np.where(idx.day >= 16, 0.5, 0.0)
+    return pd.DatetimeIndex(s.groupby(key).first().to_numpy())
+
+
+def _rate(series: pd.Series, index: pd.DatetimeIndex) -> pd.Series:
+    s = series.dropna()
+    return s.reindex(s.index.union(index)).ffill().reindex(index)
+
+
+def load_inputs() -> dict:
+    """Índices brutos de los bloques (precios originales de Yahoo y de Banxico, no el panel de variables, que omite
+    días), precio por título de los bloques de BBVA Trader, UDI y validación del índice construido de EE. UU. frente
+    a IVVPESO."""
+    from stockcast.data import banxico, market
+    d = config.path("data")
+    gov = pd.read_parquet(d / "banxico_gubernamentales.parquet")
+    fred = pd.read_parquet(d / "fred_bonos_us.parquet")
+    etf = market.close_matrix(market.load_prices(["SPY", SOURCE["Acciones México"], SOURCE["Acciones EE. UU."]],
+                                                 refresh=False))
+    debt = market.close_matrix(banxico.government_prices(["CETES28", "BONOM3", "BONOM10", "UDIBONO10"],
+                                                         refresh=False))
+    idx = pd.bdate_range(pd.Timestamp(START) - pd.Timedelta(days=40), min(etf.index.max(), debt.index.max()))
+    gross = pd.concat([debt, etf], axis=1)
+    gross = gross.reindex(gross.index.union(idx)).ffill().reindex(idx)
+    # EE. UU. con cobertura: SPY en dólares + (CETES 28 − Tesoro a 3 meses) − comisión, por día hábil
+    carry = (_rate(gov[CETES28_RATE], idx) - _rate(fred[US3M], idx)) / 100 / 252
+    proxy = (1 + gross["SPY"].pct_change().fillna(0) + carry.fillna(0) - IVV_FEE / 252).cumprod()
+    ivv = gross[SOURCE["Acciones EE. UU."]]
+    first = ivv.first_valid_index()
+    built = ivv.copy()
+    built.loc[:first] = proxy.loc[:first] / proxy.loc[first] * ivv.loc[first]
+    a, b = ivv.loc[first:].resample("ME").last().pct_change(), proxy.loc[first:].resample("ME").last().pct_change()
+    ok = a.notna() & b.notna()
+    validation = {"correlacion_mensual": float(np.corrcoef(a[ok], b[ok])[0, 1]),
+                  "seguimiento_anual": float((a[ok] - b[ok]).std() * np.sqrt(12)),
+                  "rend_anual_ivvpeso": float((1 + a[ok]).prod() ** (12 / ok.sum()) - 1),
+                  "rend_anual_construido": float((1 + b[ok]).prod() ** (12 / ok.sum()) - 1),
+                  "desde": str(first.date())}
+    out = pd.DataFrame({blk: gross[SOURCE[blk]] for blk in BLOCKS if isinstance(SOURCE[blk], str)})
+    mix = sum(wt * gross[t].pct_change() for t, wt in SOURCE["Deuda largo plazo"].items())   # mezcla diaria de GLP
+    out["Deuda largo plazo"] = (1 + mix.fillna(0.0)).cumprod()
+    out = out[list(BLOCKS)]
+    out["Acciones EE. UU."] = built
+    out = out.dropna()
+    titles = out[list(TRADER)].copy()     # precio por título (con dividendos reinvertidos; aproximación)
+    udi = _rate(gov[UDI_ID], out.index)
+    return {"gross": out, "titles": titles, "udi": udi, "validation": validation}
+
+
+def net_index(gross: pd.DataFrame, fund_cost: dict | None = None, retention: float = RETENTION,
+              equity_fund: bool = False) -> pd.DataFrame:
+    """Índices netos de costo: los fondos descuentan su costo anual y la retención por día hábil; con `equity_fund`,
+    las acciones se representan con fondos de renta variable (mismo índice menos su costo)."""
+    fund_cost = fund_cost or FUND_COST
+    r = gross.pct_change().fillna(0.0)
+    for b, c in fund_cost.items():
+        r[b] = r[b] - (c + retention) / 252
+    if equity_fund:
+        for b in TRADER:
+            r[b] = r[b] - EQUITY_FUND_COST / 252
+    return (1 + r).cumprod()
+
+
+def simulate(prices: np.ndarray, udi: np.ndarray, h: int, w: np.ndarray, amount: float | None = None,
+             titles: np.ndarray | None = None, udi_today: float | None = None, custody: bool = False,
+             trader: tuple[int, ...] | None = None, isr: float = ISR_GAIN, commission: float = COMMISSION,
+             discrete: bool = True) -> dict:
+    """Simula todas las ventanas de `h` meses con aportación quincenal.
+
+    prices: niveles de los bloques en cada quincena (n × 5); udi: UDI en cada quincena. Sin `amount` (E30) la
+    aportación es de una unidad real y la compra es continua. Con `amount` (E31, pesos de hoy) se aplican títulos
+    enteros en BBVA Trader (`titles`, precio por título), el mínimo por orden, la primera compra y, con `custody`, el
+    cobro mensual mientras haya posición en BBVA Trader; con `discrete=False` (fondos de renta variable) la compra de
+    acciones es continua. Devuelve, por ventana, el resultado real, la pérdida nominal
+    y la desviación máxima de pesos al final.
+    """
+    n_q, nb = prices.shape
+    k = 2 * h
+    starts = np.arange(n_q - k)
+    nw = len(starts)
+    tr = np.zeros(nb, bool)
+    tr[list(TRADER_IDX if trader is None else trader)] = True
+    ntr = int(tr.sum())
+    amt = amount if amount else 1.0
+    base = udi_today if udi_today else 1.0
+    units = np.zeros((nw, nb))
+    basis = np.zeros((nw, nb))
+    paid = np.zeros(nw)
+    reserve = np.zeros(nw)          # destinado a BBVA Trader que espera la primera compra (en el fondo de liquidez)
+    started = np.zeros(nw, bool)
+    for j in range(k):
+        t = starts + j
+        p = prices[t]
+        scale = udi[t] / base
+        c = amt * scale
+        paid += c
+        if custody and amount:
+            c = c - np.where((units[:, tr].sum(1) > 0) & (j % 2 == 0), CUSTODY * scale, 0.0)
+        value = units * p
+        total = value.sum(1) + c
+        deficit = np.maximum(w * total[:, None] - value, 0.0)
+        ds = deficit.sum(1, keepdims=True)
+        alloc = np.where(ds > 0, deficit / np.where(ds > 0, ds, 1.0), w) * c[:, None]
+        neg = c < 0                   # el cobro excede la aportación: se retira del fondo de liquidez
+        alloc[neg] = 0.0
+        alloc[neg, 0] = c[neg]
+        a_tr = alloc[:, tr]
+        if amount and discrete:       # compra discreta en BBVA Trader
+            to_tr = a_tr.sum(1)
+            share = np.where(to_tr[:, None] > 0, a_tr / np.where(to_tr > 0, to_tr, 1.0)[:, None], 1.0 / ntr)
+            spend = np.where(started[:, None], a_tr, 0.0)
+            pot = reserve + to_tr
+            first = ~started & (pot >= FIRST_TRADER * scale)
+            hold = ~started & ~first
+            to_liq = np.where(hold, to_tr, 0.0)
+            reserve = np.where(hold, pot, reserve)
+            spend[first] = pot[first, None] * share[first]
+            units[first, 0] -= reserve[first] / p[first, 0]
+            reserve[first] = 0.0
+            started |= first
+            small = spend < MIN_ORDER * scale[:, None]
+            to_liq += np.where(small, spend, 0.0).sum(1)
+            spend[small] = 0.0
+            ttl = titles[t][:, tr]
+            n_tit = np.floor(spend * (1 - commission) / ttl)
+            cost = n_tit * ttl / (1 - commission)
+            to_liq += (spend - cost).sum(1)
+            units[:, tr] += n_tit * ttl / p[:, tr]
+            basis[:, tr] += cost
+            alloc[:, 0] += to_liq
+        else:
+            units[:, tr] += a_tr * (1 - commission) / p[:, tr]
+            basis[:, tr] += a_tr
+        alloc[:, tr] = 0.0
+        units[:, ~tr] += alloc[:, ~tr] / p[:, ~tr]
+    p_end = prices[starts + k]
+    value = units * p_end
+    gross_tr = value[:, tr] * (1 - commission)
+    tax = isr * np.maximum(gross_tr - basis[:, tr], 0.0)
+    final = value[:, ~tr].sum(1) + (gross_tr - tax).sum(1)
+    real_paid = k * amt * udi[starts + k] / base      # aportaciones actualizadas por la UDI a la fecha final
+    tot = value.sum(1, keepdims=True)
+    wt = value / np.where(tot > 0, tot, 1.0)
+    return {"real": final / real_paid - 1, "nominal_loss": final < paid, "deviation": np.abs(wt - w).max(1),
+            "start": starts}
+
+
+def summarize(sim: dict, h: int, n_years: float, mask: np.ndarray | None = None) -> dict:
+    """Métricas de las ventanas (todas, o las de `mask`)."""
+    m = np.ones(len(sim["real"]), bool) if mask is None else mask
+    r = sim["real"][m]
+    if not len(r):
+        return {"ventanas": 0}
+    return {"gana_inflacion": float(np.mean(r >= 0)), "peor_real": float(r.min()), "mediana_real": float(np.median(r)),
+            "cuantil_5": float(np.quantile(r, ALPHA)), "cuantil_10": float(np.quantile(r, ALPHA_SENS)),
+            "perdida_nominal": float(np.mean(sim["nominal_loss"][m])), "ventanas": int(len(r)),
+            "independientes": round(n_years * 12 / h, 1), "desviacion_media": float(np.mean(sim["deviation"][m]))}
+
+
+def choose(rows: list[dict]) -> dict:
+    """Regla de §26: entre los candidatos que nunca perdieron frente a la inflación, el de mayor mediana real; si
+    ninguno, el de mayor proporción de ventanas que ganan (empate: mayor mediana)."""
+    safe = [r for r in rows if r["peor_real"] >= 0]
+    if safe:
+        return {**max(safe, key=lambda r: r["mediana_real"]), "siempre_gano": True}
+    return {**max(rows, key=lambda r: (r["gana_inflacion"], r["mediana_real"])), "siempre_gano": False}
+
+
+def kataoka(rows: list[dict], key: str = "cuantil_5") -> dict:
+    """Seguridad primero de Kataoka (1963), §28: mayor cuantil inferior del resultado real; empate, mayor mediana;
+    si persiste, menor porcentaje en acciones. Valores iguales hasta 1e-6 son empate (aclaración de §28)."""
+    return max(rows, key=lambda r: (round(r[key], 6), round(r["mediana_real"], 6), -r["acciones"]))
+
+
+def cetes_for(h: int) -> str:
+    """CETE de plazo más largo que no supera la meta (§28)."""
+    return next(t for m, t in CETES_TERM if h >= m)
+
+
+def direct_weights(h: int, equity: float) -> np.ndarray:
+    """Pesos sobre DIRECT: deuda en partes iguales entre CETES y, desde 36 meses, Bonos M y Udibonos a 3 años."""
+    n_debt = 3 if h >= DIRECT_BONDS_FROM else 1
+    w = np.zeros(len(DIRECT))
+    w[:n_debt] = (1 - equity) / n_debt
+    w[list(DIRECT_TRADER)] = equity / 2
+    return w
+
+
+def load_direct(index: pd.DatetimeIndex) -> pd.DataFrame:
+    """Índices brutos de deuda en Cetesdirecto (CETES de 28 a 364 días, Bono M y Udibono a 3 años) en `index`. Antes
+    de que exista el Udibono a 3 años (octubre de 2007) su bloque usa el rendimiento del Bono M a 3 años."""
+    from stockcast.data import banxico, market
+    names = [t for _, t in CETES_TERM] + ["BONOM3", "UDIBONO3"]
+    raw = market.close_matrix(banxico.government_prices(names, refresh=False))
+    raw = raw.reindex(raw.index.union(index)).ffill().reindex(index)
+    r = raw.pct_change()
+    udi = r["UDIBONO3"].where(raw["UDIBONO3"].shift(1).notna(), r["BONOM3"])
+    out = raw[[t for _, t in CETES_TERM]].copy()
+    out["Bonos M 3 años"] = raw["BONOM3"]
+    out["Udibonos 3 años"] = (1 + udi.fillna(0.0)).cumprod()
+    return out
+
+
+def direct_net(direct: pd.DataFrame, equity: pd.DataFrame, h: int, retention: float = RETENTION,
+               equity_fund: bool = False) -> pd.DataFrame:
+    """Índices netos sobre DIRECT para el plazo `h`: deuda menos la retención; acciones como en `net_index`."""
+    debt = pd.DataFrame({"CETES": direct[cetes_for(h)], "Bonos M 3 años": direct["Bonos M 3 años"],
+                         "Udibonos 3 años": direct["Udibonos 3 años"]})
+    r = debt.pct_change().fillna(0.0) - retention / 252
+    re = equity[list(TRADER)].pct_change().fillna(0.0)
+    if equity_fund:
+        re = re - EQUITY_FUND_COST / 252
+    return (1 + pd.concat([r, re], axis=1)).cumprod()[list(DIRECT)]
+
+
+def class_of(h: int) -> str:
+    return next(c for c, hs in CLASSES.items() if h in hs)
+
+
+def horizon_for(months: float) -> int | None:
+    """Plazo evaluado inmediato inferior (o igual) al del usuario."""
+    ok = [h for h in HORIZONS if h <= months]
+    return ok[-1] if ok else None
+
+
+# Recomendación del panel («Mi cartera», modo por plazo; E32, PREREGISTRO §28–§29)
+CUSTODY_OPTIONS = ("No se sabe (peor caso)", "Sí", "No")
+RESERVE = "Reserva para la primera compra en BBVA Trader"
+
+
+def load_e32() -> dict | None:
+    import json
+    from stockcast import pipeline
+    f = pipeline.artifacts_dir(MARKET) / "research_E32.json"
+    return json.loads(f.read_text()) if f.exists() else None
+
+
+OPTION_NAMES = {"A": "Opción A · deuda en Cetesdirecto y acciones en BBVA",
+                "B": "Opción B · todo dentro de BBVA (fondos de deuda de BBVA)"}
+
+
+def option_spec(option: str) -> dict:
+    """Bloques, posiciones de BBVA Trader y pesos de cada opción (A: E32b; B: E32c)."""
+    if option == "B":
+        return {"blocks": BLOCKS, "trader": TRADER_IDX, "weights": weights}
+    return {"blocks": DIRECT, "trader": DIRECT_TRADER, "weights": direct_weights}
+
+
+def instruments(h: int, vehicle: str | None, option: str = "A") -> list[str]:
+    """Nombre de cada bloque de la opción para el plazo `h` y el vehículo de acciones."""
+    fund = vehicle == "fondos de renta variable"
+    equity = ["Fondo de renta variable de BBVA, acciones de México" if fund else "NAFTRAC (BBVA Trader)",
+              "Fondo de renta variable de BBVA, acciones de EE. UU." if fund else "IVVPESO (BBVA Trader)"]
+    if option == "B":
+        return ["Fondo de liquidez de BBVA (" + ("GUB C" if h < 3 else "LIQ B") + ")",
+                "Fondo de deuda de plazo de BBVA (PZO B)", "Fondo de Udibonos de BBVA (UDI C)",
+                "Fondo de deuda de largo plazo de BBVA (GLP C)"] + equity
+    return [f"{cetes_for(h).replace('CETES', 'CETES a ')} días (Cetesdirecto)", "Bono M a 3 años (Cetesdirecto)",
+            "Udibono a 3 años (Cetesdirecto)"] + equity
+
+
+def recommend(src: dict, months: int, amount: float, custody: str, option: str = "A") -> dict:
+    """Combinación de E32b (opción A) o E32c (opción B) para el plazo y la aportación quincenal (monto de la malla
+    inmediato inferior; el menor si la aportación está por debajo). `src` contiene «montos» (resultado del
+    experimento o la opción del plan publicable). Con custodia desconocida o confirmada se usa la elección maximin;
+    sin custodia, la elección sin ese cobro."""
+    h = horizon_for(months) or HORIZONS[0]
+    m = src["montos"][str(h)]
+    grid = sorted(int(a) for a in m["malla"])
+    a = max([g for g in grid if g <= amount] or [grid[0]])
+    free = custody == "No"
+    c = m["malla"][str(a)]["si_no_hay_custodia" if free else "eleccion"]
+    vehicle = c["vehiculo"] if c["acciones"] > 0 else None
+    return {"plazo": h, "clase": class_of(h), "monto_malla": a, "tope_malla": a == grid[-1] and amount > a,
+            "eleccion": c, "vehiculo": vehicle, "opcion": option,
+            "pesos": option_spec(option)["weights"](h, c["acciones"]), "instrumentos": instruments(h, vehicle, option),
+            "monto_minimo": m["monto_minimo_sin_custodia" if free else "monto_minimo"]}
+
+
+def _deficit_alloc(contribution: float, holdings: np.ndarray, w: np.ndarray) -> np.ndarray:
+    """Regla de la simulación: la aportación va a los bloques por debajo de su peso objetivo, en proporción a su
+    faltante; órdenes menores a 100 pesos pasan al primer bloque (CETES o fondo de liquidez)."""
+    total = holdings.sum() + contribution
+    deficit = np.maximum(w * total - holdings, 0.0)
+    alloc = deficit / deficit.sum() * contribution if deficit.sum() > 0 else w * contribution
+    small = (alloc < MIN_ORDER) & (np.arange(len(w)) > 0)
+    alloc[0] += alloc[small].sum()
+    alloc[small] = 0.0
+    return alloc
+
+
+def plan_quincena(buckets: list[dict], reserve: float = 0.0, started: bool = False) -> dict:
+    """Compra de la quincena para varias metas que comparten una cuenta de BBVA Trader.
+
+    buckets: dicts con «aportacion», «tenencias» (montos actuales por bloque), «pesos», «trader» (posiciones de BBVA
+    Trader) y «usa_trader». Mientras la cuenta no tenga la primera compra (`started`), la parte de acciones de todas
+    las metas se aparta en BBVA (`a_reserva`) hasta sumar 3 mil pesos; entonces se compra con la reserva más lo de
+    la quincena, repartido entre metas en proporción a su parte de acciones."""
+    allocs = [_deficit_alloc(b["aportacion"], np.asarray(b["tenencias"], float) + 0.0, np.asarray(b["pesos"]))
+              for b in buckets]
+    tr_parts = [a[list(b["trader"])].sum() if b["usa_trader"] else 0.0 for a, b in zip(allocs, buckets)]
+    new_reserve, used, set_aside, note = reserve, 0.0, 0.0, ""
+    if any(b["usa_trader"] for b in buckets) and not started:
+        pot = reserve + sum(tr_parts)
+        if pot < FIRST_TRADER:
+            for a, b in zip(allocs, buckets):
+                if b["usa_trader"]:
+                    a[list(b["trader"])] = 0.0
+            new_reserve, set_aside = pot, sum(tr_parts)
+            note = (f"La parte de acciones ({set_aside:,.0f} pesos) se aparta en BBVA (cuenta o fondo de liquidez) "
+                    f"hasta reunir la primera compra de {FIRST_TRADER:,.0f} pesos en BBVA Trader; reserva acumulada: "
+                    f"{pot:,.0f} pesos.")
+        elif sum(tr_parts) > 0:
+            for a, b, t in zip(allocs, buckets, tr_parts):
+                if b["usa_trader"] and t > 0:
+                    idx = list(b["trader"])
+                    a[idx] *= (t + reserve * t / sum(tr_parts)) / t
+            new_reserve, used = 0.0, reserve
+            note = (f"Primera compra en BBVA Trader: se usan los {reserve:,.0f} pesos de la reserva más la parte de "
+                    "acciones de esta quincena.")
+    return {"compras": allocs, "reserva": new_reserve, "reserva_usada": used, "a_reserva": set_aside, "nota": note}
+
+
+def allocate(contribution: float, holdings: np.ndarray, w: np.ndarray, trader: bool, reserve: float = 0.0,
+             trader_idx: tuple[int, ...] = DIRECT_TRADER) -> dict:
+    """Compra de la quincena para una sola meta (véase plan_quincena)."""
+    holdings = np.asarray(holdings, float)
+    out = plan_quincena([{"aportacion": contribution, "tenencias": holdings, "pesos": w, "trader": trader_idx,
+                          "usa_trader": trader}], reserve, started=bool(holdings[list(trader_idx)].sum() > 0))
+    return {"compra": out["compras"][0], "reserva": out["reserva"], "reserva_usada": out["reserva_usada"],
+            "a_reserva": out["a_reserva"], "nota": out["nota"]}
+
+
+def export_plan(path) -> dict:
+    """Archivo compacto para la versión publicable (deploy/plan-quincenal): por opción, plazo y monto, la elección
+    con y sin custodia y el monto mínimo; sin rutas ni datos del equipo local."""
+    import json
+    from pathlib import Path
+    from stockcast import pipeline
+    keep = ("acciones", "vehiculo", "cuantil_5", "mediana_real", "gana_inflacion")
+    out = {"opciones": {}}
+    for opt, exp in (("A", "E32"), ("B", "E32c")):
+        src = json.loads((pipeline.artifacts_dir(MARKET) / f"research_{exp}.json").read_text())
+        out.setdefault("datos", {"inicio": src.get("inicio"), "fin": src.get("fin")})
+        out["opciones"][opt] = {"nombre": OPTION_NAMES[opt], "experimento": exp, "montos": {
+            h: {"monto_minimo": m["monto_minimo"], "monto_minimo_sin_custodia": m["monto_minimo_sin_custodia"],
+                "malla": {a: {k: {f: g[k][f] for f in keep} for k in ("eleccion", "si_no_hay_custodia")}
+                          for a, g in m["malla"].items()}}
+            for h, m in src["montos"].items()}}
+    Path(path).parent.mkdir(parents=True, exist_ok=True)
+    Path(path).write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")))
+    return out

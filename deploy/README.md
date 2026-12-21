@@ -1,4 +1,44 @@
-# Marco de despliegue (preparado, **inactivo**)
+# Marco de despliegue
+
+## Activo: «Plan quincenal» en Streamlit Community Cloud (`plan-quincenal/`)
+
+Versión ligera y publicable de «Mi cartera» por plazo: aportación total de la quincena, reparto entre metas de corto,
+mediano y largo plazo, opciones A (Cetesdirecto + BBVA) y B (todo en BBVA), compra de la quincena con una sola cuenta
+de BBVA Trader, registro en CSV y lista de pendientes. Lee sólo `plan-quincenal/plan.json` y `src/stockcast/plazos.py`:
+no descarga datos ni requiere credenciales.
+
+| Archivo | Función |
+|---|---|
+| `plan-quincenal/streamlit_app.py` | Punto de entrada |
+| `plan-quincenal/requirements.txt` | Dependencias mínimas (streamlit, pandas, numpy, pyyaml) |
+| `plan-quincenal/plan.json` | Resultados compactos de E32 y E32c (`plazos.export_plan`) |
+| `plan-quincenal/PENDIENTES.md`, `CONFIRMAR.md` | Lista de pendientes y procedimiento de confirmación en las apps |
+
+**Publicación.**
+1. Subir los cambios a la rama `main` de GitHub.
+2. En share.streamlit.io, elegir «Create app», luego «Deploy a public app from GitHub», y configurar:
+   - repositorio `Portafolio-Acciones-LSTMs`;
+   - rama `main`;
+   - archivo principal `deploy/plan-quincenal/streamlit_app.py`;
+   - en «Advanced settings», Python 3.12.
+3. No se requieren secretos.
+
+**Actualización de resultados (en local).**
+```bash
+set -a; source ~/.config/stockcast.env; set +a
+stockcast research --market cartera_total --exp E32
+stockcast research --market cartera_total --exp E32c
+.venv/bin/python -c "from stockcast import plazos; plazos.export_plan('deploy/plan-quincenal/plan.json')"
+```
+
+Después se suben los cambios: la app publicada se actualiza sola.
+
+**Prueba local.**
+```bash
+streamlit run deploy/plan-quincenal/streamlit_app.py
+```
+
+## Preparado, **inactivo**: panel completo y estimación diaria
 
 El sistema opera en local. Estos archivos dejan preparada la migración a la nube sin modificar el código. Ninguno se
 ejecuta automáticamente: la plantilla de GitHub Actions se mantiene fuera de `.github/workflows/` de forma deliberada.
