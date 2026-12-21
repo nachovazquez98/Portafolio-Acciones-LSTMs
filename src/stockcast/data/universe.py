@@ -110,11 +110,17 @@ def _nasdaq100() -> list[str]:
     return sorted({r["symbol"].replace(".", "-") for r in rows})
 
 
+def _offline() -> bool:
+    """Sin descargas (versión publicada del panel): se usa la caché aunque haya vencido."""
+    import os
+    return os.environ.get("STOCKCAST_OFFLINE") == "1"
+
+
 def _cached(name: str, fetch) -> list | dict:
     d = config.path("data") / "universe"
     d.mkdir(exist_ok=True)
     cache = d / f"{name}.json"
-    if cache.exists() and time.time() - cache.stat().st_mtime < MAX_AGE_DAYS * 86400:
+    if cache.exists() and (_offline() or time.time() - cache.stat().st_mtime < MAX_AGE_DAYS * 86400):
         return json.loads(cache.read_text())
     try:
         val = fetch()
@@ -147,7 +153,7 @@ def index_members(name: str) -> list[str]:
     d = config.path("data") / "universe"
     d.mkdir(exist_ok=True)
     cache = d / f"{name}.json"
-    if cache.exists() and time.time() - cache.stat().st_mtime < MAX_AGE_DAYS * 86400:
+    if cache.exists() and (_offline() or time.time() - cache.stat().st_mtime < MAX_AGE_DAYS * 86400):
         return json.loads(cache.read_text())
     try:
         members = _scrape(name)

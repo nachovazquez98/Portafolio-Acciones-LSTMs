@@ -1,54 +1,58 @@
 # Marco de despliegue
 
-## Activo: «Plan quincenal» en Streamlit Community Cloud (`plan-quincenal/`)
+## Activo: panel en Streamlit Community Cloud, actualizado por GitHub Actions
 
-Versión ligera y publicable de «Mi cartera» por plazo: aportación total de la quincena, reparto entre metas de corto,
-mediano y largo plazo, opciones A (Cetesdirecto + BBVA) y B (todo en BBVA), compra de la quincena con una sola cuenta
-de BBVA Trader, registro en CSV y lista de pendientes. Lee sólo `plan-quincenal/plan.json` y `src/stockcast/plazos.py`:
-no descarga datos ni requiere credenciales.
+**Qué se publica.** El panel completo (`app/streamlit_app.py`, rama `main`), sin la pestaña «Preguntas», que requiere
+el modelo local. Es independiente del equipo local.
+
+**Actualización diaria** (`.github/workflows/panel-publicado.yml`). De lunes a viernes a las 23:30 UTC, en los
+servidores de GitHub, el flujo:
+1. actualiza los datos;
+2. reestima los 8 mercados del panel (los lunes, además, la evaluación por etapas);
+3. publica en la rama `datos-publicados` sólo lo que lee el panel: los resultados de sus mercados, las series
+   macrofinancieras y los precios de sus instrumentos, divididos en partes menores a 100 MB.
+
+Detalles del flujo:
+- El estado (`data/` y `artifacts/`) se conserva entre ejecuciones en la caché de Actions. La primera ejecución
+  parte de la publicación `semilla-datos`.
+- Credenciales: secretos `BANXICO_TOKEN` y `SEC_USER_AGENT` del repositorio.
+- Ejecución manual: pestaña «Actions» de GitHub, luego «Versión publicada del panel» y luego «Run workflow».
+
+**Lectura en la nube** (`stockcast.publication`). Al iniciar, el panel descarga la rama `datos-publicados` y vuelve a
+revisarla cada hora. Las listas de índices se leen de la copia, sin descargarlas (`STOCKCAST_OFFLINE`), y los
+titulares se consultan en vivo.
 
 | Archivo | Función |
 |---|---|
-| `plan-quincenal/streamlit_app.py` | Punto de entrada |
-| `plan-quincenal/requirements.txt` | Dependencias mínimas (streamlit, pandas, numpy, pyyaml) |
-| `plan-quincenal/plan.json` | Resultados compactos de E32 y E32c (`plazos.export_plan`) |
-| `plan-quincenal/PENDIENTES.md`, `CONFIRMAR.md` | Lista de pendientes y procedimiento de confirmación en las apps |
+| `.github/workflows/panel-publicado.yml` | Actualización diaria y publicación de la copia |
+| `app/requirements.txt` | Dependencias en la nube (las de `pyproject.toml`, sin PyTorch) |
+| `src/stockcast/publication.py` | Construcción de la copia (`build`) y descarga en la nube (`ensure`) |
 
-**Publicación.**
-1. Subir los cambios a la rama `main` de GitHub.
-2. En share.streamlit.io, elegir «Create app», luego «Deploy a public app from GitHub», y configurar:
+**Publicación en Streamlit.**
+1. En share.streamlit.io, elegir «Create app» y luego «Deploy a public app from GitHub».
+2. Configurar:
    - repositorio `Portafolio-Acciones-LSTMs`;
    - rama `main`;
-   - archivo principal `deploy/plan-quincenal/streamlit_app.py`;
+   - archivo principal `app/streamlit_app.py`;
    - en «Advanced settings», Python 3.12.
 3. No se requieren secretos.
 
-**Actualización de resultados (en local).**
-```bash
-set -a; source ~/.config/stockcast.env; set +a
-stockcast research --market cartera_total --exp E32
-stockcast research --market cartera_total --exp E32c
-.venv/bin/python -c "from stockcast import plazos; plazos.export_plan('deploy/plan-quincenal/plan.json')"
-```
+**Memoria.** Con los 8 mercados abiertos en un mismo proceso, el panel llegó a 2.4 GB (prueba del 20 de diciembre de
+2026), por debajo del límite de Streamlit Community Cloud (≈2.7 GB).
 
-Después se suben los cambios: la app publicada se actualiza sola.
-
-**Prueba local.**
-```bash
-streamlit run deploy/plan-quincenal/streamlit_app.py
-```
+**Prueba local de la versión publicada.** En una copia del repositorio sin `data/` (por ejemplo, un `git worktree`),
+ejecutar `streamlit run app/streamlit_app.py`. En el repositorio de trabajo, `STOCKCAST_PUBLIC=1` muestra la versión
+publicada con los datos locales, sin sustituirlos.
 
 ## Preparado, **inactivo**: panel completo y estimación diaria
 
-El sistema opera en local. Estos archivos dejan preparada la migración a la nube sin modificar el código. Ninguno se
-ejecuta automáticamente: la plantilla de GitHub Actions se mantiene fuera de `.github/workflows/` de forma deliberada.
+Alternativas a la versión publicada, para operar el sistema completo en un servidor propio. Ninguno se ejecuta
+automáticamente.
 
 | Archivo | Función | Costo |
 |---|---|---|
 | `Dockerfile` | Imagen única (pipeline y panel) para cualquier servidor | — |
 | `docker-compose.yml` | Panel continuo y ejecución diaria en un servidor privado virtual u Oracle Always Free | US$0–6/mes |
-| `github-actions/daily.yml` | Ejecución del pipeline en GitHub; resultados publicados en la rama `data` | US$0 |
-| `streamlit-cloud/requirements.txt` | Panel en Streamlit Community Cloud | US$0 |
 | `crontab.example` | Programación con cron, alternativa al temporizador de systemd (`scripts/stockcast.timer`) en equipos sin systemd | US$0 |
 
 ## Procedimiento sugerido
@@ -58,18 +62,13 @@ ejecuta automáticamente: la plantilla de GitHub Actions se mantiene fuera de `.
    docker build -f deploy/Dockerfile -t stockcast .
    docker run -p 8501:8501 -v $PWD/data:/app/data -v $PWD/artifacts:/app/artifacts stockcast
    ```
-2. **Pipeline en GitHub Actions**: copiar `github-actions/daily.yml` a `.github/workflows/`. Los pronósticos se
-   almacenan en la rama `data`.
-3. **Panel en línea**: en share.streamlit.io, conectar el repositorio con el archivo `app/streamlit_app.py`. Requiere
-   una adición menor de código (~20 líneas): descargar `artifacts/` desde la rama `data` al iniciar, cuando no exista
-   localmente (p. ej., mediante `STOCKCAST_ARTIFACTS_BRANCH=data`).
-4. **Servidor único** (alternativa a 2 y 3): `docker compose -f deploy/docker-compose.yml up -d` en Oracle Cloud
-   Always Free o un servidor de ~US$5 mensuales, con acceso privado mediante Tailscale o Cloudflare Tunnel.
+2. **Servidor único** (alternativa a la versión publicada): `docker compose -f deploy/docker-compose.yml up -d` en Oracle
+   Cloud Always Free o un servidor de ~US$5 mensuales, con acceso privado mediante Tailscale o Cloudflare Tunnel.
 
 ## Consideraciones
 
-- **Yahoo Finance** puede bloquear direcciones IP de proveedores de nube, incluido GitHub Actions. En ese caso,
-  ejecutar el pipeline en local y publicar sólo `artifacts/`, o utilizar el servidor privado.
+- **Yahoo Finance** puede bloquear direcciones IP de proveedores de nube, incluido GitHub Actions. En ese caso, la
+  versión publicada conserva la última copia y la alternativa es el servidor privado.
 - **Repositorio público con Actions**: minutos ilimitados; los repositorios privados tienen una cuota mensual gratuita.
 - **Streamlit Community Cloud** publica la aplicación; con repositorio privado es posible restringir el acceso.
 - **Credenciales** (`BANXICO_TOKEN`, `ALPACA_API_KEY`): en los gestores de secretos de GitHub o Streamlit, nunca en el

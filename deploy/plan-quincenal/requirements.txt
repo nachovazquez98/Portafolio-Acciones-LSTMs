@@ -1,5 +1,0 @@
-# Dependencias de la versión publicable (Streamlit Community Cloud lee este archivo por estar junto al punto de entrada).
-streamlit>=1.35
-pandas>=2.1
-numpy>=1.26
-pyyaml>=6

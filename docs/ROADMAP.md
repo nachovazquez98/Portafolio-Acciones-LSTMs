@@ -11,7 +11,7 @@ despliegue, ordenadas por costo, para el caso en que se requiera disponibilidad 
 | Opción | Descripción | Costo |
 |---|---|---|
 | 0. Acceso remoto al equipo local | Tailscale (uso personal gratuito): acceso al panel desde otros dispositivos sin abrir puertos. | US$0 |
-| 1. GitHub Actions + Streamlit Community Cloud | Ejecución programada del pipeline en GitHub (minutos ilimitados en repositorios públicos); resultados en una rama `data`; panel en Streamlit Community Cloud o Hugging Face Spaces. Limitaciones: sin GPU, contenedores inactivos sin uso y posibles bloqueos de Yahoo Finance a direcciones de nube. | US$0 |
+| 1. GitHub Actions + Streamlit Community Cloud (**activo desde diciembre de 2026**; `deploy/README.md`) | Ejecución programada del pipeline en GitHub para los mercados del panel (minutos ilimitados en repositorios públicos); copia publicada en la rama `datos-publicados`; panel en Streamlit Community Cloud. Limitaciones: sin GPU, contenedores inactivos sin uso y posibles bloqueos de Yahoo Finance a direcciones de nube. | US$0 |
 | 2. Máquina virtual gratuita | Oracle Cloud Always Free (ARM Ampere): réplica del entorno local (`make install && make schedule`), con acceso vía Tailscale o Cloudflare Tunnel. | US$0 |
 | 3. Servidor privado virtual | Hetzner, Contabo o DigitalOcean; 2 vCPU y 4 GB de RAM son suficientes para los mercados activos. | ~US$4–6/mes |
 | 4. Nube de gran escala | Justificable sólo para cómputo en GPU por demanda (instancias *spot*, Modal, RunPod) o para operación con capital real que exija alta disponibilidad. | Variable |

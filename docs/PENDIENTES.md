@@ -2,7 +2,7 @@
 
 Estado al 20 de diciembre de 2026. Marcado: hecho o confirmado. Sin marcar: falta.
 
-## Funciona en esta versión
+## Funciona (panel, «Mi cartera», modo por plazo)
 
 - [x] Aportación total de la quincena, repartida entre metas de corto, mediano y largo plazo.
 - [x] Plazo de cada meta, de 1 mes a 5 años.
@@ -10,15 +10,15 @@ Estado al 20 de diciembre de 2026. Marcado: hecho o confirmado. Sin marcar: falt
   - **A:** deuda en Cetesdirecto y acciones en BBVA.
   - **B:** todo dentro de BBVA.
 - [x] Combinación de cada meta: la que tuvo el mejor resultado en el 5% de los peores periodos frente a la
-  inflación, con datos de 2004 a 2026 (E32 y E32c; `docs/PREREGISTRO.md` §28–§30).
-- [x] Compra de la quincena por instrumento: la aportación va a lo que está por debajo de su peso objetivo.
-- [x] Una sola cuenta de BBVA Trader para las tres metas: la primera compra de 3 mil pesos se reúne con la parte de
-  acciones de todas.
-- [x] Registro de tenencias en archivo CSV para descargarlo y volver a cargarlo la siguiente quincena (la app
-  publicada no guarda datos).
+  inflación, con datos de 2004 a 2026 (E32 y E32c; `docs/PREREGISTRO.md` §28–§31).
+- [x] Compra de la quincena por instrumento, con una sola cuenta de BBVA Trader para las tres metas (la primera
+  compra de 3 mil pesos se reúne con la parte de acciones de todas).
+- [x] Registro de tenencias en CSV para descargarlo y volver a cargarlo la siguiente quincena.
 - [x] Respuesta sobre la custodia: «No se sabe», «Sí» o «No».
+- [x] Versión publicada en Streamlit Community Cloud (rama `main` y datos en la rama `datos-publicados`),
+  actualizada después de cada ejecución diaria; sin la pestaña «Preguntas».
 
-## Por confirmar en la app de BBVA (con el procedimiento detallado en la pestaña «Cómo confirmarlo»)
+## Por confirmar en la app de BBVA (procedimiento en `docs/CONFIRMAR_BBVA.md`)
 
 - [ ] **Custodia o cuota de supervisión de 200 + IVA al mes en BBVA Trader.**
   - Indicio de que no se cobra: la tabla de custodia de la Guía de Servicios de BBVA no incluye Banca Comercial, y la
@@ -56,10 +56,9 @@ Estado al 20 de diciembre de 2026. Marcado: hecho o confirmado. Sin marcar: falt
 - [ ] **Reparto por metas con monto y fecha**, si se elige la opción (b).
 - [ ] **Al confirmar lo anterior:** sustituir los supuestos y volver a correr E32 y E32c (custodia, fracciones,
   comisión mínima, costo real de los fondos de renta variable).
-- [ ] **Actualización periódica de los resultados:** hoy se regeneran en local con
-  `stockcast research --market cartera_total --exp E32`, después `--exp E32c`, y luego `plazos.export_plan`.
-- [ ] **Precios del día en la app publicada:** hoy no hay precios en vivo; los montos actuales se capturan a mano
-  desde las apps.
+- [ ] **Actualización periódica de E32 y E32c:** hoy se regeneran a mano con
+  `stockcast research --market cartera_total --exp E32` y después `--exp E32c`; la ejecución diaria no los recalcula.
+- [ ] **Valor actual de las tenencias:** se captura a mano desde las apps en cada quincena.
 
 ## Limitaciones conocidas
 

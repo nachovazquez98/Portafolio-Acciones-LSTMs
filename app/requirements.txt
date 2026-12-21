@@ -1,0 +1,17 @@
+# Dependencias del panel en Streamlit Community Cloud (se lee este archivo por estar junto al punto de entrada).
+# Igual que pyproject.toml, sin PyTorch ni FinBERT: el panel sólo lee resultados.
+pandas>=2.1
+numpy>=1.26
+scikit-learn>=1.4
+lightgbm>=4.3
+yfinance>=0.2.40
+requests>=2.31
+feedparser>=6.0
+vaderSentiment>=3.3
+pyarrow>=14
+pyyaml>=6
+joblib>=1.3
+plotly>=5.20
+streamlit>=1.35
+matplotlib>=3.8
+scipy>=1.11

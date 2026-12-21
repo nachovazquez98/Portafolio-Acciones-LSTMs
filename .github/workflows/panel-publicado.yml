@@ -1,0 +1,90 @@
+# Versión publicada del panel: actualización diaria en los servidores de GitHub, sin depender del equipo local.
+# De lunes a viernes, tras el cierre: actualiza datos, reestima los mercados del panel (los lunes, además, la
+# evaluación por etapas) y publica la copia que lee el panel en la rama `datos-publicados` (stockcast.publication).
+# El estado (data/ y artifacts/) se conserva entre ejecuciones en la caché de Actions; la primera ejecución parte de
+# la publicación `semilla-datos`. Credenciales: secretos BANXICO_TOKEN y SEC_USER_AGENT del repositorio.
+name: Versión publicada del panel
+
+on:
+  schedule:
+    - cron: "30 23 * * 1-5"   # 23:30 UTC ≈ 17:30 en la Ciudad de México
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: panel-publicado
+  cancel-in-progress: false
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    env:
+      BANXICO_TOKEN: ${{ secrets.BANXICO_TOKEN }}
+      SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+      GH_TOKEN: ${{ github.token }}
+      STOCKCAST_ROOT: ${{ github.workspace }}
+      MERCADOS: "mx us cartera_total cartera_mx multiactivo paises mx_lista26 us_lista12"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Instalación
+        run: pip install -e .
+
+      - name: Estado de la ejecución anterior
+        id: estado
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            data
+            artifacts
+          key: estado-${{ github.run_id }}
+          restore-keys: estado-
+
+      - name: Datos de partida (sólo si no hay estado anterior)
+        if: steps.estado.outputs.cache-matched-key == ''
+        run: |
+          gh release download semilla-datos --pattern semilla.tar.gz --dir "$RUNNER_TEMP"
+          tar xzf "$RUNNER_TEMP/semilla.tar.gz"
+
+      - name: Actualización de datos
+        run: stockcast data
+
+      - name: Evaluación por etapas (lunes)
+        run: |
+          if [ "$(date -u +%u)" = "1" ]; then
+            for mk in $MERCADOS; do
+              timeout 3600 stockcast evaluate --market "$mk" || echo "::warning::evaluación de $mk sin concluir"
+            done
+          fi
+
+      - name: Estimación y pronóstico
+        run: |
+          for mk in $MERCADOS; do
+            stockcast run --market "$mk" --no-eval --offline --no-news || echo "::warning::$mk sin actualizar"
+          done
+
+      - name: Guardar estado
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            data
+            artifacts
+          key: estado-${{ github.run_id }}
+
+      - name: Publicar la copia que lee el panel
+        run: |
+          python -c "import sys; from stockcast import publication; print(publication.build(sys.argv[1]))" "$RUNNER_TEMP/copia"
+          cd "$RUNNER_TEMP/copia"
+          git init -q -b datos-publicados
+          git add -A
+          git -c user.name="stockcast-bot" -c user.email="stockcast-bot@users.noreply.github.com" \
+            commit -q -m "Copia publicada del panel ($(date -u +%F))"
+          git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" datos-publicados

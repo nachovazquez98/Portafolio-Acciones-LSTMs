@@ -1,3 +1,0 @@
-# Para Streamlit Community Cloud (copiar a la raíz como requirements.txt al activar).
-# Sin PyTorch: el panel sólo lee resultados y modelos LightGBM.
--e .

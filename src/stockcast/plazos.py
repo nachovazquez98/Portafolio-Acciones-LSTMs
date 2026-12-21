@@ -309,10 +309,11 @@ CUSTODY_OPTIONS = ("No se sabe (peor caso)", "Sí", "No")
 RESERVE = "Reserva para la primera compra en BBVA Trader"
 
 
-def load_e32() -> dict | None:
+def load_exp(exp: str = "E32") -> dict | None:
+    """Resultado guardado de E32 o E32c (artifacts/cartera_total/research_<exp>.json) o None."""
     import json
     from stockcast import pipeline
-    f = pipeline.artifacts_dir(MARKET) / "research_E32.json"
+    f = pipeline.artifacts_dir(MARKET) / f"research_{exp}.json"
     return json.loads(f.read_text()) if f.exists() else None
 
 
@@ -410,24 +411,3 @@ def allocate(contribution: float, holdings: np.ndarray, w: np.ndarray, trader: b
                           "usa_trader": trader}], reserve, started=bool(holdings[list(trader_idx)].sum() > 0))
     return {"compra": out["compras"][0], "reserva": out["reserva"], "reserva_usada": out["reserva_usada"],
             "a_reserva": out["a_reserva"], "nota": out["nota"]}
-
-
-def export_plan(path) -> dict:
-    """Archivo compacto para la versión publicable (deploy/plan-quincenal): por opción, plazo y monto, la elección
-    con y sin custodia y el monto mínimo; sin rutas ni datos del equipo local."""
-    import json
-    from pathlib import Path
-    from stockcast import pipeline
-    keep = ("acciones", "vehiculo", "cuantil_5", "mediana_real", "gana_inflacion")
-    out = {"opciones": {}}
-    for opt, exp in (("A", "E32"), ("B", "E32c")):
-        src = json.loads((pipeline.artifacts_dir(MARKET) / f"research_{exp}.json").read_text())
-        out.setdefault("datos", {"inicio": src.get("inicio"), "fin": src.get("fin")})
-        out["opciones"][opt] = {"nombre": OPTION_NAMES[opt], "experimento": exp, "montos": {
-            h: {"monto_minimo": m["monto_minimo"], "monto_minimo_sin_custodia": m["monto_minimo_sin_custodia"],
-                "malla": {a: {k: {f: g[k][f] for f in keep} for k in ("eleccion", "si_no_hay_custodia")}
-                          for a, g in m["malla"].items()}}
-            for h, m in src["montos"].items()}}
-    Path(path).parent.mkdir(parents=True, exist_ok=True)
-    Path(path).write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")))
-    return out

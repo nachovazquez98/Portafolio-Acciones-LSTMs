@@ -7,3 +7,7 @@ __pycache__/
 /artifacts/
 /logs/
 .streamlit/secrets.toml
+
+# copia publicada descargada por el panel en la nube (stockcast.publication)
+/VERSION.json
+/.publicado_tmp/
