@@ -67,7 +67,7 @@ PLAZO_LABEL = {1: "1 mes", 3: "3 meses", 6: "6 meses", 9: "9 meses", 12: "1 año
                36: "3 años", 48: "4 años", 60: "5 años"}
 META_LABEL = {"corto": "Corto plazo", "mediano": "Mediano plazo", "largo": "Largo plazo"}
 META_DEFAULT = {"corto": 12, "mediano": 36, "largo": 60}
-POR_CONFIRMAR = ("Supuestos por confirmar en la app de BBVA: si BBVA Trader cobra custodia o cuota de supervisión "
+POR_CONFIRMAR = ("Supuestos pendientes de confirmación en la aplicación de BBVA: si BBVA Trader cobra custodia o cuota de supervisión "
                  "(200 pesos + IVA al mes); compra por monto con fracciones y comisión mínima por orden; primera compra "
                  "de 3 mil pesos; costo real de los fondos de renta variable de BBVA (se supone 2.6% anual); mínimos y "
                  "permanencia de los fondos de deuda de BBVA. Las cifras se recalculan al confirmarlos.")
@@ -84,33 +84,33 @@ def plazo_section(src: dict):
     plazo; opción A (Cetesdirecto + BBVA, E32) y B (todo en BBVA, E32c); compra de la quincena con una sola cuenta de
     BBVA Trader (PREREGISTRO §28–§31)."""
     from stockcast import plazos as P
-    st.markdown("Aportación quincenal hacia metas con plazo. En cada meta se elige la combinación con el mejor "
-                "resultado en el 5% de los peores periodos frente a la inflación (criterio de Kataoka, 1963), con "
-                "aportaciones simuladas de 2004 a 2026.")
+    st.markdown("Aportación quincenal hacia metas con horizonte definido. En cada meta se elige la combinación con el "
+                "mayor rendimiento real en el cuantil 5% de los periodos simulados (criterio de seguridad primero de "
+                "Kataoka, 1963), con aportaciones quincenales simuladas de 2004 a 2026.")
     st.caption(POR_CONFIRMAR)
     c1, c2, c3 = st.columns([1, 1.5, 1.3])
     total = c1.number_input("Aportación total de esta quincena (MXN)", 100.0, 1_000_000.0, 3_000.0, 100.0,
-                            help="Excedente de la quincena que se decide invertir; puede cambiar cada quincena.")
+                            help="Excedente de la quincena destinado a inversión; el monto puede variar entre quincenas.")
     opts = [o for o in "AB" if o in src]
-    opt = c2.radio("Opción que se sigue", opts, format_func=P.OPTION_NAMES.get,
-                   help="A: con datos de 2015 a 2026, la deuda en Cetesdirecto superó a los fondos de deuda de BBVA en "
-                        "todos los plazos. B: comparación con todo dentro de BBVA.")
-    cust = c3.radio("¿BBVA cobra custodia en BBVA Trader?", P.CUSTODY_OPTIONS,
+    opt = c2.radio("Opción de inversión", opts, format_func=P.OPTION_NAMES.get,
+                   help="A: en la validación de 2015 a 2026, la deuda en Cetesdirecto superó a los fondos de deuda de "
+                        "BBVA en todos los horizontes. B: todos los instrumentos dentro de BBVA.")
+    cust = c3.radio("Cobro de custodia en BBVA Trader", P.CUSTODY_OPTIONS,
                     help="Cuota de supervisión de 200 pesos + IVA al mes «en su caso» (Guía de Servicios de BBVA). "
-                         "Con «No se sabe», se usa la combinación que mejor resiste ambos casos (criterio maximin; "
-                         "Wald, 1950).")
+                         "Sin confirmación, se usa la combinación con el mejor resultado en el escenario más "
+                         "desfavorable (criterio maximin; Wald, 1950).")
     st.markdown("**Reparto entre metas**")
     cols = st.columns(3)
     horizons, shares = {}, {}
     for col, cls in zip(cols, P.CLASSES):
-        horizons[cls] = col.selectbox(f"Plazo · {META_LABEL[cls].lower()}", P.CLASSES[cls],
+        horizons[cls] = col.selectbox(f"Horizonte · {META_LABEL[cls].lower()}", P.CLASSES[cls],
                                       index=P.CLASSES[cls].index(META_DEFAULT[cls]), format_func=PLAZO_LABEL.get,
                                       key=f"meta_h_{cls}")
-        shares[cls] = col.number_input(f"Porcentaje de la quincena · {META_LABEL[cls].lower()}", 0.0, 100.0,
+        shares[cls] = col.number_input(f"Porcentaje de la aportación · {META_LABEL[cls].lower()}", 0.0, 100.0,
                                        round(100 / 3, 1), 1.0, key=f"meta_s_{cls}")
     tot = sum(shares.values())
     if tot <= 0:
-        st.error("Al menos una meta debe tener un porcentaje mayor que cero.")
+        st.error("Se requiere un porcentaje mayor que cero en al menos una meta.")
         return
     amounts = {cls: total * shares[cls] / tot for cls in P.CLASSES if shares[cls] > 0}
     if abs(tot - 100) > 0.05:
@@ -120,36 +120,38 @@ def plazo_section(src: dict):
     for cls, a in amounts.items():
         for o in opts:
             r, c = recs[cls][o], recs[cls][o]["eleccion"]
-            rows.append({"Meta": META_LABEL[cls], "Plazo": PLAZO_LABEL[r["plazo"]], "Aportación": a, "Opción": o,
-                         "Acciones": c["acciones"], "Vehículo de acciones": r["vehiculo"] or "—",
-                         "Mal caso (1 de cada 20)": c["cuantil_5"], "Caso típico": c["mediana_real"],
-                         "Ganó a la inflación": c["gana_inflacion"],
-                         "Monto mínimo para ganar": (f"{r['monto_minimo']:,}" if r["monto_minimo"] else "no se alcanza")})
-    st.markdown("**Comparación de las opciones por meta** (resultado frente a la inflación al final del plazo)")
+            rows.append({"Meta": META_LABEL[cls], "Horizonte": PLAZO_LABEL[r["plazo"]], "Aportación": a, "Opción": o,
+                         "Proporción en renta variable": c["acciones"], "Vehículo de renta variable": r["vehiculo"] or "—",
+                         "Rendimiento real, cuantil 5%": c["cuantil_5"], "Rendimiento real, mediana": c["mediana_real"],
+                         "Periodos por encima de la inflación": c["gana_inflacion"],
+                         "Aportación mínima con mediana real no negativa":
+                             (f"{r['monto_minimo']:,}" if r["monto_minimo"] else "no se alcanza en la malla")})
+    st.markdown("**Comparación de las opciones por meta** (rendimiento real acumulado al final del horizonte)")
     st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch",
                  column_config={"Aportación": st.column_config.NumberColumn(format="$%.0f")} |
                                {k: st.column_config.NumberColumn(format="percent")
-                                for k in ("Acciones", "Mal caso (1 de cada 20)", "Caso típico", "Ganó a la inflación")})
+                                for k in ("Proporción en renta variable", "Rendimiento real, cuantil 5%", "Rendimiento real, mediana",
+                                          "Periodos por encima de la inflación")})
     for cls, a in amounts.items():
         if a < P.MIN_ORDER:
-            st.warning(f"{META_LABEL[cls]}: {a:,.0f} pesos es menos que el mínimo de 100 pesos por orden.")
+            st.warning(f"{META_LABEL[cls]}: {a:,.0f} pesos es inferior al mínimo de 100 pesos por orden.")
         if recs[cls][opt]["tope_malla"]:
             st.caption(f"{META_LABEL[cls]}: la malla evaluada llega a {recs[cls][opt]['monto_malla']:,} pesos por "
-                       "quincena; se usa ese monto.")
+                       "quincena; se emplea ese monto.")
     if any(recs[c][opt]["vehiculo"] == "fondos de renta variable" for c in amounts):
-        st.info("En alguna meta las acciones se compran en fondos de renta variable de BBVA: el cobro mensual de BBVA "
-                "Trader, si existe, pesa más que el costo del fondo con ese monto. El fondo concreto se identifica en la "
-                "app (uno de acciones de México y otro de EE. UU.).")
+        st.info("En al menos una meta, la renta variable se adquiere mediante fondos de BBVA: con ese monto, el cobro "
+                "mensual de BBVA Trader, de existir, supera el costo anual del fondo. El fondo específico (uno de "
+                "acciones de México y otro de EE. UU.) se identifica en la aplicación de BBVA.")
 
     st.markdown(f"**Compra de esta quincena · {P.OPTION_NAMES[opt]}**")
-    st.caption("Se captura el valor actual de cada instrumento (cero al empezar) o se carga el registro de la quincena "
-               "anterior. La aportación de cada meta va a los instrumentos por debajo de su peso objetivo, en "
-               "proporción a lo que les falta.")
+    st.caption("Se captura el valor actual de cada instrumento (cero en la primera quincena) o se carga el registro de "
+               "la quincena anterior. La aportación de cada meta se asigna a los instrumentos por debajo de su peso "
+               "objetivo, en proporción a su faltante.")
     uses_trader = any(recs[c][opt]["vehiculo"] == "BBVA Trader" for c in amounts)
     base = [{"Meta": META_LABEL[cls], "Instrumento": n, "Monto actual": 0.0}
             for cls in amounts for n, w in zip(recs[cls][opt]["instrumentos"], recs[cls][opt]["pesos"]) if w > 0]
     if uses_trader:
-        base.append({"Meta": "Cuenta", "Instrumento": P.RESERVE, "Monto actual": 0.0})
+        base.append({"Meta": "Reserva común", "Instrumento": P.RESERVE, "Monto actual": 0.0})
     base = pd.DataFrame(base)
     up = st.file_uploader("Registro de la quincena anterior (CSV descargado de este panel)", type="csv",
                           key="meta_registro")
@@ -171,51 +173,53 @@ def plazo_section(src: dict):
                 "tenencias": np.array([val.get((META_LABEL[cls], n), 0.0) for n in recs[cls][opt]["instrumentos"]])}
                for cls, a in amounts.items()]
     started = any(b["tenencias"][list(spec["trader"])].sum() > 0 for b in buckets)
-    out = P.plan_quincena(buckets, val.get(("Cuenta", P.RESERVE), 0.0), started)
-    buy = [{"Meta": META_LABEL[cls], "Instrumento": n, "Plataforma": _platform(n), "Comprar": v}
+    out = P.plan_quincena(buckets, val.get(("Reserva común", P.RESERVE), 0.0), started)
+    buy = [{"Meta": META_LABEL[cls], "Instrumento": n, "Plataforma": _platform(n), "Monto de compra": v}
            for cls, alloc in zip(amounts, out["compras"]) for n, v in zip(recs[cls][opt]["instrumentos"], alloc)
            if v > 0.005]
     if out["a_reserva"] > 0:
-        buy.append({"Meta": "Cuenta", "Instrumento": P.RESERVE, "Plataforma": "BBVA (cuenta o fondo de liquidez)",
-                    "Comprar": out["a_reserva"]})
+        buy.append({"Meta": "Reserva común", "Instrumento": P.RESERVE, "Plataforma": "BBVA (cuenta o fondo de liquidez)",
+                    "Monto de compra": out["a_reserva"]})
     buy = pd.DataFrame(buy)
     if not buy.empty:
-        by_pf = buy.groupby("Plataforma")["Comprar"].sum()
+        by_pf = buy.groupby("Plataforma")["Monto de compra"].sum()
         for mc, (pf, v) in zip(st.columns(len(by_pf)), by_pf.items()):
-            mc.metric(f"A {pf}", f"${v:,.0f}")
+            mc.metric(f"Destino: {pf}", f"${v:,.0f}")
         st.dataframe(buy, hide_index=True, width="stretch",
-                     column_config={"Comprar": st.column_config.NumberColumn(format="$%.0f")})
+                     column_config={"Monto de compra": st.column_config.NumberColumn(format="$%.0f")})
     if out["nota"]:
         st.info(out["nota"])
-    add = {(b["Meta"], b["Instrumento"]): b["Comprar"] for b in buy.to_dict("records")} if not buy.empty else {}
+    add = {(b["Meta"], b["Instrumento"]): b["Monto de compra"] for b in buy.to_dict("records")} if not buy.empty else {}
     reg = hold.copy()
     reg["Monto actual"] = [v + add.get((mt, it), 0.0)
                            for mt, it, v in zip(reg["Meta"], reg["Instrumento"], reg["Monto actual"])]
     if out["reserva_usada"]:
-        reg.loc[(reg["Meta"] == "Cuenta") & (reg["Instrumento"] == P.RESERVE), "Monto actual"] = 0.0
-    st.download_button("Descargar el registro después de esta compra (CSV)", reg.to_csv(index=False).encode("utf-8"),
+        reg.loc[(reg["Meta"] == "Reserva común") & (reg["Instrumento"] == P.RESERVE), "Monto actual"] = 0.0
+    st.download_button("Descarga del registro posterior a esta compra (CSV)", reg.to_csv(index=False).encode("utf-8"),
                        "registro_plan_quincenal.csv", "text/csv",
-                       help="En la siguiente quincena se carga este archivo y se actualizan los montos con el valor que "
-                            "muestre cada app.")
-    st.markdown("**Al cumplirse el plazo de cada meta** se vende todo lo de esa meta. En BBVA Trader: comisión de 0.23% "
-                "+ IVA y 10% de ISR sobre la ganancia (art. 129 LISR). En Cetesdirecto, lo que no haya vencido se vende "
-                "antes de las 13:00 y no en los tres días hábiles previos a su vencimiento. En los fondos de BBVA se "
-                "respeta la permanencia mínima.")
+                       help="En la quincena siguiente se carga este archivo y se actualizan los montos con el valor que "
+                            "reporte cada plataforma.")
+    st.markdown("**Al concluir el horizonte de cada meta** se liquidan todas sus posiciones. En BBVA Trader: comisión "
+                "de 0.23% + IVA y retención de 10% de ISR sobre la ganancia de capital (art. 129 LISR). En Cetesdirecto, "
+                "los títulos no vencidos se venden antes de las 13:00 y fuera de los tres días hábiles previos a su "
+                "vencimiento. En los fondos de BBVA se respeta la permanencia mínima.")
     how_to("- **Deuda, opción A:** CETES del plazo más largo que no supera la meta (28, 91, 182 o 364 días; Redington, "
-           "1952) y, desde 3 años, Bono M y Udibono a 3 años, en Cetesdirecto (sin comisión; retención de ISR de 0.90% "
+           "1952) y, a partir de 3 años, Bono M y Udibono a 3 años, en Cetesdirecto (sin comisión; retención de ISR de 0.90% "
            "anual).\n"
            "- **Deuda, opción B:** fondos de BBVA (GUB C, LIQ B, PZO B, UDI C, GLP C) con su costo anual y su "
-           "permanencia. De 1 a 9 meses ninguna combinación ganó a la inflación en la mediana (§31).\n"
+           "permanencia. De 1 a 9 meses, ninguna combinación obtuvo una mediana real no negativa (§31).\n"
            "- **Validación fuera de muestra (2015–2026):** Cetesdirecto superó a los fondos de deuda de BBVA en todos "
-           "los plazos, por 0.1 a 5.5 puntos en la mediana real. El mal caso estimado antes de 2015 se rebasó con más "
-           "frecuencia de la esperada en los repuntes de inflación de 2017 y 2021–2022; la cifra mostrada ya incluye "
-           "esos años.\n"
-           "- **Acciones:** mitad México (NAFTRAC) y mitad EE. UU. (IVVPESO), en BBVA Trader (primera compra de 3 mil "
-           "pesos para la cuenta completa y después órdenes desde 100) o en fondos de renta variable de BBVA.\n"
-           "- **Cada meta** se simula con su parte de la aportación.\n"
-           "- **Limitaciones:** compra de deuda continua; sin el ISR anual sobre el interés real; antes de 2015, EE. UU. "
-           "se aproxima con SPY y cobertura cambiaria; a 4–5 años hay pocos periodos independientes. Resultado "
-           "informativo: no se envían órdenes.", "Lectura de la recomendación por plazo")
+           "los horizontes, por 0.1 a 5.5 puntos porcentuales en la mediana real. El cuantil 5% estimado antes de "
+           "2015 se rebasó con mayor frecuencia de la esperada en los repuntes inflacionarios de 2017 y 2021–2022; "
+           "la cifra mostrada incluye esos años.\n"
+           "- **Renta variable:** mitad México (NAFTRAC) y mitad EE. UU. (IVVPESO), en BBVA Trader (primera compra de "
+           "3 mil pesos para la cuenta en conjunto y, después, órdenes desde 100 pesos) o en fondos de renta "
+           "variable de BBVA.\n"
+           "- **Cada meta** se simula con su proporción de la aportación.\n"
+           "- **Limitaciones:** compra de deuda en fracciones continuas; se omite el ISR anual sobre el interés real; "
+           "antes de 2015, la renta variable de EE. UU. se aproxima con SPY y cobertura cambiaria; a 4 y 5 años, el "
+           "número de periodos independientes es reducido. Resultado "
+           "informativo: no se envían órdenes.", "Lectura de la recomendación por horizonte")
 
 
 # ---------------- carga con caché ----------------
@@ -300,7 +304,8 @@ def load_moat(ticker: str):
 
 # ---------------- barra lateral ----------------
 st.sidebar.title("stockcast")
-st.sidebar.caption("Modelo de retornos esperados de corte transversal con información de mercado, macrofinanciera y de política monetaria. Ejecución local.")
+st.sidebar.caption("Modelo de retornos esperados de corte transversal con información de mercado, macrofinanciera y de "
+                   "política monetaria." + ("" if PUBLIC else " Ejecución local."))
 REG = experiments.load()
 # mercados principales y del panel (en cualquier estado), activos y referencias metodológicas; las variantes
 # experimentales se consultan en el registro de experimentos de la pestaña de validación
@@ -355,7 +360,7 @@ SECTOR = M.sectors
 st.sidebar.divider()
 if INFO:
     st.sidebar.markdown(f"**Última actualización**  \n{INFO['run_at'].replace('T', ' ')}")
-if st.sidebar.button("🔄 Actualizar datos y pronósticos", width="stretch",
+if not PUBLIC and st.sidebar.button("🔄 Actualizar datos y pronósticos", width="stretch",
                      help="Descarga precios y reestima los modelos activos (1–5 min). La validación completa se ejecuta "
                           "semanalmente (`stockcast evaluate`)."):
     from stockcast.lock import RunLock
@@ -885,7 +890,7 @@ with tabs[2]:
     st.markdown(f"**Hoy: {bnow:+.0%}** → " + (
         "predominan los **recortes** de tasas (expansión de la liquidez global)." if bnow > 0.15
         else "predominan las **alzas** de tasas (endurecimiento monetario global)." if bnow < -0.15
-        else "posturas **divergentes o en pausa**."))
+        else "posturas **divergentes o sin cambios**."))
     fig = go.Figure()
     fig.add_trace(go.Scatter(x=breadth.index, y=breadth.clip(lower=0), fill="tozeroy", line=dict(width=0),
                              fillcolor="rgba(30,158,90,.35)", name="Recortes"))
@@ -984,7 +989,7 @@ with tabs[4]:
                 ev = evidence(h)
                 st.markdown(f"### {hl(h)} {({'fuerte': '✅', 'moderada': '🟡'}).get(ev, '❌')}")
                 st.markdown(f"**{({'fuerte': 'Evidencia fuerte', 'moderada': 'Evidencia moderada'}).get(ev, 'Sin evidencia')}**")
-                lines = [f"- Ordenamiento superior al azar: **{'sí' if v['p_value_ic'] < 0.05 else 'no'}** "
+                lines = [f"- Ordenamiento superior a la hipótesis nula de orden aleatorio: **{'sí' if v['p_value_ic'] < 0.05 else 'no'}** "
                          f"(IC {v['ic']:.3f}, p={v['p_value_ic']:.3f})",
                          (f"- Cartera sólo de compra supera al universo: **{'sí' if (v.get('ir_long_only') or 0) >= 0.3 else 'no'}** "
                           f"(razón de información {v.get('ir_long_only') or float('nan'):.2f}, "
@@ -1185,16 +1190,16 @@ if "E20" in M.allocation:
         from stockcast.research import PROFILES, SCHEMES
         _sf = pipeline.artifacts_dir(mk) / "allocation_simplified.parquet"
         _e32 = plazos_src() if mk == simplified.MARKET else None
-        _kinds = (["Por plazo: aportación quincenal por metas"] if _e32 else []) \
+        _kinds = (["Por horizonte: aportación quincenal por metas"] if _e32 else []) \
             + (["Simplificada (pocos instrumentos por clase)"] if mk == simplified.MARKET and _sf.exists() else []) \
             + ["Completa (todos los instrumentos de cada clase)"]
         kind = st.radio("Tipo de cartera objetivo", _kinds, horizontal=True,
-                        help="Por plazo: reparto de la quincena entre metas y compra de cada quincena (E32 y E32c). "
+                        help="Por horizonte: reparto de la quincena entre metas y compra de cada quincena (E32 y E32c). "
                              "Simplificada: "
                              "k instrumentos por clase elegidos por vehículo diversificado, liquidez en "
-                             "México y plazo (E25 y E26). Con 3 por clase, el rendimiento y la caída máxima son "
+                             "México y plazo de la deuda (E25 y E26). Con 3 por clase, el rendimiento y la caída máxima son "
                              "equivalentes a los de la cartera completa (2016–2026).")
-        if kind.startswith("Por plazo"):
+        if kind.startswith("Por horizonte"):
             plazo_section(_e32)
         else:
             simple = kind.startswith("Simplificada")
@@ -1204,11 +1209,11 @@ if "E20" in M.allocation:
                 scheme = c1.selectbox("Cartera objetivo", list(simplified.SCHEMES),
                                       help="Igual peso por clase (1/N) o tendencia (paridad de riesgo por clase; un "
                                            "instrumento por debajo de su media de 200 días pasa a CETES 28).")
-                mode = c1b.radio("Número de instrumentos", ["Recomendado", "Elegirlo"], horizontal=True,
+                mode = c1b.radio("Número de instrumentos", ["Recomendado", "Elección manual"], horizontal=True,
                                  help="Recomendado: el menor número equivalente a la cartera completa con el monto "
-                                      "capturado y el esquema elegido (E28 y E29). Elegirlo: cualquier número; la "
+                                      "capturado y el esquema elegido (E28 y E29). Elección manual: cualquier número; la "
                                       "herramienta indica si está respaldado.")
-                if mode == "Elegirlo":
+                if mode == "Elección manual":
                     cfg_manual = c1b.selectbox("Instrumentos por clase", list(simplified.MANUAL_OPTIONS),
                                                format_func=simplified.config_label, index=3)
             else:

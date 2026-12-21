@@ -8,7 +8,12 @@ name: Versión publicada del panel
 on:
   schedule:
     - cron: "30 23 * * 1-5"   # 23:30 UTC ≈ 17:30 en la Ciudad de México
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      evaluar:
+        description: "Incluir la evaluación por etapas si es lunes"
+        type: boolean
+        default: true
 
 permissions:
   contents: write
@@ -62,7 +67,7 @@ jobs:
         timeout-minutes: 120
         continue-on-error: true
         run: |
-          if [ "$(date -u +%u)" = "1" ]; then
+          if [ "$(date -u +%u)" = "1" ] && [ "${{ inputs.evaluar }}" != "false" ]; then
             for mk in $MERCADOS; do
               timeout 1500 stockcast evaluate --market "$mk" || echo "::warning::evaluación de $mk sin concluir"
             done

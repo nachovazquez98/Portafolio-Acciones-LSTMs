@@ -450,11 +450,11 @@ def recommend(scheme: str, amount: float) -> tuple[float | int | None, str]:
         msg = f"Con este monto ninguna cartera de {scheme} es equivalente a la completa. {floor}"
         alt = [s for s in other if e["recomendado"][str(g)][s]]
         if alt:
-            msg += f" Con «{alt[0]}» sí: {e['recomendado'][str(g)][alt[0]]}."
+            msg += f" Con «{alt[0]}» existe una cartera equivalente: {e['recomendado'][str(g)][alt[0]]}."
         return None, msg
     cfg = next(c for c in MANUAL_OPTIONS if config_label(c) == label)
     msg = f"Recomendado con {g:,.0f} pesos y {scheme} (E29b): {label}."
     if mn and amount < mn:
-        msg += (f" Atención: {floor} Entre este monto y el mínimo hay montos sin respaldo, por lo que conviene "
-                f"llegar a {mn:,.0f} pesos.")
+        msg += (f" Atención: {floor} Entre este monto y el mínimo hay montos sin respaldo, por lo que se recomienda "
+                f"alcanzar {mn:,.0f} pesos.")
     return cfg, msg
