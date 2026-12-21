@@ -734,9 +734,9 @@ def test_plazos_allocate_quincena():
     e32 = {"montos": {str(h): {"monto_minimo": 100, "monto_minimo_sin_custodia": 100, "malla": {
         "100": {"eleccion": {"acciones": 0.2, "vehiculo": "fondos de renta variable"},
                 "si_no_hay_custodia": {"acciones": 0.5, "vehiculo": "BBVA Trader"}}}} for h in P.HORIZONS}}
-    r = P.recommend(e32, 60, 5_000, "No se sabe (peor caso)")
+    r = P.recommend(e32, 60, 5_000, P.CUSTODY_OPTIONS[0])
     assert r["vehiculo"] == "fondos de renta variable" and "Fondo" in r["instrumentos"][3]
-    assert P.recommend(e32, 60, 50, "No")["eleccion"]["acciones"] == 0.5
+    assert P.recommend(e32, 60, 50, P.CUSTODY_OPTIONS[2])["eleccion"]["acciones"] == 0.5
 
 
 def test_plazos_plan_quincena_shared_trader():

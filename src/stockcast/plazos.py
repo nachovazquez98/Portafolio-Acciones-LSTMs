@@ -305,7 +305,7 @@ def horizon_for(months: float) -> int | None:
 
 
 # Recomendación del panel («Mi cartera», modo por plazo; E32, PREREGISTRO §28–§29)
-CUSTODY_OPTIONS = ("No se sabe (peor caso)", "Sí", "No")
+CUSTODY_OPTIONS = ("Sin confirmar (escenario más desfavorable)", "Con cobro", "Sin cobro")
 RESERVE = "Reserva para la primera compra en BBVA Trader"
 
 
@@ -317,8 +317,8 @@ def load_exp(exp: str = "E32") -> dict | None:
     return json.loads(f.read_text()) if f.exists() else None
 
 
-OPTION_NAMES = {"A": "Opción A · deuda en Cetesdirecto y acciones en BBVA",
-                "B": "Opción B · todo dentro de BBVA (fondos de deuda de BBVA)"}
+OPTION_NAMES = {"A": "Opción A · deuda en Cetesdirecto y renta variable en BBVA",
+                "B": "Opción B · todos los instrumentos en BBVA (fondos de deuda de BBVA)"}
 
 
 def option_spec(option: str) -> dict:
@@ -350,7 +350,7 @@ def recommend(src: dict, months: int, amount: float, custody: str, option: str =
     m = src["montos"][str(h)]
     grid = sorted(int(a) for a in m["malla"])
     a = max([g for g in grid if g <= amount] or [grid[0]])
-    free = custody == "No"
+    free = custody == CUSTODY_OPTIONS[2]
     c = m["malla"][str(a)]["si_no_hay_custodia" if free else "eleccion"]
     vehicle = c["vehiculo"] if c["acciones"] > 0 else None
     return {"plazo": h, "clase": class_of(h), "monto_malla": a, "tope_malla": a == grid[-1] and amount > a,
@@ -376,8 +376,8 @@ def plan_quincena(buckets: list[dict], reserve: float = 0.0, started: bool = Fal
 
     buckets: dicts con «aportacion», «tenencias» (montos actuales por bloque), «pesos», «trader» (posiciones de BBVA
     Trader) y «usa_trader». Mientras la cuenta no tenga la primera compra (`started`), la parte de acciones de todas
-    las metas se aparta en BBVA (`a_reserva`) hasta sumar 3 mil pesos; entonces se compra con la reserva más lo de
-    la quincena, repartido entre metas en proporción a su parte de acciones."""
+    las metas se aparta en BBVA (`a_reserva`) hasta sumar 3 mil pesos; entonces se compra con la reserva más la parte
+    de la quincena, repartido entre metas en proporción a su parte de acciones."""
     allocs = [_deficit_alloc(b["aportacion"], np.asarray(b["tenencias"], float) + 0.0, np.asarray(b["pesos"]))
               for b in buckets]
     tr_parts = [a[list(b["trader"])].sum() if b["usa_trader"] else 0.0 for a, b in zip(allocs, buckets)]
@@ -389,7 +389,7 @@ def plan_quincena(buckets: list[dict], reserve: float = 0.0, started: bool = Fal
                 if b["usa_trader"]:
                     a[list(b["trader"])] = 0.0
             new_reserve, set_aside = pot, sum(tr_parts)
-            note = (f"La parte de acciones ({set_aside:,.0f} pesos) se aparta en BBVA (cuenta o fondo de liquidez) "
+            note = (f"La parte de renta variable ({set_aside:,.0f} pesos) se reserva en BBVA (cuenta o fondo de liquidez) "
                     f"hasta reunir la primera compra de {FIRST_TRADER:,.0f} pesos en BBVA Trader; reserva acumulada: "
                     f"{pot:,.0f} pesos.")
         elif sum(tr_parts) > 0:
@@ -399,7 +399,7 @@ def plan_quincena(buckets: list[dict], reserve: float = 0.0, started: bool = Fal
                     a[idx] *= (t + reserve * t / sum(tr_parts)) / t
             new_reserve, used = 0.0, reserve
             note = (f"Primera compra en BBVA Trader: se usan los {reserve:,.0f} pesos de la reserva más la parte de "
-                    "acciones de esta quincena.")
+                    "renta variable de esta quincena.")
     return {"compras": allocs, "reserva": new_reserve, "reserva_usada": used, "a_reserva": set_aside, "nota": note}
 
 
