@@ -1275,11 +1275,17 @@ def mejoras_tab():
         "cuantil 5% es de 0.14 a 0.39 puntos menor; por la regla fijada de antemano, se conserva la vigente. Desde 400 "
         "pesos, ambas reglas son equivalentes (diferencia de a lo sumo 0.07 puntos).\n"
         "- **Plataformas.** Sólo se incluyen Cetesdirecto y GBM+, cuyas condiciones de compra y venta constan "
-        "completas en documentos oficiales. Actinver Trade publica un corretaje de 0.25% + IVA (operación acumulada "
-        "de hasta un millón de pesos en 30 días) sin cuota de administración ni custodia, pero su guía menciona "
-        "comisiones mínimas por compraventa de acciones sin indicar el importe (Actinver, Guía de Servicios de "
-        "Inversión, versión vigente desde el 22 de julio de 2026, §6.4); se incorporará al confirmar ese importe. "
-        "Las tarifas de otras plataformas que sólo aparecen en sitios comparativos no se utilizan.")
+        "completas en documentos oficiales. Revisión de otras plataformas (22 de diciembre de 2026):\n"
+        "  - **Actinver Trade:** corretaje de 0.25% + IVA (operación acumulada de hasta un millón de pesos en 30 días), "
+        "sin cuota de administración ni custodia; su guía menciona comisiones mínimas por compraventa de acciones sin "
+        "indicar el importe (Actinver, Guía de Servicios de Inversión, versión 26.1.3, vigente desde el 22 de julio de "
+        "2026, §6.4). La comisión mínima de 200 pesos + IVA de la misma guía corresponde al servicio asesorado de la "
+        "casa de bolsa (§6.2). Se incorporará al confirmar el importe para Actinver Trade.\n"
+        "  - **Webull México:** su guía de servicios (Vifaru Casa de Bolsa) sólo describe reportos de deuda "
+        "gubernamental sin comisión; según su sitio, los valores listados en EE. UU. se operan por medio de Webull "
+        "Financial LLC, sin NAFTRAC ni IVVPESO, y el costo de cambio de divisas no se publica como cifra.\n"
+        "  - **Kuspit y Revolut México:** sin documento oficial de tarifas accesible. Las cifras que sólo aparecen en "
+        "sitios comparativos no se utilizan.")
 
     st.subheader("Recomendaciones")
     tb = _e32d_table()
