@@ -19,7 +19,7 @@ import explain as X  # noqa: E402
 
 X = importlib.reload(X)  # Streamlit no recarga módulos importados al editarlos; así los textos siempre están al día
 from stockcast import config, evaluation, experiments, glossary, pipeline, tracking  # noqa: E402
-from stockcast.ablation import GROUPS, group_of  # noqa: E402
+from stockcast.ablation import GROUPS as FAMILIES  # noqa: E402
 from stockcast.data import central_banks, fred, fundamentals, market, news  # noqa: E402
 from stockcast.features import _rsi  # noqa: E402
 
@@ -1338,7 +1338,7 @@ with tabs[4]:
         st.subheader("Contribución marginal por familia de variables (ablación)")
         contrib = pd.DataFrame(A["ablation"]["contribution"])
         tab = pd.DataFrame({
-            "Familia": contrib["grupo"].map(lambda g: GROUPS.get(g, g).split(" (")[0]),
+            "Familia": contrib["grupo"].map(lambda g: FAMILIES.get(g, g).split(" (")[0]),
             "Aporte al IC": contrib["aporte_ic"], "Aporte al Sharpe": contrib["aporte_sharpe"]})
         st.dataframe(tab.style.format({"Aporte al IC": "{:+.4f}", "Aporte al Sharpe": "{:+.2f}"}),
                      hide_index=True, width="stretch")
