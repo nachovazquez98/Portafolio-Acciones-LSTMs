@@ -43,10 +43,15 @@ Estado al 22 de diciembre de 2026. Marcado: hecho o confirmado. Sin marcar: falt
 
 ## Otras plataformas por confirmar (versión publicada)
 
-- [ ] **Actinver Trade:** corretaje de 0.25% + IVA y sin custodia (Guía de Servicios de Inversión, §6.4), pero
-  la guía menciona comisiones mínimas por compraventa sin indicar el importe.
-- [ ] **Kuspit, Webull México (antes Flink) y Revolut México:** sin tarifa en un documento oficial localizado; las
-  cifras de sitios comparativos no coinciden entre sí.
+- [ ] **Actinver Trade:** corretaje de 0.25% + IVA y sin custodia (Guía de Servicios de Inversión, versión 26.1.3,
+  vigente desde el 22/07/2026, §6.4), pero la guía menciona comisiones mínimas por compraventa de acciones sin
+  indicar el importe; el folleto oficial de Bursanet (2021) no las menciona. Los 200 pesos + IVA de §6.2 son del
+  servicio asesorado. Revisado el 22-dic-2026.
+- [ ] **Webull México:** la guía de Vifaru Casa de Bolsa sólo cubre reportos sin comisión; las acciones y ETF de
+  EE. UU. se operan con Webull Financial LLC (sin NAFTRAC ni IVVPESO), sin costo de cambio publicado y con
+  tratamiento fiscal no verificado. Revisado el 22-dic-2026.
+- [ ] **Kuspit y Revolut México:** sin documento oficial de tarifas accesible (Kuspit carga sus páginas con
+  JavaScript; Revolut rechaza la consulta automática). Revisado el 22-dic-2026.
 
 ## Decisiones del usuario
 
