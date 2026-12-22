@@ -59,6 +59,9 @@ CETES_TERM = ((12, "CETES364"), (6, "CETES182"), (3, "CETES91"), (1, "CETES28"))
 DIRECT_BONDS_FROM = 36            # duración ≈ 2.7 años (Redington, 1952)
 ALPHA, ALPHA_SENS = 0.05, 0.10
 SPLIT = "2015-01-01"
+# E32d (§32): renta variable en GBM+ (Trading México): corretaje de hasta 0.25% + IVA por compra y por venta, sin
+# custodia ni primera compra mínima (GBM, Guía de Servicios de Inversión, septiembre de 2026, pp. 17–18)
+GBM_COMMISSION = 0.0025 * 1.16
 
 
 def debt_blocks(h: int) -> tuple[str, ...]:
@@ -145,14 +148,15 @@ def net_index(gross: pd.DataFrame, fund_cost: dict | None = None, retention: flo
 def simulate(prices: np.ndarray, udi: np.ndarray, h: int, w: np.ndarray, amount: float | None = None,
              titles: np.ndarray | None = None, udi_today: float | None = None, custody: bool = False,
              trader: tuple[int, ...] | None = None, isr: float = ISR_GAIN, commission: float = COMMISSION,
-             discrete: bool = True) -> dict:
+             discrete: bool = True, first: float = FIRST_TRADER, min_order: float = MIN_ORDER) -> dict:
     """Simula todas las ventanas de `h` meses con aportación quincenal.
 
     prices: niveles de los bloques en cada quincena (n × 5); udi: UDI en cada quincena. Sin `amount` (E30) la
     aportación es de una unidad real y la compra es continua. Con `amount` (E31, pesos de hoy) se aplican títulos
     enteros en BBVA Trader (`titles`, precio por título), el mínimo por orden, la primera compra y, con `custody`, el
     cobro mensual mientras haya posición en BBVA Trader; con `discrete=False` (fondos de renta variable) la compra de
-    acciones es continua. Devuelve, por ventana, el resultado real, la pérdida nominal
+    acciones es continua. `first` y `min_order`: primera compra y orden mínima de la plataforma de acciones (BBVA
+    Trader por omisión; E32d, GBM+: sin ellas). Devuelve, por ventana, el resultado real, la pérdida nominal
     y la desviación máxima de pesos al final.
     """
     n_q, nb = prices.shape
@@ -191,15 +195,15 @@ def simulate(prices: np.ndarray, udi: np.ndarray, h: int, w: np.ndarray, amount:
             share = np.where(to_tr[:, None] > 0, a_tr / np.where(to_tr > 0, to_tr, 1.0)[:, None], 1.0 / ntr)
             spend = np.where(started[:, None], a_tr, 0.0)
             pot = reserve + to_tr
-            first = ~started & (pot >= FIRST_TRADER * scale)
-            hold = ~started & ~first
+            first_buy = ~started & (pot >= first * scale)
+            hold = ~started & ~first_buy
             to_liq = np.where(hold, to_tr, 0.0)
             reserve = np.where(hold, pot, reserve)
-            spend[first] = pot[first, None] * share[first]
-            units[first, 0] -= reserve[first] / p[first, 0]
-            reserve[first] = 0.0
-            started |= first
-            small = spend < MIN_ORDER * scale[:, None]
+            spend[first_buy] = pot[first_buy, None] * share[first_buy]
+            units[first_buy, 0] -= reserve[first_buy] / p[first_buy, 0]
+            reserve[first_buy] = 0.0
+            started |= first_buy
+            small = spend < min_order * scale[:, None]
             to_liq += np.where(small, spend, 0.0).sum(1)
             spend[small] = 0.0
             ttl = titles[t][:, tr]
@@ -318,7 +322,12 @@ def load_exp(exp: str = "E32") -> dict | None:
 
 
 OPTION_NAMES = {"A": "Opción A · deuda en Cetesdirecto y renta variable en BBVA",
-                "B": "Opción B · todos los instrumentos en BBVA (fondos de deuda de BBVA)"}
+                "B": "Opción B · todos los instrumentos en BBVA (fondos de deuda de BBVA)",
+                "C": "Cetesdirecto y GBM+ (renta variable en la bolsa mexicana)",
+                "D": "Sólo Cetesdirecto (deuda gubernamental, sin intermediario)"}
+OPTION_EXP = {"A": "E32", "B": "E32c", "C": "E32d", "D": "E32d"}
+PUBLIC_OPTIONS = ("C", "D")      # versión publicada: sólo plataformas con condiciones confirmadas (§32)
+NOMINAL_DEBT = {"CETES": 10.0, "Bono M": 100.0, "Udibono": 100.0}   # valor nominal por título (Udibono: en UDIS)
 
 
 def option_spec(option: str) -> dict:
@@ -333,6 +342,8 @@ def instruments(h: int, vehicle: str | None, option: str = "A") -> list[str]:
     fund = vehicle == "fondos de renta variable"
     equity = ["Fondo de renta variable de BBVA, acciones de México" if fund else "NAFTRAC (BBVA Trader)",
               "Fondo de renta variable de BBVA, acciones de EE. UU." if fund else "IVVPESO (BBVA Trader)"]
+    if option in ("C", "D"):
+        equity = ["NAFTRAC (GBM+)", "IVVPESO (GBM+)"]
     if option == "B":
         return ["Fondo de liquidez de BBVA (" + ("GUB C" if h < 3 else "LIQ B") + ")",
                 "Fondo de deuda de plazo de BBVA (PZO B)", "Fondo de Udibonos de BBVA (UDI C)",
@@ -351,21 +362,56 @@ def recommend(src: dict, months: int, amount: float, custody: str, option: str =
     grid = sorted(int(a) for a in m["malla"])
     a = max([g for g in grid if g <= amount] or [grid[0]])
     free = custody == CUSTODY_OPTIONS[2]
-    c = m["malla"][str(a)]["si_no_hay_custodia" if free else "eleccion"]
+    cell = m["malla"][str(a)]
+    if option == "D":            # E32d: alternativa de sólo deuda en Cetesdirecto
+        c, minimum = cell["solo_deuda"], m.get("monto_minimo_solo_deuda")
+    elif option == "C":          # E32d: Cetesdirecto y GBM+, sin custodia
+        c, minimum = cell["eleccion"], m.get("monto_minimo")
+    else:
+        c = cell["si_no_hay_custodia" if free else "eleccion"]
+        minimum = m["monto_minimo_sin_custodia" if free else "monto_minimo"]
     vehicle = c["vehiculo"] if c["acciones"] > 0 else None
     return {"plazo": h, "clase": class_of(h), "monto_malla": a, "tope_malla": a == grid[-1] and amount > a,
             "eleccion": c, "vehiculo": vehicle, "opcion": option,
             "pesos": option_spec(option)["weights"](h, c["acciones"]), "instrumentos": instruments(h, vehicle, option),
-            "monto_minimo": m["monto_minimo_sin_custodia" if free else "monto_minimo"]}
+            "monto_minimo": minimum}
 
 
-def _deficit_alloc(contribution: float, holdings: np.ndarray, w: np.ndarray) -> np.ndarray:
+def unit_prices(names: list[str], udi: float, closes: dict[str, float]) -> np.ndarray:
+    """Precio por título de cada instrumento: deuda al valor nominal (CETE 10 pesos, Bono M 100 pesos, Udibono
+    100 UDIS; guía de cetesdirecto) y ETF al último cierre (`closes`, por nombre de instrumento)."""
+    out = []
+    for n in names:
+        debt = next((k for k in NOMINAL_DEBT if n.startswith(k)), None)
+        if debt:
+            out.append(NOMINAL_DEBT[debt] * (udi if debt == "Udibono" else 1.0))
+        else:
+            out.append(float(closes.get(n, np.nan)))
+    return np.array(out)
+
+
+def whole_titles(alloc: np.ndarray, unit: np.ndarray, commission: np.ndarray) -> dict:
+    """Compra en títulos completos: cada instrumento compra los títulos que alcanza (con su comisión); lo que no
+    alcanza un título pasa a CETES (primer instrumento) y el resto menor a un CETE queda sin invertir."""
+    alloc = np.asarray(alloc, float)
+    ok = np.isfinite(unit) & (unit > 0)
+    n = np.where(ok, np.floor(alloc / np.where(ok, unit * (1 + commission), 1.0) + 1e-9), 0.0)
+    cost = n * unit * (1 + commission)
+    rest = float(alloc.sum() - cost.sum())
+    extra = np.floor(rest / unit[0] + 1e-9)
+    n[0] += extra
+    cost[0] += extra * unit[0]
+    return {"titulos": n, "monto": n * unit, "comision": n * unit * commission, "sin_invertir": rest - extra * unit[0]}
+
+
+def _deficit_alloc(contribution: float, holdings: np.ndarray, w: np.ndarray, exempt: tuple = ()) -> np.ndarray:
     """Regla de la simulación: la aportación va a los bloques por debajo de su peso objetivo, en proporción a su
-    faltante; órdenes menores a 100 pesos pasan al primer bloque (CETES o fondo de liquidez)."""
+    faltante; órdenes menores a 100 pesos pasan al primer bloque (CETES o fondo de liquidez), salvo en `exempt`
+    (plataformas sin orden mínima, como GBM+, que compran títulos completos)."""
     total = holdings.sum() + contribution
     deficit = np.maximum(w * total - holdings, 0.0)
     alloc = deficit / deficit.sum() * contribution if deficit.sum() > 0 else w * contribution
-    small = (alloc < MIN_ORDER) & (np.arange(len(w)) > 0)
+    small = (alloc < MIN_ORDER) & (np.arange(len(w)) > 0) & ~np.isin(np.arange(len(w)), list(exempt))
     alloc[0] += alloc[small].sum()
     alloc[small] = 0.0
     return alloc
@@ -378,8 +424,8 @@ def plan_quincena(buckets: list[dict], reserve: float = 0.0, started: bool = Fal
     Trader) y «usa_trader». Mientras la cuenta no tenga la primera compra (`started`), la parte de acciones de todas
     las metas se aparta en BBVA (`a_reserva`) hasta sumar 3 mil pesos; entonces se compra con la reserva más la parte
     de la quincena, repartido entre metas en proporción a su parte de acciones."""
-    allocs = [_deficit_alloc(b["aportacion"], np.asarray(b["tenencias"], float) + 0.0, np.asarray(b["pesos"]))
-              for b in buckets]
+    allocs = [_deficit_alloc(b["aportacion"], np.asarray(b["tenencias"], float) + 0.0, np.asarray(b["pesos"]),
+                             tuple(b.get("sin_minimo", ()))) for b in buckets]
     tr_parts = [a[list(b["trader"])].sum() if b["usa_trader"] else 0.0 for a, b in zip(allocs, buckets)]
     new_reserve, used, set_aside, note = reserve, 0.0, 0.0, ""
     if any(b["usa_trader"] for b in buckets) and not started:

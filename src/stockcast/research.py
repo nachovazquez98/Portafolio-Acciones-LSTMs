@@ -1708,6 +1708,46 @@ def _amount_grid(px_tr: np.ndarray, px_fd: np.ndarray, wfn, trader: tuple, title
     return {"malla": grid, "monto_minimo": _min_robust(passes), "monto_minimo_sin_custodia": _min_robust(passes_free)}
 
 
+def e32d(market_key: str | None = None, refresh: bool = False, seed: int = 0) -> dict:
+    """E32d · Deuda en Cetesdirecto y renta variable en GBM+ (Trading México) por monto (§32): condiciones de fuentes
+    oficiales, sin BBVA Trader. Informa la elección de Kataoka y la alternativa de sólo deuda (sin intermediario)."""
+    from stockcast import plazos as P
+    inp = P.load_inputs()
+    gross = inp["gross"]
+    direct = P.load_direct(gross.index)
+    q = P.quincenas(gross.index)
+    udi = inp["udi"].loc[q].to_numpy()
+    today = float(inp["udi"].iloc[-1])
+    years = len(q) / 24
+    titles = np.zeros((len(q), len(P.DIRECT)))
+    titles[:, list(P.DIRECT_TRADER)] = inp["titles"].loc[q].to_numpy()
+    out = {"market": P.MARKET, "experiment": "E32d", "inicio": P.START, "fin": str(gross.index[-1].date()),
+           "plataformas": {"deuda": "Cetesdirecto", "renta_variable": "GBM+ (Trading México)",
+                           "comision": P.GBM_COMMISSION}, "montos": {}}
+    for h in P.HORIZONS:
+        px = P.direct_net(direct, gross, h).loc[q].to_numpy()
+        grid = {}
+        for a in P.AMOUNTS:
+            rows = []
+            for e in P.EQUITY_SHARES:
+                s = P.summarize(P.simulate(px, udi, h, P.direct_weights(h, e), amount=a, titles=titles,
+                                           udi_today=today, trader=P.DIRECT_TRADER, custody=False,
+                                           commission=P.GBM_COMMISSION, first=0.0, min_order=0.0), h, years)
+                rows.append({"acciones": e, "vehiculo": "GBM+", **s})
+            grid[str(a)] = {"eleccion": P.kataoka(rows), "solo_deuda": rows[0]}
+        passes = {a: grid[str(a)]["eleccion"]["mediana_real"] >= 0 for a in P.AMOUNTS}
+        passes_debt = {a: grid[str(a)]["solo_deuda"]["mediana_real"] >= 0 for a in P.AMOUNTS}
+        out["montos"][str(h)] = {"malla": grid, "monto_minimo": _min_robust(passes),
+                                 "monto_minimo_solo_deuda": _min_robust(passes_debt)}
+        c = grid["1000"]["eleccion"]
+        log.info("[E32d] %2s meses, 1,000 por quincena: acciones %3.0f%% · cuantil 5%% %.1f%% · mediana %.1f%% · "
+                 "monto mínimo %s (sólo deuda: %s)", h, 100 * c["acciones"], 100 * c["cuantil_5"],
+                 100 * c["mediana_real"], out["montos"][str(h)]["monto_minimo"],
+                 out["montos"][str(h)]["monto_minimo_solo_deuda"])
+    _save(P.MARKET, "E32d", out)
+    return out
+
+
 def e32c(market_key: str | None = None, refresh: bool = False, seed: int = 0) -> dict:
     """E32c · Opción «todo en BBVA» por monto: deuda en fondos de BBVA (§26) con el diseño de E32b (§30)."""
     from stockcast import plazos as P
