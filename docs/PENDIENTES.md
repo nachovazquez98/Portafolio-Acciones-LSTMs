@@ -1,6 +1,6 @@
 # Pendientes y por confirmar
 
-Estado al 20 de diciembre de 2026. Marcado: hecho o confirmado. Sin marcar: falta.
+Estado al 22 de diciembre de 2026. Marcado: hecho o confirmado. Sin marcar: falta.
 
 ## Funciona (panel, «Mi cartera», modo por plazo)
 
@@ -16,7 +16,12 @@ Estado al 20 de diciembre de 2026. Marcado: hecho o confirmado. Sin marcar: falt
 - [x] Registro de tenencias en CSV para descargarlo y volver a cargarlo la siguiente quincena.
 - [x] Respuesta sobre la custodia: «No se sabe», «Sí» o «No».
 - [x] Versión publicada en Streamlit Community Cloud (rama `main` y datos en la rama `datos-publicados`),
-  actualizada después de cada ejecución diaria; sin la pestaña «Preguntas».
+  actualizada en GitHub Actions después de cada cierre; sin la pestaña «Preguntas».
+- [x] Versión publicada sin BBVA: opciones **C** (Cetesdirecto y GBM+) y **D** (sólo Cetesdirecto), con
+  condiciones de compra y venta de fuentes oficiales y compra en títulos completos (E32d; `docs/PREREGISTRO.md` §32).
+- [x] Mercados sin estado «activo»: todos los resultados de la evaluación semanal (validación, seguimiento,
+  simulaciones, ablación, importancia), sin pronósticos ni reestimación diaria.
+- [x] Pestaña «Áreas de mejora y recomendaciones» en ambas versiones; los pendientes internos sólo en la local.
 
 ## Por confirmar en la app de BBVA (procedimiento en `docs/CONFIRMAR_BBVA.md`)
 
@@ -35,6 +40,13 @@ Estado al 20 de diciembre de 2026. Marcado: hecho o confirmado. Sin marcar: falt
 - [ ] **Mínimo real y serie asignada** en los fondos de deuda de BBVA (opción B).
 - [ ] **Permanencia real de GLP C** (las fichas dicen 1 o 3 años).
 - [ ] **Cuenta de Cetesdirecto** abierta (opción A).
+
+## Otras plataformas por confirmar (versión publicada)
+
+- [ ] **Actinver Trade:** corretaje de 0.25% + IVA y sin custodia (Guía de Servicios de Inversión, §6.4), pero
+  la guía menciona comisiones mínimas por compraventa sin indicar el importe.
+- [ ] **Kuspit, Webull México (antes Flink) y Revolut México:** sin tarifa en un documento oficial localizado; las
+  cifras de sitios comparativos no coinciden entre sí.
 
 ## Decisiones del usuario
 
