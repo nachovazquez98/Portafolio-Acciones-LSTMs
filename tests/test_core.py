@@ -868,3 +868,25 @@ def test_fred_api_first_with_key_and_csv_fallback(monkeypatch, caplog):
     monkeypatch.delenv("FRED_API_KEY")
     fred._download("X", "2024-01-01")
     assert calls == ["csv"]
+
+
+def test_accumulation_rule_buys_when_pool_reaches_a_title():
+    """Regla de §36 con un caso calculable a mano: 100 pesos por quincena, mitad deuda y mitad un título de 250 pesos
+    sin comisión. El saldo reúne 250 pesos en la quinta quincena, compra un título y conserva 50 al final."""
+    from stockcast import plazos as P
+    k = 6                                           # 3 meses
+    prices = np.ones((k + 1, 2))
+    titles = np.zeros((k + 1, 2))
+    titles[:, 1] = 250.0
+    udi = np.ones(k + 1)
+    w = np.array([0.5, 0.5])
+    kw = dict(amount=100.0, titles=titles, udi_today=1.0, trader=(1,), isr=0.0, commission=0.0, first=0.0,
+              min_order=0.0)
+    acc = P.simulate(prices, udi, 3, w, accumulate=True, **kw)
+    assert acc["real"][0] == pytest.approx(0.0)                         # 300 deuda + 250 título + 50 saldo = 600
+    assert acc["deviation"][0] == pytest.approx(350 / 600 - 0.5)        # el saldo cuenta como efectivo
+    assert acc["saldo_final"][0] == pytest.approx(50 / 600)
+    cur = P.simulate(prices, udi, 3, w, **kw)
+    assert cur["deviation"][0] == pytest.approx(0.5)                     # sin acumulación nunca alcanza el título
+    with pytest.raises(ValueError):
+        P.simulate(prices, udi, 3, w, accumulate=True, **{**kw, "first": 3000.0})

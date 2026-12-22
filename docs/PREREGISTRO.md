@@ -1711,3 +1711,44 @@ en la desviación medida. Las de §34 se mantienen: el precio en el SIC se aprox
 tipo de cambio y no se modela la retención de EE. UU. sobre dividendos. La compra de fracciones de ETF de EE. UU. en
 GBM+ (Trading USA) no se evalúa: su comisión y su tratamiento fiscal no se verificaron en documentos oficiales. Si se
 adopta la regla, el panel deberá registrar el saldo acumulado entre quincenas.
+
+## 37. Resultados de E32f (22 de diciembre de 2026)
+
+Aportaciones de enero de 2004 (parte 1) y de enero de 2005 (parte 2) al 22 de diciembre de 2026; 2.5 minutos de
+cómputo y 1.4 GB de memoria. Antes de estimar se verificó que la reorganización del código de E32e reproduce sus
+resultados exactamente con los mismos datos.
+
+**Parte 1 · Regla vigente frente a regla con acumulación (NAFTRAC e IVVPESO).**
+- **Seguimiento:** la elección queda dentro de la banda de 2 puntos en las 230 combinaciones de plazo y monto con la
+  regla con acumulación (también con el saldo a CETES 28) y en 218 con la vigente. Las 12 combinaciones fuera de la
+  banda con la vigente son las de 100 pesos (de 4 a 71 puntos), 200 pesos a 36–60 meses (de 11 a 20 puntos) y 300
+  pesos a 48 y 60 meses (3 y 5 puntos).
+- **No inferioridad:** se incumple en tres combinaciones, todas con 200 pesos por quincena:
+
+| Plazo | Vigente: renta variable · cuantil 5% · mediana · desviación | Acumulación: renta variable · cuantil 5% · mediana · desviación | Diferencia en el cuantil 5% |
+|---|---|---|---|
+| 36 meses | 40% · −3.06% · +4.82% · 11.6 | 20% · −3.45% · +3.67% · 0.6 | 0.39 puntos |
+| 48 meses | 50% · −1.65% · +6.35% · 11.1 | 50% · −1.79% · +6.68% · 0.8 | 0.14 puntos |
+| 60 meses | 80% · −0.11% · +10.17% · 20.4 | 50% · −0.34% · +8.86% · 0.9 | 0.24 puntos |
+
+- **Desde 400 pesos, las dos reglas son equivalentes:** la diferencia en el cuantil 5% de la elección va de −0.07 a
+  +0.04 puntos. Con 100 pesos, la diferencia a favor de la regla con acumulación va de −0.02 puntos (6 meses) a
+  +0.41 puntos (48 meses: −1.87% frente a −2.27%), y a 36–60 meses elige de 20 a 50% en renta variable en lugar del
+  100% nominal.
+
+**Decisión de la parte 1 (regla de §36).** No se adopta: se cumple la condición de seguimiento, pero no la de no
+inferioridad. La opción C del panel conserva la regla vigente y la advertencia de desviación de §33. En las tres
+combinaciones de 200 pesos, la ventaja de la regla vigente procede de carteras cuya exposición efectiva se desvía de
+11 a 20 puntos de la proporción indicada, es decir, de una trayectoria de compra distinta de la que se presenta; la
+diferencia queda registrada para una eventual revisión con su propio diseño.
+
+**Parte 2 · Canastas de E32e con la regla con acumulación.**
+- Con 1,000 pesos por quincena, la elección con toda la muestra y la selección previa a 2015 son G0 en los diez
+  plazos; no se cumple ninguna condición de adopción.
+- En la malla completa, la elección con toda la muestra usa G1 o G2 en 2 de 230 combinaciones (12 meses con 100 y 200
+  pesos), con desviaciones de 15 y 8 puntos: el saldo no alcanza a comprar los ETF del SIC. Con la regla vigente (E32e)
+  eran 93 de 230 combinaciones, ninguna dentro de la banda.
+
+**Interpretación.** Cuando EFA, EEM y VNQ efectivamente se compran, no mejoran el cuantil 5% de la elección. Las
+elecciones de canastas ampliadas de E32e correspondían a instrumentos que la regla de compra no adquiría, lo que
+confirma la decisión de §35 de conservar E32d en todos los plazos.
