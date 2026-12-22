@@ -1630,8 +1630,8 @@ siendo G1 o G2, su resultado desde 2015 es inferior al de G0 en el cuantil 5% o 
 
 **Interpretación.**
 - **Cuando los ETF del SIC sí se compran, no mejoran la elección.** Con 5,000 y 10,000 pesos por quincena, la
-  desviación frente al peso objetivo es de a lo sumo 1 punto y la regla elige G0 en los diez plazos, con toda la
-  muestra y con la previa a 2015.
+  desviación frente al peso objetivo es de a lo sumo 1 punto y, con toda la muestra, la regla elige G0 en los diez
+  plazos. Con la muestra previa a 2015 elige G1 o G2 sólo a 1 mes (ambos montos) y a 9 meses (10,000 pesos).
 - **Con 1,000 a 3,000 pesos, las canastas ampliadas se eligen sólo cuando sus ETF casi no se compran.** La compra de
   cada quincena reparte la aportación entre los instrumentos por debajo de su peso y compra los títulos que esa parte
   alcanza, sin acumular efectivo para un título específico. Con 1,000 pesos, la parte de EFA, EEM o VNQ no llega a un
