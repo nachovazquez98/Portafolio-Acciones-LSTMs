@@ -20,9 +20,10 @@ flujo:
 Detalles del flujo:
 - El estado (`data/` y `artifacts/`) se conserva entre ejecuciones en la caché de Actions. La primera ejecución
   parte de la publicación `semilla-datos`.
-- Credenciales: secretos `BANXICO_TOKEN` y `SEC_USER_AGENT` del repositorio; `FRED_API_KEY` (gratuita) para las
-  series de FRED: su punto CSV público rechazó (403) y después dejó sin respuesta las consultas desde GitHub
-  (ejecuciones del 21 y 22 de diciembre de 2026). Sin la clave, el panel usa la última copia disponible de esas series.
+- Credenciales: secretos `BANXICO_TOKEN`, `SEC_USER_AGENT` y `FRED_API_KEY` (gratuita, configurada el 22-dic-2026)
+  del repositorio. Con la clave, las series de FRED se obtienen de su API oficial, porque el punto CSV público rechazó
+  (403) y después dejó sin respuesta las consultas desde GitHub (ejecuciones del 21 y 22 de diciembre de 2026). Si la
+  API falla, se intenta el CSV y, en último caso, el panel usa la última copia disponible de esas series.
 - Ejecución manual: pestaña «Actions» de GitHub, luego «Versión publicada del panel» y luego «Run workflow». La
   casilla «Incluir la evaluación por etapas pendiente de la semana» permite omitirla (≈20 minutos en lugar de hasta
   ≈2.5 horas).

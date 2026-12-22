@@ -1,5 +1,7 @@
-"""Series de FRED mediante el punto de acceso CSV público (sin clave) y, como respaldo, la API oficial con la clave
-gratuita `FRED_API_KEY` (el punto CSV rechaza algunas direcciones de proveedores de nube).
+"""Series de FRED mediante la API oficial cuando existe la clave gratuita `FRED_API_KEY` y, si no existe o la API falla,
+mediante el punto de acceso CSV público (sin clave). Desde GitHub Actions, el punto CSV rechazó (403) y después dejó sin
+respuesta las consultas (21 y 22-dic-2026); ambas fuentes entregan valores idénticos (comprobado en seis series el
+22-dic-2026).
 
 Indicadores de estrés financiero e incertidumbre, en la línea del mapa térmico de alertas tempranas
 (Martínez Ledesma, Jiménez Preciado y Venegas Martínez, 2022) y del análisis de incertidumbre de política
@@ -22,22 +24,31 @@ API = "https://api.stlouisfed.org/fred/series/observations"
 HEADERS = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) stockcast"}
 
 
-def _download(sid: str, start: str) -> pd.Series:
-    """Serie diaria de FRED: punto CSV público; si lo rechaza y existe FRED_API_KEY, API oficial."""
-    try:
-        r = requests.get(URL.format(sid=sid, start=start), headers=HEADERS, timeout=30)
-        r.raise_for_status()
-        s = pd.read_csv(io.StringIO(r.text), index_col=0, parse_dates=True, na_values=".").iloc[:, 0]
-        return pd.to_numeric(s, errors="coerce")
-    except (requests.RequestException, ValueError):
-        key = os.environ.get("FRED_API_KEY")
-        if not key:
-            raise
+def _csv(sid: str, start: str) -> pd.Series:
+    r = requests.get(URL.format(sid=sid, start=start), headers=HEADERS, timeout=30)
+    r.raise_for_status()
+    s = pd.read_csv(io.StringIO(r.text), index_col=0, parse_dates=True, na_values=".").iloc[:, 0]
+    return pd.to_numeric(s, errors="coerce")
+
+
+def _api(sid: str, start: str, key: str) -> pd.Series:
     r = requests.get(API, params={"series_id": sid, "api_key": key, "file_type": "json",
                                   "observation_start": start}, timeout=30)
     r.raise_for_status()
     obs = pd.DataFrame(r.json()["observations"])
-    return pd.to_numeric(obs["value"].replace(".", None), errors="coerce").set_axis(pd.to_datetime(obs["date"]))
+    return pd.to_numeric(obs["value"], errors="coerce").set_axis(pd.to_datetime(obs["date"]))  # "." = sin dato
+
+
+def _download(sid: str, start: str) -> pd.Series:
+    """Serie diaria de FRED: API oficial si existe FRED_API_KEY; si no existe o la API falla, punto CSV público."""
+    key = os.environ.get("FRED_API_KEY")
+    if key:
+        try:
+            return _api(sid, start, key)
+        except (requests.RequestException, ValueError, KeyError) as e:
+            log.warning("API de FRED sin respuesta para %s; se consulta el CSV público: %s", sid,
+                        str(e).split("api_key=")[0])
+    return _csv(sid, start)
 
 
 def load_fred(series: dict[str, str] | None = None, refresh: bool = True, start: str = "1990-01-01",

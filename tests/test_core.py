@@ -825,3 +825,46 @@ def test_published_tracking_summary(tmp_path, monkeypatch):
     monkeypatch.setattr(tracking, "summary", broken)
     publication._tracking("x", src, out)
     assert not (out / publication.TRACKING).exists()
+
+
+def test_fred_api_first_with_key_and_csv_fallback(monkeypatch, caplog):
+    """Con FRED_API_KEY se consulta primero la API oficial; si falla, el CSV público, sin que la clave aparezca en el
+    registro; sin clave, sólo el CSV."""
+    import requests
+
+    from stockcast.data import fred
+    calls = []
+
+    class Resp:
+        def __init__(self, url):
+            self.url = url
+            self.text = "observation_date,X\n2024-01-02,1.5\n2024-01-03,.\n"
+
+        def raise_for_status(self):
+            if "api.stlouisfed" in self.url and fail:
+                raise requests.HTTPError(f"500 Server Error for url: {self.url}?series_id=X&api_key=secreta123")
+
+        def json(self):
+            return {"observations": [{"date": "2024-01-02", "value": "1.5"}, {"date": "2024-01-03", "value": "."}]}
+
+    def get(url, **kw):
+        calls.append("api" if "api.stlouisfed" in url else "csv")
+        return Resp(url)
+    monkeypatch.setattr(fred.requests, "get", get)
+
+    fail = False
+    monkeypatch.setenv("FRED_API_KEY", "secreta123")
+    s = fred._download("X", "2024-01-01")
+    assert calls == ["api"] and s.iloc[0] == 1.5 and np.isnan(s.iloc[1])
+
+    calls.clear()
+    fail = True
+    with caplog.at_level("WARNING", logger=fred.log.name):
+        s = fred._download("X", "2024-01-01")
+    assert calls == ["api", "csv"] and s.iloc[0] == 1.5 and np.isnan(s.iloc[1])
+    assert "secreta123" not in caplog.text and "CSV público" in caplog.text
+
+    calls.clear()
+    monkeypatch.delenv("FRED_API_KEY")
+    fred._download("X", "2024-01-01")
+    assert calls == ["csv"]
