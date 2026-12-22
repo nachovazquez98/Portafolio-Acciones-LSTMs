@@ -167,7 +167,8 @@ versión publicada, la deuda se adquiere en Cetesdirecto y la renta variable en 
 quincena, la elección es sólo deuda de 1 a 12 meses y de 10 a 50% en renta variable de 18 a 60 meses; en esos plazos,
 la renta variable mejora el cuantil 5% (de −3.2% a −0.4% a 60 meses) y la mediana (de +3.4% a +8.9%), a cambio de
 una peor ventana más desfavorable a 48 y 60 meses (−15.1% y −9.5%). Ampliar la renta variable con EFA, EEM y VNQ del
-SIC no mejora la elección (E32e). En la validación de E32, entre 11% y 32% de las ventanas posteriores a 2015
+SIC no mejora la elección, tampoco con una regla de compra que acumula efectivo hasta reunir un título (E32e,
+E32f). En la validación de E32, entre 11% y 32% de las ventanas posteriores a 2015
 quedaron por debajo del cuantil estimado con datos previos, frente al 5% esperado, y a 48 y 60 meses hay menos de seis
 ventanas independientes; por ello la cifra presentada usa toda la muestra.
 

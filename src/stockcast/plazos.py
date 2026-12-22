@@ -157,7 +157,8 @@ def net_index(gross: pd.DataFrame, fund_cost: dict | None = None, retention: flo
 def simulate(prices: np.ndarray, udi: np.ndarray, h: int, w: np.ndarray, amount: float | None = None,
              titles: np.ndarray | None = None, udi_today: float | None = None, custody: bool = False,
              trader: tuple[int, ...] | None = None, isr: float = ISR_GAIN, commission: float = COMMISSION,
-             discrete: bool = True, first: float = FIRST_TRADER, min_order: float = MIN_ORDER) -> dict:
+             discrete: bool = True, first: float = FIRST_TRADER, min_order: float = MIN_ORDER,
+             accumulate: bool = False, pool_index: np.ndarray | None = None) -> dict:
     """Simula todas las ventanas de `h` meses con aportación quincenal.
 
     prices: niveles de los bloques en cada quincena (n × 5); udi: UDI en cada quincena. Sin `amount` (E30) la
@@ -165,8 +166,10 @@ def simulate(prices: np.ndarray, udi: np.ndarray, h: int, w: np.ndarray, amount:
     enteros en BBVA Trader (`titles`, precio por título), el mínimo por orden, la primera compra y, con `custody`, el
     cobro mensual mientras haya posición en BBVA Trader; con `discrete=False` (fondos de renta variable) la compra de
     acciones es continua. `first` y `min_order`: primera compra y orden mínima de la plataforma de acciones (BBVA
-    Trader por omisión; E32d, GBM+: sin ellas). Devuelve, por ventana, el resultado real, la pérdida nominal
-    y la desviación máxima de pesos al final.
+    Trader por omisión; E32d, GBM+: sin ellas). Con `accumulate` (E32f, §36), la parte de renta variable se acumula
+    en un saldo hasta reunir un título del instrumento con mayor déficit; el saldo rinde según `pool_index` (nivel
+    por quincena; sin él, 0% nominal). Devuelve, por ventana, el resultado real, la pérdida nominal y la desviación
+    máxima de pesos al final.
     """
     n_q, nb = prices.shape
     k = 2 * h
@@ -182,6 +185,10 @@ def simulate(prices: np.ndarray, udi: np.ndarray, h: int, w: np.ndarray, amount:
     paid = np.zeros(nw)
     reserve = np.zeros(nw)          # destinado a BBVA Trader que espera la primera compra (en el fondo de liquidez)
     started = np.zeros(nw, bool)
+    if accumulate:
+        if not (amount and discrete) or first or min_order or custody:
+            raise ValueError("accumulate requiere monto y compra discreta, sin primera compra, orden mínima ni custodia")
+        return _simulate_accumulate(prices, udi, h, w, amt, titles, base, tr, isr, commission, pool_index)
     for j in range(k):
         t = starts + j
         p = prices[t]
@@ -237,6 +244,74 @@ def simulate(prices: np.ndarray, udi: np.ndarray, h: int, w: np.ndarray, amount:
     wt = value / np.where(tot > 0, tot, 1.0)
     return {"real": final / real_paid - 1, "nominal_loss": final < paid, "deviation": np.abs(wt - w).max(1),
             "start": starts}
+
+
+def _simulate_accumulate(prices: np.ndarray, udi: np.ndarray, h: int, w: np.ndarray, amt: float, titles: np.ndarray,
+                         base: float, tr: np.ndarray, isr: float, commission: float,
+                         pool_index: np.ndarray | None) -> dict:
+    """Regla de compra con acumulación (E32f, §36), vectorizada sobre las ventanas."""
+    n_q, nb = prices.shape
+    k = 2 * h
+    starts = np.arange(n_q - k)
+    nw = len(starts)
+    tr_idx = np.flatnonzero(tr)
+    ntr = len(tr_idx)
+    w_tr = w[tr]
+    rows = np.arange(nw)
+    units = np.zeros((nw, nb))
+    basis = np.zeros((nw, nb))
+    paid = np.zeros(nw)
+    pool = np.zeros(nw)
+    for j in range(k):
+        t = starts + j
+        if pool_index is not None and j > 0:
+            pool *= pool_index[t] / pool_index[t - 1]
+        p = prices[t]
+        c = amt * udi[t] / base
+        paid += c
+        value = units * p
+        total = value.sum(1) + pool + c
+        d = np.maximum(w * total[:, None] - value, 0.0)          # 1. déficit de cada bloque de deuda
+        d[:, tr] = 0.0
+        d_eq = np.maximum(w_tr.sum() * total - value[:, tr].sum(1) - pool, 0.0)   # renta variable en conjunto
+        ds = d.sum(1) + d_eq
+        has = ds > 0
+        f_debt = np.where(has[:, None], d / np.where(has, ds, 1.0)[:, None], np.where(tr, 0.0, w))
+        f_eq = np.where(has, d_eq / np.where(has, ds, 1.0), w_tr.sum())
+        units[:, ~tr] += (f_debt[:, ~tr] * c[:, None]) / p[:, ~tr]
+        pool += f_eq * c                                          # 2. saldo acumulado
+        ttl = titles[t][:, tr]
+        val_tr = units[:, tr] * p[:, tr]
+        active = np.ones(nw, bool)
+        done = np.zeros((nw, ntr), bool)
+        for _ in range(ntr):                                      # 3. mayor déficit primero
+            dd = np.where(done, -np.inf, w_tr * total[:, None] - val_tr)
+            i = dd.argmax(1)
+            di, pi = dd[rows, i], ttl[rows, i]
+            afford = np.floor(pool * (1 - commission) / pi)
+            active &= (di > 0) & (afford >= 1)                    # 4. sin alcance: se espera
+            n = np.where(active, np.minimum(afford, np.maximum(np.ceil(np.maximum(di, 0.0) / pi), 1.0)), 0.0)
+            cost = n * pi / (1 - commission)
+            pool -= cost
+            col = tr_idx[i]
+            units[rows, col] += n * pi / p[rows, col]
+            basis[rows, col] += cost
+            val_tr[rows, i] += n * pi
+            done[rows, i] = True
+    p_end = prices[starts + k]
+    if pool_index is not None:
+        pool *= pool_index[starts + k] / pool_index[starts + k - 1]
+    value = units * p_end
+    gross_tr = value[:, tr] * (1 - commission)
+    tax = isr * np.maximum(gross_tr - basis[:, tr], 0.0)
+    final = value[:, ~tr].sum(1) + (gross_tr - tax).sum(1) + pool
+    real_paid = k * amt * udi[starts + k] / base
+    eff = value.copy()
+    eff[:, 0] += pool                                             # el saldo cuenta como efectivo
+    tot = eff.sum(1, keepdims=True)
+    wt = eff / np.where(tot > 0, tot, 1.0)
+    return {"real": final / real_paid - 1, "nominal_loss": final < paid, "deviation": np.abs(wt - w).max(1),
+            "start": starts, "saldo_final": pool / np.where(tot[:, 0] > 0, tot[:, 0], 1.0)}
 
 
 def summarize(sim: dict, h: int, n_years: float, mask: np.ndarray | None = None) -> dict:

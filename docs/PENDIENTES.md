@@ -72,8 +72,8 @@ Estado al 22 de diciembre de 2026. Marcado: hecho o confirmado. Sin marcar: falt
 - [ ] **Actualización periódica de E32 y E32c:** hoy se regeneran a mano con
   `stockcast research --market cartera_total --exp E32` y después `--exp E32c`; la ejecución diaria no los recalcula.
 - [ ] **Valor actual de las tenencias:** se captura a mano desde las apps en cada quincena.
-- [ ] **E32f:** regla de compra con acumulación para títulos de precio alto (comprar el instrumento más rezagado
-  cuando el efectivo acumulado alcance un título), con diseño previo (§35).
+- [x] **E32f (22-dic-2026):** regla de compra con acumulación (§36–§37). No se adopta: incumple la no
+  inferioridad con 200 pesos a 36–60 meses. Confirma que EFA, EEM y VNQ no mejoran la elección.
 - [x] **Clave de la API de FRED (22-dic-2026):** en `~/.config/stockcast.env` y como secreto del repositorio. Con
   clave, `fred.py` consulta primero la API oficial y, si falla, el CSV público. Ambas fuentes entregan valores
   idénticos en seis series; las cinco series generales se descargan en ≈4 s. Desde GitHub, FRED había rechazado (403)
