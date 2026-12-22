@@ -1525,3 +1525,43 @@ nominal (deuda) o al último cierre (ETF), y el sobrante se asigna a CETES.
 **Limitaciones.** La simulación compra deuda en fracciones (como E32); la compra real redondea a títulos completos,
 lo que retrasa la compra de Udibonos (≈850 a 900 pesos por título) con aportaciones pequeñas. La tarifa de GBM es un
 máximo publicado; el cobro efectivo puede ser menor. Antes de 2015, IVVPESO se aproxima con SPY cubierto (§26).
+
+## 33. Resultados de E32d (22 de diciembre de 2026)
+
+Aportaciones de enero de 2004 al 21 de diciembre de 2026, malla de 100 a 10 mil pesos por quincena y regla de
+Kataoka con α = 5% (§32). Cómputo: 16 segundos y 1.4 GB de memoria.
+
+**Elección con 1,000 pesos por quincena (rendimiento real acumulado en el plazo).**
+
+| Plazo | Renta variable (GBM+) | Cuantil 5% | Peor | Mediana | Sobre la inflación | Sólo Cetesdirecto: cuantil 5% · mediana |
+|---|---|---|---|---|---|---|
+| 1 mes | 0% | −0.4% | −1.0% | +0.1% | 57% | −0.4% · +0.1% |
+| 3 meses | 0% | −0.8% | −1.4% | +0.2% | 60% | −0.8% · +0.2% |
+| 6 meses | 0% | −1.2% | −2.1% | +0.5% | 67% | −1.2% · +0.5% |
+| 9 meses | 0% | −1.4% | −2.3% | +0.6% | 69% | −1.4% · +0.6% |
+| 12 meses | 0% | −2.3% | −3.6% | +0.8% | 68% | −2.3% · +0.8% |
+| 18 meses | 10% | −2.7% | −5.1% | +1.5% | 74% | −3.2% · +1.2% |
+| 24 meses | 10% | −2.9% | −5.8% | +1.7% | 75% | −3.4% · +1.5% |
+| 36 meses | 20% | −3.5% | −6.4% | +3.7% | 81% | −4.8% · +2.2% |
+| 48 meses | 50% | −1.8% | −15.1% | +6.6% | 90% | −3.8% · +2.8% |
+| 60 meses | 50% | −0.4% | −9.5% | +8.9% | 94% | −3.2% · +3.4% |
+
+- **Las fricciones de GBM+ no cambian la elección.** Desde 400 pesos por quincena, el porcentaje en renta variable
+  coincide en todos los plazos y montos con E32a (compra continua, sin comisiones; §29). El cuantil 5% difiere a lo
+  sumo 0.05 puntos y la mediana 0.12 puntos; la diferencia incluye los cuatro días adicionales de datos.
+- **Sólo deuda en Cetesdirecto es la elección de 1 a 12 meses** con cualquier monto desde 200 pesos. Con 100 pesos a
+  3 y 6 meses, la regla elige 10% nominal: con 10 pesos por quincena casi nunca se completa un título y el resultado
+  es igual al de sólo deuda a un decimal.
+- **De 18 a 60 meses, la parte en renta variable mejora el cuantil 5% y la mediana** frente a sólo deuda: de −3.2% a
+  −2.7% y de +1.2% a +1.5% a 18 meses; de −3.2% a −0.4% y de +3.4% a +8.9% a 60 meses. A cambio, la peor ventana
+  empeora a 48 y 60 meses (−15.1% frente a −5.7% y −9.5% frente a −4.4%), y en esos plazos hay menos de seis ventanas
+  independientes (§27).
+- **Títulos completos con montos pequeños.** La desviación media del instrumento más alejado de su peso objetivo, al
+  final del plazo, es de hasta 71 puntos con 100 pesos, 20 con 200, 5 con 300 y 1 desde 400 pesos. Con 100 a 300
+  pesos, lo que no completa un título permanece en CETES, por lo que la regla elige metas nominales mayores (100% a
+  36–60 meses con 100 pesos) que no equivalen a la exposición efectiva. El panel lo advierte cuando la desviación
+  excede la banda de 2 puntos (§28).
+- **Monto mínimo con mediana real no negativa:** 100 pesos en todos los plazos, para la elección y para sólo deuda.
+
+**Uso.** La versión publicada presenta las opciones C (elección de E32d) y D (sólo Cetesdirecto) con estos
+resultados. Por su costo de cómputo, E32d se recalcula en cada ejecución de GitHub Actions con los datos vigentes.
