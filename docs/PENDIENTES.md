@@ -60,8 +60,7 @@ Estado al 22 de diciembre de 2026. Marcado: hecho o confirmado. Sin marcar: falt
   - (c) partes iguales, que es el valor inicial de esta versión.
 - [ ] **Plazo de cada meta** (valores iniciales: 1 año, 3 años y 5 años).
 - [ ] **Situación fiscal** (sólo sueldo o declaración anual), para el ISR anual sobre el interés real.
-- [ ] **Adopción formal de E32e a 3 meses** (G2 con 10%, diferencia de 0.006 puntos en el cuantil 5% frente a
-  E32d; `docs/PREREGISTRO.md` §35). Mientras no se decida, la versión publicada conserva E32d.
+- [x] **E32e a 3 meses:** se conserva E32d (decisión delegada «con base en la evidencia»; `docs/PREREGISTRO.md` §35).
 
 ## Desarrollo siguiente
 
@@ -75,8 +74,9 @@ Estado al 22 de diciembre de 2026. Marcado: hecho o confirmado. Sin marcar: falt
 - [ ] **Valor actual de las tenencias:** se captura a mano desde las apps en cada quincena.
 - [ ] **E32f:** regla de compra con acumulación para títulos de precio alto (comprar el instrumento más rezagado
   cuando el efectivo acumulado alcance un título), con diseño previo (§35).
-- [ ] **Clave de la API de FRED** como secreto del repositorio: desde GitHub, FRED rechazó (403) y después dejó sin
-  respuesta las consultas al CSV público.
+- [ ] **Clave de la API de FRED:** el usuario la crea (fredaccount.stlouisfed.org, «API Keys») y la agrega a
+  `~/.config/stockcast.env` como `FRED_API_KEY`; después se guarda como secreto del repositorio (autorizado el
+  22-dic-2026). Desde GitHub, FRED rechazó (403) y después dejó sin respuesta las consultas al CSV público.
 
 ## Limitaciones conocidas
 

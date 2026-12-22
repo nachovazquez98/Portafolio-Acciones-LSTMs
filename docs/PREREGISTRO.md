@@ -1642,6 +1642,17 @@ siendo G1 o G2, su resultado desde 2015 es inferior al de G0 en el cuantil 5% o 
 - **Sensibilidad a la muestra.** G0 desde 2005 elige 70% de renta variable a 60 meses y E32d, desde 2004, 50%; de 1 a
   48 meses la elección de G0 coincide con E32d.
 
-**Decisión.** La versión publicada conserva E32d en tanto el usuario no decida sobre la adopción formal a 3 meses. Se
-registra como área de mejora la regla de compra con acumulación para títulos de precio alto (comprar el instrumento
-más rezagado cuando el efectivo acumulado alcance un título), que requiere su propio diseño previo.
+**Decisión (22 de diciembre de 2026; el usuario delegó la elección «con base en la evidencia»).** Se conserva E32d
+en todos los plazos, incluido el de 3 meses, por tres razones:
+1. La ventaja a 3 meses (0.006 puntos en el cuantil 5% y 0.03 en la mediana, de 2015 en adelante) es menor que la
+   resolución con que se reportan los resultados (0.1 puntos) y que la diferencia entre muestras de §35.
+2. Con 1,000 pesos por quincena, la compra no alcanza un título de EFA, EEM ni VNQ (desviación de 7 puntos): adoptar G2
+   recomendaría instrumentos que la regla de compra no adquiere, lo que contradice el requisito de presentar sólo
+   operaciones realizables (§32).
+3. Con 31 candidatos frente a 11, el sesgo de selección es mayor (§34); una ventaja de esa magnitud es compatible con
+   ese sesgo.
+
+Esta decisión se aparta de la regla de adopción fijada en §34 sólo en el plazo de 3 meses; se declara aquí para que
+la desviación sea verificable. Se registra como área de mejora la regla de compra con acumulación para títulos de
+precio alto (comprar el instrumento más rezagado cuando el efectivo acumulado alcance un título), que requiere su
+propio diseño previo.
