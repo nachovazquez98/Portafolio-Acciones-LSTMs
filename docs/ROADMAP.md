@@ -1,8 +1,9 @@
 # Hoja de ruta: despliegue y trabajo futuro
 
-El sistema opera íntegramente en local: datos en `data/` (Parquet), modelos y resultados en `artifacts/`, ejecución
-diaria mediante un temporizador de systemd y panel en `localhost:8501`. Este documento describe las alternativas de
-despliegue, ordenadas por costo, para el caso en que se requiera disponibilidad continua o acceso de terceros.
+El sistema de trabajo opera en local: datos en `data/` (Parquet), modelos y resultados en `artifacts/`, ejecución
+diaria mediante un temporizador de systemd y panel en `localhost:8501`. Desde diciembre de 2026, una versión publicada
+se actualiza en GitHub Actions y se consulta en Streamlit Community Cloud (opción 1). Este documento describe las
+alternativas de despliegue, ordenadas por costo.
 
 > Las condiciones de los niveles gratuitos de cada proveedor cambian con frecuencia y deben verificarse antes de su uso.
 
@@ -11,7 +12,7 @@ despliegue, ordenadas por costo, para el caso en que se requiera disponibilidad 
 | Opción | Descripción | Costo |
 |---|---|---|
 | 0. Acceso remoto al equipo local | Tailscale (uso personal gratuito): acceso al panel desde otros dispositivos sin abrir puertos. | US$0 |
-| 1. GitHub Actions + Streamlit Community Cloud (**activo desde diciembre de 2026**; `deploy/README.md`) | Ejecución programada del pipeline en GitHub para los mercados del panel (minutos ilimitados en repositorios públicos); copia publicada en la rama `datos-publicados`; panel en Streamlit Community Cloud. Limitaciones: sin GPU, contenedores inactivos sin uso y posibles bloqueos de Yahoo Finance a direcciones de nube. | US$0 |
+| 1. GitHub Actions + Streamlit Community Cloud (**activo desde diciembre de 2026**; `deploy/README.md`) | Ejecución programada del flujo de estimación en GitHub para los mercados del panel (minutos ilimitados en repositorios públicos); copia publicada en la rama `datos-publicados`; panel en Streamlit Community Cloud. Limitaciones: sin GPU, contenedores inactivos sin uso y posibles bloqueos de Yahoo Finance a direcciones de nube. | US$0 |
 | 2. Máquina virtual gratuita | Oracle Cloud Always Free (ARM Ampere): réplica del entorno local (`make install && make schedule`), con acceso vía Tailscale o Cloudflare Tunnel. | US$0 |
 | 3. Servidor privado virtual | Hetzner, Contabo o DigitalOcean; 2 vCPU y 4 GB de RAM son suficientes para los mercados activos. | ~US$4–6/mes |
 | 4. Nube de gran escala | Justificable sólo para cómputo en GPU por demanda (instancias *spot*, Modal, RunPod) o para operación con capital real que exija alta disponibilidad. | Variable |
@@ -23,8 +24,8 @@ despliegue, ordenadas por costo, para el caso en que se requiera disponibilidad 
 - Almacenamiento en Parquet, transferible sin conversión a S3, R2 o B2 y consultable localmente con DuckDB.
 - Comandos idempotentes (`stockcast evaluate`, `stockcast run`) invocables desde cualquier planificador (systemd,
   cron, GitHub Actions, Prefect).
-- Archivos de despliegue preparados e inactivos en [`deploy/`](../deploy/README.md): Dockerfile, docker-compose,
-  plantilla de GitHub Actions y dependencias para Streamlit Community Cloud.
+- Archivos de despliegue en [`deploy/`](../deploy/README.md): flujo de GitHub Actions y dependencias de Streamlit
+  Community Cloud (activos), y Dockerfile y docker-compose para un servidor propio (inactivos).
 
 ## 3. Universo global (implementado y desactivado)
 
@@ -48,7 +49,7 @@ mercado con `universe: [...]` en la configuración; el criterio de evidencia det
 | Fecha de anuncio de resultados (8-K) para la sorpresa de utilidades (E16) | La fecha del 10-Q/10-K llega semanas después del anuncio; el comunicado 8-K no está en XBRL |
 | Tasa de CETES como tasa libre de riesgo en el Sharpe de México | Token de Banxico (ya disponible); implementada en E19 y E20 para las carteras en pesos |
 | Validación prospectiva de los candidatos de plazo largo (E23) | México (combinación de plazos), multiactivo, países y cartera única en pesos, con comparación adicional frente a SPY y CETES 28 |
-| Plazos largos en el pipeline diario | Sólo si E23 se sostiene prospectivamente; requiere reestimar plazos de 3 a 24 meses en cada evaluación semanal |
+| Plazos largos en el flujo diario de estimación | Sólo si E23 se sostiene prospectivamente; requiere reestimar plazos de 3 a 24 meses en cada evaluación semanal |
 | Venta en corto para personas físicas | Confirmación contractual con BBVA Trader o GBM+; mientras tanto, los mercados operados desde México son sólo de compra |
 | Retención de ISR (10% sobre ganancias en BMV y SIC; retención sobre intereses de deuda) | Modelar el efecto fiscal del rebalanceo en la cartera única |
 | Lectura del estado de cuenta en PDF (BBVA, GBM) para «Mi cartera» | Requiere un ejemplo del formato de cada plataforma |

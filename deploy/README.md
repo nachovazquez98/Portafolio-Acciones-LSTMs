@@ -58,7 +58,7 @@ automáticamente.
 
 | Archivo | Función | Costo |
 |---|---|---|
-| `Dockerfile` | Imagen única (pipeline y panel) para cualquier servidor | — |
+| `Dockerfile` | Imagen única (flujo de estimación y panel) para cualquier servidor | — |
 | `docker-compose.yml` | Panel continuo y ejecución diaria en un servidor privado virtual u Oracle Always Free | US$0–6/mes |
 | `crontab.example` | Programación con cron, alternativa al temporizador de systemd (`scripts/stockcast.timer`) en equipos sin systemd | US$0 |
 

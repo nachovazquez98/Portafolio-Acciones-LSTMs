@@ -390,7 +390,7 @@ de octubre, neto de comisiones e impuestos; los reconstruidos son netos de costo
 | Moderado | 6.8% | 6.9% | 17.5% | 16.4% |
 | Agresivo | 8.9% | 7.9% | 22.1% | 18.2% |
 
-Lectura: comprar CETES directamente rindió 3.4 puntos más al año que el portafolio tradicional de BBVA en los
+Lectura: comprar CETES directamente rindió 3.4 puntos más al año que el perfil tradicional de BBVA Invest en los
 últimos 12 meses; en los perfiles con renta variable las diferencias son pequeñas y de signo mixto, en un periodo
 corto. La comparación es descriptiva: BBVA descuenta impuestos y la reconstrucción no.
 
@@ -485,12 +485,12 @@ lo que todo instrumento listado se considera operable en ambas, sujeto a confirm
 
 **Hipótesis y criterios (fijados antes de estimar).**
 
-| # | Pregunta | Medición | Criterio |
+| # | Hipótesis | Medición | Criterio |
 |---|---|---|---|
-| H1 | ¿k instrumentos por clase equivalen a la cartera completa? | Diferencia de rendimiento anual (simplificada − completa) con intervalo de confianza al 90% por remuestreo estacionario por bloques (Politis y Romano, 1994; bloque medio de 6 meses, 5,000 réplicas); diferencia de caída máxima | Equivalencia demostrada: límite inferior del intervalo > −1 punto anual y caída máxima a lo más 2 puntos peor (prueba de dos unilaterales, Schuirmann, 1987). Equivalencia puntual: sólo las estimaciones puntuales cumplen. Se elige el menor k con equivalencia demostrada; si ninguno la alcanza, el menor con equivalencia puntual, declarado como evidencia débil |
-| H2 | ¿La regla de liquidez supera a elegir al azar? | Rendimiento y Sharpe de la regla frente a 300 selecciones al azar de k = 1 por clase, con el mismo calendario | La regla se adopta si su Sharpe supera la mediana de las selecciones al azar; se informa el percentil |
-| H3 | ¿GBM+ aporta frente a BBVA? | Instrumentos: ninguno exclusivo verificable con fuentes públicas. Costo: 0.25% + IVA (GBM+) frente a 0.23% + IVA (BBVA). Fracciones: GBM informa fracciones de acciones de EE. UU. desde 20 pesos en Trading Global (fuente de 2022) | GBM+ se recomienda para un instrumento sólo si con títulos enteros en BBVA la desviación frente al peso objetivo supera la banda de 2 puntos y las fracciones la corrigen (H4) |
-| H4 | ¿Cuánto se pierde con montos reales? | Con los precios del último cierre, compra en títulos enteros de la cartera vigente para 50 mil, 200 mil y 1 millón de pesos; deuda en múltiplos del valor nominal (CETES 10 pesos; Bonos M 100 pesos; Udibonos 100 UDIS) | Se informa la desviación total frente a la cartera objetivo y el efectivo sobrante; monto mínimo recomendado: el menor con desviación por instrumento dentro de la banda de 2 puntos |
+| H1 | Equivalencia de k instrumentos por clase con la cartera completa | Diferencia de rendimiento anual (simplificada − completa) con intervalo de confianza al 90% por remuestreo estacionario por bloques (Politis y Romano, 1994; bloque medio de 6 meses, 5,000 réplicas); diferencia de caída máxima | Equivalencia demostrada: límite inferior del intervalo > −1 punto anual y caída máxima a lo más 2 puntos peor (prueba de dos unilaterales, Schuirmann, 1987). Equivalencia puntual: sólo las estimaciones puntuales cumplen. Se elige el menor k con equivalencia demostrada; si ninguno la alcanza, el menor con equivalencia puntual, declarado como evidencia débil |
+| H2 | Superioridad de la regla de liquidez frente a la selección aleatoria | Rendimiento y Sharpe de la regla frente a 300 selecciones al azar de k = 1 por clase, con el mismo calendario | La regla se adopta si su Sharpe supera la mediana de las selecciones al azar; se informa el percentil |
+| H3 | Aporte de GBM+ frente a BBVA | Instrumentos: ninguno exclusivo verificable con fuentes públicas. Costo: 0.25% + IVA (GBM+) frente a 0.23% + IVA (BBVA). Fracciones: GBM informa fracciones de acciones de EE. UU. desde 20 pesos en Trading Global (fuente de 2022) | GBM+ se recomienda para un instrumento sólo si con títulos enteros en BBVA la desviación frente al peso objetivo supera la banda de 2 puntos y las fracciones la corrigen (H4) |
+| H4 | Desviación frente a la cartera objetivo con montos reales | Con los precios del último cierre, compra en títulos enteros de la cartera vigente para 50 mil, 200 mil y 1 millón de pesos; deuda en múltiplos del valor nominal (CETES 10 pesos; Bonos M 100 pesos; Udibonos 100 UDIS) | Se informa la desviación total frente a la cartera objetivo y el efectivo sobrante; monto mínimo recomendado: el menor con desviación por instrumento dentro de la banda de 2 puntos |
 
 - Pruebas múltiples: H1 forma una familia de 6 comparaciones (3 valores de k × 2 carteras); la decisión usa intervalos
   al 90% sin ajuste porque se trata de equivalencia (cada comparación debe cumplir por sí misma). Se informan además los
@@ -588,11 +588,11 @@ de modo que la clase Acciones México quedó con dos emisoras individuales junto
   1968; Campbell, Lettau, Malkiel y Xu, 2001), y los inversionistas individuales tienden a diversificar de menos
   (Goetzmann y Kumar, 2008).
 
-| # | Pregunta | Medición | Criterio |
+| # | Hipótesis | Medición | Criterio |
 |---|---|---|---|
-| H5a | ¿El vehículo estricto reduce el riesgo propio de la clase Acciones México? | Volatilidad anualizada del rendimiento mensual de la clase en la cartera simplificada (igual peso entre sus instrumentos elegidos), regla estricta frente a regla de E25 | Menor volatilidad con la regla estricta |
-| H5b | ¿Se conserva la equivalencia con la cartera completa? | Criterio H1 de E25 (límite inferior del IC al 90% > −1 punto anual y caída máxima a lo más 2 puntos peor) | Equivalencia demostrada en ambas carteras |
-| H5c | ¿Cambia el seguimiento de la cartera completa? | Error de seguimiento (desviación estándar anualizada de la diferencia mensual de rendimiento frente a la completa) e IC al 90% de su diferencia entre reglas por remuestreo estacionario por bloques (bloque medio de 6 meses, 5,000 réplicas) | Descriptivo |
+| H5a | Reducción del riesgo propio de la clase Acciones México con el vehículo estricto | Volatilidad anualizada del rendimiento mensual de la clase en la cartera simplificada (igual peso entre sus instrumentos elegidos), regla estricta frente a regla de E25 | Menor volatilidad con la regla estricta |
+| H5b | Conservación de la equivalencia con la cartera completa | Criterio H1 de E25 (límite inferior del IC al 90% > −1 punto anual y caída máxima a lo más 2 puntos peor) | Equivalencia demostrada en ambas carteras |
+| H5c | Cambio en el seguimiento de la cartera completa | Error de seguimiento (desviación estándar anualizada de la diferencia mensual de rendimiento frente a la completa) e IC al 90% de su diferencia entre reglas por remuestreo estacionario por bloques (bloque medio de 6 meses, 5,000 réplicas) | Descriptivo |
 
 - Decisión (fijada antes de estimar): la regla estricta sustituye a la de E25 en la cartera simplificada si, con
   k = 3 y en ambas carteras (igual peso por clase y tendencia), se cumplen H5a y H5b. En otro caso se conserva la regla
@@ -673,7 +673,7 @@ e impuestos; reconstruido, neto de costos de operación, sin impuestos):
 | Moderado | 5.8% | 6.9% | 16.4% | 16.4% |
 | Agresivo | 7.9% | 7.9% | 20.2% | 18.2% |
 
-Lectura: CETES directo sigue rindiendo 3.1 puntos más al año que el portafolio tradicional; en los perfiles con renta
+Lectura: CETES directo sigue rindiendo 3.1 puntos más al año que el perfil tradicional; en los perfiles con renta
 variable, la reconstrucción rinde menos que BBVA a 12 meses en el conservador y el moderado y lo iguala en el agresivo,
 y a 24 meses las diferencias son de −2.2 a +2.0 puntos. Comparación descriptiva.
 
@@ -789,21 +789,21 @@ anteriores a la fecha) se conserva un solo vehículo por índice:
 3. Los demás vehículos del índice quedan fuera de la selección de ese año; el resto de la regla de E25 no cambia
    (vehículo diversificado primero, liquidez en México, plazo en la deuda, permanencia entre los 2k primeros).
 
-| # | Pregunta | Medición | Criterio |
+| # | Hipótesis | Medición | Criterio |
 |---|---|---|---|
-| H6 | ¿El costo neto pasado anticipa el siguiente año? | En cada año y grupo de sustitutos, diferencia de rendimiento en pesos de los 12 meses siguientes entre el vehículo de menor costo pasado y el más líquido (cuando difieren); también frente al promedio del grupo (elección al azar) | Se usa el costo neto si la diferencia media frente al más líquido es ≥ 0; en otro caso, la liquidez |
+| H6 | Capacidad del costo neto pasado para anticipar el del año siguiente | En cada año y grupo de sustitutos, diferencia de rendimiento en pesos de los 12 meses siguientes entre el vehículo de menor costo pasado y el más líquido (cuando difieren); también frente al promedio del grupo (elección al azar) | Se usa el costo neto si la diferencia media frente al más líquido es ≥ 0; en otro caso, la liquidez |
 
 **Nivel de grupo: si la regla mejora la cartera.** Regla «un vehículo por índice» frente a la regla de E25, con todo
 lo demás idéntico a E25 (universo de 104, enero de 2016 a octubre de 2026, sensibilidad desde 2000, rebalanceo
 mensual, ejecución al día siguiente, costos de plataforma, sólo compra, igual peso por clase y tendencia, k = 1, 2 y 3).
 La referencia es la misma cartera completa de E25 (los 104 instrumentos), para no cambiar la meta de comparación.
 
-| # | Pregunta | Medición | Criterio |
+| # | Hipótesis | Medición | Criterio |
 |---|---|---|---|
-| H7a | ¿Aumenta la diversificación de la clase? | Índices distintos entre los elegidos de Acciones globales y Acciones México; volatilidad anualizada de cada clase | Descriptivo (el efecto es mecánico) |
-| H7b | ¿Se conserva la equivalencia con la cartera completa? | Criterio H1 de E25 (límite inferior del IC al 90% > −1 punto anual; caída máxima a lo más 2 puntos peor) | Demostrada con k = 3 en ambas carteras |
-| H7c | ¿Es robusta a la fecha de rebalanceo? | Las 21 fases de la rejilla mensual (Hoffstein, Faber y Braun, 2020), k = 3 | Equivalencia demostrada en al menos 14 de 21 fases en cada cartera |
-| H7d | ¿Cambia el seguimiento de la completa? | Error de seguimiento e IC al 90% de su diferencia entre reglas (remuestreo estacionario, bloque 6, 5,000 réplicas) | Descriptivo |
+| H7a | Aumento de la diversificación de la clase | Índices distintos entre los elegidos de Acciones globales y Acciones México; volatilidad anualizada de cada clase | Descriptivo (el efecto es mecánico) |
+| H7b | Conservación de la equivalencia con la cartera completa | Criterio H1 de E25 (límite inferior del IC al 90% > −1 punto anual; caída máxima a lo más 2 puntos peor) | Demostrada con k = 3 en ambas carteras |
+| H7c | Robustez a la fecha de rebalanceo | Las 21 fases de la rejilla mensual (Hoffstein, Faber y Braun, 2020), k = 3 | Equivalencia demostrada en al menos 14 de 21 fases en cada cartera |
+| H7d | Cambio en el seguimiento de la completa | Error de seguimiento e IC al 90% de su diferencia entre reglas (remuestreo estacionario, bloque 6, 5,000 réplicas) | Descriptivo |
 
 - Decisión: la regla «un vehículo por índice» sustituye a la de E25 si se cumplen H7b y H7c. El aumento de
   diversificación es mecánico; la regla se adopta si no cuesta equivalencia.
@@ -1370,7 +1370,7 @@ tarifario o el estado de cuenta. La recomendación de «Mi cartera» no cambia h
 - **Pocas ventanas a plazos largos:** a 48–60 meses la selección tiene muy pocas ventanas independientes antes de
   2015; la validación en esos plazos es débil.
 
-**Aclaración de implementación (18 de diciembre de 2026, tras la primera corrida y antes de reportar).** Cuando la
+**Aclaración de implementación (18 de diciembre de 2026, tras la primera ejecución y antes de reportar).** Cuando la
 parte en acciones nunca alcanza la primera compra de BBVA Trader (por ejemplo, 100 pesos por quincena a 1 mes), el
 dinero queda en CETES y el candidato equivale a 0% en acciones; la regla lo elegía por diferencias numéricas
 menores a 1e-9. Se consideran empate los valores iguales hasta 1e-6 y, en empate de cuantil y de mediana, se elige el
