@@ -62,6 +62,15 @@ SPLIT = "2015-01-01"
 # E32d (§32): renta variable en GBM+ (Trading México): corretaje de hasta 0.25% + IVA por compra y por venta, sin
 # custodia ni primera compra mínima (GBM, Guía de Servicios de Inversión, septiembre de 2026, pp. 17–18)
 GBM_COMMISSION = 0.0025 * 1.16
+# E32e (§34): ETF del SIC referenciados a acciones, comprables en GBM+ con la misma tarifa
+SIC_EXTRA = {"Desarrollados (EFA)": "EFA", "Emergentes (EEM)": "EEM", "Bienes raíces EE. UU. (VNQ)": "VNQ"}
+DIRECT_EXT = DIRECT + tuple(SIC_EXTRA)
+SLEEVES = {"G0": ("Acciones México", "Acciones EE. UU."),
+           "G1": ("Acciones México", "Acciones EE. UU.", "Desarrollados (EFA)", "Emergentes (EEM)"),
+           "G2": ("Acciones México", "Acciones EE. UU.", "Desarrollados (EFA)", "Emergentes (EEM)",
+                  "Bienes raíces EE. UU. (VNQ)")}
+E32E_START = "2005-01-01"
+FX_TICKER = "MXN=X"
 
 
 def debt_blocks(h: int) -> tuple[str, ...]:
@@ -296,6 +305,35 @@ def direct_net(direct: pd.DataFrame, equity: pd.DataFrame, h: int, retention: fl
     if equity_fund:
         re = re - EQUITY_FUND_COST / 252
     return (1 + pd.concat([r, re], axis=1)).cumprod()[list(DIRECT)]
+
+
+def load_sic(index: pd.DatetimeIndex) -> pd.DataFrame:
+    """Precio en pesos de los ETF de SIC_EXTRA en `index`: cierre ajustado en dólares por el tipo de cambio del mismo
+    día (aproximación del precio en el SIC; §34)."""
+    from stockcast.data import market
+    px = market.close_matrix(market.load_prices(list(SIC_EXTRA.values()) + [FX_TICKER], refresh=False))
+    px = px.reindex(px.index.union(index)).ffill().reindex(index)
+    return pd.DataFrame({blk: px[t] * px[FX_TICKER] for blk, t in SIC_EXTRA.items()})
+
+
+def direct_ext_net(direct: pd.DataFrame, equity: pd.DataFrame, sic: pd.DataFrame, h: int) -> pd.DataFrame:
+    """Índices netos sobre DIRECT_EXT: los de `direct_net` más los ETF del SIC (sin retención; la comisión y el ISR
+    se aplican en la simulación)."""
+    base = direct_net(direct, equity, h)
+    extra = (1 + sic.pct_change().fillna(0.0)).cumprod()
+    return pd.concat([base, extra], axis=1)[list(DIRECT_EXT)]
+
+
+def sleeve_weights(h: int, equity: float, sleeve: str) -> np.ndarray:
+    """Pesos sobre DIRECT_EXT: deuda como en `direct_weights` y renta variable en partes iguales entre los
+    instrumentos de la canasta (§34)."""
+    n_debt = 3 if h >= DIRECT_BONDS_FROM else 1
+    w = np.zeros(len(DIRECT_EXT))
+    w[:n_debt] = (1 - equity) / n_debt
+    members = SLEEVES[sleeve]
+    for b in members:
+        w[DIRECT_EXT.index(b)] = equity / len(members)
+    return w
 
 
 def class_of(h: int) -> str:

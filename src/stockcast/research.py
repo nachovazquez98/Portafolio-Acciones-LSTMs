@@ -1748,6 +1748,75 @@ def e32d(market_key: str | None = None, refresh: bool = False, seed: int = 0) ->
     return out
 
 
+def _kataoka_sleeve(rows: list[dict]) -> dict:
+    """Kataoka con los desempates de §34: mayor mediana, menor porcentaje en renta variable y canasta con menos
+    instrumentos."""
+    from stockcast import plazos as P
+    return max(rows, key=lambda r: (round(r["cuantil_5"], 6), round(r["mediana_real"], 6), -r["acciones"],
+                                    -len(P.SLEEVES[r["canasta"]])))
+
+
+def e32e(market_key: str | None = None, refresh: bool = False, seed: int = 0) -> dict:
+    """E32e · Canastas de renta variable ampliadas con ETF del SIC (EFA, EEM, VNQ) en GBM+ (§34): elección de Kataoka
+    por plazo y monto, validación antes y después de 2015 y regla de adopción frente a E32d."""
+    from stockcast import plazos as P
+    inp = P.load_inputs()
+    gross = inp["gross"]
+    direct = P.load_direct(gross.index)
+    sic = P.load_sic(gross.index)
+    q = P.quincenas(gross.index, P.E32E_START)
+    udi = inp["udi"].loc[q].to_numpy()
+    today = float(inp["udi"].iloc[-1])
+    years = len(q) / 24
+    split = pd.Timestamp(P.SPLIT)
+    n_eq = len(P.DIRECT_EXT)
+    titles = np.zeros((len(q), n_eq))
+    titles[:, list(P.DIRECT_TRADER)] = inp["titles"].loc[q].to_numpy()
+    titles[:, len(P.DIRECT):] = sic.loc[q].to_numpy()
+    trader = tuple(range(P.DIRECT_TRADER[0], n_eq))
+    cands = [("G0", 0.0)] + [(g, e) for g in P.SLEEVES for e in P.EQUITY_SHARES if e > 0]
+    out = {"market": P.MARKET, "experiment": "E32e", "inicio": P.E32E_START, "fin": str(gross.index[-1].date()),
+           "corte": P.SPLIT, "canastas": {g: list(m) for g, m in P.SLEEVES.items()},
+           "plataformas": {"deuda": "Cetesdirecto", "renta_variable": "GBM+ (Trading México)",
+                           "comision": P.GBM_COMMISSION}, "montos": {}, "adopcion": {}}
+    for h in P.HORIZONS:
+        px = P.direct_ext_net(direct, gross, sic, h).loc[q].to_numpy()
+        grid = {}
+        for a in P.AMOUNTS:
+            full, train, test = [], [], []
+            for g, e in cands:
+                sim = P.simulate(px, udi, h, P.sleeve_weights(h, e, g), amount=a, titles=titles, udi_today=today,
+                                 trader=trader, custody=False, commission=P.GBM_COMMISSION, first=0.0, min_order=0.0)
+                st, en = q[sim["start"]], q[sim["start"] + 2 * h]
+                row = {"canasta": g, "acciones": e, "vehiculo": "GBM+"}
+                full.append({**row, **P.summarize(sim, h, years)})
+                train.append({**row, **P.summarize(sim, h, years, np.asarray(en < split))})
+                test.append({**row, **P.summarize(sim, h, years, np.asarray(st >= split))})
+            g0 = [i for i, (g, _) in enumerate(cands) if g == "G0"]
+            sel = _kataoka_sleeve([r for r in train if r["ventanas"]]) if any(r["ventanas"] for r in train) else None
+            sel0 = _kataoka_sleeve([train[i] for i in g0 if train[i]["ventanas"]]) if sel else None
+            idx = (lambda r: next(i for i, c in enumerate(cands) if c == (r["canasta"], r["acciones"])))
+            grid[str(a)] = {"eleccion": _kataoka_sleeve(full), "eleccion_g0": _kataoka_sleeve([full[i] for i in g0]),
+                            "solo_deuda": full[0], "seleccion": sel, "seleccion_g0": sel0,
+                            "prueba_seleccion": test[idx(sel)] if sel else None,
+                            "prueba_seleccion_g0": test[idx(sel0)] if sel0 else None}
+        c = grid["1000"]
+        ok = (c["eleccion"]["canasta"] != "G0" and c["seleccion"] is not None and c["seleccion"]["canasta"] != "G0"
+              and c["prueba_seleccion"]["ventanas"] and c["prueba_seleccion_g0"]["ventanas"]
+              and c["prueba_seleccion"]["cuantil_5"] >= c["prueba_seleccion_g0"]["cuantil_5"]
+              and c["prueba_seleccion"]["mediana_real"] >= c["prueba_seleccion_g0"]["mediana_real"])
+        out["montos"][str(h)] = {"malla": grid}
+        out["adopcion"][str(h)] = bool(ok)
+        e, e0 = c["eleccion"], c["eleccion_g0"]
+        log.info("[E32e] %2s meses, 1,000: %s %3.0f%% (q5 %.1f%%, med %.1f%%) | G0 %3.0f%% (q5 %.1f%%, med %.1f%%) | "
+                 "selección previa a 2015: %s %s | adopción: %s", h, e["canasta"], 100 * e["acciones"],
+                 100 * e["cuantil_5"], 100 * e["mediana_real"], 100 * e0["acciones"], 100 * e0["cuantil_5"],
+                 100 * e0["mediana_real"], c["seleccion"]["canasta"] if c["seleccion"] else "—",
+                 f"{100 * c['seleccion']['acciones']:.0f}%" if c["seleccion"] else "", ok)
+    _save(P.MARKET, "E32e", out)
+    return out
+
+
 def e32c(market_key: str | None = None, refresh: bool = False, seed: int = 0) -> dict:
     """E32c · Opción «todo en BBVA» por monto: deuda en fondos de BBVA (§26) con el diseño de E32b (§30)."""
     from stockcast import plazos as P

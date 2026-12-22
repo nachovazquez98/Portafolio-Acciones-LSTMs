@@ -1618,3 +1618,30 @@ la tasa de retención por el rendimiento por dividendo. El precio en el SIC pued
 el tipo de cambio. Con montos pequeños, los títulos de ≈1,100 a 2,000 pesos se compran con poca frecuencia. Con 31
 candidatos frente a 11 de E32d, el sesgo de selección es mayor; la regla de adopción lo controla con la prueba
 desde 2015. A 48–60 meses hay menos de seis ventanas independientes (§27).
+
+## 35. Resultados de E32e (22 de diciembre de 2026)
+
+Aportaciones de enero de 2005 al 21 de diciembre de 2026; 31 candidatos por plazo y monto; 57 segundos de cómputo.
+
+**Regla de adopción (1,000 pesos por quincena).** Se cumple sólo a 3 meses: G2 con 10% en renta variable, cuyo
+cuantil 5% de 2015 en adelante es −0.744% frente a −0.750% de la elección restringida a G0, y su mediana +0.25%
+frente a +0.22%. En los otros nueve plazos se conserva E32d: la elección previa a 2015 es G0 (48 y 60 meses) o,
+siendo G1 o G2, su resultado desde 2015 es inferior al de G0 en el cuantil 5% o en la mediana.
+
+**Interpretación.**
+- **Cuando los ETF del SIC sí se compran, no mejoran la elección.** Con 5,000 y 10,000 pesos por quincena, la
+  desviación frente al peso objetivo es de a lo sumo 1 punto y la regla elige G0 en los diez plazos, con toda la
+  muestra y con la previa a 2015.
+- **Con 1,000 a 3,000 pesos, las canastas ampliadas se eligen sólo cuando sus ETF casi no se compran.** La compra de
+  cada quincena reparte la aportación entre los instrumentos por debajo de su peso y compra los títulos que esa parte
+  alcanza, sin acumular efectivo para un título específico. Con 1,000 pesos, la parte de EFA, EEM o VNQ no llega a un
+  título (≈1,150 a 2,000 pesos), el remanente queda en CETES y la desviación es de 6 a 62 puntos. Esas elecciones
+  equivalen a menos renta variable efectiva, no a una mejora por diversificación.
+- **La adopción a 3 meses es formal, no económica.** La diferencia es de 0.006 puntos en el cuantil 5% y de 0.03 en
+  la mediana, con una desviación de 7 puntos que equivale a no comprar los tres ETF del SIC (2% del objetivo cada uno).
+- **Sensibilidad a la muestra.** G0 desde 2005 elige 70% de renta variable a 60 meses y E32d, desde 2004, 50%; de 1 a
+  48 meses la elección de G0 coincide con E32d.
+
+**Decisión.** La versión publicada conserva E32d en tanto el usuario no decida sobre la adopción formal a 3 meses. Se
+registra como área de mejora la regla de compra con acumulación para títulos de precio alto (comprar el instrumento
+más rezagado cuando el efectivo acumulado alcance un título), que requiere su propio diseño previo.
