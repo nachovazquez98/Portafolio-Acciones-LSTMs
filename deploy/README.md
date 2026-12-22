@@ -5,19 +5,22 @@
 **Contenido publicado.** El panel completo (`app/streamlit_app.py`, rama `main`), sin la pestaña «Preguntas», que requiere
 el modelo local. Es independiente del equipo local.
 
-**Actualización diaria** (`.github/workflows/panel-publicado.yml`). De lunes a viernes a las 23:30 UTC, en los
-servidores de GitHub, el flujo:
+**Actualización diaria** (`.github/workflows/panel-publicado.yml`). De lunes a viernes a las 23:30 UTC, con un
+respaldo a las 03:15 UTC (GitHub puede retrasar o descartar ejecuciones programadas), en los servidores de GitHub, el
+flujo:
 1. actualiza los datos;
-2. reestima los 8 mercados del panel (los lunes, además, la evaluación por etapas);
+2. reestima sólo los mercados activos; el resto actualiza su ficha y sus carteras vigentes. Una vez por semana ISO
+   y por mercado, en la primera ejecución de la semana, realiza la evaluación por etapas;
 3. publica en la rama `datos-publicados` sólo lo que lee el panel: los resultados de sus mercados, las series
    macrofinancieras y los precios de sus instrumentos, divididos en partes menores a 100 MB.
 
 Detalles del flujo:
 - El estado (`data/` y `artifacts/`) se conserva entre ejecuciones en la caché de Actions. La primera ejecución
   parte de la publicación `semilla-datos`.
-- Credenciales: secretos `BANXICO_TOKEN` y `SEC_USER_AGENT` del repositorio.
+- Credenciales: secretos `BANXICO_TOKEN` y `SEC_USER_AGENT` del repositorio; `FRED_API_KEY` (opcional, gratuita) si
+  FRED rechaza su punto CSV público desde GitHub.
 - Ejecución manual: pestaña «Actions» de GitHub, luego «Versión publicada del panel» y luego «Run workflow». La
-  casilla «Incluir la evaluación por etapas si es lunes» permite omitir la evaluación (≈30 minutos en lugar de
+  casilla «Incluir la evaluación por etapas pendiente de la semana» permite omitirla (≈20 minutos en lugar de hasta
   ≈2.5 horas).
 
 **Lectura en la nube** (`stockcast.publication`). Al iniciar, el panel descarga la rama `datos-publicados` y vuelve a
