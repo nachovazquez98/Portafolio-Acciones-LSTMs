@@ -150,6 +150,13 @@ def plazo_section(src: dict):
         if recs[cls][opt]["tope_malla"]:
             st.caption(f"{META_LABEL[cls]}: la malla evaluada llega a {recs[cls][opt]['monto_malla']:,} pesos por "
                        "quincena; se emplea ese monto.")
+        dev = recs[cls][opt]["eleccion"].get("desviacion_media") or 0.0
+        if dev > P.BAND:
+            st.warning(f"{META_LABEL[cls]}: con {a:,.0f} pesos por quincena, la compra en títulos completos no alcanza "
+                       "la proporción objetivo. En la simulación, al final del horizonte el instrumento más alejado de su peso "
+                       f"objetivo se desvía en promedio {100 * dev:.0f} puntos porcentuales (banda de "
+                       f"{100 * P.BAND:.0f} puntos, §28); la diferencia permanece en CETES. La "
+                       "proporción indicada es una meta, no la exposición efectiva.")
     if any(recs[c][opt]["vehiculo"] == "fondos de renta variable" for c in amounts):
         st.info("En al menos una meta, la renta variable se adquiere mediante fondos de BBVA: con ese monto, el cobro "
                 "mensual de BBVA Trader, de existir, supera el costo anual del fondo. El fondo específico (uno de "
@@ -1165,7 +1172,8 @@ def _e32d_table():
         rows.append({"Plazo": f"{h} {'mes' if h == '1' else 'meses'}", "Renta variable elegida": e["acciones"],
                      "Cuantil 5% (mal caso)": e["cuantil_5"], "Mediana": e["mediana_real"],
                      "Periodos sobre la inflación": e["gana_inflacion"],
-                     "Cuantil 5% · sólo Cetesdirecto": s["cuantil_5"], "Mediana · sólo Cetesdirecto": s["mediana_real"]})
+                     "Cuantil 5% · sólo Cetesdirecto": s["cuantil_5"], "Mediana · sólo Cetesdirecto": s["mediana_real"],
+                     "_peor": e["peor_real"], "_peor_deuda": s["peor_real"]})
     return pd.DataFrame(rows) if rows else None
 
 
@@ -1264,7 +1272,7 @@ def mejoras_tab():
     if tb is not None:
         st.markdown("**Combinación por plazo con plataformas confirmadas** (E32d: Cetesdirecto y GBM+, 1,000 pesos por "
                     "quincena, aportaciones de 2004 a 2026; rendimiento real acumulado en el plazo):")
-        st.dataframe(tb.style.format({"Renta variable elegida": "{:.0%}", "Cuantil 5% (mal caso)": "{:+.1%}",
+        st.dataframe(tb.drop(columns=["_peor", "_peor_deuda"]).style.format({"Renta variable elegida": "{:.0%}", "Cuantil 5% (mal caso)": "{:+.1%}",
                                       "Mediana": "{:+.1%}", "Periodos sobre la inflación": "{:.0%}",
                                       "Cuantil 5% · sólo Cetesdirecto": "{:+.1%}",
                                       "Mediana · sólo Cetesdirecto": "{:+.1%}"}), hide_index=True, width="stretch")
@@ -1280,6 +1288,11 @@ def mejoras_tab():
             recs.append(f"- **Combinación con renta variable en GBM+** en los plazos {', '.join(eq)}: la parte en "
                         "acciones mejora el cuantil 5% frente a sólo deuda"
                         + (f" y también la mediana en {', '.join(better_med)}" if better_med else "") + ".")
+            worse = mix[mix["_peor"] < mix["_peor_deuda"] - 0.01]
+            if len(worse):
+                recs.append("- **Contrapartida:** la peor ventana observada empeora en " + ", ".join(
+                    f"{r['Plazo']} ({r['_peor']:+.1%} frente a {r['_peor_deuda']:+.1%} con sólo deuda)"
+                    for _, r in worse.iterrows()) + "; a plazos largos hay pocas ventanas independientes (§27).")
         st.markdown("\n".join(recs))
     st.markdown(
         "- **Costos.** Una compra y su venta en GBM+ cuestan ≈ 0.58% del monto (0.29% cada una), sin costo de "
