@@ -1656,3 +1656,58 @@ Esta decisión se aparta de la regla de adopción fijada en §34 sólo en el pla
 la desviación sea verificable. Se registra como área de mejora la regla de compra con acumulación para títulos de
 precio alto (comprar el instrumento más rezagado cuando el efectivo acumulado alcance un título), que requiere su
 propio diseño previo.
+
+## 36. E32f · Regla de compra con acumulación para títulos de precio alto (diseño del 22 de diciembre de 2026, antes de la estimación)
+
+**Motivación.** Con la regla de compra vigente (§28, §32), la aportación de cada quincena se reparte entre los
+instrumentos por debajo de su peso objetivo y sólo se compran los títulos completos que alcanza esa parte; el
+remanente pasa a CETES y no se acumula para un título específico. Por ello, con montos pequeños, la exposición
+efectiva difiere de la proporción indicada: hasta 71 puntos de desviación con 100 pesos en E32d (§33) y de 6 a 62
+puntos con EFA, EEM y VNQ en E32e con 1,000 a 3,000 pesos (§35). La decisión de §35 registró esta regla como área de
+mejora.
+
+**Regla de compra con acumulación (fijada de antemano).** En cada quincena:
+1. La aportación se reparte entre cada bloque de deuda y la renta variable en conjunto, en proporción a su déficit
+   frente al peso objetivo; el saldo acumulado para renta variable cuenta como renta variable. Si ningún bloque
+   tiene déficit, el reparto sigue los pesos objetivo.
+2. La parte de renta variable se suma al saldo acumulado.
+3. Con ese saldo se compran títulos completos del instrumento de renta variable con mayor déficit en pesos: los
+   necesarios para cubrir su déficit (redondeo hacia arriba) o los que alcance el saldo, si son menos. Después se
+   pasa al siguiente instrumento con mayor déficit, hasta recorrer la canasta.
+4. Si el saldo no alcanza un título del instrumento con mayor déficit, no se compra ningún otro y el saldo se
+   conserva para la quincena siguiente.
+
+Al final del plazo, el saldo acumulado se suma al valor de la cartera sin impuesto. La desviación frente al peso
+objetivo se mide con el saldo acumulado como efectivo, es decir, como exposición efectiva.
+
+**Rendimiento del saldo acumulado.** Especificación principal: 0% nominal (efectivo sin invertir en la cuenta de la
+casa de bolsa), supuesto conservador y verificable. Sensibilidad: rendimiento de CETES a 28 días menos la retención
+de ISR, que aproxima mantener el saldo en Cetesdirecto hasta la compra.
+
+**Fricciones** (las de E32d): títulos completos; comisión de 0.29% en cada compra y en la venta final; ISR de 10%
+sobre la ganancia; sin custodia, orden mínima ni primera compra mínima (GBM+, §32).
+
+**Parte 1 · Renta variable de E32d** (NAFTRAC e IVVPESO; aportaciones desde enero de 2004; malla de 23 montos,
+10 plazos y 11 porcentajes de renta variable). Por plazo y monto se elige con la regla de Kataoka de §32 bajo cada
+regla de compra. La regla con acumulación sustituye a la vigente en la opción C del panel si se cumplen ambas
+condiciones:
+1. **Seguimiento:** el número de combinaciones de plazo y monto cuya elección tiene una desviación media de a lo sumo
+   2 puntos (banda de §28) es mayor que con la regla vigente.
+2. **No inferioridad:** en ningún plazo y monto el cuantil 5% de la elección es inferior al de la regla vigente en más
+   de 0.1 puntos, la resolución con que se reportan los resultados.
+
+**Parte 2 · Canastas de E32e** (G0, G1 y G2; aportaciones desde enero de 2005; 31 candidatos). Se repite E32e con la
+regla con acumulación. Una canasta ampliada sustituye a G0 en un plazo, con 1,000 pesos por quincena, sólo si se
+cumplen las tres condiciones de §34 y, además:
+4. la desviación media de la elección con toda la muestra es de a lo sumo 2 puntos (los instrumentos se compran); y
+5. de 2015 en adelante, el cuantil 5% de la selección previa a 2015 supera al de la selección restringida a G0 en al
+   menos 0.1 puntos (§35: una ventaja menor que la resolución no se considera evidencia).
+
+Se reporta además la malla completa de montos.
+
+**Limitaciones fijadas de antemano.** La regla con acumulación mantiene efectivo mientras se reúne un título; con
+montos muy pequeños y títulos de precio alto, la espera puede ocupar una parte relevante del plazo, lo que se refleja
+en la desviación medida. Las de §34 se mantienen: el precio en el SIC se aproxima con el cierre en dólares por el
+tipo de cambio y no se modela la retención de EE. UU. sobre dividendos. La compra de fracciones de ETF de EE. UU. en
+GBM+ (Trading USA) no se evalúa: su comisión y su tratamiento fiscal no se verificaron en documentos oficiales. Si se
+adopta la regla, el panel deberá registrar el saldo acumulado entre quincenas.
