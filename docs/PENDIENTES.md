@@ -74,9 +74,10 @@ Estado al 22 de diciembre de 2026. Marcado: hecho o confirmado. Sin marcar: falt
 - [ ] **Valor actual de las tenencias:** se captura a mano desde las apps en cada quincena.
 - [ ] **E32f:** regla de compra con acumulación para títulos de precio alto (comprar el instrumento más rezagado
   cuando el efectivo acumulado alcance un título), con diseño previo (§35).
-- [ ] **Clave de la API de FRED:** el usuario la crea (fredaccount.stlouisfed.org, «API Keys») y la agrega a
-  `~/.config/stockcast.env` como `FRED_API_KEY`; después se guarda como secreto del repositorio (autorizado el
-  22-dic-2026). Desde GitHub, FRED rechazó (403) y después dejó sin respuesta las consultas al CSV público.
+- [x] **Clave de la API de FRED (22-dic-2026):** en `~/.config/stockcast.env` y como secreto del repositorio. Con
+  clave, `fred.py` consulta primero la API oficial y, si falla, el CSV público. Ambas fuentes entregan valores
+  idénticos en seis series; las cinco series generales se descargan en ≈4 s. Desde GitHub, FRED había rechazado (403)
+  y después dejado sin respuesta las consultas al CSV público.
 
 ## Limitaciones conocidas
 
