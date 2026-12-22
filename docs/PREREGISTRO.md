@@ -1565,3 +1565,56 @@ Kataoka con α = 5% (§32). Cómputo: 16 segundos y 1.4 GB de memoria.
 
 **Uso.** La versión publicada presenta las opciones C (elección de E32d) y D (sólo Cetesdirecto) con estos
 resultados. Por su costo de cómputo, E32d se recalcula en cada ejecución de GitHub Actions con los datos vigentes.
+
+## 34. E32e · Más instrumentos de renta variable en GBM+ (diseño del 22 de diciembre de 2026, antes de la estimación)
+
+**Motivación.** El usuario pide incluir todas las opciones de compra y venta cuyos costos y reglas estén
+confirmados. La tarifa de GBM+ (hasta 0.25% + IVA por operación) aplica a la «ejecución de operaciones sobre
+instrumentos de renta variable a través de las plataformas GBM y GBM+» (GBM, Guía de Servicios de Inversión,
+septiembre de 2026, p. 17), lo que incluye los ETF listados en el SIC, no sólo NAFTRAC e IVVPESO.
+
+**Instrumentos que se añaden** (ETF del SIC referenciados a acciones, con historia desde 2004):
+- EFA (iShares MSCI EAFE: acciones de países desarrollados fuera de EE. UU. y Canadá), desde agosto de 2001;
+- EEM (iShares MSCI Emerging Markets), desde abril de 2003;
+- VNQ (Vanguard Real Estate: fideicomisos inmobiliarios de EE. UU.), desde septiembre de 2004.
+
+**Excluidos, fijado de antemano:**
+- ETF de oro, de materias primas y de bonos: el ISR de 10% del art. 129 LISR se refiere a acciones y a títulos
+  referenciados a acciones; el tratamiento fiscal de los demás no está confirmado.
+- FIBRAs mexicanas: historia desde 2011–2014, menos de la mitad de la muestra.
+- Bondes y BPAS de Cetesdirecto: sin serie histórica de precios en los datos del proyecto.
+
+**Candidatos.** Canastas de renta variable con pesos iguales dentro de cada una (DeMiguel, Garlappi y Uppal, 2009):
+- G0: NAFTRAC e IVVPESO (E32d);
+- G1: G0 más EFA y EEM (diversificación internacional);
+- G2: G1 más VNQ (bienes raíces).
+
+Por plazo y monto: canasta × porcentaje en renta variable de 10 a 100% en pasos de 10 puntos, más sólo deuda
+(31 candidatos). La deuda es la de E32d (Cetesdirecto; Redington, 1952).
+
+**Fricciones** (las de E32d): títulos completos; comisión de 0.29% en cada compra y en la venta final; ISR de 10%
+sobre la ganancia; sin custodia ni orden mínima. EFA, EEM y VNQ se valúan al cierre ajustado en dólares por el tipo
+de cambio peso-dólar (MXN=X) del mismo día, que aproxima su precio en el SIC; el título completo se compra a ese
+precio en pesos.
+
+**Muestra.** Aportaciones quincenales desde enero de 2005 (VNQ inicia en septiembre de 2004); G0 se reestima en la
+misma muestra para comparar ventanas idénticas.
+
+**Regla.** Seguridad primero de Kataoka (1963) con α = 5%; empates (hasta 1e-6): mayor mediana, menor porcentaje en
+renta variable y canasta con menos instrumentos.
+
+**Validación y regla de adopción, por plazo, con 1,000 pesos por quincena.** Se elige con las ventanas que terminan
+antes de 2015 y se mide en las que comienzan desde 2015. La canasta ampliada sustituye a E32d en un plazo sólo si:
+1. la elección con toda la muestra usa G1 o G2;
+2. la elección previa a 2015 también usa G1 o G2; y
+3. de 2015 en adelante, esa elección tiene cuantil 5% y mediana no inferiores a los de la elección previa a 2015
+   restringida a G0.
+
+En cualquier otro caso se conserva E32d. Se reporta además la malla completa de montos.
+
+**Limitaciones fijadas de antemano.** El cierre ajustado reinvierte el dividendo bruto: no se modela la retención de
+EE. UU. sobre los dividendos de ETF domiciliados en ese país, lo que favorece a EFA, EEM y VNQ en un monto cercano a
+la tasa de retención por el rendimiento por dividendo. El precio en el SIC puede diferir del precio en dólares por
+el tipo de cambio. Con montos pequeños, los títulos de ≈1,100 a 2,000 pesos se compran con poca frecuencia. Con 31
+candidatos frente a 11 de E32d, el sesgo de selección es mayor; la regla de adopción lo controla con la prueba
+desde 2015. A 48–60 meses hay menos de seis ventanas independientes (§27).
