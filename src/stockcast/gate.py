@@ -83,8 +83,9 @@ def decide(market_key: str) -> dict:
 
 
 def active_markets() -> list[str]:
-    """Mercados que se reestiman a diario: los principales, los del panel (gate.panel_markets) y las referencias, con
-    pronósticos informativos en cualquier estado, y los activos según el criterio de evidencia."""
+    """Mercados de la ejecución diaria: los activos según el criterio de evidencia, que se reestiman, y los
+    principales, los del panel (gate.panel_markets) y las referencias, que en otro estado sólo actualizan su ficha y
+    sus carteras vigentes (pipeline.run)."""
     from stockcast import experiments
     core = config.load()["gate"]["core_markets"] + config.load()["gate"].get("panel_markets", [])
     out = []

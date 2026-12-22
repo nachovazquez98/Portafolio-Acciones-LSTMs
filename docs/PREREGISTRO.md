@@ -218,6 +218,13 @@ sólo con estado «activo». E18, E19 y E20 se recalculan tras cada comparación
 las cinco carteras se actualiza en cada reestimación y alimenta el módulo de rebalanceo (`stockcast rebalance` y
 pestaña «Mi cartera»). Limitación: el rebalanceo no impone montos mínimos ni títulos enteros.
 
+*Modificación del 21 de diciembre de 2026 (regla de operación, no de evaluación).* Los mercados del panel, los
+principales y las referencias dejan de reestimarse a diario cuando su estado no es «activo»: se evalúan cada semana
+como antes y el panel presenta su ficha (estado, motivo y última validación). Sus carteras vigentes (E18–E20, E25 y
+E26) se actualizan a diario con el último cierre sin el modelo de pronóstico, por lo que la cartera «modelo» se omite
+mientras el mercado no esté activo. Motivo: reducir cómputo y memoria en la versión publicada sin presentar
+pronósticos de especificaciones sin evidencia.
+
 ## 7. E21 · Multiactivo sólo de compra (diseño del 28 de noviembre de 2026, antes de la estimación)
 
 - Motivo: la estrategia long-short del multiactivo requiere venta en corto, que en general no está disponible para

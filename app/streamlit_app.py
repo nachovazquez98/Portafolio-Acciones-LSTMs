@@ -307,8 +307,8 @@ st.sidebar.title("stockcast")
 st.sidebar.caption("Modelo de retornos esperados de corte transversal con información de mercado, macrofinanciera y de "
                    "política monetaria." + ("" if PUBLIC else " Ejecución local."))
 REG = experiments.load()
-# mercados principales y del panel (en cualquier estado), activos y referencias metodológicas; las variantes
-# experimentales se consultan en el registro de experimentos de la pestaña de validación
+# mercados principales y del panel (en cualquier estado; sin estado «activo», con su ficha), activos y referencias
+# metodológicas; las variantes experimentales se consultan en el registro de experimentos de la pestaña de validación
 CORE = CFG["gate"]["core_markets"]
 SHOWN = ("activo", "referencia")
 PANEL_MK = CFG["gate"].get("panel_markets", [])
@@ -381,7 +381,7 @@ def experiments_table():
                "→ evaluación completa sólo "
                "para los mercados que la superan → criterio de activación por horizonte. Los mercados descartados se "
                f"reevalúan cada {CFG['gate'].get('recheck_days', 180)} días. Sólo se reestiman diariamente los "
-               "horizontes con evidencia.")
+               "mercados con estado «activo», en sus horizontes con evidencia.")
 
 
 def diagnostics_section(market_key: str):
@@ -505,29 +505,268 @@ def allocation_section(market_key: str):
            "Definición de los indicadores")
 
 
+def mi_cartera():
+    """«Mi cartera»: cartera objetivo (por horizonte, simplificada o completa) y operaciones propuestas; no depende
+    del modelo de pronóstico (E20, E25–E26, E32)."""
+    from stockcast import rebalance
+    st.markdown("Comparación de la cartera actual con una cartera objetivo y operaciones propuestas para pasar de una "
+                "a otra. Resultado informativo: no se envían órdenes.")
+    from stockcast import simplified
+    from stockcast.research import PROFILES, SCHEMES
+    _sf = pipeline.artifacts_dir(mk) / "allocation_simplified.parquet"
+    _e32 = plazos_src() if mk == simplified.MARKET else None
+    _kinds = (["Por horizonte: aportación quincenal por metas"] if _e32 else []) \
+        + (["Simplificada (pocos instrumentos por clase)"] if mk == simplified.MARKET and _sf.exists() else []) \
+        + ["Completa (todos los instrumentos de cada clase)"]
+    kind = st.radio("Tipo de cartera objetivo", _kinds, horizontal=True,
+                    help="Por horizonte: reparto de la quincena entre metas y compra de cada quincena (E32 y E32c). "
+                         "Simplificada: "
+                         "k instrumentos por clase elegidos por vehículo diversificado, liquidez en "
+                         "México y plazo de la deuda (E25 y E26). Con 3 por clase, el rendimiento y la caída máxima son "
+                         "equivalentes a los de la cartera completa (2016–2026).")
+    if kind.startswith("Por horizonte"):
+        plazo_section(_e32)
+    else:
+        simple = kind.startswith("Simplificada")
+        cfg_manual, mode = None, None
+        if simple:
+            c1, c1b, c2, c3 = st.columns([2, 1.4, 1, 1])
+            scheme = c1.selectbox("Cartera objetivo", list(simplified.SCHEMES),
+                                  help="Igual peso por clase (1/N) o tendencia (paridad de riesgo por clase; un "
+                                       "instrumento por debajo de su media de 200 días pasa a CETES 28).")
+            mode = c1b.radio("Número de instrumentos", ["Recomendado", "Elección manual"], horizontal=True,
+                             help="Recomendado: el menor número equivalente a la cartera completa con el monto "
+                                  "capturado y el esquema elegido (E28 y E29). Elección manual: cualquier número; la "
+                                  "herramienta indica si está respaldado.")
+            if mode == "Elección manual":
+                cfg_manual = c1b.selectbox("Instrumentos por clase", list(simplified.MANUAL_OPTIONS),
+                                           format_func=simplified.config_label, index=3)
+        else:
+            c1, c2, c3 = st.columns([2, 1, 1])
+            _cf = pipeline.artifacts_dir(mk) / "allocation_current.parquet"
+            _avail = set(pd.read_parquet(_cf)["cartera"]) if _cf.exists() else set(SCHEMES)
+            _opts = [c for c in ("1/N", "paridad de riesgo", "tendencia", "60/40", "modelo") + tuple(PROFILES)
+                     if c in _avail]
+            scheme = c1.selectbox("Cartera objetivo", _opts,
+                                  help="1/N y paridad de riesgo con igual presupuesto por clase; los perfiles de BBVA "
+                                       "Invest usan su proporción deuda/renta variable con instrumentos comprables; "
+                                       "«modelo» añade la inclinación del pronóstico (decisión registrada en la pestaña "
+                                       "de validación).")
+        band = c2.number_input("Banda de tolerancia (pp)", 0.0, 10.0, 2.0, 0.5,
+                               help="Sólo se opera un activo si su peso difiere del objetivo en más de esta banda "
+                                    "(Donohue y Yip, 2003; Masters, 2003).") / 100
+        up = c3.file_uploader("CSV (activo, monto)", type="csv")
+        if up is not None:
+            base_hold = pd.read_csv(up)
+        else:
+            base_hold = pd.DataFrame({"activo": ["CETES28", "BONOM10", "NAFTRACISHRS.MX", "FUNO11.MX", "SPY", "GLD",
+                                                 "efectivo"],
+                                      "monto": [30000.0, 20000.0, 20000.0, 5000.0, 15000.0, 5000.0, 5000.0]})
+        hold = st.data_editor(base_hold, num_rows="dynamic", width="stretch", key="holdings",
+                              column_config={"activo": st.column_config.TextColumn(
+                                                 "Activo", help="Clave del universo (p. ej., CETES28, BONOM10, FUNO11.MX, "
+                                                                "SPY), acción de la BMV con sufijo .MX, fondo de BBVA "
+                                                                "(BBVALIQ, BBVAC+, BBVAGF, BBVACR, BBVAC) o «efectivo»."),
+                                             "monto": st.column_config.NumberColumn("Monto (MXN)", format="%.0f")})
+        target, cfg = None, None
+        if simple:
+            _amount = float(pd.to_numeric(hold["monto"], errors="coerce").fillna(0).sum())
+            st.caption(f"Monto considerado: {_amount:,.0f} pesos (suma de la tabla; una compra nueva se captura como "
+                       "«efectivo»).")
+            _mn = simplified.recommended_minimum(scheme)
+            q1, q2, q3 = st.columns(3)
+            q1.metric("Monto capturado", f"${_amount:,.0f}")
+            if _mn:
+                q2.metric(f"Monto mínimo recomendado ({scheme})", f"${_mn:,.0f}",
+                          delta=("cubierto" if _amount >= _mn else f"faltan ${_mn - _amount:,.0f}"),
+                          delta_color="normal" if _amount >= _mn else "inverse",
+                          help="Desde este monto siempre existe una cartera simplificada equivalente a la completa "
+                               "(E29b, malla de 1 a 50 mil pesos). Por debajo, el mínimo de compra deja fuera "
+                               "instrumentos; con igual peso por clase, los Udibonos (895 pesos por título).")
+            _other = [x for x in simplified.SCHEMES if x != scheme][0]
+            _mo = simplified.recommended_minimum(_other)
+            if _mo:
+                q3.metric(f"Monto mínimo con «{_other}»", f"${_mo:,.0f}")
+            if mode == "Recomendado":
+                cfg, _msg = simplified.recommend(scheme, _amount)
+                if cfg is None:
+                    st.warning(_msg + " Se muestra el número dinámico con el tope por monto, sin respaldo.")
+                    cfg = 0.05
+                else:
+                    st.info(_msg)
+            else:
+                cfg = cfg_manual
+                _ok, _msg = simplified.evidence(cfg, scheme, _amount)
+                (st.success if _ok else st.warning)(("Respaldado. " if _ok else "Sin respaldo suficiente. ") + _msg)
+            _caps = tuple(sorted(simplified.class_caps(M.sectors, max(_amount, 1.0), simplified.udi_value()).items()))
+            _stamp = (pipeline.artifacts_dir(mk) / "allocation_simplified.parquet").stat().st_mtime
+            _cur = simple_target(cfg, _caps, _stamp, max(_amount, 1.0))
+            target = _cur[_cur["cartera"] == scheme].set_index("ticker")
+        try:
+            if simple and target.empty:
+                raise ValueError("Con este monto no se puede comprar ningún instrumento (mínimo de 100 pesos).")
+            plan, summ = rebalance.plan(hold.dropna(), scheme, band, market_key=mk, target=target,
+                                        label=simplified.config_label(cfg) if simple else None)
+        except (FileNotFoundError, ValueError) as e:
+            st.info(str(e))
+        else:
+            m1, m2, m3, m4 = st.columns(4)
+            m1.metric("Valor de la cartera", f"${summ['valor_total']:,.0f}")
+            m2.metric("Operaciones", summ["operaciones"])
+            m3.metric("Monto operado", f"${summ['monto_operado']:,.0f}")
+            m4.metric("Costo estimado", f"${summ['costo_estimado']:,.0f}",
+                      help=f"{M.cost_bps:g} pb sobre el monto operado (supuesto; contrastar con la plataforma).")
+            byc = plan.groupby("clase")[["peso_actual", "peso_objetivo", "peso_final"]].sum().reset_index()
+            fig = go.Figure()
+            for col, name, color in (("peso_actual", "Actual", GRAY), ("peso_objetivo", "Objetivo", BLUE),
+                                     ("peso_final", "Tras las operaciones", GREEN)):
+                fig.add_trace(go.Bar(x=byc["clase"], y=byc[col], name=name, marker_color=color))
+            fig.update_layout(barmode="group", yaxis_tickformat=".0%", legend=dict(orientation="h"))
+            st.plotly_chart(compact(fig, 320), width="stretch")
+            show = plan[plan["operacion"] != "Mantener"] if st.toggle("Sólo activos con operación", True) else plan
+            _units_cols = ["precio_titulo", "titulos"] if simple else []
+            st.dataframe(show[["activo", "clase", "monto_actual", "peso_actual", "peso_objetivo", "operacion",
+                               "monto_operacion"] + _units_cols + ["peso_final", "costo_estimado", "donde_comprar"]]
+                         .rename(columns={"activo": "Activo", "clase": "Clase", "monto_actual": "Monto actual",
+                                          "peso_actual": "Peso actual", "peso_objetivo": "Peso objetivo",
+                                          "operacion": "Operación", "monto_operacion": "Monto a operar",
+                                          "precio_titulo": "Precio por título", "titulos": "Títulos",
+                                          "peso_final": "Peso final", "costo_estimado": "Costo",
+                                          "donde_comprar": "Dónde se opera"}),
+                         hide_index=True, width="stretch",
+                         column_config={c: st.column_config.NumberColumn(format="percent")
+                                        for c in ("Peso actual", "Peso objetivo", "Peso final")} |
+                                       {c: st.column_config.NumberColumn(format="$%.0f")
+                                        for c in ("Monto actual", "Monto a operar", "Costo")} |
+                                       {"Precio por título": st.column_config.NumberColumn(format="$%,.2f"),
+                                        "Títulos": st.column_config.NumberColumn(format="%.2f")})
+            if simple:
+                _tg = target
+                _chk = rebalance.purchase_check(scheme, None, summ["valor_total"], mk, target=target)
+                _b = _chk["BBVA por monto y Cetesdirecto"]
+                st.markdown("**Compra con montos reales.** Desviación de una compra nueva de esta cartera con el valor "
+                            "actual, frente a los pesos objetivo (mitad de la suma de diferencias absolutas).")
+                p1, p2 = st.columns(2)
+                p1.metric("Desviación de la compra", f"{_b['desviacion_total']:.1%}",
+                          help="ETF, acciones y FIBRAs por monto en pesos en BBVA; deuda en Cetesdirecto en títulos "
+                               "completos (CETES 10 pesos; Bonos M 100; Udibonos 100 UDIS); mínimo supuesto de 100 "
+                               "pesos por instrumento; el sobrante se invierte en CETES 28.")
+                p2.metric("Instrumentos fuera de la banda", len(_b["fuera_de_banda"]),
+                          help="Instrumentos con desviación mayor a 2 puntos frente a su peso objetivo.")
+                st.caption("Plataforma (PREREGISTRO §22): BBVA, por monto en pesos, para ETF, acciones y FIBRAs "
+                           "(comisión de 0.23% + IVA); Cetesdirecto para CETES, Bonos M y Udibonos (desde 100 pesos, "
+                           "sin comisión). Con montos pequeños, cada instrumento requiere al menos 100 pesos y un "
+                           "Udibono, un título (E29).")
+                _uf = pipeline.artifacts_dir(mk) / "simplified_universe.parquet"
+                if _uf.exists():
+                    _u = pd.read_parquet(_uf)
+                    _u["elegido"] = _u["ticker"].isin(set(_tg.index))
+                    with st.expander(f"Todas las opciones de cada clase ({len(_u)} instrumentos; "
+                                     f"{int(_u['elegido'].sum())} en esta cartera)"):
+                        _cls = st.selectbox("Clase", sorted(_u["clase"].unique()), key="clase_opciones")
+                        _v = _u[_u["clase"] == _cls].copy()
+                        _v["peso"] = _v["ticker"].map(_tg["peso"]).fillna(0.0)
+                        st.dataframe(_v[["orden", "ticker", "elegido", "peso", "motivo", "precio_titulo",
+                                         "compra_minima", "liquidez_mexico_mdp", "rendimiento_12m", "disponible"]]
+                                     .rename(columns={"orden": "Lugar en la regla", "ticker": "Instrumento",
+                                                      "elegido": "En la cartera", "peso": "Peso objetivo",
+                                                      "motivo": "Criterio de orden",
+                                                      "precio_titulo": "Precio por título (MXN)",
+                                                      "compra_minima": "Compra mínima (MXN)",
+                                                      "liquidez_mexico_mdp": "Monto operado en México (mdp diarios)",
+                                                      "rendimiento_12m": "Rendimiento 12 meses (pesos)",
+                                                      "disponible": "Con datos suficientes"}),
+                                     hide_index=True, width="stretch",
+                                     column_config={"Peso objetivo": st.column_config.NumberColumn(format="percent"),
+                                                    "Rendimiento 12 meses (pesos)":
+                                                        st.column_config.NumberColumn(format="percent"),
+                                                    "Precio por título (MXN)":
+                                                        st.column_config.NumberColumn(format="$%,.2f"),
+                                                    "Compra mínima (MXN)": st.column_config.NumberColumn(format="$%,.0f"),
+                                                    "Monto operado en México (mdp diarios)":
+                                                        st.column_config.NumberColumn(format="%.2f")})
+                        st.caption("Regla de selección (se repite cada enero con datos anteriores): vehículo "
+                                   "diversificado primero (NAFTRAC, MEXTRAC, FIBRATC14), liquidez en la BMV o el SIC y "
+                                   "plazo más corto en la deuda; el elegido se conserva mientras siga entre los 2k "
+                                   "primeros, por lo que el lugar de hoy puede diferir de la cartera. El rendimiento "
+                                   "de 12 meses es informativo: no interviene en la elección (elegir por rendimiento "
+                                   "pasado no superó a la regla en E25). Cuántos instrumentos convienen según el "
+                                   "monto: E28 y E29.")
+            if summ["fuera_del_universo"]:
+                st.caption("Sin clase conocida (se mantienen sin cambios): "
+                           + ", ".join(str(r["activo"]) for r in summ["fuera_del_universo"]))
+            _funds = rebalance.bbva_funds()
+            if _funds:
+                with st.expander("Fondos de BBVA: composición y desglose por clase (fichas PDF de BBVA)"):
+                    st.dataframe(pd.DataFrame([{"Fondo": k, "Nombre": v["nombre"], "Tipo": v["tipo"],
+                                                "Desglose por clase": ", ".join(f"{c} {w:.0%}" for c, w in v["clases"].items()),
+                                                "Rendimiento 12 meses": v["rend_pv"]["r12m"]} for k, v in _funds.items()]),
+                                 hide_index=True, width="stretch",
+                                 column_config={"Rendimiento 12 meses": st.column_config.NumberColumn(format="percent")})
+                    st.caption("Composición transcrita de las fichas públicas de cada fondo (datos al 30 de octubre de 2026; "
+                               "config/bbva_fondos.yaml). Un fondo capturado como tenencia se conserva y su exposición "
+                               "cuenta dentro de cada clase; el retorno absoluto no tiene equivalente y reduce los "
+                               "objetivos en proporción.")
+            how_to("- **Peso objetivo**: composición vigente de la cartera elegida con el último cierre.\n"
+                   "- Las acciones individuales de la BMV cuentan dentro de «Acciones México» y los fondos de BBVA, "
+                   "según su desglose por clase: su valor se descuenta del objetivo de los instrumentos de esa clase.\n"
+                   "- Un activo dentro de la banda de tolerancia no se opera; la diferencia neta de compras y ventas se "
+                   "compensa con CETES 28.\n"
+                   "- Restricciones verificadas: sólo compra (la venta en corto no está documentada para personas "
+                   "físicas en BBVA Trader ni en GBM+); la deuda en Cetesdirecto se vende antes de las 13:00 y no en "
+                   "los tres días hábiles previos a su vencimiento, y los CETES comprados por domiciliación no se "
+                   "venden antes de su primer vencimiento; los fondos BBVAC+, BBVAGF, BBVACR y BBVAC liquidan a 48 "
+                   "horas hábiles (BBVALIQ, el mismo día); BMV y SIC liquidan en T+1.\n"
+                   "- Plataforma: BBVA por monto en pesos para ETF, acciones y FIBRAs; Cetesdirecto para la deuda, "
+                   "desde 100 pesos (§22).\n"
+                   "- Número de instrumentos: recomendado según el monto y el esquema (E29) o elegido por el usuario, con "
+                   "la indicación de si está respaldado (E28 y E29).\n"
+                   "- Línea de comandos: `stockcast rebalance --cartera mi_cartera.csv --esquema \"1/N\" --k 3`.",
+                   "Lectura del rebalanceo")
+
+
 if A["forecasts"].empty:
+    # ficha de los mercados sin reestimación diaria (cualquier estado distinto de «activo»): estado, motivo, última
+    # validación y, si existe, «Mi cartera», que no depende del modelo de pronóstico
     st.title(M.name)
     e = REG.get(mk, {})
-    if INFO.get("status") == "pausa":
-        st.warning(f"**Mercado suspendido:** {e.get('reason', 'ningún horizonte con evidencia')}. No se reestima ni se "
-                   "emiten señales; se reevalúa automáticamente cada semana.")
-        rows = [{"Horizonte": hl(h), "IC": v["ic"], "p IC": v["p_value_ic"], "Sharpe long-short": v["sharpe_long_short"],
-                 "p Sharpe": v["p_value_sharpe"], "Deflated Sharpe": v.get("dsr"), "Evidencia": v.get("evidence", "-")}
-                for h, v in sorted(GATE.items())]
+    _status = e.get("status") or INFO.get("status")
+    _g = CFG["gate"]
+    st.info(f"**Estado: {experiments.STATUS_LABEL.get(_status, _status or 'sin evaluación')}.** "
+            f"{(e.get('reason') or 'Sin evaluación registrada').rstrip('.')}. Sólo los mercados con estado «activo» se "
+            "reestiman y "
+            "presentan pronósticos. Los mercados principales, los del panel y las referencias se reevalúan cada semana; "
+            f"un mercado se activa con evidencia en {_g.get('activate_k', 3)} de las últimas "
+            f"{_g.get('activate_window', 4)} evaluaciones."
+            + (f" Última evaluación: {e['updated'][:10]}." if e.get("updated") else ""))
+    rows = [{"Horizonte": hl(h), "IC": v["ic"], "p IC": v["p_value_ic"], "Sharpe long-short": v["sharpe_long_short"],
+             "p Sharpe": v["p_value_sharpe"], "Deflated Sharpe": v.get("dsr"), "Evidencia": v.get("evidence", "-")}
+            for h, v in sorted(GATE.items())]
+
+    def _ficha():
         if rows:
             st.markdown("**Última validación fuera de muestra** (selección anidada):")
             st.dataframe(pd.DataFrame(rows).style.format({"IC": "{:.3f}", "p IC": "{:.3f}", "Sharpe long-short": "{:.2f}",
                                                           "p Sharpe": "{:.3f}", "Deflated Sharpe": "{:.0%}"}, na_rep="–"),
                          hide_index=True, width="stretch")
-            how_to("- Un **IC** significativo (p < 0.05) indica capacidad de ordenamiento superior al azar.\n"
+            how_to("- Un **IC** significativo (p < 0.05) indica capacidad de ordenamiento superior a la hipótesis nula "
+                   "de orden aleatorio.\n"
                    "- Si el **Sharpe long-short** neto de costos es bajo o no significativo, esa capacidad no compensa "
                    f"los costos de transacción ({M.cost_bps if M.cost_bps is not None else CFG['backtest']['cost_bps']:g} pb por operación).\n"
-                   "- La suspensión refleja que existe contenido predictivo, pero no es explotable de forma rentable.",
+                   "- Sin evidencia en ningún horizonte, el mercado no se reestima: el contenido predictivo, si existe, "
+                   "no es explotable de forma rentable.",
                    "Criterio de suspensión")
+        experiments_table()
+        allocation_section(mk)
+
+    if "E20" in M.allocation:
+        _t1, _t2 = st.tabs(["Mi cartera", "Estado y validación"])
+        with _t1:
+            mi_cartera()
+        with _t2:
+            _ficha()
     else:
-        st.info("No hay pronósticos disponibles para este mercado. Para generarlos: `stockcast evaluate --market " + mk + "`.")
-    experiments_table()
-    allocation_section(mk)
+        _ficha()
     st.stop()
 
 STATUS_NOTE = {
@@ -1183,221 +1422,9 @@ with tabs[5]:
 # =====================================================================
 if "E20" in M.allocation:
     with tabs[6]:
-        from stockcast import rebalance
-        st.markdown("Comparación de la cartera actual con una cartera objetivo y operaciones propuestas para pasar de una "
-                    "a otra. Resultado informativo: no se envían órdenes.")
-        from stockcast import simplified
-        from stockcast.research import PROFILES, SCHEMES
-        _sf = pipeline.artifacts_dir(mk) / "allocation_simplified.parquet"
-        _e32 = plazos_src() if mk == simplified.MARKET else None
-        _kinds = (["Por horizonte: aportación quincenal por metas"] if _e32 else []) \
-            + (["Simplificada (pocos instrumentos por clase)"] if mk == simplified.MARKET and _sf.exists() else []) \
-            + ["Completa (todos los instrumentos de cada clase)"]
-        kind = st.radio("Tipo de cartera objetivo", _kinds, horizontal=True,
-                        help="Por horizonte: reparto de la quincena entre metas y compra de cada quincena (E32 y E32c). "
-                             "Simplificada: "
-                             "k instrumentos por clase elegidos por vehículo diversificado, liquidez en "
-                             "México y plazo de la deuda (E25 y E26). Con 3 por clase, el rendimiento y la caída máxima son "
-                             "equivalentes a los de la cartera completa (2016–2026).")
-        if kind.startswith("Por horizonte"):
-            plazo_section(_e32)
-        else:
-            simple = kind.startswith("Simplificada")
-            cfg_manual, mode = None, None
-            if simple:
-                c1, c1b, c2, c3 = st.columns([2, 1.4, 1, 1])
-                scheme = c1.selectbox("Cartera objetivo", list(simplified.SCHEMES),
-                                      help="Igual peso por clase (1/N) o tendencia (paridad de riesgo por clase; un "
-                                           "instrumento por debajo de su media de 200 días pasa a CETES 28).")
-                mode = c1b.radio("Número de instrumentos", ["Recomendado", "Elección manual"], horizontal=True,
-                                 help="Recomendado: el menor número equivalente a la cartera completa con el monto "
-                                      "capturado y el esquema elegido (E28 y E29). Elección manual: cualquier número; la "
-                                      "herramienta indica si está respaldado.")
-                if mode == "Elección manual":
-                    cfg_manual = c1b.selectbox("Instrumentos por clase", list(simplified.MANUAL_OPTIONS),
-                                               format_func=simplified.config_label, index=3)
-            else:
-                c1, c2, c3 = st.columns([2, 1, 1])
-                _cf = pipeline.artifacts_dir(mk) / "allocation_current.parquet"
-                _avail = set(pd.read_parquet(_cf)["cartera"]) if _cf.exists() else set(SCHEMES)
-                _opts = [c for c in ("1/N", "paridad de riesgo", "tendencia", "60/40", "modelo") + tuple(PROFILES)
-                         if c in _avail]
-                scheme = c1.selectbox("Cartera objetivo", _opts,
-                                      help="1/N y paridad de riesgo con igual presupuesto por clase; los perfiles de BBVA "
-                                           "Invest usan su proporción deuda/renta variable con instrumentos comprables; "
-                                           "«modelo» añade la inclinación del pronóstico (decisión registrada en la pestaña "
-                                           "de validación).")
-            band = c2.number_input("Banda de tolerancia (pp)", 0.0, 10.0, 2.0, 0.5,
-                                   help="Sólo se opera un activo si su peso difiere del objetivo en más de esta banda "
-                                        "(Donohue y Yip, 2003; Masters, 2003).") / 100
-            up = c3.file_uploader("CSV (activo, monto)", type="csv")
-            if up is not None:
-                base_hold = pd.read_csv(up)
-            else:
-                base_hold = pd.DataFrame({"activo": ["CETES28", "BONOM10", "NAFTRACISHRS.MX", "FUNO11.MX", "SPY", "GLD",
-                                                     "efectivo"],
-                                          "monto": [30000.0, 20000.0, 20000.0, 5000.0, 15000.0, 5000.0, 5000.0]})
-            hold = st.data_editor(base_hold, num_rows="dynamic", width="stretch", key="holdings",
-                                  column_config={"activo": st.column_config.TextColumn(
-                                                     "Activo", help="Clave del universo (p. ej., CETES28, BONOM10, FUNO11.MX, "
-                                                                    "SPY), acción de la BMV con sufijo .MX, fondo de BBVA "
-                                                                    "(BBVALIQ, BBVAC+, BBVAGF, BBVACR, BBVAC) o «efectivo»."),
-                                                 "monto": st.column_config.NumberColumn("Monto (MXN)", format="%.0f")})
-            target, cfg = None, None
-            if simple:
-                _amount = float(pd.to_numeric(hold["monto"], errors="coerce").fillna(0).sum())
-                st.caption(f"Monto considerado: {_amount:,.0f} pesos (suma de la tabla; una compra nueva se captura como "
-                           "«efectivo»).")
-                _mn = simplified.recommended_minimum(scheme)
-                q1, q2, q3 = st.columns(3)
-                q1.metric("Monto capturado", f"${_amount:,.0f}")
-                if _mn:
-                    q2.metric(f"Monto mínimo recomendado ({scheme})", f"${_mn:,.0f}",
-                              delta=("cubierto" if _amount >= _mn else f"faltan ${_mn - _amount:,.0f}"),
-                              delta_color="normal" if _amount >= _mn else "inverse",
-                              help="Desde este monto siempre existe una cartera simplificada equivalente a la completa "
-                                   "(E29b, malla de 1 a 50 mil pesos). Por debajo, el mínimo de compra deja fuera "
-                                   "instrumentos; con igual peso por clase, los Udibonos (895 pesos por título).")
-                _other = [x for x in simplified.SCHEMES if x != scheme][0]
-                _mo = simplified.recommended_minimum(_other)
-                if _mo:
-                    q3.metric(f"Monto mínimo con «{_other}»", f"${_mo:,.0f}")
-                if mode == "Recomendado":
-                    cfg, _msg = simplified.recommend(scheme, _amount)
-                    if cfg is None:
-                        st.warning(_msg + " Se muestra el número dinámico con el tope por monto, sin respaldo.")
-                        cfg = 0.05
-                    else:
-                        st.info(_msg)
-                else:
-                    cfg = cfg_manual
-                    _ok, _msg = simplified.evidence(cfg, scheme, _amount)
-                    (st.success if _ok else st.warning)(("Respaldado. " if _ok else "Sin respaldo suficiente. ") + _msg)
-                _caps = tuple(sorted(simplified.class_caps(M.sectors, max(_amount, 1.0), simplified.udi_value()).items()))
-                _stamp = (pipeline.artifacts_dir(mk) / "allocation_simplified.parquet").stat().st_mtime
-                _cur = simple_target(cfg, _caps, _stamp, max(_amount, 1.0))
-                target = _cur[_cur["cartera"] == scheme].set_index("ticker")
-            try:
-                if simple and target.empty:
-                    raise ValueError("Con este monto no se puede comprar ningún instrumento (mínimo de 100 pesos).")
-                plan, summ = rebalance.plan(hold.dropna(), scheme, band, market_key=mk, target=target,
-                                            label=simplified.config_label(cfg) if simple else None)
-            except (FileNotFoundError, ValueError) as e:
-                st.info(str(e))
-            else:
-                m1, m2, m3, m4 = st.columns(4)
-                m1.metric("Valor de la cartera", f"${summ['valor_total']:,.0f}")
-                m2.metric("Operaciones", summ["operaciones"])
-                m3.metric("Monto operado", f"${summ['monto_operado']:,.0f}")
-                m4.metric("Costo estimado", f"${summ['costo_estimado']:,.0f}",
-                          help=f"{M.cost_bps:g} pb sobre el monto operado (supuesto; contrastar con la plataforma).")
-                byc = plan.groupby("clase")[["peso_actual", "peso_objetivo", "peso_final"]].sum().reset_index()
-                fig = go.Figure()
-                for col, name, color in (("peso_actual", "Actual", GRAY), ("peso_objetivo", "Objetivo", BLUE),
-                                         ("peso_final", "Tras las operaciones", GREEN)):
-                    fig.add_trace(go.Bar(x=byc["clase"], y=byc[col], name=name, marker_color=color))
-                fig.update_layout(barmode="group", yaxis_tickformat=".0%", legend=dict(orientation="h"))
-                st.plotly_chart(compact(fig, 320), width="stretch")
-                show = plan[plan["operacion"] != "Mantener"] if st.toggle("Sólo activos con operación", True) else plan
-                _units_cols = ["precio_titulo", "titulos"] if simple else []
-                st.dataframe(show[["activo", "clase", "monto_actual", "peso_actual", "peso_objetivo", "operacion",
-                                   "monto_operacion"] + _units_cols + ["peso_final", "costo_estimado", "donde_comprar"]]
-                             .rename(columns={"activo": "Activo", "clase": "Clase", "monto_actual": "Monto actual",
-                                              "peso_actual": "Peso actual", "peso_objetivo": "Peso objetivo",
-                                              "operacion": "Operación", "monto_operacion": "Monto a operar",
-                                              "precio_titulo": "Precio por título", "titulos": "Títulos",
-                                              "peso_final": "Peso final", "costo_estimado": "Costo",
-                                              "donde_comprar": "Dónde se opera"}),
-                             hide_index=True, width="stretch",
-                             column_config={c: st.column_config.NumberColumn(format="percent")
-                                            for c in ("Peso actual", "Peso objetivo", "Peso final")} |
-                                           {c: st.column_config.NumberColumn(format="$%.0f")
-                                            for c in ("Monto actual", "Monto a operar", "Costo")} |
-                                           {"Precio por título": st.column_config.NumberColumn(format="$%,.2f"),
-                                            "Títulos": st.column_config.NumberColumn(format="%.2f")})
-                if simple:
-                    _tg = target
-                    _chk = rebalance.purchase_check(scheme, None, summ["valor_total"], mk, target=target)
-                    _b = _chk["BBVA por monto y Cetesdirecto"]
-                    st.markdown("**Compra con montos reales.** Desviación de una compra nueva de esta cartera con el valor "
-                                "actual, frente a los pesos objetivo (mitad de la suma de diferencias absolutas).")
-                    p1, p2 = st.columns(2)
-                    p1.metric("Desviación de la compra", f"{_b['desviacion_total']:.1%}",
-                              help="ETF, acciones y FIBRAs por monto en pesos en BBVA; deuda en Cetesdirecto en títulos "
-                                   "completos (CETES 10 pesos; Bonos M 100; Udibonos 100 UDIS); mínimo supuesto de 100 "
-                                   "pesos por instrumento; el sobrante se invierte en CETES 28.")
-                    p2.metric("Instrumentos fuera de la banda", len(_b["fuera_de_banda"]),
-                              help="Instrumentos con desviación mayor a 2 puntos frente a su peso objetivo.")
-                    st.caption("Plataforma (PREREGISTRO §22): BBVA, por monto en pesos, para ETF, acciones y FIBRAs "
-                               "(comisión de 0.23% + IVA); Cetesdirecto para CETES, Bonos M y Udibonos (desde 100 pesos, "
-                               "sin comisión). Con montos pequeños, cada instrumento requiere al menos 100 pesos y un "
-                               "Udibono, un título (E29).")
-                    _uf = pipeline.artifacts_dir(mk) / "simplified_universe.parquet"
-                    if _uf.exists():
-                        _u = pd.read_parquet(_uf)
-                        _u["elegido"] = _u["ticker"].isin(set(_tg.index))
-                        with st.expander(f"Todas las opciones de cada clase ({len(_u)} instrumentos; "
-                                         f"{int(_u['elegido'].sum())} en esta cartera)"):
-                            _cls = st.selectbox("Clase", sorted(_u["clase"].unique()), key="clase_opciones")
-                            _v = _u[_u["clase"] == _cls].copy()
-                            _v["peso"] = _v["ticker"].map(_tg["peso"]).fillna(0.0)
-                            st.dataframe(_v[["orden", "ticker", "elegido", "peso", "motivo", "precio_titulo",
-                                             "compra_minima", "liquidez_mexico_mdp", "rendimiento_12m", "disponible"]]
-                                         .rename(columns={"orden": "Lugar en la regla", "ticker": "Instrumento",
-                                                          "elegido": "En la cartera", "peso": "Peso objetivo",
-                                                          "motivo": "Criterio de orden",
-                                                          "precio_titulo": "Precio por título (MXN)",
-                                                          "compra_minima": "Compra mínima (MXN)",
-                                                          "liquidez_mexico_mdp": "Monto operado en México (mdp diarios)",
-                                                          "rendimiento_12m": "Rendimiento 12 meses (pesos)",
-                                                          "disponible": "Con datos suficientes"}),
-                                         hide_index=True, width="stretch",
-                                         column_config={"Peso objetivo": st.column_config.NumberColumn(format="percent"),
-                                                        "Rendimiento 12 meses (pesos)":
-                                                            st.column_config.NumberColumn(format="percent"),
-                                                        "Precio por título (MXN)":
-                                                            st.column_config.NumberColumn(format="$%,.2f"),
-                                                        "Compra mínima (MXN)": st.column_config.NumberColumn(format="$%,.0f"),
-                                                        "Monto operado en México (mdp diarios)":
-                                                            st.column_config.NumberColumn(format="%.2f")})
-                            st.caption("Regla de selección (se repite cada enero con datos anteriores): vehículo "
-                                       "diversificado primero (NAFTRAC, MEXTRAC, FIBRATC14), liquidez en la BMV o el SIC y "
-                                       "plazo más corto en la deuda; el elegido se conserva mientras siga entre los 2k "
-                                       "primeros, por lo que el lugar de hoy puede diferir de la cartera. El rendimiento "
-                                       "de 12 meses es informativo: no interviene en la elección (elegir por rendimiento "
-                                       "pasado no superó a la regla en E25). Cuántos instrumentos convienen según el "
-                                       "monto: E28 y E29.")
-                if summ["fuera_del_universo"]:
-                    st.caption("Sin clase conocida (se mantienen sin cambios): "
-                               + ", ".join(str(r["activo"]) for r in summ["fuera_del_universo"]))
-                _funds = rebalance.bbva_funds()
-                if _funds:
-                    with st.expander("Fondos de BBVA: composición y desglose por clase (fichas PDF de BBVA)"):
-                        st.dataframe(pd.DataFrame([{"Fondo": k, "Nombre": v["nombre"], "Tipo": v["tipo"],
-                                                    "Desglose por clase": ", ".join(f"{c} {w:.0%}" for c, w in v["clases"].items()),
-                                                    "Rendimiento 12 meses": v["rend_pv"]["r12m"]} for k, v in _funds.items()]),
-                                     hide_index=True, width="stretch",
-                                     column_config={"Rendimiento 12 meses": st.column_config.NumberColumn(format="percent")})
-                        st.caption("Composición transcrita de las fichas públicas de cada fondo (datos al 30 de octubre de 2026; "
-                                   "config/bbva_fondos.yaml). Un fondo capturado como tenencia se conserva y su exposición "
-                                   "cuenta dentro de cada clase; el retorno absoluto no tiene equivalente y reduce los "
-                                   "objetivos en proporción.")
-                how_to("- **Peso objetivo**: composición vigente de la cartera elegida con el último cierre.\n"
-                       "- Las acciones individuales de la BMV cuentan dentro de «Acciones México» y los fondos de BBVA, "
-                       "según su desglose por clase: su valor se descuenta del objetivo de los instrumentos de esa clase.\n"
-                       "- Un activo dentro de la banda de tolerancia no se opera; la diferencia neta de compras y ventas se "
-                       "compensa con CETES 28.\n"
-                       "- Restricciones verificadas: sólo compra (la venta en corto no está documentada para personas "
-                       "físicas en BBVA Trader ni en GBM+); la deuda en Cetesdirecto se vende antes de las 13:00 y no en "
-                       "los tres días hábiles previos a su vencimiento, y los CETES comprados por domiciliación no se "
-                       "venden antes de su primer vencimiento; los fondos BBVAC+, BBVAGF, BBVACR y BBVAC liquidan a 48 "
-                       "horas hábiles (BBVALIQ, el mismo día); BMV y SIC liquidan en T+1.\n"
-                       "- Plataforma: BBVA por monto en pesos para ETF, acciones y FIBRAs; Cetesdirecto para la deuda, "
-                       "desde 100 pesos (§22).\n"
-                       "- Número de instrumentos: recomendado según el monto y el esquema (E29) o elegido por el usuario, con "
-                       "la indicación de si está respaldado (E28 y E29).\n"
-                       "- Línea de comandos: `stockcast rebalance --cartera mi_cartera.csv --esquema \"1/N\" --k 3`.",
-                       "Lectura del rebalanceo")
+        mi_cartera()
+
+
 
 
 # =====================================================================

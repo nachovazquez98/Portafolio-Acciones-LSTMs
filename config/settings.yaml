@@ -640,7 +640,8 @@ compare:
 gate:
   # Criterio de evidencia por horizonte (src/stockcast/gate.py).
   core_markets: [us, mx]     # mercados núcleo: se evalúan cada semana; el resto, según el registro
-  # Otros instrumentos presentes en el panel: se reestiman a diario con pronósticos informativos en cualquier estado;
+  # Otros instrumentos presentes en el panel: se evalúan cada semana en cualquier estado y se reestiman a diario sólo
+  # con estado «activo» (sus carteras vigentes se actualizan a diario sin el modelo);
   # emiten órdenes sólo con estado «activo» (E17: índices de países; E18 y E19: cartera balanceada multiactivo).
   panel_markets: [cartera_total, cartera_mx, multiactivo, paises]
   engines: [ridge, lightgbm, ensemble]   # especificaciones elegibles en la selección anidada
