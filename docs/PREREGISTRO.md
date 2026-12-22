@@ -1489,3 +1489,39 @@ elecciones y las cifras de E32a y de E32b son idénticas a las de §29.
   porque el costo del fondo de liquidez la absorbe.
 - **Comparación con la opción A:** en todos los plazos la opción A tiene mejor mal caso y mejor mediana (§29). La
   opción B se muestra sólo como comparación.
+
+## 32. E32d · Cetesdirecto y GBM+ para la versión publicada (diseño del 22 de diciembre de 2026, antes de la estimación)
+
+**Motivación.** El usuario pide que la versión publicada no use BBVA Trader ni supuestos sin confirmar: sólo
+instrumentos adquiridos directamente en plataformas con condiciones de compra y venta documentadas en fuentes
+oficiales. Las condiciones de BBVA Trader (custodia, fracciones, comisión mínima, primera compra) y el costo de los
+fondos de renta variable de BBVA siguen sin confirmar (§28, §30).
+
+**Plataformas confirmadas** (documentos oficiales consultados el 22 de diciembre de 2026):
+
+| Plataforma | Instrumentos | Condiciones de compra y venta | Fuente |
+|---|---|---|---|
+| Cetesdirecto | CETES, Bonos M, Udibonos, Bondes, BONDDIA | Sin comisión por abrir contrato, invertir, retirar ni vender antes del vencimiento; inversión desde 100 pesos; valor nominal: CETE 10 pesos, Bono M 100 pesos, Udibono 100 UDIS; venta anticipada a precio de mercado, pagada el mismo día si se solicita antes del mediodía | Banco de México y SHCP, «Aprende a invertir en cetesdirecto» (gob.mx) |
+| GBM+ (Trading México) | ETF, acciones y FIBRAs de la bolsa mexicana | Corretaje de hasta 0.25% del valor de cada compra y de cada venta, más IVA («la única comisión que se cobra»); uso de la plataforma sin costo; fracciones sólo para acciones en el extranjero | GBM, Guía de Servicios de Inversión, septiembre de 2026, pp. 17–18 |
+
+**Diseño.** Igual que E32b (§28): malla de montos de 100 a 10 mil pesos por quincena, porcentajes en acciones de 0 a
+100% en pasos de 10 puntos, deuda en Cetesdirecto por plazo (Redington, 1952), regla de seguridad primero de Kataoka
+(1963) con α = 5% y desempates de §28, aportaciones de 2004 a 2026. Cambian sólo las fricciones de la renta variable:
+- NAFTRAC e IVVPESO en GBM+, en títulos completos, con comisión de 0.25% + IVA (0.29%) en cada compra y en la venta
+  final (máximo de la tabla; con montos operados menores a mil pesos la guía no fija otra tarifa);
+- sin custodia ni primera compra mínima: la guía no las establece para Trading México;
+- sin orden mínima distinta del precio de un título: lo que no alcanza un título se queda en CETES;
+- ISR de 10% sobre la ganancia al vender (art. 129 LISR) y retención de 0.90% anual en la deuda (LIF 2026), como en
+  §28.
+
+**Resultados que se informan.** Por plazo y monto: la elección (porcentaje en acciones), su cuantil 5% y su mediana
+del rendimiento real, la proporción de periodos sobre la inflación, la alternativa de sólo deuda en Cetesdirecto
+(0% en acciones, sin intermediario) y el monto mínimo con mediana real no negativa para ambas.
+
+**Uso en la versión publicada.** Se presentan dos opciones: «Cetesdirecto y GBM+» (la elección de E32d) y «Sólo
+Cetesdirecto» (la alternativa de 0% en acciones). La compra de cada quincena se expresa en títulos completos al valor
+nominal (deuda) o al último cierre (ETF), y el sobrante se asigna a CETES.
+
+**Limitaciones.** La simulación compra deuda en fracciones (como E32); la compra real redondea a títulos completos,
+lo que retrasa la compra de Udibonos (≈850 a 900 pesos por título) con aportaciones pequeñas. La tarifa de GBM es un
+máximo publicado; el cobro efectivo puede ser menor. Antes de 2015, IVVPESO se aproxima con SPY cubierto (§26).
