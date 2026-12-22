@@ -767,3 +767,61 @@ def test_plazos_plan_quincena_shared_trader():
     assert np.isclose(out["compras"][0][3:].sum(), out["compras"][1][3:].sum())
     out = P.plan_quincena([b(1_000)], started=True)
     assert np.isclose(out["compras"][0].sum(), 1_000) and out["a_reserva"] == 0
+
+
+def test_whole_titles_and_unit_prices_for_confirmed_platforms():
+    """§32: compra en títulos completos; lo que no alcanza un título pasa a CETES; ETF con la comisión de GBM+."""
+    from stockcast import plazos as P
+    names = P.instruments(60, "GBM+", "C")
+    unit = P.unit_prices(names, 8.6, {"NAFTRAC (GBM+)": 65.0, "IVVPESO (GBM+)": 155.0})
+    assert list(unit[:3]) == pytest.approx([10.0, 100.0, 860.0])
+    comm = np.array([P.GBM_COMMISSION if "GBM+" in n else 0.0 for n in names])
+    r = P.whole_titles(np.array([305.0, 250.0, 300.0, 140.0, 150.0]), unit, comm)
+    assert list(r["titulos"][1:]) == [2, 0, 2, 0]           # Udibono e IVVPESO no alcanzan un título
+    assert r["monto"].sum() + r["comision"].sum() + r["sin_invertir"] == pytest.approx(1145.0)
+    assert 0 <= r["sin_invertir"] < 10.0 and r["monto"][0] % 10 == 0
+
+
+def test_recommend_confirmed_options_and_gbm_without_minimum():
+    from stockcast import plazos as P
+    cell = {"eleccion": {"acciones": 0.5, "vehiculo": "GBM+", "cuantil_5": -0.01, "mediana_real": 0.08},
+            "solo_deuda": {"acciones": 0.0, "vehiculo": "GBM+", "cuantil_5": -0.03, "mediana_real": 0.03}}
+    src = {"montos": {str(h): {"monto_minimo": 100, "monto_minimo_solo_deuda": 200, "malla": {"100": cell}}
+                      for h in P.HORIZONS}}
+    c = P.recommend(src, 60, 1_000, P.CUSTODY_OPTIONS[0], "C")
+    d = P.recommend(src, 60, 1_000, P.CUSTODY_OPTIONS[0], "D")
+    assert c["eleccion"]["acciones"] == 0.5 and c["vehiculo"] == "GBM+" and c["instrumentos"][3] == "NAFTRAC (GBM+)"
+    assert d["eleccion"]["acciones"] == 0.0 and d["vehiculo"] is None and d["monto_minimo"] == 200
+    w = P.direct_weights(60, 0.5)
+    with_min = P._deficit_alloc(300.0, np.zeros(5), w)
+    exempt = P._deficit_alloc(300.0, np.zeros(5), w, exempt=P.DIRECT_TRADER)
+    assert with_min[3] == 0 and exempt[3] == pytest.approx(75.0)   # 75 pesos: menos de la orden mínima de 100
+
+
+def test_published_tracking_summary(tmp_path, monkeypatch):
+    """La copia publicada incluye el seguimiento ya calculado, con el IC esperado de la última validación; sin
+    historial o sin precios, se omite sin interrumpir la publicación."""
+    import json
+
+    from stockcast import publication, tracking
+    src, out = tmp_path / "src", tmp_path / "out"
+    src.mkdir()
+    out.mkdir()
+    (src / "metrics.json").write_text(json.dumps({"gate": {"horizons": {"21": {"ic": 0.04}}}}))
+    seen = {}
+
+    def fake(mk, expected):
+        seen.update(expected)
+        return pd.DataFrame({"horizon": [21], "ic_real": [0.01]})
+    monkeypatch.setattr(tracking, "summary", fake)
+    publication._tracking("x", src, out)
+    assert seen == {21: 0.04}
+    assert pd.read_parquet(out / publication.TRACKING)["horizon"].tolist() == [21]
+
+    (out / publication.TRACKING).unlink()
+
+    def broken(mk, expected):
+        raise KeyError("sin precios")
+    monkeypatch.setattr(tracking, "summary", broken)
+    publication._tracking("x", src, out)
+    assert not (out / publication.TRACKING).exists()

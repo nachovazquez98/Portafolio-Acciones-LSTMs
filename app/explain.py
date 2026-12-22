@@ -177,7 +177,8 @@ elegía con los mismos pronósticos con que después se evaluaba (selección no 
 ### 6. Otros instrumentos y cartera única
 
 Sólo se analizan instrumentos que un inversionista en México puede comprar: deuda gubernamental en Cetesdirecto,
-acciones, FIBRAs y ETF locales en la BMV, y ETF extranjeros listados en el SIC (GBM+, BBVA Trader).
+acciones, FIBRAs y ETF locales en la BMV, y ETF extranjeros listados en el SIC (mediante una casa de bolsa, como
+GBM+).
 
 - **Índices de países** (39 ETF): cada país recibe la tasa de su propio banco central, su diferencial frente a la Fed
   y su divisa (Bernanke y Kuttner, 2005; Koijen et al., 2018).
@@ -324,8 +325,8 @@ REFERENCES = [
 
 # Guía de los mercados del selector: composición y uso (el estado vigente proviene del registro de experimentos).
 MARKET_GUIDE = {
-    "cartera_total": "Todos los instrumentos comprables desde México con datos públicos: deuda gubernamental (Cetesdirecto "
-                     "o BBVA), las emisoras del IPC, NAFTRAC, MEXTRAC, FIBRAs y ETF de la BMV, y los ETF del SIC de clases "
+    "cartera_total": "Todos los instrumentos comprables desde México con datos públicos: deuda gubernamental (Cetesdirecto), "
+                     "las emisoras del IPC, NAFTRAC, MEXTRAC, FIBRAs y ETF de la BMV, y los ETF del SIC de clases "
                      "de activo y de 38 países, en pesos. Universo de «Mi cartera».",
     "us": "Especificación principal de EE. UU. En cada fecha, las 12 empresas de mayor tamaño del S&P 500 y el "
           "Nasdaq-100 (acciones en circulación reportadas a la SEC por precio), con la información disponible ese día. "

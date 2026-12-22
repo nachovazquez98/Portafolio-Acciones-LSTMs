@@ -31,6 +31,7 @@ DATA_FILES = ("banxico_gubernamentales.parquet", "central_banks.parquet", "fred.
 DATA_GLOBS = ("fred_*.parquet",)
 ARTIFACT_ROOT = ("experiments.json",)
 PRICE_PARTS = 4
+TRACKING = "tracking_summary.parquet"
 
 
 def _downloaded() -> bool:
@@ -76,6 +77,21 @@ def _tickers(markets: list[str]) -> set[str]:
     return {t for t in out if t}
 
 
+def _tracking(mk: str, src: Path, out: Path) -> None:
+    """Seguimiento en tiempo real (pronósticos vencidos frente al retorno realizado), calculado con los precios
+    locales: la copia publicada no incluye los precios de los mercados sin pronósticos vigentes."""
+    from stockcast import tracking
+    try:
+        gate = json.loads((src / "metrics.json").read_text()).get("gate", {}) if (src / "metrics.json").exists() else {}
+        expected = {int(h): float(v.get("ic", 0.0)) for h, v in gate.get("horizons", {}).items()}
+        summ = tracking.summary(mk, expected)
+    except Exception as e:   # sin historial o sin precios: la sección se presenta sin datos
+        log.warning("Seguimiento de %s sin calcular: %s", mk, e)
+        return
+    if not summ.empty:
+        summ.to_parquet(out / TRACKING, index=False)
+
+
 def build(dest: Path) -> dict:
     """Copia publicable en `dest` (data/ y artifacts/), con la marca de versión."""
     data, arts = config.path("data"), config.path("artifacts")
@@ -111,13 +127,14 @@ def build(dest: Path) -> dict:
     for mk in markets:
         src = arts / mk
         if src.exists():
-            # sin modelos, copias fechadas ni tenencias capturadas (rebalanceo*.csv); sin pronósticos vigentes, tampoco
-            # los históricos que sólo usan las pestañas de señales y validación
+            # todos los resultados de la evaluación (validación, simulaciones, importancia, ablación), sin modelos,
+            # copias fechadas ni tenencias capturadas (rebalanceo*.csv); el historial de pronósticos se sustituye por
+            # su seguimiento ya calculado en los mercados cuyos precios no se publican
             pats = ["*.joblib", "*.pkl", "rebalanceo*.csv", "snapshots", "models"]
-            if mk not in shown or not (src / "forecasts.parquet").exists():
-                pats += ["forecast_history.parquet", "backtest*.parquet", "importance.parquet"]
-            skip = shutil.ignore_patterns(*pats)
-            shutil.copytree(src, dest / "artifacts" / mk, ignore=skip)
+            if mk not in shown:
+                pats.append("forecast_history.parquet")
+            shutil.copytree(src, dest / "artifacts" / mk, ignore=shutil.ignore_patterns(*pats))
+            _tracking(mk, src, dest / "artifacts" / mk)
     last = str(px["date"].max())[:10] if len(px) else None
     stamp = {"creado": datetime.now(timezone.utc).isoformat(timespec="seconds"), "datos_hasta": last,
              "mercados": markets, "con_datos": shown}

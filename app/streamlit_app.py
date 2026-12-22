@@ -76,6 +76,8 @@ POR_CONFIRMAR = ("Supuestos pendientes de confirmación en la aplicación de BBV
 def _platform(name: str) -> str:
     if "Cetesdirecto" in name:
         return "Cetesdirecto"
+    if "GBM+" in name:
+        return "GBM+ (Trading México)"
     return "BBVA Trader" if "Trader" in name else "Fondos de BBVA"
 
 
@@ -87,15 +89,25 @@ def plazo_section(src: dict):
     st.markdown("Aportación quincenal hacia metas con horizonte definido. En cada meta se elige la combinación con el "
                 "mayor rendimiento real en el cuantil 5% de los periodos simulados (criterio de seguridad primero de "
                 "Kataoka, 1963), con aportaciones quincenales simuladas de 2004 a 2026.")
-    st.caption(POR_CONFIRMAR)
+    opts = [o for o in "ABCD" if o in src]
+    bbva = any(o in opts for o in "AB")
+    if bbva:
+        st.caption(POR_CONFIRMAR)
+    else:
+        st.caption("Plataformas con condiciones de compra y venta confirmadas en documentos oficiales: Cetesdirecto "
+                   "(sin comisiones; desde 100 pesos) y GBM+ (corretaje de hasta 0.25% + IVA por compra y por venta, "
+                   "sin otra comisión; Guía de Servicios de Inversión de GBM, septiembre de 2026). La renta variable "
+                   "requiere una cuenta en un intermediario como GBM+; la deuda se adquiere directamente en "
+                   "Cetesdirecto.")
     c1, c2, c3 = st.columns([1, 1.5, 1.3])
     total = c1.number_input("Aportación total de esta quincena (MXN)", 100.0, 1_000_000.0, 3_000.0, 100.0,
                             help="Excedente de la quincena destinado a inversión; el monto puede variar entre quincenas.")
-    opts = [o for o in "AB" if o in src]
     opt = c2.radio("Opción de inversión", opts, format_func=P.OPTION_NAMES.get,
-                   help="A: en la validación de 2015 a 2026, la deuda en Cetesdirecto superó a los fondos de deuda de "
-                        "BBVA en todos los horizontes. B: todos los instrumentos dentro de BBVA.")
-    cust = c3.radio("Cobro de custodia en BBVA Trader", P.CUSTODY_OPTIONS,
+                   help="Cetesdirecto y GBM+: la combinación elegida por el criterio, con renta variable (NAFTRAC e "
+                        "IVVPESO) en GBM+. Sólo Cetesdirecto: deuda gubernamental sin intermediario (0% en renta "
+                        "variable)." + (" A: deuda en Cetesdirecto y renta variable en BBVA. B: todos los instrumentos "
+                                        "dentro de BBVA." if bbva else ""))
+    cust = P.CUSTODY_OPTIONS[0] if not bbva else c3.radio("Cobro de custodia en BBVA Trader", P.CUSTODY_OPTIONS,
                     help="Cuota de supervisión de 200 pesos + IVA al mes «en su caso» (Guía de Servicios de BBVA). "
                          "Sin confirmación, se usa la combinación con el mejor resultado en el escenario más "
                          "desfavorable (criterio maximin; Wald, 1950).")
@@ -168,15 +180,32 @@ def plazo_section(src: dict):
     hold = hold.assign(**{"Monto actual": pd.to_numeric(hold["Monto actual"], errors="coerce").fillna(0.0)})
     val = {(mt, it): float(v) for mt, it, v in zip(hold["Meta"], hold["Instrumento"], hold["Monto actual"])}
     spec = P.option_spec(opt)
+    titled = opt in ("C", "D")       # plataformas confirmadas: compra en títulos completos (PREREGISTRO §32)
     buckets = [{"aportacion": a, "pesos": recs[cls][opt]["pesos"], "trader": spec["trader"],
                 "usa_trader": recs[cls][opt]["vehiculo"] == "BBVA Trader",
+                "sin_minimo": spec["trader"] if titled else (),
                 "tenencias": np.array([val.get((META_LABEL[cls], n), 0.0) for n in recs[cls][opt]["instrumentos"]])}
                for cls, a in amounts.items()]
     started = any(b["tenencias"][list(spec["trader"])].sum() > 0 for b in buckets)
     out = P.plan_quincena(buckets, val.get(("Reserva común", P.RESERVE), 0.0), started)
-    buy = [{"Meta": META_LABEL[cls], "Instrumento": n, "Plataforma": _platform(n), "Monto de compra": v}
-           for cls, alloc in zip(amounts, out["compras"]) for n, v in zip(recs[cls][opt]["instrumentos"], alloc)
-           if v > 0.005]
+    left = 0.0
+    if titled:
+        from stockcast import simplified
+        closes, close_date = etf_closes()
+        udi = simplified.udi_value()
+        buy = []
+        for cls, alloc in zip(amounts, out["compras"]):
+            names = recs[cls][opt]["instrumentos"]
+            unit = P.unit_prices(names, udi, closes)
+            r = P.whole_titles(alloc, unit, np.array([P.GBM_COMMISSION if "GBM+" in n else 0.0 for n in names]))
+            left += r["sin_invertir"]
+            buy += [{"Meta": META_LABEL[cls], "Instrumento": n, "Plataforma": _platform(n), "Títulos": t,
+                     "Precio por título": u, "Monto de compra": m, "Comisión estimada": c}
+                    for n, t, u, m, c in zip(names, r["titulos"], unit, r["monto"], r["comision"]) if t > 0]
+    else:
+        buy = [{"Meta": META_LABEL[cls], "Instrumento": n, "Plataforma": _platform(n), "Monto de compra": v}
+               for cls, alloc in zip(amounts, out["compras"]) for n, v in zip(recs[cls][opt]["instrumentos"], alloc)
+               if v > 0.005]
     if out["a_reserva"] > 0:
         buy.append({"Meta": "Reserva común", "Instrumento": P.RESERVE, "Plataforma": "BBVA (cuenta o fondo de liquidez)",
                     "Monto de compra": out["a_reserva"]})
@@ -186,7 +215,16 @@ def plazo_section(src: dict):
         for mc, (pf, v) in zip(st.columns(len(by_pf)), by_pf.items()):
             mc.metric(f"Destino: {pf}", f"${v:,.0f}")
         st.dataframe(buy, hide_index=True, width="stretch",
-                     column_config={"Monto de compra": st.column_config.NumberColumn(format="$%.0f")})
+                     column_config={"Monto de compra": st.column_config.NumberColumn(format="$%.0f"),
+                                    "Precio por título": st.column_config.NumberColumn(format="$%,.2f"),
+                                    "Comisión estimada": st.column_config.NumberColumn(format="$%.2f"),
+                                    "Títulos": st.column_config.NumberColumn(format="%d")})
+    if titled:
+        st.caption(f"Títulos completos: deuda al valor nominal (CETE 10 pesos, Bono M 100 pesos, Udibono 100 UDIS, "
+                   f"{100 * udi:,.0f} pesos con la UDI vigente) y ETF al cierre del {close_date}; el precio de compra es "
+                   "el vigente en cada plataforma. Lo que no alcanza un título se asigna a CETES."
+                   + (f" Sobrante sin invertir: {left:,.0f} pesos, que se suma a la aportación de la quincena siguiente."
+                      if left >= 1 else ""))
     if out["nota"]:
         st.info(out["nota"])
     add = {(b["Meta"], b["Instrumento"]): b["Monto de compra"] for b in buy.to_dict("records")} if not buy.empty else {}
@@ -199,6 +237,28 @@ def plazo_section(src: dict):
                        "registro_plan_quincenal.csv", "text/csv",
                        help="En la quincena siguiente se carga este archivo y se actualizan los montos con el valor que "
                             "reporte cada plataforma.")
+    if titled:
+        st.markdown("**Al concluir el horizonte de cada meta** se liquidan todas sus posiciones. En Cetesdirecto, la venta "
+                    "anticipada no tiene comisión y se realiza a precio de mercado, con instrucción antes de las 13:00 y "
+                    "fuera de los tres días hábiles previos al vencimiento; se paga el mismo día si se solicita antes "
+                    "del mediodía. En GBM+: corretaje de hasta 0.25% + IVA e ISR de 10% sobre la ganancia de capital "
+                    "(art. 129 LISR).")
+        how_to("- **Deuda:** CETES del plazo más largo que no supera la meta (28, 91, 182 o 364 días; Redington, 1952) y, "
+               "a partir de 3 años, Bono M y Udibono a 3 años, en Cetesdirecto (sin comisiones; retención de ISR de 0.90% "
+               "anual, LIF 2026).\n"
+               "- **Renta variable (Cetesdirecto y GBM+):** mitad NAFTRAC (acciones de México) y mitad IVVPESO "
+               "(acciones de EE. UU. en pesos), en títulos completos en GBM+, con corretaje de hasta 0.25% + IVA por "
+               "compra y por venta y sin otra comisión (Guía de Servicios de Inversión de GBM, septiembre de 2026).\n"
+               "- **Sólo Cetesdirecto:** la misma deuda, sin renta variable ni intermediario.\n"
+               "- **Criterio:** en cada meta y monto se elige el porcentaje en renta variable (0 a 100%) con el mayor "
+               "rendimiento real en el cuantil 5% (Kataoka, 1963), con aportaciones quincenales de 2004 a 2026 (E32d, "
+               "PREREGISTRO §32). Cada meta se simula con su proporción de la aportación.\n"
+               "- **Limitaciones:** la simulación compra deuda en fracciones y la compra real en títulos completos, lo "
+               "que retrasa la compra de Udibonos con aportaciones pequeñas; la tarifa de GBM es el máximo publicado; "
+               "se omite el ISR anual sobre el interés real; antes de 2015, IVVPESO se aproxima con SPY y cobertura "
+               "cambiaria; a 4 y 5 años, el número de periodos independientes es reducido. Resultado informativo: no "
+               "se envían órdenes.", "Lectura de la recomendación por horizonte")
+        return
     st.markdown("**Al concluir el horizonte de cada meta** se liquidan todas sus posiciones. En BBVA Trader: comisión "
                 "de 0.23% + IVA y retención de 10% de ISR sobre la ganancia de capital (art. 129 LISR). En Cetesdirecto, "
                 "los títulos no vencidos se venden antes de las 13:00 y fuera de los tres días hábiles previos a su "
@@ -223,12 +283,26 @@ def plazo_section(src: dict):
 
 
 # ---------------- carga con caché ----------------
+@st.cache_data(ttl=3600, show_spinner=False)
+def etf_closes() -> tuple[dict, str]:
+    """Último cierre de NAFTRAC e IVVPESO (precio por título en GBM+) y su fecha."""
+    from stockcast import plazos as P
+    names = {"NAFTRAC (GBM+)": P.SOURCE["Acciones México"], "IVVPESO (GBM+)": P.SOURCE["Acciones EE. UU."]}
+    px = market.load_prices(list(names.values()), refresh=False)
+    last = px.sort_values("date").groupby("ticker").tail(1).set_index("ticker")
+    return ({n: float(last.loc[t, "close"]) for n, t in names.items() if t in last.index},
+            str(pd.to_datetime(last["date"]).max().date()) if len(last) else "–")
+
+
 @st.cache_data(ttl=3600)
 def plazos_src() -> dict:
-    """Opciones del modo por plazo: A (E32) y B (E32c), las que existan."""
+    """Opciones del modo por horizonte que existan: A (E32), B (E32c), C y D (E32d). La versión publicada sólo
+    ofrece C y D, con plataformas de condiciones confirmadas (PREREGISTRO §32)."""
     from stockcast import plazos
     out = {}
-    for o, exp in (("A", "E32"), ("B", "E32c")):
+    for o, exp in plazos.OPTION_EXP.items():
+        if PUBLIC and o not in plazos.PUBLIC_OPTIONS:
+            continue
         r = plazos.load_exp(exp)
         if r:
             out[o] = r
@@ -294,6 +368,10 @@ def load_news(ticker: str, mk: str):
 
 @st.cache_data(ttl=3600, show_spinner=False)
 def load_tracking(mk: str, _stamp: float, expected: tuple):
+    # copia publicada: seguimiento calculado al publicar (no incluye los precios de los mercados sin pronósticos)
+    pre = pipeline.artifacts_dir(mk) / publication.TRACKING
+    if publication.local_stamp() and pre.exists():
+        return pd.read_parquet(pre)
     return tracking.summary(mk, dict(expected))
 
 
@@ -505,21 +583,29 @@ def allocation_section(market_key: str):
            "Definición de los indicadores")
 
 
+# «Mi cartera» en los mercados con E20; en la versión publicada, sólo donde existe el modo por horizonte
+HAS_CARTERA = "E20" in M.allocation and (not PUBLIC or mk == "cartera_total")
+
+
 def mi_cartera():
     """«Mi cartera»: cartera objetivo (por horizonte, simplificada o completa) y operaciones propuestas; no depende
     del modelo de pronóstico (E20, E25–E26, E32)."""
     from stockcast import rebalance
-    st.markdown("Comparación de la cartera actual con una cartera objetivo y operaciones propuestas para pasar de una "
-                "a otra. Resultado informativo: no se envían órdenes.")
     from stockcast import simplified
     from stockcast.research import PROFILES, SCHEMES
     _sf = pipeline.artifacts_dir(mk) / "allocation_simplified.parquet"
     _e32 = plazos_src() if mk == simplified.MARKET else None
+    if PUBLIC:   # versión publicada: sólo el modo por horizonte, con plataformas confirmadas (PREREGISTRO §32)
+        if _e32:
+            plazo_section(_e32)
+        return
+    st.markdown("Comparación de la cartera actual con una cartera objetivo y operaciones propuestas para pasar de una "
+                "a otra. Resultado informativo: no se envían órdenes.")
     _kinds = (["Por horizonte: aportación quincenal por metas"] if _e32 else []) \
         + (["Simplificada (pocos instrumentos por clase)"] if mk == simplified.MARKET and _sf.exists() else []) \
         + ["Completa (todos los instrumentos de cada clase)"]
     kind = st.radio("Tipo de cartera objetivo", _kinds, horizontal=True,
-                    help="Por horizonte: reparto de la quincena entre metas y compra de cada quincena (E32 y E32c). "
+                    help="Por horizonte: reparto de la quincena entre metas y compra de cada quincena (E32, E32c y E32d). "
                          "Simplificada: "
                          "k instrumentos por clase elegidos por vehículo diversificado, liquidez en "
                          "México y plazo de la deuda (E25 y E26). Con 3 por clase, el rendimiento y la caída máxima son "
@@ -725,6 +811,494 @@ def mi_cartera():
                    "Lectura del rebalanceo")
 
 
+def entorno_tab():
+    """Entorno macrofinanciero (común a todos los mercados)."""
+    st.info("El modelo **incorpora** estas variables: la variación a 90 días de las tasas de ~40 bancos centrales, el "
+            "ciclo monetario global, los diferenciales de tasas frente a la Fed y los indicadores de estrés de FRED.")
+    rates = load_rates()
+    fr = load_fred()
+    # --- síntesis del régimen macrofinanciero ---
+    _chg = (rates - rates.shift(90)) * 100
+    _b = (((_chg < 0).sum(axis=1) - (_chg > 0).sum(axis=1)) / _chg.notna().sum(axis=1)).dropna().iloc[-1]
+    parts = [f"ciclo monetario global {'expansivo' if _b > 0.15 else 'restrictivo' if _b < -0.15 else 'neutral'} "
+             f"(difusión {_b:+.0%})"]
+    if not fr.empty:
+        def _p(sid):
+            x = fr[sid].dropna()
+            x = x.rolling(30).mean().dropna() if sid == "USEPUINDXD" else x
+            return (x.loc["2010":] < x.iloc[-1]).mean(), x.iloc[-1]
+        if "BAA10Y" in fr:
+            q, v = _p("BAA10Y")
+            parts.append(f"estrés crediticio {'elevado' if q > 0.7 else 'bajo' if q < 0.3 else 'moderado'} "
+                         f"(diferencial Baa {v:.2f} pp, percentil {q:.0%})")
+        if "USEPUINDXD" in fr:
+            q, _ = _p("USEPUINDXD")
+            parts.append(f"incertidumbre de política {'elevada' if q > 0.7 else 'baja' if q < 0.3 else 'moderada'} "
+                         f"(percentil {q:.0%})")
+        if "T10Y2Y" in fr:
+            v = fr["T10Y2Y"].dropna().iloc[-1]
+            parts.append(f"curva {'invertida' if v < 0 else 'con pendiente positiva'} (10a − 2a: {v:+.2f} pp)")
+        if "DFII10" in fr:
+            q, v = _p("DFII10")
+            parts.append(f"tasa real a 10 años {'alta' if q > 0.7 else 'baja' if q < 0.3 else 'intermedia'} "
+                         f"({v:.2f}%, percentil {q:.0%})")
+    with st.container(border=True):
+        st.markdown("##### Síntesis del entorno")
+        st.markdown("Régimen actual: " + "; ".join(parts) + ".")
+        st.caption("Percentiles calculados sobre la historia desde 2010. Interpretación de cada indicador en las "
+                   "secciones siguientes.")
+    since = st.slider("Periodo desde", 2010, pd.Timestamp.today().year, 2018)
+
+    st.subheader("Bancos centrales principales")
+    key = [a for a in ["US", "XM", "MX", "GB", "JP", "BR"] if a in rates.columns]
+    kc = st.columns(len(key))
+    for col, a in zip(kc, key):
+        s = rates[a].dropna()
+        ch90 = (s.iloc[-1] - s.asof(s.index[-1] - pd.Timedelta(days=90))) * 100
+        moves = s[s.diff().fillna(0) != 0]
+        col.metric(central_banks.BANKS.get(a, a).split(" (")[0], f"{s.iloc[-1]:.2f}%",
+                   f"{ch90:+.0f} pb en 90 d" if ch90 else None, delta_color="inverse",
+                   help=f"Último movimiento: {moves.index[-1].date() if len(moves) else 'n/d'}")
+        if not ch90:
+            col.caption("Sin cambio en 90 días")
+
+    sel = st.multiselect("Comparar tasas de política", list(rates.columns), default=key,
+                         format_func=lambda a: central_banks.BANKS.get(a, a))
+    if sel:
+        r = rates.loc[str(since):, sel].resample("W").last()
+        fig = go.Figure([go.Scatter(x=r.index, y=r[a], name=central_banks.BANKS.get(a, a).split(" (")[0],
+                                    line_shape="hv") for a in sel])
+        fig.update_layout(yaxis_title="Tasa de política (%)")
+        st.plotly_chart(compact(fig, 400), width="stretch")
+    how_to(X.HOW_TO_READ_RATES)
+
+    st.subheader("Ciclo monetario global")
+    chg = (rates - rates.shift(90)) * 100
+    breadth = (((chg < 0).sum(axis=1) - (chg > 0).sum(axis=1)) / chg.notna().sum(axis=1)).loc[str(since):]
+    bnow = breadth.dropna().iloc[-1]
+    st.markdown(f"**Hoy: {bnow:+.0%}** → " + (
+        "predominan los **recortes** de tasas (expansión de la liquidez global)." if bnow > 0.15
+        else "predominan las **alzas** de tasas (endurecimiento monetario global)." if bnow < -0.15
+        else "posturas **divergentes o sin cambios**."))
+    fig = go.Figure()
+    fig.add_trace(go.Scatter(x=breadth.index, y=breadth.clip(lower=0), fill="tozeroy", line=dict(width=0),
+                             fillcolor="rgba(30,158,90,.35)", name="Recortes"))
+    fig.add_trace(go.Scatter(x=breadth.index, y=breadth.clip(upper=0), fill="tozeroy", line=dict(width=0),
+                             fillcolor="rgba(208,69,58,.35)", name="Alzas"))
+    fig.update_layout(yaxis_tickformat=".0%", yaxis_range=[-1, 1])
+    st.plotly_chart(compact(fig, 260), width="stretch")
+    how_to(X.HOW_TO_READ_CYCLE)
+
+    with st.expander("Tabla completa de bancos centrales"):
+        summ = central_banks.summary(rates)
+        st.dataframe(summ.style.format({"Tasa actual %": "{:.2f}", "Cambio 3m (pb)": "{:+.0f}", "Cambio 12m (pb)": "{:+.0f}"})
+                     .background_gradient(cmap="RdYlGn_r", subset=["Cambio 12m (pb)"], vmin=-200, vmax=200),
+                     width="stretch", hide_index=True, height=420)
+        st.caption("Fuente: BIS, base WS_CBPOL. Verde: recortes en 12 meses; rojo: alzas.")
+
+    st.subheader("Indicadores de estrés financiero e incertidumbre (FRED)")
+    if not fr.empty:
+        cols2 = st.columns(2)
+        for i, sid in enumerate([s for s in X.FRED_SERIES if s in fr.columns]):
+            meta = X.FRED_SERIES[sid]
+            s = fr[sid].dropna()
+            s = s.rolling(30).mean().dropna() if sid == "USEPUINDXD" else s
+            now = s.iloc[-1]
+            pctile = (s.loc["2010":] < now).mean()
+            level = "alto" if pctile > 0.7 else "bajo" if pctile < 0.3 else "intermedio"
+            if sid == "T10Y2Y" and now < 0:
+                level = "invertida"
+            with cols2[i % 2].container(border=True):
+                st.markdown(f"**{meta['titulo']}**")
+                st.markdown(f"Último dato: **{now:.2f}** · nivel **{level}** (percentil {pctile:.0%} desde 2010)")
+                ss = s.loc[str(since):]
+                fig = go.Figure(go.Scatter(x=ss.index, y=ss, line=dict(color="#e67e22", width=1.6), name=sid))
+                if sid == "T10Y2Y":
+                    fig.add_hline(y=0, line_dash="dot", line_color=RED)
+                fig.add_hline(y=float(s.loc["2010":].median()), line_dash="dot", line_color=GRAY,
+                              annotation_text="mediana", annotation_position="top left")
+                st.plotly_chart(compact(fig, 200), width="stretch")
+                with st.expander("Definición e interpretación"):
+                    st.markdown(f"{meta['que_es']}\n\n- **Alto:** {meta['alto']}\n- **Bajo:** {meta['bajo']}")
+
+
+def validation_tab(default_h=None):
+    """Validación empírica: resultados de la evaluación semanal (no requieren pronósticos vigentes)."""
+    st.markdown("Los resultados de esta sección son **fuera de muestra**: se obtienen mediante validación *walk-forward* "
+                "con purga, sobre periodos no utilizados en la estimación.")
+    experiments_table()
+    diagnostics_section(mk)
+    allocation_section(mk)
+    if GATE:
+        st.subheader("Resultado por horizonte")
+        gc = st.columns(len(GATE))
+        for col, (h, v) in zip(gc, sorted(GATE.items())):
+            with col.container(border=True):
+                ev = evidence(h)
+                st.markdown(f"### {hl(h)} {({'fuerte': '✅', 'moderada': '🟡'}).get(ev, '❌')}")
+                st.markdown(f"**{({'fuerte': 'Evidencia fuerte', 'moderada': 'Evidencia moderada'}).get(ev, 'Sin evidencia')}**")
+                lines = [f"- Ordenamiento superior a la hipótesis nula de orden aleatorio: **{'sí' if v['p_value_ic'] < 0.05 else 'no'}** "
+                         f"(IC {v['ic']:.3f}, p={v['p_value_ic']:.3f})",
+                         (f"- Cartera sólo de compra supera al universo: **{'sí' if (v.get('ir_long_only') or 0) >= 0.3 else 'no'}** "
+                          f"(razón de información {v.get('ir_long_only') or float('nan'):.2f}, "
+                          f"p={v.get('p_value_ir_long_only') or float('nan'):.3f}; sin venta en corto)"
+                          if v.get("construccion") == "sólo compra" else
+                          f"- Cartera long-short rentable: **{'sí' if v['sharpe_long_short'] >= 0.3 else 'no'}** "
+                          f"(Sharpe {v['sharpe_long_short']:.2f}, p={v['p_value_sharpe']:.3f})")]
+                if v.get("dsr") is not None:
+                    lines.append(f"- Supera la corrección por {v.get('n_trials', '?')} pruebas: "
+                                 f"**{'sí' if v['dsr'] >= CFG['gate'].get('min_dsr', 0.95) else 'no'}** "
+                                 f"(Deflated Sharpe {v['dsr']:.0%})")
+                lines.append(f"- Especificación: {v['engine']}" + (" · selección anidada" if v.get("method") == "nested" else ""))
+                st.markdown("\n".join(lines))
+        how_to("- **IC**: correlación de rangos entre pronóstico y retorno observado (0 = sin información; 0.03–0.10 es "
+               "económicamente relevante).\n"
+               "- **Sharpe long-short**: rendimiento por unidad de riesgo de la cartera larga en el quintil superior y "
+               "corta en el inferior, neto de costos.\n"
+               "- **p**: p-valor de la prueba de permutación frente a la hipótesis nula de ordenamiento aleatorio.\n"
+               "- **Deflated Sharpe**: probabilidad de que el Sharpe verdadero sea positivo, corrigiendo por el número "
+               "de especificaciones evaluadas (modelos × horizontes). Umbral: 95%.\n"
+               "- **Selección anidada**: la especificación de cada bloque se elige sólo con bloques anteriores, lo que "
+               "elimina el sesgo de selección *ex post*.\n"
+               "- ✅ **Fuerte**: satisface todos los criterios. 🟡 **Moderada**: IC y Sharpe significativos, Deflated "
+               "Sharpe inferior a 95%. ❌ **Ninguna**: no se rechaza la hipótesis nula.",
+               "Definición de los indicadores")
+
+    st.subheader("Seguimiento en tiempo real")
+    live = load_tracking(mk, stamp, tuple((int(h), float(v.get("ic", 0.0))) for h, v in GATE.items()))
+    if not live.empty:   # sólo horizontes vigentes (el de 1 día se retiró)
+        live = live[live["horizon"].isin(CFG["horizons"])]
+    if live.empty:
+        st.info("Aún no vence ningún pronóstico registrado. Cada ejecución diaria almacena sus pronósticos, que se contrastan "
+                "con el retorno realizado al llegar la fecha objetivo. Es la evaluación más estricta, pues no admite "
+                "ninguna selección posterior.")
+    else:
+        cols = ["horizon", "fechas", "obs_independientes", "ic_real", "long_short_real", "cobertura_real", "z",
+                "diagnostico"]
+        st.dataframe(live[[c for c in cols if c in live]].assign(horizon=live["horizon"].map(hl)).rename(columns={
+            "horizon": "Horizonte", "fechas": "Fechas de pronóstico", "obs_independientes": "Observaciones independientes",
+            "ic_real": "IC realizado", "long_short_real": "Long-short realizado (prom.)",
+            "cobertura_real": "Cobertura p10–p90", "z": "z frente al IC histórico", "diagnostico": "Diagnóstico"})
+            .style.format({"IC realizado": "{:.3f}", "Long-short realizado (prom.)": "{:+.2%}",
+                           "Cobertura p10–p90": "{:.0%}", "z frente al IC histórico": "{:+.2f}"}, na_rep="–"),
+            hide_index=True, width="stretch")
+        how_to("- **Observaciones independientes**: fechas de pronóstico no traslapadas (cada una posterior a la fecha "
+               "objetivo de la anterior). Los pronósticos diarios a varios días comparten información y no son "
+               "observaciones independientes.\n"
+               "- **z frente al IC histórico**: distancia, en errores estándar, entre el IC realizado y el estimado fuera "
+               "de muestra. Con n emisoras, el IC de una fecha tiene una desviación de ≈ 1/√(n−1) (≈ 0.30 con 12).\n"
+               "- **Diagnóstico**: CUSUM unilateral (Page, 1954) sobre el IC estandarizado; señala *ruptura* ante un "
+               "deterioro sostenido. Detectar un IC de 0.04 con 12 emisoras exige ~350 semanas independientes; "
+               "el seguimiento opera como prueba de ruptura, no como confirmación.",
+               "Interpretación del seguimiento")
+
+    names = {"long_short": ("Cartera long-short (quintil superior − inferior)", BLUE, 3),
+             "estrategia": ("Cartera larga (quintil superior)", GREEN, 1.6),
+             "equiponderado": ("Cartera equiponderada del universo", GRAY, 1.4),
+             "benchmark": (f"Índice {M.benchmark}", "#f0a202", 1.4)}
+    nb = A["backtest_nested"]
+    nb_h = sorted(nb["horizon"].unique()) if not nb.empty else []
+    if nb_h:
+        st.subheader("Desempeño simulado fuera de muestra (selección anidada, neto de costos)")
+        h_bt = st.segmented_control("Horizonte", nb_h, default=default_h if default_h in nb_h else nb_h[-1],
+                                    format_func=hl, key="bt_h") or nb_h[-1]
+        bt = nb[nb["horizon"] == h_bt].drop(columns=["horizon"])
+        bt.attrs["periods_per_year"] = float(bt.pop("ppy").iloc[0]) if "ppy" in bt else 252 / h_bt
+        summ = evaluation.summarize_backtest(bt, h_bt)
+        note = ("Misma serie que sustenta el resultado por horizonte: en cada bloque de validación se usa la "
+                "especificación elegida sólo con bloques anteriores. Carteras formadas semanalmente y mantenidas "
+                f"{hl(h_bt)} (traslapadas).")
+    else:   # respaldo: simulación de la especificación diaria (antes de correr `stockcast compare`)
+        bt = A["backtest"]
+        summ = INFO.get("metrics", {}).get("backtest", {})
+        if not bt.empty:
+            st.subheader(f"Desempeño simulado fuera de muestra (rebalanceo cada {hl(CFG['backtest']['horizon'])}, "
+                         "neto de costos)")
+        note = ("Simulación de la especificación vigente sin selección anidada; para la serie anidada, ejecutar "
+                "`stockcast compare`.")
+    if not bt.empty:
+        fig = go.Figure()
+        for k, (label, color, w) in names.items():
+            if k in bt:
+                eq = (1 + bt[k]).cumprod()
+                fig.add_trace(go.Scatter(x=bt.index, y=eq, name=label, line=dict(color=color, width=w)))
+        fig.add_hline(y=1, line_color=GRAY, line_dash="dot")
+        fig.update_layout(yaxis_type="log", yaxis_title="Valor de 1 unidad invertida (escala logarítmica)")
+        st.plotly_chart(compact(fig, 380), width="stretch")
+        if summ:
+            label_map = {k: v[0] for k, v in names.items()}
+            tb = pd.DataFrame(summ).T.rename(index=label_map).rename(columns={
+                "retorno_total": "Rendimiento acumulado", "cagr": "Tasa anual compuesta", "sharpe": "Sharpe",
+                "max_drawdown": "Drawdown máximo"})
+            st.dataframe(tb.style.format({"Rendimiento acumulado": "{:+.1%}", "Tasa anual compuesta": "{:+.1%}",
+                                          "Sharpe": "{:.2f}", "Drawdown máximo": "{:.1%}"}), width="stretch")
+        st.caption(note)
+        how_to("- La **cartera long-short** (línea azul) aísla el contenido predictivo del ordenamiento: su rendimiento "
+               "depende del diferencial entre quintiles y no de la dirección del mercado.\n"
+               "- La **cartera larga** combina ese diferencial con la exposición al mercado (beta).\n"
+               "- Una trayectoria creciente y estable de la cartera long-short indica un ordenamiento informativo.\n"
+               "- **Escala logarítmica**: pendientes iguales equivalen a tasas de crecimiento iguales, lo que permite "
+               "comparar carteras con rendimientos acumulados muy distintos.\n"
+               "- **Drawdown máximo**: mayor pérdida acumulada desde un máximo previo.\n"
+               f"- Neto de {M.cost_bps if M.cost_bps is not None else CFG['backtest']['cost_bps']:g} pb por operación "
+               "sobre la rotación neta y de 50 pb anuales por préstamo de valores.")
+
+    if (A["ablation"] or {}).get("contribution"):   # sin ablación con una sola familia (p. ej., sólo técnicas)
+        st.subheader("Contribución marginal por familia de variables (ablación)")
+        contrib = pd.DataFrame(A["ablation"]["contribution"])
+        tab = pd.DataFrame({
+            "Familia": contrib["grupo"].map(lambda g: FAMILIES.get(g, g).split(" (")[0]),
+            "Aporte al IC": contrib["aporte_ic"], "Aporte al Sharpe": contrib["aporte_sharpe"]})
+        st.dataframe(tab.style.format({"Aporte al IC": "{:+.4f}", "Aporte al Sharpe": "{:+.2f}"}),
+                     hide_index=True, width="stretch")
+        how_to("Cada familia se excluye por separado y el modelo se reestima. **Aporte** = deterioro del IC o del Sharpe "
+               "long-short fuera de muestra al excluirla (promedio entre horizontes); positivo indica que la familia "
+               "contiene información. Medida descriptiva: todas las familias se conservan, porque excluirlas con estos mismos "
+               "resultados sería una selección no anidada; las diferencias suelen ser menores que el error de estimación "
+               "del Sharpe (Lo, 2002).")
+
+    imp = A["importance"]
+    if not imp.empty:
+        st.subheader("Importancia de las variables")
+        h_sel = st.segmented_control("Horizonte", list(imp.columns), default=imp.columns[-1],
+                                     format_func=lambda c: hl(c.lstrip("h")), key="imp_h") or imp.columns[-1]
+        top = imp[h_sel].sort_values().tail(15)
+        info = glossary.table(top.index).set_index("variable")
+        fig = go.Figure(go.Bar(
+            x=top / imp[h_sel].sum(), y=[info.loc[c, "nombre"] for c in top.index], orientation="h",
+            marker_color=[{"Técnicos de la acción": BLUE, "Mercado y macro": "#f0a202",
+                           "Tasas de bancos centrales": "#7d4cdb"}.get(info.loc[c, "grupo"], "#1a9e9e") for c in top.index],
+            customdata=[[c, info.loc[c, "descripcion"], info.loc[c, "grupo"]] for c in top.index],
+            hovertemplate="<b>%{y}</b><br>%{customdata[1]}<br><i>%{customdata[2]}</i> · peso %{x:.1%}<extra></extra>"))
+        fig.update_layout(xaxis_tickformat=".0%", xaxis_title="Importancia relativa", hovermode="closest")
+        st.plotly_chart(compact(fig, 480), width="stretch")
+        st.caption("Color por familia: azul, técnicos; naranja, mercado y macro; morado, bancos centrales; turquesa, "
+                   "estrés financiero e incertidumbre (FRED). Medida: ganancia de información (LightGBM) o |coeficiente "
+                   "estandarizado| (Ridge), normalizada a 100%. La definición de cada variable aparece al posicionar el cursor.")
+
+    with st.expander("Anexo técnico: comparación de especificaciones"):
+        cmp = A["comparison"]
+        if cmp.empty:
+            st.caption("Para generarla: `stockcast compare`.")
+        else:
+            show = cmp.rename(columns={"horizon": "Horizonte (días)", "engine": "Especificación", "ic": "IC", "p_value_ic": "p IC",
+                                       "dsr": "Deflated Sharpe",
+                                       "sharpe_long_short": "Sharpe L/S", "p_value_sharpe": "p Sharpe",
+                                       "hit_rate": "Acierto direccional", "hit_always_up": "Regla 'siempre sube'",
+                                       "coverage": "Cobertura p10–p90", "seconds": "Segundos"})
+            keep = [c for c in ["Horizonte (días)", "Especificación", "IC", "p IC", "Sharpe L/S", "p Sharpe", "Deflated Sharpe",
+                                "Acierto direccional",
+                                "Regla 'siempre sube'", "Cobertura p10–p90", "Segundos"] if c in show]
+            st.dataframe(show[keep].style.format(precision=3, na_rep="–"), hide_index=True, width="stretch")
+            st.caption("naive: caminata aleatoria (retorno esperado nulo); momentum: retorno de 6 meses; ridge: regresión lineal "
+                       "regularizada; lightgbm: gradient boosting cuantil; ensemble: promedio de lightgbm y ridge; nested: "
+                       "selección anidada (especificación en uso). Ninguna especificación supera a la regla 'siempre sube' "
+                       "en acierto direccional; el contenido predictivo reside en el ordenamiento relativo (IC).")
+
+
+def metodologia_tab():
+    """Metodología, glosario, diccionario de variables, créditos y referencias."""
+    st.markdown(X.METHOD)
+    st.subheader("Glosario de conceptos")
+    gcols = st.columns(2)
+    for i, (k, v) in enumerate(X.CONCEPTS.items()):
+        with gcols[i % 2].expander(k):
+            st.markdown(v)
+    st.subheader("Diccionario de variables del mercado")
+    cols_used = list(A["importance"].index) if not A["importance"].empty else []
+    if cols_used:
+        dic = glossary.table(cols_used)
+        q = st.text_input("Buscar variable", placeholder="p. ej., volatilidad, Fed, dólar, momentum")
+        if q:
+            dic = dic[dic.apply(lambda r: q.lower() in " ".join(map(str, r.values)).lower(), axis=1)]
+        st.dataframe(dic.rename(columns={"variable": "Código", "nombre": "Nombre", "descripcion": "Definición",
+                                         "grupo": "Familia"})[["Familia", "Nombre", "Definición", "Código"]],
+                     hide_index=True, width="stretch", height=min(45 + 35 * len(dic), 560))
+        st.caption(f"{len(dic)} variables en este mercado. Diccionario completo: docs/VARIABLES.md")
+
+    st.divider()
+    st.subheader("Créditos")
+    st.markdown(X.CREDITS)
+    st.subheader("Referencias")
+    st.caption("† Línea de investigación de la Escuela Superior de Economía (IPN) incorporada en el sistema.")
+    st.markdown("\n".join(f"- {r}" for r in X.REFERENCES))
+
+
+MEJORAS = "Áreas de mejora y recomendaciones"
+
+
+def _gaps(v: dict) -> list[str]:
+    """Criterios de evidencia (src/stockcast/gate.py) que un horizonte no satisface en la última evaluación."""
+    g = CFG["gate"]
+    max_p_sh = g["max_p_sharpe"] if mk in g["core_markets"] else g.get("candidate_max_p_sharpe", g["max_p_sharpe"])
+    out = []
+    if not (v["p_value_ic"] < g["max_p_ic"] and v["ic"] >= g.get("min_ic", 0)):
+        out.append(f"IC de {v['ic']:.3f} (p = {v['p_value_ic']:.3f}); se requiere p < {g['max_p_ic']:g} e "
+                   f"IC ≥ {g.get('min_ic', 0):g}")
+    if v.get("construccion") == "sólo compra":
+        ir, p_ir = v.get("ir_long_only"), v.get("p_value_ir_long_only")
+        if not (ir is not None and ir >= g["min_sharpe_ls"] and p_ir is not None and p_ir < max_p_sh):
+            out.append(f"razón de información de la cartera sólo de compra de "
+                       f"{ir if ir is not None else float('nan'):.2f} (p = {p_ir if p_ir is not None else float('nan'):.3f}); "
+                       f"se requiere ≥ {g['min_sharpe_ls']:g} con p < {max_p_sh:g}")
+    elif not (v["sharpe_long_short"] >= g["min_sharpe_ls"] and v["p_value_sharpe"] < max_p_sh):
+        out.append(f"Sharpe long-short neto de costos de {v['sharpe_long_short']:.2f} (p = {v['p_value_sharpe']:.3f}); "
+                   f"se requiere ≥ {g['min_sharpe_ls']:g} con p < {max_p_sh:g}")
+    if v.get("dsr") is not None and v["dsr"] < g.get("min_dsr", 0.95) and v.get("construccion") != "sólo compra":
+        out.append(f"Deflated Sharpe de {v['dsr']:.0%} con {v.get('n_trials', '?')} especificaciones evaluadas; la "
+                   f"evidencia fuerte requiere ≥ {g.get('min_dsr', 0.95):.0%}")
+    return out
+
+
+def _e32d_table():
+    """Elección de E32d por plazo con 1,000 pesos por quincena (docs/PREREGISTRO.md §32 y §33)."""
+    f = pipeline.artifacts_dir("cartera_total") / "research_E32d.json"
+    if not f.exists():
+        return None
+    d = json.loads(f.read_text())
+    rows = []
+    for h, cell in sorted(d.get("montos", {}).items(), key=lambda kv: int(kv[0])):
+        c = cell.get("malla", {}).get("1000")
+        if not c:
+            continue
+        e, s = c["eleccion"], c["solo_deuda"]
+        rows.append({"Plazo": f"{h} {'mes' if h == '1' else 'meses'}", "Renta variable elegida": e["acciones"],
+                     "Cuantil 5% (mal caso)": e["cuantil_5"], "Mediana": e["mediana_real"],
+                     "Periodos sobre la inflación": e["gana_inflacion"],
+                     "Cuantil 5% · sólo Cetesdirecto": s["cuantil_5"], "Mediana · sólo Cetesdirecto": s["mediana_real"]})
+    return pd.DataFrame(rows) if rows else None
+
+
+def _pending_items() -> dict[str, list[str]]:
+    """Tareas sin concluir de docs/PENDIENTES.md, por sección (sólo versión local)."""
+    f = config.ROOT / "docs" / "PENDIENTES.md"
+    out, sec = {}, None
+    for line in (f.read_text().splitlines() if f.exists() else []):
+        if line.startswith("## "):
+            sec = line[3:].strip()
+        elif line.startswith("- [ ] ") and sec:
+            out.setdefault(sec, []).append(line[6:].strip())
+    return out
+
+
+def mejoras_tab():
+    """Limitaciones medidas y recomendaciones respaldadas por un dato, un experimento o una referencia."""
+    st.markdown("Cada punto de esta sección se sustenta en un resultado medido de la herramienta o en una referencia; "
+                "los experimentos se describen en `docs/PREREGISTRO.md`.")
+    st.subheader("Áreas de mejora")
+    st.markdown(f"**Evidencia predictiva de este mercado ({M.name}).**")
+    if not GATE:
+        st.markdown("- Sin evaluación registrada: el mercado no cuenta con validación fuera de muestra.")
+    else:
+        lines = []
+        for h, v in sorted(GATE.items()):
+            gaps = _gaps(v)
+            ev = evidence(h)
+            label = {"fuerte": "evidencia fuerte", "moderada": "evidencia moderada"}.get(ev, "sin evidencia")
+            if not gaps and ev == "moderada" and v.get("construccion") == "sólo compra":
+                lines.append(f"- **{hl(h)}**: satisface los criterios de evidencia moderada. La cartera sólo de "
+                             "compra carece de Deflated Sharpe propio, por lo que no puede alcanzar el nivel fuerte.")
+            elif not gaps:
+                lines.append(f"- **{hl(h)}**: satisface todos los criterios ({label}).")
+            else:
+                lines.append(f"- **{hl(h)}** ({label}): " + "; ".join(gaps) + ".")
+        st.markdown("\n".join(lines))
+        if all(evidence(h) == "ninguna" for h in GATE):
+            st.markdown("Sin evidencia en ningún horizonte, el mercado no se reestima a diario. Se reevalúa cada semana y "
+                        f"se activa con evidencia en {CFG['gate'].get('activate_k', 3)} de las últimas "
+                        f"{CFG['gate'].get('activate_window', 4)} evaluaciones.")
+    pts = []
+    cmp = A["comparison"]
+    if not cmp.empty and {"hit_rate", "hit_always_up"} <= set(cmp.columns):
+        c = cmp.dropna(subset=["hit_rate", "hit_always_up"])
+        k = int((c["hit_rate"] <= c["hit_always_up"]).sum())
+        if len(c) and k > len(c) / 2:
+            pts.append(f"- **Dirección del movimiento.** En {k} de {len(c)} combinaciones de especificación y horizonte, "
+                       "el acierto direccional no supera la regla «siempre sube». El contenido predictivo, cuando existe, "
+                       "reside en el ordenamiento relativo (IC) y no en anticipar si el precio sube o baja.")
+        elif len(c):
+            pts.append(f"- **Dirección del movimiento.** En {len(c) - k} de {len(c)} combinaciones de especificación y "
+                       "horizonte, el acierto direccional supera la regla «siempre sube»; el criterio de activación se "
+                       "basa en el ordenamiento relativo (IC) y en la cartera neta de costos, no en ese acierto.")
+    n = len(M.tickers)
+    if n > 2:
+        sd = 1 / np.sqrt(n - 1)
+        weeks = ((1.645 + 0.842) * sd / 0.04) ** 2
+        pts.append(f"- **Seguimiento en tiempo real.** Con {n} instrumentos, el IC de una fecha tiene una desviación de "
+                   f"≈ 1/√(n−1) = {sd:.2f}; detectar un IC de 0.04 (prueba unilateral con α = 5% y potencia de 80%) "
+                   f"exige ≈ {weeks:,.0f} semanas independientes. El seguimiento opera como prueba de ruptura, no como "
+                   "confirmación de la evidencia.")
+    if (A["ablation"] or {}).get("contribution"):
+        pts.append("- **Familias de variables.** Las diferencias de la ablación suelen ser menores que el error de "
+                   "estimación del Sharpe (Lo, 2002); por ello se conservan todas las familias.")
+    if pts:
+        st.markdown("**Metodología de pronóstico.**\n" + "\n".join(pts))
+    st.markdown(
+        "**Inversión por plazo («Mi cartera»).**\n"
+        "- **Pérdida en un mal caso.** En E32, el cuantil 5% estimado con datos de 2004 a 2014 resultó optimista desde 6 meses: "
+        "entre 11% y 32% de las ventanas de 2015 a 2026 quedaron por debajo, frente al 5% esperado, por los repuntes de "
+        "inflación de 2016–2018 y 2021–2023 (§29). La cifra presentada usa toda la muestra, que incluye esos episodios, "
+        "pero puede subestimar un episodio más adverso.\n"
+        "- **Plazos largos.** A 60 meses hay ≈ 4.6 ventanas independientes en la muestra (§27): la evidencia a 4 y 5 "
+        "años es débil.\n"
+        "- **Renta variable de EE. UU. antes de 2015.** Se aproxima con SPY con cobertura cambiaria; el índice "
+        "construido sobrestima ≈ 3.2 puntos anuales frente a IVVPESO desde noviembre de 2014 (§27).\n"
+        "- **Bonos M y Udibonos.** Su tasa sólo se observa en las subastas, por lo que la volatilidad simulada está "
+        "subestimada (§5).\n"
+        "- **Títulos completos.** La simulación compra deuda en fracciones; la compra real redondea a títulos completos, "
+        "lo que retrasa la compra de Udibonos (≈ 850 a 900 pesos por título) con aportaciones pequeñas (§32).\n"
+        "- **Impuestos.** No se incluye el ISR anual sobre el interés real, que depende de la situación fiscal de cada "
+        "persona; sí se incluyen la retención de 0.90% anual sobre la deuda (LIF 2026) y el ISR de 10% sobre la ganancia "
+        "en la venta de acciones y ETF de la bolsa mexicana (art. 129 LISR).\n"
+        "- **Comisión de GBM+.** Se modela el máximo publicado (0.25% + IVA por operación); el cobro efectivo puede ser "
+        "menor (GBM, Guía de Servicios de Inversión, septiembre de 2026).\n"
+        "- **Plataformas.** Sólo se incluyen Cetesdirecto y GBM+, cuyas condiciones de compra y venta constan "
+        "completas en documentos oficiales. Actinver Trade publica un corretaje de 0.25% + IVA (operación acumulada "
+        "de hasta un millón de pesos en 30 días) sin cuota de administración ni custodia, pero su guía menciona "
+        "comisiones mínimas por compraventa de acciones sin indicar el importe (Actinver, Guía de Servicios de "
+        "Inversión, versión vigente desde el 22 de julio de 2026, §6.4); se incorporará al confirmar ese importe. "
+        "Las tarifas de otras plataformas que sólo aparecen en sitios comparativos no se utilizan.")
+
+    st.subheader("Recomendaciones")
+    tb = _e32d_table()
+    if tb is not None:
+        st.markdown("**Combinación por plazo con plataformas confirmadas** (E32d: Cetesdirecto y GBM+, 1,000 pesos por "
+                    "quincena, aportaciones de 2004 a 2026; rendimiento real acumulado en el plazo):")
+        st.dataframe(tb.style.format({"Renta variable elegida": "{:.0%}", "Cuantil 5% (mal caso)": "{:+.1%}",
+                                      "Mediana": "{:+.1%}", "Periodos sobre la inflación": "{:.0%}",
+                                      "Cuantil 5% · sólo Cetesdirecto": "{:+.1%}",
+                                      "Mediana · sólo Cetesdirecto": "{:+.1%}"}), hide_index=True, width="stretch")
+        debt = tb.loc[tb["Renta variable elegida"] == 0, "Plazo"].tolist()
+        mix = tb[tb["Renta variable elegida"] > 0]
+        eq = mix["Plazo"].tolist()
+        better_med = mix.loc[mix["Mediana"] > mix["Mediana · sólo Cetesdirecto"], "Plazo"].tolist()
+        recs = []
+        if debt:
+            recs.append(f"- **Deuda gubernamental en Cetesdirecto** en los plazos {', '.join(debt)}: la regla de "
+                        "seguridad primero (Kataoka, 1963) no asigna renta variable, pues ésta empeora el cuantil 5%.")
+        if eq:
+            recs.append(f"- **Combinación con renta variable en GBM+** en los plazos {', '.join(eq)}: la parte en "
+                        "acciones mejora el cuantil 5% frente a sólo deuda"
+                        + (f" y también la mediana en {', '.join(better_med)}" if better_med else "") + ".")
+        st.markdown("\n".join(recs))
+    st.markdown(
+        "- **Costos.** Una compra y su venta en GBM+ cuestan ≈ 0.58% del monto (0.29% cada una), sin costo de "
+        "plataforma; en Cetesdirecto no hay comisiones por invertir, retirar ni vender antes del vencimiento.\n"
+        "- **Uso de los pronósticos.** Sólo los mercados con estado «activo» presentan pronósticos; sus señales "
+        "provienen de un ordenamiento relativo con evidencia fuera de muestra y no garantizan rendimientos.\n"
+        "- **Revisión periódica.** La validación se repite cada semana; un cambio de estado de un mercado o de la "
+        "combinación por plazo se refleja en esta página.\n"
+        "- La información es de uso académico y educativo y no constituye asesoría de inversión.")
+
+    if not PUBLIC:
+        items = _pending_items()
+        if items:
+            st.subheader("Pendientes internos (sólo versión local)")
+            st.caption("Tareas sin concluir de `docs/PENDIENTES.md`; no se muestran en la versión publicada.")
+            for sec, its in items.items():
+                st.markdown(f"**{sec}**\n" + "\n".join(f"- {i}" for i in its))
+
+
 if A["forecasts"].empty:
     # ficha de los mercados sin reestimación diaria (cualquier estado distinto de «activo»): estado, motivo, última
     # validación y, si existe, «Mi cartera», que no depende del modelo de pronóstico
@@ -739,34 +1313,21 @@ if A["forecasts"].empty:
             f"un mercado se activa con evidencia en {_g.get('activate_k', 3)} de las últimas "
             f"{_g.get('activate_window', 4)} evaluaciones."
             + (f" Última evaluación: {e['updated'][:10]}." if e.get("updated") else ""))
-    rows = [{"Horizonte": hl(h), "IC": v["ic"], "p IC": v["p_value_ic"], "Sharpe long-short": v["sharpe_long_short"],
-             "p Sharpe": v["p_value_sharpe"], "Deflated Sharpe": v.get("dsr"), "Evidencia": v.get("evidence", "-")}
-            for h, v in sorted(GATE.items())]
-
-    def _ficha():
-        if rows:
-            st.markdown("**Última validación fuera de muestra** (selección anidada):")
-            st.dataframe(pd.DataFrame(rows).style.format({"IC": "{:.3f}", "p IC": "{:.3f}", "Sharpe long-short": "{:.2f}",
-                                                          "p Sharpe": "{:.3f}", "Deflated Sharpe": "{:.0%}"}, na_rep="–"),
-                         hide_index=True, width="stretch")
-            how_to("- Un **IC** significativo (p < 0.05) indica capacidad de ordenamiento superior a la hipótesis nula "
-                   "de orden aleatorio.\n"
-                   "- Si el **Sharpe long-short** neto de costos es bajo o no significativo, esa capacidad no compensa "
-                   f"los costos de transacción ({M.cost_bps if M.cost_bps is not None else CFG['backtest']['cost_bps']:g} pb por operación).\n"
-                   "- Sin evidencia en ningún horizonte, el mercado no se reestima: el contenido predictivo, si existe, "
-                   "no es explotable de forma rentable.",
-                   "Criterio de suspensión")
-        experiments_table()
-        allocation_section(mk)
-
-    if "E20" in M.allocation:
-        _t1, _t2 = st.tabs(["Mi cartera", "Estado y validación"])
-        with _t1:
+    # todos los resultados de la evaluación semanal (sin pronósticos vigentes ni reestimación diaria)
+    _names = (["Mi cartera"] if HAS_CARTERA else []) + ["Validación empírica", "Entorno macrofinanciero", "Metodología",
+                                                        MEJORAS]
+    _tabs = dict(zip(_names, st.tabs(_names)))
+    if HAS_CARTERA:
+        with _tabs["Mi cartera"]:
             mi_cartera()
-        with _t2:
-            _ficha()
-    else:
-        _ficha()
+    with _tabs["Validación empírica"]:
+        validation_tab()
+    with _tabs["Entorno macrofinanciero"]:
+        entorno_tab()
+    with _tabs["Metodología"]:
+        metodologia_tab()
+    with _tabs[MEJORAS]:
+        mejoras_tab()
     st.stop()
 
 STATUS_NOTE = {
@@ -802,7 +1363,7 @@ if M.pit_top_n:
 INSTR = mk in CFG["gate"].get("panel_markets", [])
 L_SEC, L_ITEM = ("Clase", "Instrumento") if INSTR else ("Sector", "Emisora")
 TAB_NAMES = ["Señales", f"Análisis por {L_ITEM.lower()}", "Entorno macrofinanciero", "Noticias", "Validación empírica",
-             "Metodología"] + (["Mi cartera"] if "E20" in M.allocation else []) + ([] if PUBLIC else ["Preguntas"])
+             "Metodología"] + (["Mi cartera"] if HAS_CARTERA else []) + [MEJORAS] + ([] if PUBLIC else ["Preguntas"])
 tabs = st.tabs(TAB_NAMES)
 
 
@@ -1063,113 +1624,7 @@ with tabs[1]:
 # 3. ENTORNO ECONÓMICO
 # =====================================================================
 with tabs[2]:
-    st.info("El modelo **incorpora** estas variables: la variación a 90 días de las tasas de ~40 bancos centrales, el "
-            "ciclo monetario global, los diferenciales de tasas frente a la Fed y los indicadores de estrés de FRED.")
-    rates = load_rates()
-    fr = load_fred()
-    # --- síntesis del régimen macrofinanciero ---
-    _chg = (rates - rates.shift(90)) * 100
-    _b = (((_chg < 0).sum(axis=1) - (_chg > 0).sum(axis=1)) / _chg.notna().sum(axis=1)).dropna().iloc[-1]
-    parts = [f"ciclo monetario global {'expansivo' if _b > 0.15 else 'restrictivo' if _b < -0.15 else 'neutral'} "
-             f"(difusión {_b:+.0%})"]
-    if not fr.empty:
-        def _p(sid):
-            x = fr[sid].dropna()
-            x = x.rolling(30).mean().dropna() if sid == "USEPUINDXD" else x
-            return (x.loc["2010":] < x.iloc[-1]).mean(), x.iloc[-1]
-        if "BAA10Y" in fr:
-            q, v = _p("BAA10Y")
-            parts.append(f"estrés crediticio {'elevado' if q > 0.7 else 'bajo' if q < 0.3 else 'moderado'} "
-                         f"(diferencial Baa {v:.2f} pp, percentil {q:.0%})")
-        if "USEPUINDXD" in fr:
-            q, _ = _p("USEPUINDXD")
-            parts.append(f"incertidumbre de política {'elevada' if q > 0.7 else 'baja' if q < 0.3 else 'moderada'} "
-                         f"(percentil {q:.0%})")
-        if "T10Y2Y" in fr:
-            v = fr["T10Y2Y"].dropna().iloc[-1]
-            parts.append(f"curva {'invertida' if v < 0 else 'con pendiente positiva'} (10a − 2a: {v:+.2f} pp)")
-        if "DFII10" in fr:
-            q, v = _p("DFII10")
-            parts.append(f"tasa real a 10 años {'alta' if q > 0.7 else 'baja' if q < 0.3 else 'intermedia'} "
-                         f"({v:.2f}%, percentil {q:.0%})")
-    with st.container(border=True):
-        st.markdown("##### Síntesis del entorno")
-        st.markdown("Régimen actual: " + "; ".join(parts) + ".")
-        st.caption("Percentiles calculados sobre la historia desde 2010. Interpretación de cada indicador en las "
-                   "secciones siguientes.")
-    since = st.slider("Periodo desde", 2010, pd.Timestamp.today().year, 2018)
-
-    st.subheader("Bancos centrales principales")
-    key = [a for a in ["US", "XM", "MX", "GB", "JP", "BR"] if a in rates.columns]
-    kc = st.columns(len(key))
-    for col, a in zip(kc, key):
-        s = rates[a].dropna()
-        ch90 = (s.iloc[-1] - s.asof(s.index[-1] - pd.Timedelta(days=90))) * 100
-        moves = s[s.diff().fillna(0) != 0]
-        col.metric(central_banks.BANKS.get(a, a).split(" (")[0], f"{s.iloc[-1]:.2f}%",
-                   f"{ch90:+.0f} pb en 90 d" if ch90 else None, delta_color="inverse",
-                   help=f"Último movimiento: {moves.index[-1].date() if len(moves) else 'n/d'}")
-        if not ch90:
-            col.caption("Sin cambio en 90 días")
-
-    sel = st.multiselect("Comparar tasas de política", list(rates.columns), default=key,
-                         format_func=lambda a: central_banks.BANKS.get(a, a))
-    if sel:
-        r = rates.loc[str(since):, sel].resample("W").last()
-        fig = go.Figure([go.Scatter(x=r.index, y=r[a], name=central_banks.BANKS.get(a, a).split(" (")[0],
-                                    line_shape="hv") for a in sel])
-        fig.update_layout(yaxis_title="Tasa de política (%)")
-        st.plotly_chart(compact(fig, 400), width="stretch")
-    how_to(X.HOW_TO_READ_RATES)
-
-    st.subheader("Ciclo monetario global")
-    chg = (rates - rates.shift(90)) * 100
-    breadth = (((chg < 0).sum(axis=1) - (chg > 0).sum(axis=1)) / chg.notna().sum(axis=1)).loc[str(since):]
-    bnow = breadth.dropna().iloc[-1]
-    st.markdown(f"**Hoy: {bnow:+.0%}** → " + (
-        "predominan los **recortes** de tasas (expansión de la liquidez global)." if bnow > 0.15
-        else "predominan las **alzas** de tasas (endurecimiento monetario global)." if bnow < -0.15
-        else "posturas **divergentes o sin cambios**."))
-    fig = go.Figure()
-    fig.add_trace(go.Scatter(x=breadth.index, y=breadth.clip(lower=0), fill="tozeroy", line=dict(width=0),
-                             fillcolor="rgba(30,158,90,.35)", name="Recortes"))
-    fig.add_trace(go.Scatter(x=breadth.index, y=breadth.clip(upper=0), fill="tozeroy", line=dict(width=0),
-                             fillcolor="rgba(208,69,58,.35)", name="Alzas"))
-    fig.update_layout(yaxis_tickformat=".0%", yaxis_range=[-1, 1])
-    st.plotly_chart(compact(fig, 260), width="stretch")
-    how_to(X.HOW_TO_READ_CYCLE)
-
-    with st.expander("Tabla completa de bancos centrales"):
-        summ = central_banks.summary(rates)
-        st.dataframe(summ.style.format({"Tasa actual %": "{:.2f}", "Cambio 3m (pb)": "{:+.0f}", "Cambio 12m (pb)": "{:+.0f}"})
-                     .background_gradient(cmap="RdYlGn_r", subset=["Cambio 12m (pb)"], vmin=-200, vmax=200),
-                     width="stretch", hide_index=True, height=420)
-        st.caption("Fuente: BIS, base WS_CBPOL. Verde: recortes en 12 meses; rojo: alzas.")
-
-    st.subheader("Indicadores de estrés financiero e incertidumbre (FRED)")
-    if not fr.empty:
-        cols2 = st.columns(2)
-        for i, sid in enumerate([s for s in X.FRED_SERIES if s in fr.columns]):
-            meta = X.FRED_SERIES[sid]
-            s = fr[sid].dropna()
-            s = s.rolling(30).mean().dropna() if sid == "USEPUINDXD" else s
-            now = s.iloc[-1]
-            pctile = (s.loc["2010":] < now).mean()
-            level = "alto" if pctile > 0.7 else "bajo" if pctile < 0.3 else "intermedio"
-            if sid == "T10Y2Y" and now < 0:
-                level = "invertida"
-            with cols2[i % 2].container(border=True):
-                st.markdown(f"**{meta['titulo']}**")
-                st.markdown(f"Último dato: **{now:.2f}** · nivel **{level}** (percentil {pctile:.0%} desde 2010)")
-                ss = s.loc[str(since):]
-                fig = go.Figure(go.Scatter(x=ss.index, y=ss, line=dict(color="#e67e22", width=1.6), name=sid))
-                if sid == "T10Y2Y":
-                    fig.add_hline(y=0, line_dash="dot", line_color=RED)
-                fig.add_hline(y=float(s.loc["2010":].median()), line_dash="dot", line_color=GRAY,
-                              annotation_text="mediana", annotation_position="top left")
-                st.plotly_chart(compact(fig, 200), width="stretch")
-                with st.expander("Definición e interpretación"):
-                    st.markdown(f"{meta['que_es']}\n\n- **Alto:** {meta['alto']}\n- **Bajo:** {meta['bajo']}")
+    entorno_tab()
 
 
 # =====================================================================
@@ -1215,214 +1670,28 @@ with tabs[3]:
 # 5. VALIDACIÓN EMPÍRICA
 # =====================================================================
 with tabs[4]:
-    st.markdown("Los resultados de esta sección son **fuera de muestra**: se obtienen mediante validación *walk-forward* "
-                "con purga, sobre periodos no utilizados en la estimación.")
-    experiments_table()
-    diagnostics_section(mk)
-    allocation_section(mk)
-    if GATE:
-        st.subheader("Resultado por horizonte")
-        gc = st.columns(len(GATE))
-        for col, (h, v) in zip(gc, sorted(GATE.items())):
-            with col.container(border=True):
-                ev = evidence(h)
-                st.markdown(f"### {hl(h)} {({'fuerte': '✅', 'moderada': '🟡'}).get(ev, '❌')}")
-                st.markdown(f"**{({'fuerte': 'Evidencia fuerte', 'moderada': 'Evidencia moderada'}).get(ev, 'Sin evidencia')}**")
-                lines = [f"- Ordenamiento superior a la hipótesis nula de orden aleatorio: **{'sí' if v['p_value_ic'] < 0.05 else 'no'}** "
-                         f"(IC {v['ic']:.3f}, p={v['p_value_ic']:.3f})",
-                         (f"- Cartera sólo de compra supera al universo: **{'sí' if (v.get('ir_long_only') or 0) >= 0.3 else 'no'}** "
-                          f"(razón de información {v.get('ir_long_only') or float('nan'):.2f}, "
-                          f"p={v.get('p_value_ir_long_only') or float('nan'):.3f}; sin venta en corto)"
-                          if v.get("construccion") == "sólo compra" else
-                          f"- Cartera long-short rentable: **{'sí' if v['sharpe_long_short'] >= 0.3 else 'no'}** "
-                          f"(Sharpe {v['sharpe_long_short']:.2f}, p={v['p_value_sharpe']:.3f})")]
-                if v.get("dsr") is not None:
-                    lines.append(f"- Supera la corrección por {v.get('n_trials', '?')} pruebas: "
-                                 f"**{'sí' if v['dsr'] >= CFG['gate'].get('min_dsr', 0.95) else 'no'}** "
-                                 f"(Deflated Sharpe {v['dsr']:.0%})")
-                lines.append(f"- Especificación: {v['engine']}" + (" · selección anidada" if v.get("method") == "nested" else ""))
-                st.markdown("\n".join(lines))
-        how_to("- **IC**: correlación de rangos entre pronóstico y retorno observado (0 = sin información; 0.03–0.10 es "
-               "económicamente relevante).\n"
-               "- **Sharpe long-short**: rendimiento por unidad de riesgo de la cartera larga en el quintil superior y "
-               "corta en el inferior, neto de costos.\n"
-               "- **p**: p-valor de la prueba de permutación frente a la hipótesis nula de ordenamiento aleatorio.\n"
-               "- **Deflated Sharpe**: probabilidad de que el Sharpe verdadero sea positivo, corrigiendo por el número "
-               "de especificaciones evaluadas (modelos × horizontes). Umbral: 95%.\n"
-               "- **Selección anidada**: la especificación de cada bloque se elige sólo con bloques anteriores, lo que "
-               "elimina el sesgo de selección *ex post*.\n"
-               "- ✅ **Fuerte**: satisface todos los criterios. 🟡 **Moderada**: IC y Sharpe significativos, Deflated "
-               "Sharpe inferior a 95%. ❌ **Ninguna**: no se rechaza la hipótesis nula.",
-               "Definición de los indicadores")
-
-    st.subheader("Seguimiento en tiempo real")
-    live = load_tracking(mk, stamp, tuple((int(h), float(v.get("ic", 0.0))) for h, v in GATE.items()))
-    if not live.empty:   # sólo horizontes vigentes (el de 1 día se retiró)
-        live = live[live["horizon"].isin(CFG["horizons"])]
-    if live.empty:
-        st.info("Aún no vence ningún pronóstico registrado. Cada ejecución diaria almacena sus pronósticos, que se contrastan "
-                "con el retorno realizado al llegar la fecha objetivo. Es la evaluación más estricta, pues no admite "
-                "ninguna selección posterior.")
-    else:
-        cols = ["horizon", "fechas", "obs_independientes", "ic_real", "long_short_real", "cobertura_real", "z",
-                "diagnostico"]
-        st.dataframe(live[[c for c in cols if c in live]].assign(horizon=live["horizon"].map(hl)).rename(columns={
-            "horizon": "Horizonte", "fechas": "Fechas de pronóstico", "obs_independientes": "Observaciones independientes",
-            "ic_real": "IC realizado", "long_short_real": "Long-short realizado (prom.)",
-            "cobertura_real": "Cobertura p10–p90", "z": "z frente al IC histórico", "diagnostico": "Diagnóstico"})
-            .style.format({"IC realizado": "{:.3f}", "Long-short realizado (prom.)": "{:+.2%}",
-                           "Cobertura p10–p90": "{:.0%}", "z frente al IC histórico": "{:+.2f}"}, na_rep="–"),
-            hide_index=True, width="stretch")
-        how_to("- **Observaciones independientes**: fechas de pronóstico no traslapadas (cada una posterior a la fecha "
-               "objetivo de la anterior). Los pronósticos diarios a varios días comparten información y no son "
-               "observaciones independientes.\n"
-               "- **z frente al IC histórico**: distancia, en errores estándar, entre el IC realizado y el estimado fuera "
-               "de muestra. Con n emisoras, el IC de una fecha tiene una desviación de ≈ 1/√(n−1) (≈ 0.30 con 12).\n"
-               "- **Diagnóstico**: CUSUM unilateral (Page, 1954) sobre el IC estandarizado; señala *ruptura* ante un "
-               "deterioro sostenido. Detectar un IC de 0.04 con 12 emisoras exige ~350 semanas independientes; "
-               "el seguimiento opera como prueba de ruptura, no como confirmación.",
-               "Interpretación del seguimiento")
-
-    names = {"long_short": ("Cartera long-short (quintil superior − inferior)", BLUE, 3),
-             "estrategia": ("Cartera larga (quintil superior)", GREEN, 1.6),
-             "equiponderado": ("Cartera equiponderada del universo", GRAY, 1.4),
-             "benchmark": (f"Índice {M.benchmark}", "#f0a202", 1.4)}
-    nb = A["backtest_nested"]
-    nb_h = sorted(nb["horizon"].unique()) if not nb.empty else []
-    if nb_h:
-        st.subheader("Desempeño simulado fuera de muestra (selección anidada, neto de costos)")
-        h_bt = st.segmented_control("Horizonte", nb_h, default=h_sig if h_sig in nb_h else nb_h[-1],
-                                    format_func=hl, key="bt_h") or nb_h[-1]
-        bt = nb[nb["horizon"] == h_bt].drop(columns=["horizon"])
-        bt.attrs["periods_per_year"] = float(bt.pop("ppy").iloc[0]) if "ppy" in bt else 252 / h_bt
-        summ = evaluation.summarize_backtest(bt, h_bt)
-        note = ("Misma serie que sustenta el resultado por horizonte: en cada bloque de validación se usa la "
-                "especificación elegida sólo con bloques anteriores. Carteras formadas semanalmente y mantenidas "
-                f"{hl(h_bt)} (traslapadas).")
-    else:   # respaldo: simulación de la especificación diaria (antes de correr `stockcast compare`)
-        bt = A["backtest"]
-        summ = INFO.get("metrics", {}).get("backtest", {})
-        if not bt.empty:
-            st.subheader(f"Desempeño simulado fuera de muestra (rebalanceo cada {hl(CFG['backtest']['horizon'])}, "
-                         "neto de costos)")
-        note = ("Simulación de la especificación vigente sin selección anidada; para la serie anidada, ejecutar "
-                "`stockcast compare`.")
-    if not bt.empty:
-        fig = go.Figure()
-        for k, (label, color, w) in names.items():
-            if k in bt:
-                eq = (1 + bt[k]).cumprod()
-                fig.add_trace(go.Scatter(x=bt.index, y=eq, name=label, line=dict(color=color, width=w)))
-        fig.add_hline(y=1, line_color=GRAY, line_dash="dot")
-        fig.update_layout(yaxis_type="log", yaxis_title="Valor de 1 unidad invertida (escala logarítmica)")
-        st.plotly_chart(compact(fig, 380), width="stretch")
-        if summ:
-            label_map = {k: v[0] for k, v in names.items()}
-            tb = pd.DataFrame(summ).T.rename(index=label_map).rename(columns={
-                "retorno_total": "Rendimiento acumulado", "cagr": "Tasa anual compuesta", "sharpe": "Sharpe",
-                "max_drawdown": "Drawdown máximo"})
-            st.dataframe(tb.style.format({"Rendimiento acumulado": "{:+.1%}", "Tasa anual compuesta": "{:+.1%}",
-                                          "Sharpe": "{:.2f}", "Drawdown máximo": "{:.1%}"}), width="stretch")
-        st.caption(note)
-        how_to("- La **cartera long-short** (línea azul) aísla el contenido predictivo del ordenamiento: su rendimiento "
-               "depende del diferencial entre quintiles y no de la dirección del mercado.\n"
-               "- La **cartera larga** combina ese diferencial con la exposición al mercado (beta).\n"
-               "- Una trayectoria creciente y estable de la cartera long-short indica un ordenamiento informativo.\n"
-               "- **Escala logarítmica**: pendientes iguales equivalen a tasas de crecimiento iguales, lo que permite "
-               "comparar carteras con rendimientos acumulados muy distintos.\n"
-               "- **Drawdown máximo**: mayor pérdida acumulada desde un máximo previo.\n"
-               f"- Neto de {M.cost_bps if M.cost_bps is not None else CFG['backtest']['cost_bps']:g} pb por operación "
-               "sobre la rotación neta y de 50 pb anuales por préstamo de valores.")
-
-    if A["ablation"]:
-        st.subheader("Contribución marginal por familia de variables (ablación)")
-        contrib = pd.DataFrame(A["ablation"]["contribution"])
-        tab = pd.DataFrame({
-            "Familia": contrib["grupo"].map(lambda g: FAMILIES.get(g, g).split(" (")[0]),
-            "Aporte al IC": contrib["aporte_ic"], "Aporte al Sharpe": contrib["aporte_sharpe"]})
-        st.dataframe(tab.style.format({"Aporte al IC": "{:+.4f}", "Aporte al Sharpe": "{:+.2f}"}),
-                     hide_index=True, width="stretch")
-        how_to("Cada familia se excluye por separado y el modelo se reestima. **Aporte** = deterioro del IC o del Sharpe "
-               "long-short fuera de muestra al excluirla (promedio entre horizontes); positivo indica que la familia "
-               "contiene información. Medida descriptiva: todas las familias se conservan, porque excluirlas con estos mismos "
-               "resultados sería una selección no anidada; las diferencias suelen ser menores que el error de estimación "
-               "del Sharpe (Lo, 2002).")
-
-    imp = A["importance"]
-    if not imp.empty:
-        st.subheader("Importancia de las variables")
-        h_sel = st.segmented_control("Horizonte", list(imp.columns), default=imp.columns[-1],
-                                     format_func=lambda c: hl(c.lstrip("h")), key="imp_h") or imp.columns[-1]
-        top = imp[h_sel].sort_values().tail(15)
-        info = glossary.table(top.index).set_index("variable")
-        fig = go.Figure(go.Bar(
-            x=top / imp[h_sel].sum(), y=[info.loc[c, "nombre"] for c in top.index], orientation="h",
-            marker_color=[{"Técnicos de la acción": BLUE, "Mercado y macro": "#f0a202",
-                           "Tasas de bancos centrales": "#7d4cdb"}.get(info.loc[c, "grupo"], "#1a9e9e") for c in top.index],
-            customdata=[[c, info.loc[c, "descripcion"], info.loc[c, "grupo"]] for c in top.index],
-            hovertemplate="<b>%{y}</b><br>%{customdata[1]}<br><i>%{customdata[2]}</i> · peso %{x:.1%}<extra></extra>"))
-        fig.update_layout(xaxis_tickformat=".0%", xaxis_title="Importancia relativa", hovermode="closest")
-        st.plotly_chart(compact(fig, 480), width="stretch")
-        st.caption("Color por familia: azul, técnicos; naranja, mercado y macro; morado, bancos centrales; turquesa, "
-                   "estrés financiero e incertidumbre (FRED). Medida: ganancia de información (LightGBM) o |coeficiente "
-                   "estandarizado| (Ridge), normalizada a 100%. La definición de cada variable aparece al posicionar el cursor.")
-
-    with st.expander("Anexo técnico: comparación de especificaciones"):
-        cmp = A["comparison"]
-        if cmp.empty:
-            st.caption("Para generarla: `stockcast compare`.")
-        else:
-            show = cmp.rename(columns={"horizon": "Horizonte (días)", "engine": "Especificación", "ic": "IC", "p_value_ic": "p IC",
-                                       "dsr": "Deflated Sharpe",
-                                       "sharpe_long_short": "Sharpe L/S", "p_value_sharpe": "p Sharpe",
-                                       "hit_rate": "Acierto direccional", "hit_always_up": "Regla 'siempre sube'",
-                                       "coverage": "Cobertura p10–p90", "seconds": "Segundos"})
-            keep = [c for c in ["Horizonte (días)", "Especificación", "IC", "p IC", "Sharpe L/S", "p Sharpe", "Deflated Sharpe",
-                                "Acierto direccional",
-                                "Regla 'siempre sube'", "Cobertura p10–p90", "Segundos"] if c in show]
-            st.dataframe(show[keep].style.format(precision=3, na_rep="–"), hide_index=True, width="stretch")
-            st.caption("naive: caminata aleatoria (retorno esperado nulo); momentum: retorno de 6 meses; ridge: regresión lineal "
-                       "regularizada; lightgbm: gradient boosting cuantil; ensemble: promedio de lightgbm y ridge; nested: "
-                       "selección anidada (especificación en uso). Ninguna especificación supera a la regla 'siempre sube' "
-                       "en acierto direccional; el contenido predictivo reside en el ordenamiento relativo (IC).")
+    validation_tab(h_sig)
 
 
 # =====================================================================
 # 6. METODOLOGÍA
 # =====================================================================
 with tabs[5]:
-    st.markdown(X.METHOD)
-    st.subheader("Glosario de conceptos")
-    gcols = st.columns(2)
-    for i, (k, v) in enumerate(X.CONCEPTS.items()):
-        with gcols[i % 2].expander(k):
-            st.markdown(v)
-    st.subheader("Diccionario de variables del mercado")
-    cols_used = list(A["importance"].index) if not A["importance"].empty else []
-    if cols_used:
-        dic = glossary.table(cols_used)
-        q = st.text_input("Buscar variable", placeholder="p. ej., volatilidad, Fed, dólar, momentum")
-        if q:
-            dic = dic[dic.apply(lambda r: q.lower() in " ".join(map(str, r.values)).lower(), axis=1)]
-        st.dataframe(dic.rename(columns={"variable": "Código", "nombre": "Nombre", "descripcion": "Definición",
-                                         "grupo": "Familia"})[["Familia", "Nombre", "Definición", "Código"]],
-                     hide_index=True, width="stretch", height=min(45 + 35 * len(dic), 560))
-        st.caption(f"{len(dic)} variables en este mercado. Diccionario completo: docs/VARIABLES.md")
-
-    st.divider()
-    st.subheader("Créditos")
-    st.markdown(X.CREDITS)
-    st.subheader("Referencias")
-    st.caption("† Línea de investigación de la Escuela Superior de Economía (IPN) incorporada en el sistema.")
-    st.markdown("\n".join(f"- {r}" for r in X.REFERENCES))
+    metodologia_tab()
 
 
 # =====================================================================
 # 7. MI CARTERA (rebalanceo hacia una cartera objetivo; E20)
 # =====================================================================
-if "E20" in M.allocation:
+if HAS_CARTERA:
     with tabs[6]:
         mi_cartera()
+
+# =====================================================================
+# ÁREAS DE MEJORA Y RECOMENDACIONES
+# =====================================================================
+with tabs[TAB_NAMES.index(MEJORAS)]:
+    mejoras_tab()
 
 
 
