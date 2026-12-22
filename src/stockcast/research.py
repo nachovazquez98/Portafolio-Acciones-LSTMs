@@ -687,20 +687,29 @@ def current_allocation(panel: pd.DataFrame, forecasts: pd.DataFrame, market_key:
 
     Usa el pronóstico mediano vigente de cada horizonte y la volatilidad de 63 días y la tendencia de 200 días del
     último dato de cada activo. Sin carteras traslapadas: es la cartera objetivo de la fecha. Con E20 en el mercado,
-    aplica su especificación (presupuesto por clase, CETES 28 como activo seguro, 60/40 local)."""
+    aplica su especificación (presupuesto por clase, CETES 28 como activo seguro, 60/40 local). Sin pronósticos
+    (mercado sin reestimación), se omite la cartera «modelo» y el resto se registra en el horizonte de la simulación."""
     mkt = config.market(market_key) if market_key else None
     spec = E20_SPEC if mkt is not None and "E20" in mkt.allocation else {}
     last = panel.groupby(level="ticker").tail(1).reset_index(level="date", drop=True)
     rows = []
-    for h, f in forecasts.groupby("horizon"):
-        f = f.set_index("ticker")
-        cols = sorted(set(f.index) & set(last.index))
-        S = np.log1p(f.loc[cols, "ret_q0.5"].to_numpy(dtype=float))
+    groups = list(forecasts.groupby("horizon")) if not forecasts.empty else \
+        [(config.load()["backtest"]["horizon"], None)]
+    for h, f in groups:
+        if f is None:
+            cols = sorted(last.index)
+            S = np.zeros(len(cols))
+        else:
+            f = f.set_index("ticker")
+            cols = sorted(set(f.index) & set(last.index))
+            S = np.log1p(f.loc[cols, "ret_q0.5"].to_numpy(dtype=float))
         V = last.loc[cols, "vol_63"].to_numpy(dtype=float)
         T = last.loc[cols, "sma200_ratio"].to_numpy(dtype=float)
         G = np.array([mkt.sectors.get(c, "–") for c in cols]) if spec else None
         safe = spec.get("safe") or ("SHY" if "SHY" in cols else None)
         for sch in SCHEMES + (tuple(PROFILES) if spec else ()):
+            if f is None and sch == "modelo":
+                continue
             w = target_weights(sch, S, V, T, cols, safe=safe, groups=G, exclude=spec.get("exclude", ()),
                                pair=spec.get("pair", ("SPY", "IEF")))
             rows += [{"horizon": int(h), "cartera": sch, "ticker": t, "peso": float(x)} for t, x in zip(cols, w) if x > 0]

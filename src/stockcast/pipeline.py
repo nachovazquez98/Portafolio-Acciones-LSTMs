@@ -235,24 +235,22 @@ def run(market_key: str, refresh: bool = True, engine: str | None = None,
         horizons = [h for h in horizons
                     if decision["horizons"].get(h, {}).get("evidence", "ninguna") != "ninguna"]
         status = experiments.get(market_key)["status"]
-        panel_mk = cfg["gate"].get("panel_markets", [])
-        if market_key in cfg["gate"]["core_markets"] or market_key in panel_mk or status == "referencia":
-            # mercados principales, del panel y referencias: se reestiman siempre para presentar el análisis completo;
-            # las señales sólo son operables con estado «activo» (histéresis) y evidencia en el horizonte
-            horizons = horizons or list(cfg["horizons"])
-        elif status in ("observacion", "pausa", "descartado"):
-            horizons = []   # histéresis: sin señales hasta que la evidencia se sostenga
+        if status not in ("activo", "pendiente"):
+            # sólo se reestiman los mercados activos (histéresis: sin señales hasta que la evidencia se sostenga);
+            # suspendidos, en observación y referencias se reevalúan cada semana, sin reestimación diaria
+            horizons = []
         if not horizons:
             out_dir = artifacts_dir(market_key)
             (out_dir / "forecasts.parquet").unlink(missing_ok=True)   # evita presentar pronósticos desactualizados
-            info = {"market": market_key, "status": "pausa", "gate": decision,
-                    "run_at": datetime.now().isoformat(timespec="seconds"),
+            info = {"market": market_key, "status": status if status in ("observacion", "referencia", "descartado")
+                    else "pausa", "gate": decision, "run_at": datetime.now().isoformat(timespec="seconds"),
                     "metrics": json.loads((out_dir / "metrics.json").read_text()).get("metrics", {})
                     if (out_dir / "metrics.json").exists() else {}}
             (out_dir / "metrics.json").write_text(json.dumps(info, indent=2, default=str), encoding="utf-8")
             if experiments.get(market_key)["status"] == "pendiente":   # conserva el motivo registrado en la evaluación
                 experiments.record(market_key, "pausa", "ningún horizonte con evidencia: no se reestima", "reestimación")
-            log.info("[%s] suspendido: ningún horizonte con evidencia; no se reestima", market_key)
+            log.info("[%s] sin reestimación (estado: %s)", market_key, info["status"])
+            _portfolios(market_key, refresh, with_news)
             return info
         log.info("[%s] horizontes con evidencia a reestimar: %s", market_key, horizons)
     inputs = load_inputs(market_key, refresh=refresh, with_news=with_news)
@@ -324,19 +322,7 @@ def run(market_key: str, refresh: bool = True, engine: str | None = None,
     hist_path = out_dir / "forecast_history.parquet"
     hist = pd.concat([pd.read_parquet(hist_path), fc]) if hist_path.exists() else fc
     hist.drop_duplicates(["ticker", "as_of", "horizon", "engine"], keep="last").to_parquet(hist_path, index=False)
-    if m.allocation and not fc.empty:
-        # composición vigente de las carteras balanceadas (E18): opciones de cartera en el panel
-        from stockcast import research
-        research.current_allocation(panel, fc, market_key).to_parquet(out_dir / "allocation_current.parquet", index=False)
-    from stockcast import simplified
-    if market_key == simplified.MARKET:
-        # cartera simplificada vigente (k = 1, 2, 3 por clase; E25 y E26): opción de «Mi cartera»
-        try:
-            simplified.current(panel, market_key).to_parquet(out_dir / "allocation_simplified.parquet", index=False)
-            simplified.universe_table(panel, market_key).to_parquet(out_dir / "simplified_universe.parquet",
-                                                                    index=False)
-        except Exception as e:
-            log.warning("[%s] sin cartera simplificada: %s", market_key, e)
+    _portfolios(market_key, panel=panel, forecasts=fc)
     if importances:
         pd.concat(importances, axis=1).to_parquet(out_dir / "importance.parquet")
     if not bt.empty:
@@ -352,6 +338,31 @@ def run(market_key: str, refresh: bool = True, engine: str | None = None,
     (out_dir / "metrics.json").write_text(json.dumps(info, indent=2, default=str), encoding="utf-8")
     log.info("[%s] concluido en %.0f s", market_key, info["seconds"])
     return info
+
+
+def _portfolios(market_key: str, refresh: bool = False, with_news: bool = False, panel: pd.DataFrame | None = None,
+                forecasts: pd.DataFrame | None = None) -> None:
+    """Carteras vigentes con el último cierre: balanceadas (E18–E20) y simplificada (E25 y E26), opciones de «Mi
+    cartera». No requieren el modelo de pronóstico: sin pronósticos se omite la cartera «modelo»."""
+    from stockcast import research, simplified
+    m = config.market(market_key)
+    if not m.allocation and market_key != simplified.MARKET:
+        return
+    if panel is None:
+        panel = load_inputs(market_key, refresh=refresh, with_news=with_news)["panel"]
+    out_dir = artifacts_dir(market_key)
+    fc = forecasts if forecasts is not None else pd.DataFrame()
+    if m.allocation:
+        research.current_allocation(panel, fc, market_key).to_parquet(out_dir / "allocation_current.parquet",
+                                                                      index=False)
+    if market_key == simplified.MARKET:
+        # cartera simplificada vigente (k = 1, 2, 3 por clase; E25 y E26)
+        try:
+            simplified.current(panel, market_key).to_parquet(out_dir / "allocation_simplified.parquet", index=False)
+            simplified.universe_table(panel, market_key).to_parquet(out_dir / "simplified_universe.parquet",
+                                                                    index=False)
+        except Exception as e:
+            log.warning("[%s] sin cartera simplificada: %s", market_key, e)
 
 
 def predict(market_key: str, refresh: bool = True) -> pd.DataFrame:

@@ -85,7 +85,10 @@ def build(dest: Path) -> dict:
     (dest / "data").mkdir(parents=True)
     (dest / "artifacts").mkdir(parents=True)
     markets = panel_markets()
-    keep = _tickers(markets)
+    # precios sólo de los mercados que el panel presenta con datos: con pronósticos (estado «activo») o con carteras
+    # vigentes («Mi cartera», carteras balanceadas); el resto se presenta con su ficha (pipeline.run)
+    shown = [mk for mk in markets if (arts / mk / "forecasts.parquet").exists() or config.market(mk).allocation]
+    keep = _tickers(shown)
     px = pd.read_parquet(data / "prices.parquet")
     px = px[px["ticker"].isin(keep)]
     # GitHub rechaza archivos de más de 100 MB: los precios se dividen por instrumento y se unen al descargarlos
@@ -108,12 +111,16 @@ def build(dest: Path) -> dict:
     for mk in markets:
         src = arts / mk
         if src.exists():
-            # sin modelos, copias fechadas ni tenencias capturadas (rebalanceo*.csv)
-            skip = shutil.ignore_patterns("*.joblib", "*.pkl", "rebalanceo*.csv", "snapshots", "models")
+            # sin modelos, copias fechadas ni tenencias capturadas (rebalanceo*.csv); sin pronósticos vigentes, tampoco
+            # los históricos que sólo usan las pestañas de señales y validación
+            pats = ["*.joblib", "*.pkl", "rebalanceo*.csv", "snapshots", "models"]
+            if mk not in shown or not (src / "forecasts.parquet").exists():
+                pats += ["forecast_history.parquet", "backtest*.parquet", "importance.parquet"]
+            skip = shutil.ignore_patterns(*pats)
             shutil.copytree(src, dest / "artifacts" / mk, ignore=skip)
     last = str(px["date"].max())[:10] if len(px) else None
     stamp = {"creado": datetime.now(timezone.utc).isoformat(timespec="seconds"), "datos_hasta": last,
-             "mercados": markets}
+             "mercados": markets, "con_datos": shown}
     (dest / STAMP).write_text(json.dumps(stamp, ensure_ascii=False, indent=1))
     size = sum(f.stat().st_size for f in dest.rglob("*") if f.is_file()) / 1e6
     log.info("Copia publicable en %s: %.1f MB, datos hasta %s", dest, size, last)

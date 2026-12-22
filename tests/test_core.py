@@ -425,6 +425,23 @@ def test_allocation_weights_sum_to_one_and_trend_moves_to_safe():
     assert _holm([0.01, 0.04, 0.03]) == pytest.approx([0.03, 0.06, 0.06])
 
 
+def test_current_allocation_without_forecasts_omits_model():
+    """Mercado sin reestimación (§ modificación del 21-dic-2026): carteras vigentes sin la cartera «modelo»."""
+    from stockcast.research import current_allocation
+    idx = pd.MultiIndex.from_product([pd.to_datetime(["2026-12-17", "2026-12-18"]), ["SPY", "IEF", "SHY", "GLD"]],
+                                     names=["date", "ticker"])
+    panel = pd.DataFrame({"vol_63": np.tile([0.16, 0.07, 0.02, 0.15], 2),
+                          "sma200_ratio": np.tile([0.05, -0.02, 0.01, -0.10], 2)}, index=idx)
+    empty = current_allocation(panel, pd.DataFrame())
+    assert "modelo" not in set(empty["cartera"]) and empty["horizon"].nunique() == 1
+    assert empty.groupby("cartera")["peso"].sum().to_numpy() == pytest.approx(1.0)
+    fc = pd.DataFrame({"ticker": ["SPY", "IEF", "SHY", "GLD"], "horizon": 21, "ret_q0.5": [0.01, 0.0, -0.01, 0.02]})
+    full = current_allocation(panel, fc)
+    assert "modelo" in set(full["cartera"])
+    same = full[full["cartera"] != "modelo"].drop(columns="horizon").reset_index(drop=True)
+    assert same.equals(empty.drop(columns="horizon").reset_index(drop=True))
+
+
 def test_coupon_index_duration_and_class_budgets():
     from stockcast.data.banxico import coupon_holding_index
     from stockcast.research import target_weights

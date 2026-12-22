@@ -29,6 +29,7 @@ jobs:
     env:
       BANXICO_TOKEN: ${{ secrets.BANXICO_TOKEN }}
       SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+      FRED_API_KEY: ${{ secrets.FRED_API_KEY }}   # opcional: respaldo si FRED rechaza el punto CSV público
       GH_TOKEN: ${{ github.token }}
       STOCKCAST_ROOT: ${{ github.workspace }}
       MERCADOS: "mx us cartera_total cartera_mx multiactivo paises mx_lista26 us_lista12"
