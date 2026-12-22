@@ -26,7 +26,7 @@ y se retiró del sistema ([`legacy/RESULTS_LSTM.md`](../legacy/RESULTS_LSTM.md))
 |---|---|---|
 | López de Prado (2018) | La validación cruzada convencional filtra información en series financieras. | Walk-forward con purga del horizonte (`evaluation.walk_forward_splits`). |
 | Harvey, Liu y Zhu (2016) | Al evaluar numerosas variables o estrategias, la mayoría de los hallazgos con p < 0.05 son falsos positivos. | Se contabilizan las especificaciones evaluadas en cada mercado. |
-| Bailey y López de Prado (2014) | El Sharpe del mejor de N backtests crece mecánicamente con N. | Deflated Sharpe Ratio; la evidencia fuerte exige un valor ≥ 95%, fijado antes de observar resultados (`evaluation.deflated_sharpe`). |
+| Bailey y López de Prado (2014) | El Sharpe de la mejor de N simulaciones históricas crece mecánicamente con N. | Deflated Sharpe Ratio; la evidencia fuerte exige un valor ≥ 95%, fijado antes de observar resultados (`evaluation.deflated_sharpe`). |
 | Bailey et al. (2017) | Seleccionar la mejor especificación dentro de muestra sesga al alza el desempeño fuera de muestra. | Selección anidada: la especificación de cada bloque se elige sólo con bloques anteriores (`evaluation.nested_selection`). |
 | Welch y Goyal (2008) | La prima de mercado agregada es prácticamente impredecible fuera de muestra. | El objeto de estimación es el orden relativo, no la dirección del mercado. |
 | McLean y Pontiff (2016) | La rentabilidad de las anomalías disminuye tras su publicación. | Seguimiento en tiempo real de los pronósticos emitidos (`tracking.py`). |

@@ -1,11 +1,14 @@
 # stockcast
 
 **Estimación de retornos esperados de corte transversal con aprendizaje automático, información macrofinanciera y
-de política monetaria.** Sistema de ejecución local, sin servicios de pago.
+de política monetaria.** Sistema de ejecución local, sin servicios de pago, con una versión publicada que se
+actualiza en servicios gratuitos de la nube (GitHub Actions y Streamlit Community Cloud; [`deploy/README.md`](deploy/README.md)).
 
 En cada fecha, el sistema ordena las emisoras de un mercado según su retorno esperado relativo a 1 semana, 2 semanas
 y 1 mes, y emite señales (largo en el quintil superior, corto en el inferior) **sólo** en los horizontes cuya
-capacidad predictiva fue validada fuera de muestra, neta de costos y corregida por pruebas múltiples.
+capacidad predictiva fue validada fuera de muestra, neta de costos y corregida por pruebas múltiples. Para la
+inversión quincenal en pesos, el panel propone además, por plazo de la meta, la combinación de deuda gubernamental y
+renta variable con el mejor rendimiento real en el 5% de los periodos más desfavorables (E30–E32e).
 
 > Proyecto académico y educativo. No constituye recomendación de inversión.
 
@@ -27,7 +30,7 @@ explotable una vez descontados los costos de transacción, el sesgo de selecció
 evaluar múltiples especificaciones.
 
 El objeto de estimación no es el nivel del precio ni la dirección del mercado agregado, cuya predictibilidad fuera de
-muestra es notoriamente débil (Welch y Goyal, 2008), sino la **prima relativa** entre activos.
+muestra es débil (Welch y Goyal, 2008), sino la **prima relativa** entre activos.
 
 ## Datos
 
@@ -89,7 +92,7 @@ Validación fuera de muestra con selección anidada, ejecución al cierre de la 
 las plataformas (GBM+, BBVA Trader) y banda de no operación; evaluación del 28 de noviembre de 2026 (multiactivo y
 carteras en pesos, recalculados el 1 de diciembre con COMT en lugar de GCC, no listado en el SIC). En los mercados
 operados desde México la cartera evaluada es sólo de compra, porque la venta en corto no está documentada para
-personas físicas. Registro completo de experimentos (E1–E29b), diagnósticos (D1–D8) y decisiones en
+personas físicas. Registro completo de experimentos (E1–E32e), diagnósticos (D1–D8) y decisiones en
 [`docs/PREREGISTRO.md`](docs/PREREGISTRO.md); tabla por especificación en [`docs/RESULTS.md`](docs/RESULTS.md).
 
 | Especificación | Orden (IC): 1 sem · 2 sem · 1 mes | Cartera operable: 1 sem · 2 sem · 1 mes | Estado |
@@ -131,7 +134,7 @@ Acciones México de 16.3% a 21.2%. Las cifras absolutas dependen del día de reb
 mensual, la cartera completa de igual peso rinde de 7.3% a 9.6% anual (Hoffstein, Faber y Braun, 2020); la
 equivalencia se sostiene en 18 de 21 fases (igual peso) y en las 21 (tendencia).
 
-**Cuántos instrumentos y cuáles (E27, E28).** Dejar un solo ETF por índice (no SPY, CSPX e IVVPESO juntos; no NAFTRAC
+**Número y selección de instrumentos (E27, E28).** Dejar un solo ETF por índice (no SPY, CSPX e IVVPESO juntos; no NAFTRAC
 y MEXTRAC juntos) no se adopta: el lugar liberado lo ocupa el siguiente instrumento más líquido (IWM, CEMEX), la
 caída de la cartera de igual peso queda 2.6 puntos peor que la completa y la equivalencia se sostiene en 6 de 21
 fases. El número de instrumentos se evaluó de 1 a 30 por clase y con un número dinámico por clase: cada enero, el
@@ -142,20 +145,35 @@ crédito, 1 a 2 en bonos y Udibonos, unos 3 en FIBRAs y activos reales, y de 5 a
 ETF de países, como anticipa la literatura (Domian, Louton y Racine, 2007). Con un solo ETF en su clase, la compra en
 títulos enteros en BBVA queda dentro de la banda desde 2 millones de pesos (1 millón con k = 3).
 
-**Compras pequeñas (E29).** La herramienta se usa con menos de 50 mil pesos. BBVA permite comprar ETF, acciones y
+**Montos reducidos (E29).** El caso de uso considera montos inferiores a 50 mil pesos. BBVA permite comprar ETF, acciones y
 FIBRAs por monto en pesos (verificado en la app; no aparece en sus documentos públicos) y Cetesdirecto vende deuda
-desde 100 pesos, de modo que la plataforma es BBVA para renta variable y Cetesdirecto para deuda; GBM+ deja de
-recomendarse. El límite pasa a ser el mínimo de 100 pesos por instrumento (un Udibono cuesta unos 895 pesos). Con
+desde 100 pesos, de modo que en E29 la plataforma de renta variable es BBVA y la de deuda, Cetesdirecto. La versión
+publicada sustituye BBVA por GBM+, cuyas condiciones de compra y venta constan en documentos oficiales (E32d). El
+límite pasa a ser el mínimo de 100 pesos por instrumento (un Udibono cuesta unos 895 pesos). Con
 tendencia, 1 instrumento por clase (unas 10 compras) es equivalente a la cartera completa desde 1 mil pesos; con igual
-peso por clase hace falta el número dinámico (23 a 25 instrumentos) y al menos 9 mil pesos, el monto desde el que cabe
-un Udibono (E29b, malla de 1 mil pesos). La herramienta propone ese monto mínimo como parte de la recomendación. La pestaña «Mi cartera»
+peso por clase se requieren el número dinámico (23 a 25 instrumentos) y al menos 9 mil pesos, el monto desde el que cabe
+un Udibono (E29b, malla de 1 mil pesos). El panel presenta ese monto mínimo como parte de la recomendación. La pestaña «Mi cartera»
 muestra todas las opciones de cada clase con su lugar en la regla, precio por título, compra mínima, liquidez y
 rendimiento de 12 meses, y ofrece dos modos para el número de instrumentos: recomendado según el monto y el esquema,
 o elegido por el usuario con la indicación de si está respaldado (E28 y E29).
 
+**Inversión quincenal por plazo (E30–E32e).** Para una aportación quincenal en pesos y una meta de 1 mes a 5 años,
+se elige la combinación con el mayor cuantil 5% del rendimiento real acumulado (seguridad primero; Kataoka, 1963),
+con todas las ventanas desde enero de 2004. La deuda es el CETE de plazo más largo que no excede la meta y, desde 36
+meses, también Bonos M y Udibonos a 3 años (Redington, 1952); la renta variable, NAFTRAC e IVVPESO en partes iguales,
+de 0 a 100% en pasos de 10 puntos. La simulación compra títulos completos y descuenta la comisión de 0.29% por
+operación, el ISR de 10% sobre la ganancia en bolsa y la retención anual de 0.90% sobre el capital en deuda. En la
+versión publicada, la deuda se adquiere en Cetesdirecto y la renta variable en GBM+ (E32d). Con 1,000 pesos por
+quincena, la elección es sólo deuda de 1 a 12 meses y de 10 a 50% en renta variable de 18 a 60 meses; en esos plazos,
+la renta variable mejora el cuantil 5% (de −3.2% a −0.4% a 60 meses) y la mediana (de +3.4% a +8.9%), a cambio de
+una peor ventana más desfavorable a 48 y 60 meses (−15.1% y −9.5%). Ampliar la renta variable con EFA, EEM y VNQ del
+SIC no mejora la elección (E32e). En la validación de E32, entre 11% y 32% de las ventanas posteriores a 2015
+quedaron por debajo del cuantil estimado con datos previos, frente al 5% esperado, y a 48 y 60 meses hay menos de seis
+ventanas independientes; por ello la cifra presentada usa toda la muestra.
+
 **Hallazgos principales.**
 
-1. **Ordenar mejor que el azar es frecuente; ganar de forma operable, no.** El IC es significativo en la mayoría de
+1. **La capacidad de ordenamiento es frecuente; la rentabilidad operable, no.** El IC es significativo en la mayoría de
    los mercados, pero ninguna especificación alcanza evidencia fuerte y sólo México a 1 mes tiene evidencia operable.
 2. **La ejecución realista cambia el resultado.** Con la operación al día siguiente de la señal, el long-short de
    México a 1 semana pasa de 0.87 a 0.46 (D8): parte de la señal de corto plazo es rebote de precios en emisoras poco
@@ -164,15 +182,15 @@ o elegido por el usuario con la indicación de si está respaldado (E28 y E29).
    la lista elegida hoy obtiene 1.15 y la regla aplicada en cada fecha 0.23 (E1b); sólo de compra, 1.06 frente a
    0.06 (E9). Comprar y mantener las 11 acciones actuales multiplicó la inversión por 5.2 desde mayo de 2020, frente a
    3.0 de las 12 mayores conocidas entonces (Brown et al., 1992).
-4. **La operación importa más que la señal.** La banda de no operación mejora los 9 casos evaluados (E14).
+4. **La regla de operación tiene más efecto que la señal.** La banda de no operación mejora los 9 casos evaluados (E14).
 5. **México supera algunas pruebas, no todas.** Con ejecución al día siguiente, su intervalo de confianza incluye el
    cero y el alfa tras factores no es significativo; la probabilidad de sobreajuste bajó de 0.73 a 0.37. Su
    validación debe ser prospectiva.
 6. **Plazos largos.** De 3 a 24 meses el orden mejora en ETF y países, en línea con el momentum de mediano plazo
    (Jegadeesh y Titman, 1993; Asness, Moskowitz y Pedersen, 2013), pero en el periodo de prueba no superó a mantener
    sólo acciones de EE. UU.
-7. **En la asignación conviene diversificar y rebalancear, no predecir.** El pronóstico no mejora la asignación entre
-   clases; comprar CETES directamente rindió más que el portafolio tradicional de BBVA (E22), y unos 25
+7. **En la asignación, el pronóstico no mejora una cartera diversificada con rebalanceo** (E18–E22). Comprar CETES
+   directamente rindió más que el perfil tradicional de BBVA Invest (E22), y unos 25
    instrumentos, con un número distinto por clase, bastan para replicar la cartera completa (E25, E28).
 8. **Resultados negativos.** Descartar emisoras por su historial (E8), LambdaRank (E15), índices de riesgo
    adicionales (E11), la elección anidada del tamaño del universo (E13) y la inclinación del modelo en carteras
@@ -207,8 +225,9 @@ make schedule       # ejecución diaria con systemd (opcional)
 | `stockcast report` | Genera `docs/RESULTS.md` y `docs/VARIABLES.md` |
 | `stockcast predict --market mx` | Pronóstico con los modelos almacenados, sin reestimar |
 | `stockcast rebalance --cartera mi_cartera.csv --esquema "1/N" --k 3` | Operaciones para llevar la cartera actual (CSV: activo, monto en pesos) a una cartera objetivo de la cartera total, con banda de tolerancia de 2 pp. Con `--k`, cartera simplificada de k instrumentos por clase (E25), en títulos enteros o fracciones y con la plataforma de cada operación; también en la pestaña «Mi cartera» del panel |
-| `stockcast assistant "¿Qué significa 3 por clase?"` | Asistente de preguntas sobre la herramienta con un modelo local (Ollama, qwen2.5:7b): responde con la documentación, la presentación y el estado vigente, y cita la fuente de cada afirmación; también en la pestaña «Preguntas» del panel. Experimental: 83% de respuestas correctas y 83% con cita correcta en 30 preguntas fijadas de antemano (meta de citas: 90%; PREREGISTRO §21). `--eval evaluacion` repite la evaluación |
+| `stockcast assistant "Significado de «3 por clase»"` | Asistente de preguntas sobre la herramienta con un modelo local (Ollama, qwen2.5:7b): responde con la documentación, la presentación y el estado vigente, y cita la fuente de cada afirmación; también en la pestaña «Preguntas» del panel. Experimental: 83% de respuestas correctas y 83% con cita correcta en 30 preguntas fijadas de antemano (meta de citas: 90%; PREREGISTRO §21). `--eval evaluacion` repite la evaluación |
 | `stockcast research --market cartera_total --exp E25` | Cartera simplificada por clase, liquidez y plataforma (E25), prioridad del vehículo diversificado (`--exp E26`), un vehículo por índice (`--exp E27`) número de instrumentos por clase (`--exp E28`) montos de hasta 50 mil pesos (`--exp E29`) y monto mínimo recomendado (`--exp E29b`) |
+| `stockcast research --market cartera_total --exp E32d` | Inversión quincenal por plazo con Cetesdirecto y GBM+ (E32d); con BBVA, `--exp E32` y `--exp E32c`; renta variable ampliada con ETF del SIC, `--exp E32e` |
 | `stockcast orders --market us --capital 10000` | Órdenes de la cartera en CSV; `--submit` las envía a Alpaca en modo simulado |
 | `stockcast data` / `stockcast news` | Actualización de datos o de titulares |
 
@@ -254,8 +273,10 @@ src/stockcast/
   compare.py · gate.py   comparación de especificaciones y criterio de evidencia
   experiments.py         registro de experimentos y evaluación por etapas
   ablation.py            contribución marginal por familia de variables (descriptiva)
-  research.py            experimentos sobre pronósticos fuera de muestra (E8–E10, E13–E15, E23), carteras balanceadas (E18–E22) y cartera simplificada (E25–E29)
+  research.py            experimentos sobre pronósticos fuera de muestra (E8–E10, E13–E15, E23), carteras balanceadas (E18–E22), cartera simplificada (E25–E29) e inversión por plazo (E30–E32e)
   rebalance.py           rebalanceo de la cartera del usuario hacia una cartera objetivo
+  plazos.py              inversión quincenal por plazo: simulación por ventanas, regla de Kataoka y compra de la quincena (E30–E32e)
+  publication.py         copia de datos de la versión publicada: construcción y descarga en la nube
   simplified.py          cartera simplificada: regla de selección por clase, número dinámico, compra por monto y plataforma (E25–E29)
   assistant.py           asistente de preguntas local: fragmentos de la documentación, búsqueda BM25 y respuesta citada (Ollama)
   snapshot.py            copias fechadas de los datos de cada evaluación (reproducibilidad)
@@ -265,7 +286,8 @@ src/stockcast/
   signals.py · tracking.py   señales, órdenes y seguimiento en tiempo real
 app/                     panel en Streamlit y textos metodológicos
 scripts/                 ejecución diaria (systemd)
-deploy/                  marco de despliegue en la nube (inactivo) y alternativa con cron
+.github/workflows/       actualización diaria de la versión publicada (GitHub Actions)
+deploy/                  documentación de la versión publicada y alternativas de despliegue
 docs/                    registro de experimentos, resultados, variables, literatura, hoja de ruta y presentación
 legacy/                  versión LSTM original (referencia histórica)
 tests/                   pruebas sin red (pytest)
@@ -277,14 +299,14 @@ Los datos (`data/`), modelos y resultados (`artifacts/`) y bitácoras (`logs/`) 
 
 | Documento | Contenido |
 |---|---|
-| [`docs/PREREGISTRO.md`](docs/PREREGISTRO.md) | Registro de experimentos (E1–E29b), diagnósticos (D1–D8), restricciones operativas y decisiones |
+| [`docs/PREREGISTRO.md`](docs/PREREGISTRO.md) | Registro de experimentos (E1–E32e), diagnósticos (D1–D8), restricciones operativas y decisiones |
 | [`docs/RESULTS.md`](docs/RESULTS.md) | Resultados por mercado, horizonte y especificación |
 | [`docs/presentacion/`](docs/presentacion/README.md) | Fuente de la presentación del proyecto |
 | [`docs/VARIABLES.md`](docs/VARIABLES.md) | Diccionario de variables |
 | [`docs/PAPERS.md`](docs/PAPERS.md) | Fundamento bibliográfico por tema y bibliografía completa |
 | [`docs/ROADMAP.md`](docs/ROADMAP.md) | Opciones de despliegue y trabajo futuro |
 | [`docs/ESTILO.md`](docs/ESTILO.md) | Guía de redacción y terminología |
-| [`deploy/README.md`](deploy/README.md) | Archivos de despliegue (inactivos) |
+| [`deploy/README.md`](deploy/README.md) | Versión publicada (GitHub Actions y Streamlit Community Cloud) y alternativas de despliegue |
 | [`legacy/README.md`](legacy/README.md) | Versión original con LSTM y motivo de su retiro |
 
 **Autoría.** Ignacio David Vázquez Pérez.
