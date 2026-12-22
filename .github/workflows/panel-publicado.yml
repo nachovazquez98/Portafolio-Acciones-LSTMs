@@ -1,6 +1,7 @@
 # Versión publicada del panel: actualización diaria en los servidores de GitHub, sin depender del equipo local.
-# De lunes a viernes, tras el cierre: actualiza datos, reestima los mercados del panel (los lunes, además, la
-# evaluación por etapas) y publica la copia que lee el panel en la rama `datos-publicados` (stockcast.publication).
+# De lunes a viernes, tras el cierre: actualiza datos, reestima los mercados activos del panel (una vez por semana,
+# además, la evaluación por etapas) y publica la copia que lee el panel en la rama `datos-publicados`
+# (stockcast.publication).
 # El estado (data/ y artifacts/) se conserva entre ejecuciones en la caché de Actions; la primera ejecución parte de
 # la publicación `semilla-datos`. Credenciales: secretos BANXICO_TOKEN y SEC_USER_AGENT del repositorio.
 name: Versión publicada del panel
@@ -8,10 +9,12 @@ name: Versión publicada del panel
 on:
   schedule:
     - cron: "30 23 * * 1-5"   # 23:30 UTC ≈ 17:30 en la Ciudad de México
+    # respaldo el mismo día (≈ 21:15 en la Ciudad de México): GitHub puede retrasar o descartar ejecuciones programadas
+    - cron: "15 3 * * 2-6"
   workflow_dispatch:
     inputs:
       evaluar:
-        description: "Incluir la evaluación por etapas si es lunes"
+        description: "Incluir la evaluación por etapas pendiente de la semana"
         type: boolean
         default: true
 
@@ -63,16 +66,22 @@ jobs:
       - name: Actualización de datos
         run: stockcast data
 
-      # una evaluación que no concluye no impide la estimación ni la publicación
-      - name: Evaluación por etapas (lunes)
+      # una vez por semana ISO y por mercado, en la primera ejecución de la semana (normalmente el lunes): una segunda
+      # evaluación en la misma semana duplicaría el historial de la regla de activación. La marca se escribe también si
+      # la evaluación no concluye en 25 minutos (se reintenta la semana siguiente). Una evaluación que no concluye no
+      # impide la estimación ni la publicación.
+      - name: Evaluación por etapas (semanal)
+        if: github.event_name != 'workflow_dispatch' || inputs.evaluar
         timeout-minutes: 120
         continue-on-error: true
         run: |
-          if [ "$(date -u +%u)" = "1" ] && [ "${{ inputs.evaluar }}" != "false" ]; then
-            for mk in $MERCADOS; do
-              timeout 1500 stockcast evaluate --market "$mk" || echo "::warning::evaluación de $mk sin concluir"
-            done
-          fi
+          semana=$(TZ=America/Mexico_City date +%G-%V)
+          mkdir -p artifacts/.evaluado
+          for mk in $MERCADOS; do
+            [ "$(cat "artifacts/.evaluado/$mk" 2>/dev/null)" = "$semana" ] && continue
+            timeout 1500 stockcast evaluate --market "$mk" || echo "::warning::evaluación de $mk sin concluir"
+            echo "$semana" > "artifacts/.evaluado/$mk"
+          done
 
       - name: Estimación y pronóstico
         run: |
