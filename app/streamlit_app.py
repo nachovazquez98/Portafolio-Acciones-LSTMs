@@ -605,6 +605,9 @@ def mi_cartera():
     if PUBLIC:   # versión publicada: sólo el modo por horizonte, con plataformas confirmadas (PREREGISTRO §32)
         if _e32:
             plazo_section(_e32)
+        else:
+            st.info("La combinación por plazo con plataformas confirmadas (E32d) aún no está disponible en esta copia; "
+                    "se calcula en la siguiente actualización diaria.")
         return
     st.markdown("Comparación de la cartera actual con una cartera objetivo y operaciones propuestas para pasar de una "
                 "a otra. Resultado informativo: no se envían órdenes.")
