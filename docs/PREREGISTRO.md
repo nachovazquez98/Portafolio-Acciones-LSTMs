@@ -1789,3 +1789,82 @@ de los datos y elección de Kataoka (1963) con los desempates de §28. Diferenci
 **Alcance.** No hay decisión de adopción: el criterio es el de §32 y la recomendación depende de los costos que se
 capturen. La versión publicada sustituye la opción con GBM+ por la opción con plataforma configurable y conserva la
 alternativa de sólo Cetesdirecto. E32d se sigue calculando cada día como referencia con los valores de ejemplo.
+
+## 39. E34 · Dólar como instrumento candidato (diseño del 22 de diciembre de 2026, antes de la estimación)
+
+**Motivación.** El usuario solicita que la recomendación considere instrumentos distintos de la deuda y la renta
+variable, entre ellos monedas. La renta variable de E32d no tiene exposición cambiaria: NAFTRAC cotiza en pesos e
+IVVPESO tiene cobertura cambiaria. Las monedas con tasas de interés altas, como el peso, tienden a depreciarse de
+forma abrupta cuando aumenta la aversión al riesgo (Brunnermeier, Nagel y Pedersen, 2008), episodios en los que
+también caen las acciones. Se prueba si una parte en dólares mejora el cuantil 5% del rendimiento real de la
+cartera (Kataoka, 1963).
+
+**Vehículo.** Dólares adquiridos con pesos y mantenidos sin rendimiento (efectivo o saldo sin intereses), en la
+institución que elija el usuario. Excluidos, fijado de antemano:
+- cuentas bancarias en dólares: para personas físicas, la regulación de Banxico (Circular 3/2012) las limita a
+  quienes tienen domicilio en la franja fronteriza, y los productos en dólares de BBVA exigen ese domicilio;
+- ETF de bonos del Tesoro de EE. UU. en el SIC (SHV, BIL, SGOV): tratamiento fiscal sin confirmar (§34);
+- fondos de inversión en dólares de las plataformas: sin serie pública de precios (ROADMAP).
+
+**Precio.** Tipo de cambio FIX de Banxico (serie SF43718, pesos por dólar, fecha de determinación), con el último
+valor disponible en cada fecha de aportación, como el resto de las series.
+
+**Costos.**
+- Diferencial cambiario: la institución vende el dólar por encima del FIX y lo compra por debajo. Se modela como un
+  costo proporcional de ida y vuelta *s*, la mitad en cada compra y la mitad en la venta final.
+- ISR sobre la ganancia cambiaria al vender. El art. 142, fr. II, de la LISR (última reforma DOF 13-11-2026) la
+  clasifica entre los «demás ingresos», que se acumulan para la tarifa anual del art. 152 (tasa marginal de 1.92% a
+  35%). El art. 93, fr. XIX, inciso b), exenta la ganancia por enajenación de bienes muebles distintos de acciones,
+  títulos valor e inversiones hasta tres veces el salario mínimo anual; no se confirmó si aplica a divisas. Se
+  evalúan dos escenarios, *τ* = 0% y *τ* = 35% (tasa máxima), sobre la ganancia nominal de la venta (importe recibido
+  menos pesos pagados). La pérdida cambiaria no se acredita: el art. 143 sólo permite disminuirla de los intereses
+  del mismo capítulo (Título IV, Capítulo IX), que la inversión descrita no genera.
+
+**Candidatos.** Los de E32d (§32), con una parte en dólares *d*: renta variable *e* de 0 a 100% en pasos de 10
+puntos (mitad NAFTRAC y mitad IVVPESO, en GBM+), dólares *d* de 0 a 100 − *e* en pasos de 10 puntos y el resto en
+deuda de Cetesdirecto (Redington, 1952): 66 candidatos por plazo y monto, de los cuales 11 (*d* = 0) son los de
+E32d. Fricciones de la renta variable y de la deuda: las de E32d. El dólar se compra en cualquier monto (sin títulos
+completos ni orden mínima).
+
+**Regla.** Seguridad primero de Kataoka (1963) con α = 5%; empates (hasta 1e-6): mayor mediana, menor porcentaje en
+renta variable y menor porcentaje en dólares.
+
+**Muestra y validación.** Aportaciones quincenales de enero de 2004 a la fecha de los datos (la de E32d). Se elige
+con las ventanas que terminan antes de 2015 y se mide en las que comienzan desde 2015.
+
+**Etapa 1 (escenario más favorable al dólar: *s* = 0 y *τ* = 0).** Por plazo, con 1,000 pesos por quincena:
+1. la elección con toda la muestra incluye dólares (*d* > 0);
+2. la selección previa a 2015 incluye dólares;
+3. de 2015 en adelante, la selección tiene cuantil 5% y mediana no inferiores a los de la selección previa a 2015
+   restringida a *d* = 0; y
+4. la mejora del cuantil 5% de 2015 en adelante es de al menos 0.1 puntos, la resolución con que se reportan los
+   resultados (criterio de materialidad aplicado en la decisión de §35, fijado aquí de antemano).
+
+Los costos reducen el resultado de cada ventana de los candidatos con dólares y no modifican el de los demás. Por
+ello, si las condiciones 1 o 2 no se cumplen en la etapa 1, tampoco se cumplen con costos positivos, y el plazo
+conserva E32d sin evaluar la etapa 2.
+
+**Etapa 2 (sólo plazos que cumplen las condiciones 1 y 2 en la etapa 1).** Se repiten las condiciones 1 a 4 con
+diferenciales de ida y vuelta *s* de 0.5%, 1%, 2% y 4% y con *τ* de 0% y 35%. Se informa el diferencial máximo con
+el que se cumplen las cuatro condiciones en ambos escenarios de impuesto. El dólar se adopta en un plazo sólo si ese
+máximo existe.
+
+**Resultados adicionales.** Malla completa de montos (100 a 10 mil pesos) en la etapa 1; por plazo, cuantil 5% y
+mediana de la cartera sólo en dólares; correlación de los cambios mensuales del FIX con el rendimiento mensual de
+NAFTRAC (signo esperado: negativo).
+
+**Uso.** Si algún plazo adopta el dólar, el panel lo incluye como candidato sólo en esos plazos y sólo con
+diferenciales no mayores que el máximo validado; el diferencial y la tasa de ISR los captura el usuario, con valores
+iniciales de ejemplo identificados como tales. En cualquier otro caso, el panel conserva E32d y la documentación
+informa el resultado.
+
+**Limitaciones fijadas de antemano.**
+- El FIX es un tipo de cambio de mercado mayorista; el precio al público difiere por el diferencial, que la etapa 2
+  acota.
+- Los dólares sin rendimiento son una cota inferior: un vehículo en dólares con rendimiento no negativo tendría la
+  misma exposición cambiaria con un resultado igual o mayor.
+- Con 66 candidatos frente a 11, el sesgo de selección es mayor; lo controlan la prueba desde 2015 y la condición de
+  materialidad.
+- No se modelan el resguardo del efectivo ni los límites por persona a la recepción de dólares en efectivo por los
+  bancos establecidos por la SHCP en 2010 (monto vigente sin verificar en el texto oficial).
+- A 48–60 meses hay menos de seis ventanas independientes (§27).
