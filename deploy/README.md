@@ -2,6 +2,9 @@
 
 ## Activo: panel en Streamlit Community Cloud, actualizado por GitHub Actions
 
+**Dirección.** <https://portafolio-inversiones.streamlit.app/> (acceso público, sin cuenta; verificado el 22 de diciembre
+de 2026).
+
 **Contenido publicado.** El panel completo (`app/streamlit_app.py`, rama `main`), sin la pestaña «Preguntas», que requiere
 el modelo local. Es independiente del equipo local.
 
