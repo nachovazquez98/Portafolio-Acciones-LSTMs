@@ -1,7 +1,7 @@
 # Versión publicada del panel: actualización diaria en los servidores de GitHub, sin depender del equipo local.
 # De lunes a viernes, tras el cierre: actualiza datos, reestima los mercados activos del panel (una vez por semana,
-# además, la evaluación por etapas) y publica la copia que lee el panel en la rama `datos-publicados`
-# (stockcast.publication).
+# además, la evaluación por etapas), recalcula la combinación por plazo de «Mi cartera» (E32d) y publica la copia
+# que lee el panel en la rama `datos-publicados` (stockcast.publication).
 # El estado (data/ y artifacts/) se conserva entre ejecuciones en la caché de Actions; la primera ejecución parte de
 # la publicación `semilla-datos`. Credenciales: secretos BANXICO_TOKEN y SEC_USER_AGENT del repositorio.
 name: Versión publicada del panel
@@ -88,6 +88,13 @@ jobs:
           for mk in $MERCADOS; do
             stockcast run --market "$mk" --no-eval --offline --no-news || echo "::warning::$mk sin actualizar"
           done
+
+      - name: Plazos con plataformas confirmadas (E32d)
+        # «Mi cartera» de la versión publicada: Cetesdirecto y GBM+ por plazo y monto (docs/PREREGISTRO.md §32 y §33);
+        # ≈ 20 segundos, con los datos del día
+        timeout-minutes: 10
+        continue-on-error: true
+        run: stockcast research --market cartera_total --exp E32d
 
       - name: Guardar estado
         uses: actions/cache/save@v4

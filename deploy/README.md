@@ -9,10 +9,13 @@ el modelo local. Es independiente del equipo local.
 respaldo a las 03:15 UTC (GitHub puede retrasar o descartar ejecuciones programadas), en los servidores de GitHub, el
 flujo:
 1. actualiza los datos;
-2. reestima sólo los mercados activos; el resto actualiza su ficha y sus carteras vigentes. Una vez por semana ISO
-   y por mercado, en la primera ejecución de la semana, realiza la evaluación por etapas;
-3. publica en la rama `datos-publicados` sólo lo que lee el panel: los resultados de sus mercados, las series
-   macrofinancieras y los precios de sus instrumentos, divididos en partes menores a 100 MB.
+2. reestima sólo los mercados activos; el resto conserva todos los resultados de su evaluación y actualiza sus
+   carteras vigentes. Una vez por semana ISO y por mercado, en la primera ejecución de la semana, realiza la
+   evaluación por etapas;
+3. recalcula la combinación por plazo de «Mi cartera» con Cetesdirecto y GBM+ (E32d, ≈20 segundos);
+4. publica en la rama `datos-publicados` sólo lo que lee el panel: los resultados de sus mercados (con el seguimiento
+   en tiempo real ya calculado), las series macrofinancieras y los precios de los instrumentos de los mercados con
+   pronósticos o carteras vigentes, divididos en partes menores a 100 MB.
 
 Detalles del flujo:
 - El estado (`data/` y `artifacts/`) se conserva entre ejecuciones en la caché de Actions. La primera ejecución
