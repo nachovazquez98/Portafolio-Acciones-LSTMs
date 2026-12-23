@@ -4,6 +4,8 @@
 de política monetaria.** Sistema de ejecución local, sin servicios de pago, con una versión publicada que se
 actualiza en servicios gratuitos de la nube (GitHub Actions y Streamlit Community Cloud; [`deploy/README.md`](deploy/README.md)).
 
+**Versión publicada:** <https://portafolio-inversiones.streamlit.app/>
+
 En cada fecha, el sistema ordena las emisoras de un mercado según su retorno esperado relativo a 1 semana, 2 semanas
 y 1 mes, y emite señales (largo en el quintil superior, corto en el inferior) **sólo** en los horizontes cuya
 capacidad predictiva fue validada fuera de muestra, neta de costos y corregida por pruebas múltiples. Para la
