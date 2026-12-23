@@ -46,8 +46,10 @@ Estado al 22 de diciembre de 2026. Marcado: hecho o confirmado. Sin marcar: falt
 - [x] **Plataforma de renta variable configurable** (PREREGISTRO §38, 22-dic-2026): el usuario captura los costos de
   su plataforma (cualquiera) y la recomendación se recalcula en vivo; valores de ejemplo = tarifa de GBM+, con los que
   coincide con E32d en las 230 combinaciones. Las revisiones siguientes quedan como guía para capturar costos.
-- [ ] **E34 · Dólar como instrumento candidato** (tipo de cambio FIX de Banxico, ya disponible): registrar el diseño
-  antes de estimar, con el diferencial de compra y venta capturado por el usuario.
+- [x] **E34 · Dólar como instrumento candidato (23-dic-2026):** diseño en §39 y resultados en §40. No se adopta en
+  ningún plazo, ni sin costos: fuera de muestra, la selección con dólares empeora el cuantil 5% (0.26 a 2.01 puntos).
+- [ ] **Dólar con rendimiento (ETF de bonos del Tesoro en el SIC: SHV, BIL, SGOV):** confirmar su tratamiento fiscal
+  para personas físicas antes de evaluarlo como candidato (§34, §39).
 - [ ] **Fondos de inversión y portafolios de las plataformas:** sin serie pública gratuita de precios (docs/ROADMAP.md);
   buscar fuente oficial antes de proponerlos.
 - [ ] **Primera visita de la versión publicada:** ≈ 4 minutos en una copia limpia (descarga y cálculos iniciales de
