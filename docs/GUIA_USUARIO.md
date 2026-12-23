@@ -1,0 +1,115 @@
+# Guía de uso del panel
+
+Versión publicada: <https://portafolio-inversiones.streamlit.app/>
+
+El panel es informativo: no envía órdenes ni constituye asesoría de inversión.
+
+## 1. Aplicaciones del panel
+
+| Aplicación | Ubicación | Resultado |
+|---|---|---|
+| Inversión quincenal por metas | Grupo «Instrumentos y cartera en pesos» → mercado «Cartera total en pesos» → pestaña «Mi cartera» | Combinación de deuda gubernamental y renta variable para cada meta y compra de la quincena |
+| Ordenamiento relativo de acciones | Grupo «Acciones: señales» → pestaña «Señales» | Emisoras con mayor y menor rendimiento esperado relativo, sólo en mercados con estado «activo» |
+| Evidencia y limitaciones | Pestañas «Validación empírica», «Metodología» y «Áreas de mejora y recomendaciones» | Resultados fuera de muestra, supuestos y recomendaciones vigentes |
+
+El grupo y el mercado se eligen en la barra lateral. En dispositivos móviles, la barra lateral se abre con el control
+de la esquina superior izquierda.
+
+## 2. Inversión quincenal por metas: procedimiento
+
+La sección «Mi cartera» se recorre en siete pasos, numerados en el panel.
+
+1. **Cartera guardada (opcional).** En la primera quincena se omite. En las siguientes se carga el archivo
+   `mi_cartera.json` descargado en la quincena anterior; el panel restablece la aportación, las metas, los costos de
+   la plataforma y los montos.
+2. **Aportación, opción y metas.**
+   - Aportación total de la quincena, en pesos. El monto puede variar entre quincenas.
+   - Opción de inversión: «Cetesdirecto y la plataforma de renta variable elegida» o «Sólo Cetesdirecto».
+   - Para cada meta (corto, mediano y largo plazo), el horizonte y el porcentaje de la aportación que se le destina.
+3. **Plataforma de renta variable y sus costos.** Nombre de la plataforma en la que se adquieren NAFTRAC e IVVPESO y sus
+   costos (sección 3). Los valores iniciales son de ejemplo.
+4. **Recomendación por meta.** Un resumen indica, para cada meta, la proporción en renta variable y en deuda
+   gubernamental y los resultados de las simulaciones. La tabla compara las opciones; la descripción de cada columna
+   aparece al situar el cursor sobre su encabezado.
+5. **Montos actuales.** En la primera quincena, los montos son cero. En las siguientes, cada monto se sustituye por el
+   valor que reporta la plataforma correspondiente (sección de posiciones o estado de cuenta).
+6. **Compra de la quincena.** La tabla indica, por meta, el instrumento, la plataforma, los títulos, el precio por
+   título, el monto y la comisión estimada. Las órdenes se registran manualmente en Cetesdirecto y en la plataforma de
+   renta variable.
+7. **Guardar la cartera.** El botón «Guardar la cartera» descarga `mi_cartera.json`, con los montos posteriores a la
+   compra. La tabla en CSV contiene los mismos montos para hojas de cálculo.
+
+## 3. Datos requeridos y su fuente
+
+| Dato | Fuente |
+|---|---|
+| Aportación de la quincena | Presupuesto del usuario |
+| Horizonte y porcentaje de cada meta | Decisión del usuario |
+| Comisión por compra y por venta, y si incluye IVA | Guía de Servicios de Inversión de la plataforma (sección de comisiones) o contrato |
+| Comisión mínima por operación | Guía de Servicios de Inversión, contrato o atención a clientes |
+| Cuota mensual (custodia, administración o mantenimiento) | Guía de Servicios de Inversión o contrato; se indica si depende del saldo o de la actividad |
+| Monto mínimo por orden y primera compra mínima | Guía de Servicios de Inversión, contrato o atención a clientes |
+| Compra de fracciones de título | Pantalla de compra de la plataforma o atención a clientes |
+| Valor actual de cada instrumento | Sección de posiciones o estado de cuenta de Cetesdirecto y de la plataforma |
+
+**Procedimiento para obtener los costos.**
+
+1. **Guía de Servicios de Inversión.** Las entidades que prestan servicios de inversión entregan esta guía antes de
+   prestar el servicio o indican la página electrónica donde se consulta, y en ella informan las comisiones que cobran
+   (arts. 24 y 44 de las Disposiciones de carácter general aplicables a las entidades financieras y demás personas que
+   proporcionen servicios de inversión, CNBV, DOF del 9 de enero de 2015 y sus reformas). Se consulta la sección de
+   comisiones del servicio de ejecución de operaciones, sin asesoría.
+2. **Contrato.** El contrato de intermediación y sus anexos establecen las comisiones pactadas; los contratos de
+   adhesión de las entidades financieras se consultan en el Registro de Contratos de Adhesión (RECA) de CONDUSEF.
+3. **Comprobante de una operación.** Si ya existe una compra, su comprobante o el estado de cuenta permiten verificar la
+   comisión efectivamente cobrada y su IVA.
+4. **Atención a clientes.** Los datos que no consten en los documentos se solicitan por escrito.
+
+Mientras un costo no se confirma, puede calcularse la recomendación con dos valores (por ejemplo, con y sin la cuota
+mensual) para conocer su efecto.
+
+## 4. Archivo de la cartera
+
+- **Contenido:** aportación, opción, horizonte y porcentaje de cada meta, costos de la plataforma y montos por meta e
+  instrumento. Formato JSON.
+- **Almacenamiento:** el archivo se descarga al dispositivo del usuario. El panel no guarda la cartera en el servidor;
+  al cerrar la página, la información capturada sin descargar se pierde.
+- **Compatibilidad:** se acepta también la tabla CSV de montos de una quincena anterior; en ese caso sólo se restablecen
+  los montos.
+- **Reconocimiento de las tenencias:** los montos se asocian por meta e instrumento, aunque cambien el nombre de la
+  plataforma o el plazo del CETE. Las tenencias que no corresponden a las metas o a la opción elegidas se informan y no
+  se consideran en la compra.
+
+## 5. Situaciones frecuentes
+
+- **Costos desconocidos.** Se emplean los valores de ejemplo y se sustituyen al confirmarlos; el panel indica cuándo los
+  costos son de ejemplo y cuándo fueron capturados por el usuario.
+- **Comisión mínima elevada.** Con aportaciones pequeñas, una comisión mínima por operación puede superar el beneficio
+  esperado de la renta variable; en ese caso la recomendación es sólo deuda gubernamental.
+- **Aportación distinta en una quincena.** Se captura el monto de esa quincena; la compra se calcula sobre los montos
+  actuales y la nueva aportación.
+- **Cambio de plataforma.** Se capturan el nombre y los costos de la nueva plataforma; los montos guardados se conservan.
+- **Montos que no coinciden con la plataforma.** Prevalece el valor que reporta la plataforma; se captura en el paso 5.
+- **Sobrante sin invertir.** Lo que no alcanza un título se asigna a CETES; el remanente menor a un CETE se suma a la
+  aportación de la quincena siguiente.
+
+## 6. Términos
+
+| Término | Definición |
+|---|---|
+| Rendimiento real | Rendimiento después de descontar la inflación, medida con la UDI |
+| Cuantil 5% | Resultado que se superó en el 95% de los periodos simulados; representa un escenario desfavorable y es el criterio de elección (Kataoka, 1963) |
+| Mediana | Resultado del periodo central: la mitad de los periodos obtuvo un resultado igual o mayor |
+| Renta variable | NAFTRAC (acciones de México) e IVVPESO (acciones de EE. UU. en pesos) |
+| Deuda gubernamental | CETES, Bonos M y Udibonos del Gobierno Federal, adquiridos en Cetesdirecto |
+| Título | Unidad mínima de compra de un instrumento |
+| Horizonte | Tiempo hasta la fecha en que se requiere el dinero de la meta |
+
+## 7. Limitaciones
+
+- Las simulaciones usan aportaciones quincenales de 2004 a la fecha de los datos; el desempeño pasado no garantiza
+  resultados futuros.
+- Los costos capturados no se verifican.
+- No se incluye el ISR anual sobre el interés real, que depende de la situación fiscal de cada persona.
+- La descripción metodológica completa se encuentra en la pestaña «Metodología» y en
+  [`PREREGISTRO.md`](PREREGISTRO.md) (§28–§38).

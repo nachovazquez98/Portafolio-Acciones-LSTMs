@@ -132,7 +132,7 @@ def platform_form() -> dict:
     from stockcast import plazos as P
     ex = P.PLATFORM_EXAMPLE
     with st.container(border=True):
-        st.markdown("**Plataforma de renta variable y sus costos**")
+        st.markdown("**Paso 3 · Plataforma de renta variable y sus costos**")
         if st.button("Restablecer los valores de ejemplo", key="pf_reset"):
             for k, v in ex.items():
                 st.session_state[f"pf_{k}"] = v
@@ -174,6 +174,66 @@ def platform_form() -> dict:
     return pf
 
 
+GUIA_CARTERA = (
+    "1. **Cartera guardada (opcional).** En la primera quincena se omite. En las siguientes se carga el archivo "
+    "descargado con «Guardar la cartera», que restablece la aportación, las metas, los costos de la plataforma y los "
+    "montos.\n"
+    "2. **Aportación, opción y metas.** Se captura la aportación total de la quincena, se elige la opción de inversión "
+    "y, para cada meta (corto, mediano y largo plazo), su horizonte y el porcentaje de la aportación que se le destina.\n"
+    "3. **Plataforma de renta variable y sus costos.** Se capturan el nombre y los costos de la plataforma en la que se "
+    "adquieren NAFTRAC e IVVPESO. Si algún costo se desconoce, el «Procedimiento para obtener los costos de la "
+    "plataforma» indica dónde consultarlo; mientras tanto se emplean los valores de ejemplo.\n"
+    "4. **Recomendación por meta.** El resumen indica, para cada meta, la proporción en renta variable y en deuda "
+    "gubernamental y los resultados simulados; la tabla compara las opciones.\n"
+    "5. **Montos actuales.** En la primera quincena, los montos son cero. En las siguientes, cada monto se actualiza con "
+    "el valor que reporta la plataforma correspondiente.\n"
+    "6. **Compra de la quincena.** La tabla indica, por meta, el instrumento, la plataforma, los títulos y el monto. Las "
+    "órdenes se registran manualmente en cada plataforma: el panel no envía órdenes.\n"
+    "7. **Guardar la cartera.** «Guardar la cartera» descarga un archivo con la aportación, las metas, los costos de la "
+    "plataforma y los montos posteriores a la compra. El archivo se conserva en el dispositivo del usuario; el panel no "
+    "guarda la cartera en el servidor.\n\n"
+    "| Dato | Fuente |\n|---|---|\n"
+    "| Aportación de la quincena | Presupuesto del usuario |\n"
+    "| Horizonte y porcentaje de cada meta | Decisión del usuario |\n"
+    "| Costos de la plataforma de renta variable | Guía de Servicios de Inversión, contrato o atención a clientes |\n"
+    "| Valor actual de cada instrumento | Sección de posiciones o estado de cuenta de Cetesdirecto y de la plataforma |\n\n"
+    "**Términos.** *Rendimiento real:* rendimiento después de descontar la inflación, medida con la UDI. *Cuantil 5%:* "
+    "resultado que se superó en el 95% de los periodos simulados; representa un escenario desfavorable y es el criterio "
+    "de elección. *Mediana:* resultado del periodo central; la mitad de los periodos obtuvo un resultado igual o mayor. "
+    "*Renta variable:* NAFTRAC (acciones de México) e IVVPESO (acciones de EE. UU. en pesos). *Deuda gubernamental:* "
+    "CETES, Bonos M y Udibonos del Gobierno Federal, adquiridos en Cetesdirecto. *Título:* unidad mínima de compra de "
+    "un instrumento.")
+
+
+def _load_saved(opts: list[str]) -> None:
+    """Carga de la cartera guardada (JSON) o del registro anterior (CSV): restablece los controles y las tenencias una
+    sola vez por archivo (plazos.parse_cartera)."""
+    from stockcast import plazos as P
+    up = st.file_uploader("Cartera guardada (archivo JSON de este panel) o registro anterior (CSV)", type=["json", "csv"],
+                          key="meta_archivo", help="Archivo descargado con «Guardar la cartera» en una quincena anterior. "
+                          "Restablece la aportación, las metas, los costos de la plataforma y los montos.")
+    if up is None:
+        st.session_state.pop("_meta_sig", None)
+        st.session_state.pop("_meta_hold", None)
+        st.session_state.pop("_meta_notes", None)
+        return
+    import hashlib
+    raw = up.getvalue()
+    sig = hashlib.sha256(raw).hexdigest()[:12]
+    if st.session_state.get("_meta_sig") != sig:
+        try:
+            state, hold, notes = P.parse_cartera(raw, up.name, opts)
+        except Exception as e:   # archivo dañado o de otro formato: no se modifica el estado
+            state, hold, notes = {}, {}, [f"No fue posible leer el archivo ({type(e).__name__})."]
+        st.session_state.update(state)
+        st.session_state.update({"_meta_sig": sig, "_meta_hold": hold, "_meta_notes": notes})
+    for n in st.session_state.get("_meta_notes") or []:
+        st.warning(n)
+    hold = st.session_state.get("_meta_hold") or {}
+    if hold:
+        st.caption(f"Cartera cargada: {len(hold)} tenencias por meta e instrumento, {sum(hold.values()):,.0f} pesos.")
+
+
 def plazo_section(src: dict):
     """«Mi cartera», modo por plazo: aportación total de la quincena repartida entre metas de corto, mediano y largo
     plazo; opción A (Cetesdirecto + BBVA, E32) y B (todo en BBVA, E32c); compra de la quincena con una sola cuenta de
@@ -191,10 +251,20 @@ def plazo_section(src: dict):
                    "documentos oficiales). La renta variable (NAFTRAC e IVVPESO) se adquiere en la plataforma que elija "
                    "el usuario, con los costos que se capturan en «Plataforma de renta variable y sus costos»; los "
                    "valores iniciales son de ejemplo.")
+    how_to(GUIA_CARTERA, "Guía de uso de «Mi cartera»")
+    st.markdown("**Paso 1 · Cartera guardada (opcional)**")
+    _load_saved(opts)
+    st.session_state.setdefault("meta_total", 3_000.0)
+    if st.session_state.get("meta_opt") not in opts:
+        st.session_state["meta_opt"] = opts[0]
+    for cls in P.CLASSES:
+        st.session_state.setdefault(f"meta_h_{cls}", META_DEFAULT[cls])
+        st.session_state.setdefault(f"meta_s_{cls}", round(100 / 3, 1))
+    st.markdown("**Paso 2 · Aportación, opción y metas**")
     c1, c2, c3 = st.columns([1, 1.5, 1.3])
-    total = c1.number_input("Aportación total de esta quincena (MXN)", 100.0, 1_000_000.0, 3_000.0, 100.0,
+    total = c1.number_input("Aportación total de esta quincena (MXN)", 100.0, 1_000_000.0, step=100.0, key="meta_total",
                             help="Excedente de la quincena destinado a inversión; el monto puede variar entre quincenas.")
-    opt = c2.radio("Opción de inversión", opts, format_func=P.OPTION_NAMES.get,
+    opt = c2.radio("Opción de inversión", opts, format_func=P.OPTION_NAMES.get, key="meta_opt",
                    help="Cetesdirecto y plataforma elegida: la combinación elegida por el criterio, con renta variable "
                         "(NAFTRAC e IVVPESO) en la plataforma configurada. Sólo Cetesdirecto: deuda gubernamental sin "
                         "intermediario (0% en renta variable)." + (" A: deuda en Cetesdirecto y renta variable en BBVA. B: todos los instrumentos "
@@ -203,23 +273,21 @@ def plazo_section(src: dict):
                     help="Cuota de supervisión de 200 pesos + IVA al mes «en su caso» (Guía de Servicios de BBVA). "
                          "Sin confirmación, se usa la combinación con el mejor resultado en el escenario más "
                          "desfavorable (criterio maximin; Wald, 1950).")
-    pf = platform_form() if "C" in opts else None
-    st.markdown("**Reparto entre metas**")
     cols = st.columns(3)
     horizons, shares = {}, {}
     for col, cls in zip(cols, P.CLASSES):
         horizons[cls] = col.selectbox(f"Horizonte · {META_LABEL[cls].lower()}", P.CLASSES[cls],
-                                      index=P.CLASSES[cls].index(META_DEFAULT[cls]), format_func=PLAZO_LABEL.get,
-                                      key=f"meta_h_{cls}")
+                                      format_func=PLAZO_LABEL.get, key=f"meta_h_{cls}")
         shares[cls] = col.number_input(f"Porcentaje de la aportación · {META_LABEL[cls].lower()}", 0.0, 100.0,
-                                       round(100 / 3, 1), 1.0, key=f"meta_s_{cls}")
+                                       step=1.0, key=f"meta_s_{cls}")
     tot = sum(shares.values())
     if tot <= 0:
         st.error("Se requiere un porcentaje mayor que cero en al menos una meta.")
         return
     amounts = {cls: total * shares[cls] / tot for cls in P.CLASSES if shares[cls] > 0}
-    if abs(tot - 100) > 0.05:
+    if abs(tot - 100) > 0.5:
         st.caption(f"Los porcentajes suman {tot:.1f}; se reescalan a 100.")
+    pf = platform_form() if "C" in opts else None
     pf_items = tuple(sorted(pf.items())) if pf else ()
     recs = {cls: {o: (platform_rec(horizons[cls], round(float(a), 2), pf_items, o == "D") if o in LIVE
                       else P.recommend(src[o], horizons[cls], a, cust, o)) for o in opts}
@@ -237,12 +305,31 @@ def plazo_section(src: dict):
                     "no aplica (cálculo en vivo)" if o in LIVE else
                     f"{r['monto_minimo']:,}" if r["monto_minimo"] else "no se alcanza en la malla")
             rows.append(row)
-    st.markdown("**Comparación de las opciones por meta** (rendimiento real acumulado al final del horizonte)")
+    st.markdown(f"**Paso 4 · Recomendación por meta** · {P.OPTION_NAMES[opt]}")
+    lines = []
+    for cls, a in amounts.items():
+        r, c = recs[cls][opt], recs[cls][opt]["eleccion"]
+        e = c["acciones"]
+        mix = ("100% en deuda gubernamental" if e == 0 else
+               f"{e:.0%} en renta variable (NAFTRAC e IVVPESO, en {r['vehiculo']}) y {1 - e:.0%} en deuda gubernamental")
+        lines.append(f"- **{META_LABEL[cls]} ({PLAZO_LABEL[r['plazo']]}; {a:,.0f} pesos por quincena):** {mix}. En las "
+                     f"simulaciones, el rendimiento real acumulado fue de {c['cuantil_5']:+.1%} en el escenario "
+                     f"desfavorable (cuantil 5%) y de {c['mediana_real']:+.1%} en el periodo central (mediana); el valor "
+                     f"final superó a la inflación en {c['gana_inflacion']:.0%} de los periodos.")
+    st.markdown("\n".join(lines))
+    st.caption("Comparación de las opciones por meta (rendimiento real acumulado al final del horizonte; la descripción "
+               "de cada columna aparece al situar el cursor sobre su encabezado):")
+    col_help = {"Proporción en renta variable": "Porcentaje de la aportación destinado a NAFTRAC e IVVPESO; el resto se "
+                                                "destina a deuda gubernamental.",
+                "Rendimiento real, cuantil 5%": "Rendimiento acumulado después de inflación que se superó en el 95% de los "
+                                                "periodos simulados: escenario desfavorable y criterio de elección.",
+                "Rendimiento real, mediana": "Rendimiento acumulado después de inflación del periodo central: la mitad de "
+                                             "los periodos obtuvo un resultado igual o mayor.",
+                "Periodos por encima de la inflación": "Proporción de los periodos simulados en que el valor final superó "
+                                                       "las aportaciones actualizadas por la UDI."}
     st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch",
                  column_config={"Aportación": st.column_config.NumberColumn(format="$%.0f")} |
-                               {k: st.column_config.NumberColumn(format="percent")
-                                for k in ("Proporción en renta variable", "Rendimiento real, cuantil 5%", "Rendimiento real, mediana",
-                                          "Periodos por encima de la inflación")})
+                               {k: st.column_config.NumberColumn(format="percent", help=h) for k, h in col_help.items()})
     for cls, a in amounts.items():
         if a < P.MIN_ORDER:
             st.warning(f"{META_LABEL[cls]}: {a:,.0f} pesos es inferior al mínimo de 100 pesos por orden.")
@@ -261,10 +348,10 @@ def plazo_section(src: dict):
                 "mensual de BBVA Trader, de existir, supera el costo anual del fondo. El fondo específico (uno de "
                 "acciones de México y otro de EE. UU.) se identifica en la aplicación de BBVA.")
 
-    st.markdown(f"**Compra de esta quincena · {P.OPTION_NAMES[opt]}**")
-    st.caption("Se captura el valor actual de cada instrumento (cero en la primera quincena) o se carga el registro de "
-               "la quincena anterior. La aportación de cada meta se asigna a los instrumentos por debajo de su peso "
-               "objetivo, en proporción a su faltante.")
+    st.markdown("**Paso 5 · Montos actuales**")
+    st.caption("Valor actual de cada instrumento: cero en la primera quincena; en las siguientes, el valor que reporta "
+               "cada plataforma (la cartera guardada, cargada en el paso 1, llena la tabla). La aportación de cada meta "
+               "se asigna a los instrumentos por debajo de su peso objetivo, en proporción a su faltante.")
     live_c = opt == "C"
     costs = P.platform_costs(pf) if live_c else None
     reserve_name = f"Reserva para la primera compra en {pf['nombre']}" if live_c else P.RESERVE
@@ -273,21 +360,23 @@ def plazo_section(src: dict):
         uses_trader = first_c and any(recs[c][opt]["vehiculo"] for c in amounts)
     else:
         uses_trader = any(recs[c][opt]["vehiculo"] == "BBVA Trader" for c in amounts)
-    base = [{"Meta": META_LABEL[cls], "Instrumento": n, "Monto actual": 0.0}
-            for cls in amounts for n, w in zip(recs[cls][opt]["instrumentos"], recs[cls][opt]["pesos"]) if w > 0]
-    if uses_trader:
-        base.append({"Meta": "Reserva común", "Instrumento": reserve_name, "Monto actual": 0.0})
+    loaded = st.session_state.get("_meta_hold") or {}
+    fam = P.instrument_family
+    base = [{"Meta": META_LABEL[cls], "Instrumento": n,
+             "Monto actual": float(loaded.get((META_LABEL[cls], fam(n)), 0.0))}
+            for cls in amounts for n, w in zip(recs[cls][opt]["instrumentos"], recs[cls][opt]["pesos"])
+            if w > 0 or loaded.get((META_LABEL[cls], fam(n)), 0.0) > 0]
+    if uses_trader or loaded.get(("Reserva común", "Reserva"), 0.0) > 0:
+        base.append({"Meta": "Reserva común", "Instrumento": reserve_name,
+                     "Monto actual": float(loaded.get(("Reserva común", "Reserva"), 0.0))})
+    used = {(b["Meta"], fam(b["Instrumento"])) for b in base}
+    extra = [f"{mt} · {it} ({v:,.0f} pesos)" for (mt, it), v in loaded.items() if v > 0 and (mt, it) not in used]
+    if extra:
+        st.warning("Tenencias del archivo que no corresponden a las metas ni a la opción elegidas, y que no se "
+                   "consideran en la compra: " + "; ".join(extra) + ".")
     base = pd.DataFrame(base)
-    up = st.file_uploader("Registro de la quincena anterior (CSV descargado de este panel)", type="csv",
-                          key="meta_registro")
-    if up is not None:
-        prev = pd.read_csv(up)
-        if {"Meta", "Instrumento", "Monto actual"} <= set(prev.columns):
-            m = prev.groupby(["Meta", "Instrumento"])["Monto actual"].sum()
-            base["Monto actual"] = [float(m.get((mt, it), 0.0)) for mt, it in zip(base["Meta"], base["Instrumento"])]
-        else:
-            st.warning("El archivo no tiene las columnas Meta, Instrumento y Monto actual.")
-    key = "meta_hold_" + opt + "_" + "_".join(f"{c}{recs[c][opt]['plazo']}{recs[c][opt]['vehiculo']}" for c in amounts)
+    key = ("meta_hold_" + opt + "_" + st.session_state.get("_meta_sig", "") + "_"
+           + "_".join(f"{c}{recs[c][opt]['plazo']}{recs[c][opt]['vehiculo']}" for c in amounts))
     hold = st.data_editor(base, key=key, hide_index=True, width="stretch", disabled=["Meta", "Instrumento"],
                           column_config={"Monto actual": st.column_config.NumberColumn(format="$%.0f", min_value=0.0)})
     hold = hold.assign(**{"Monto actual": pd.to_numeric(hold["Monto actual"], errors="coerce").fillna(0.0)})
@@ -335,6 +424,8 @@ def plazo_section(src: dict):
                     "Plataforma": "Cetesdirecto" if opt in LIVE else "BBVA (cuenta o fondo de liquidez)",
                     "Monto de compra": out["a_reserva"]})
     buy = pd.DataFrame(buy)
+    st.markdown(f"**Paso 6 · Compra de esta quincena** · {P.OPTION_NAMES[opt]}")
+    st.caption("Órdenes que se registran manualmente en cada plataforma; el panel no envía órdenes.")
     if not buy.empty:
         by_pf = buy.groupby("Plataforma")["Monto de compra"].sum()
         for mc, (dest, v) in zip(st.columns(len(by_pf)), by_pf.items()):
@@ -360,10 +451,23 @@ def plazo_section(src: dict):
                            for mt, it, v in zip(reg["Meta"], reg["Instrumento"], reg["Monto actual"])]
     if out["reserva_usada"]:
         reg.loc[(reg["Meta"] == "Reserva común") & (reg["Instrumento"] == reserve_name), "Monto actual"] = 0.0
-    st.download_button("Descarga del registro posterior a esta compra (CSV)", reg.to_csv(index=False).encode("utf-8"),
+    from datetime import datetime
+    st.markdown("**Paso 7 · Guardar la cartera**")
+    st.caption("El archivo conserva la aportación, las metas, los costos de la plataforma y los montos posteriores a "
+               "esta compra; en la quincena siguiente se carga en el paso 1.")
+    saved = P.cartera_file(total, opt, {cls: {"horizonte": int(horizons[cls]), "porcentaje": float(shares[cls])}
+                                        for cls in P.CLASSES}, pf, reg.to_dict("records"),
+                           datetime.now().isoformat(timespec="seconds"))
+    d1, d2 = st.columns(2)
+    d1.download_button("Guardar la cartera (archivo para cargarla en la quincena siguiente)",
+                       json.dumps(saved, ensure_ascii=False, indent=1).encode("utf-8"), "mi_cartera.json",
+                       "application/json", type="primary",
+                       help="Aportación, metas, costos de la plataforma y montos posteriores a esta compra. El archivo "
+                            "se conserva en el dispositivo del usuario y se carga al inicio de la sección.")
+    d2.download_button("Tabla de montos posteriores a esta compra (CSV)", reg.to_csv(index=False).encode("utf-8"),
                        "registro_plan_quincenal.csv", "text/csv",
-                       help="En la quincena siguiente se carga este archivo y se actualizan los montos con el valor que "
-                            "reporte cada plataforma.")
+                       help="Montos por meta e instrumento, para hojas de cálculo; también puede cargarse en la "
+                            "quincena siguiente.")
     if titled:
         sale = ""
         if live_c:
@@ -1485,6 +1589,23 @@ def mejoras_tab():
             for sec, its in items.items():
                 st.markdown(f"**{sec}**\n" + "\n".join(f"- {i}" for i in its))
 
+
+PRESENTACION = (
+    "El panel reúne dos aplicaciones:\n"
+    "1. **Inversión quincenal por metas.** En la barra lateral se eligen el grupo «Instrumentos y cartera en pesos» y "
+    "el mercado «Cartera total en pesos». La pestaña «Mi cartera» propone, para cada meta, la combinación de deuda "
+    "gubernamental (Cetesdirecto) y renta variable (NAFTRAC e IVVPESO) y la compra de la quincena, con los costos de la "
+    "plataforma que se capturen. La sección incluye una guía de uso y permite guardar la cartera en un archivo.\n"
+    "2. **Ordenamiento relativo de acciones.** En el grupo «Acciones: señales», la pestaña «Señales» presenta las "
+    "emisoras con mayor y menor rendimiento esperado relativo, sólo en los mercados con evidencia estadística vigente "
+    "(estado «activo»).\n\n"
+    "Las pestañas «Validación empírica» y «Metodología» documentan la evidencia y sus limitaciones; «Áreas de mejora y "
+    "recomendaciones» resume los supuestos y las recomendaciones vigentes. Resultado informativo: el panel no envía "
+    "órdenes ni constituye asesoría de inversión.")
+_first_visit = not st.session_state.get("_presentacion_vista")
+st.session_state["_presentacion_vista"] = True
+with st.expander("Presentación y uso del panel", expanded=_first_visit):
+    st.markdown(PRESENTACION)
 
 if A["forecasts"].empty:
     # ficha de los mercados sin reestimación diaria (cualquier estado distinto de «activo»): estado, motivo, última
