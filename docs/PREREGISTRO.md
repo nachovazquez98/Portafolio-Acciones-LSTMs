@@ -1868,3 +1868,46 @@ informa el resultado.
 - No se modelan el resguardo del efectivo ni los límites por persona a la recepción de dólares en efectivo por los
   bancos establecidos por la SHCP en 2010 (monto vigente sin verificar en el texto oficial).
 - A 48–60 meses hay menos de seis ventanas independientes (§27).
+
+## 40. Resultados de E34 (23 de diciembre de 2026)
+
+Aportaciones de enero de 2004 al 21 de diciembre de 2026; 66 candidatos por plazo y monto; tipo de cambio FIX de
+Banxico (SF43718). Cómputo: 91 segundos y 1.4 GB de memoria.
+
+**Cobertura y rendimiento del dólar.** La correlación entre la variación mensual del FIX y el rendimiento mensual de
+NAFTRAC es de −0.48 (276 meses): el dólar tiende a subir cuando caen las acciones mexicanas, como se planteó en §39.
+En la muestra, el FIX pasó de 11.09 a 19.95 pesos por dólar (2.6% anual), menos que la inflación medida por la UDI
+(4.4% anual): una variación real de −1.7% anual. La cartera sólo en dólares tiene mediana real negativa en los diez
+plazos (de −0.4% a 1 mes a −5.1% a 60 meses) y cuantil 5% de −3.3% a −22.7%.
+
+**Etapa 1 (sin diferencial ni ISR), 1,000 pesos por quincena.** Porcentajes en renta variable (RV) y en dólares
+(USD); resultados desde 2015 en cuantil 5% · mediana del rendimiento real.
+
+| Plazo | Elección con toda la muestra (RV/USD) | Selección previa a 2015 (RV/USD) | Desde 2015: selección | Desde 2015: selección sin dólares | Condiciones 1 · 2 · 3 · 4 |
+|---|---|---|---|---|---|
+| 1 mes | 0/0 | 0/0 | −0.36% · +0.07% | −0.36% · +0.07% | no · no · sí · no |
+| 3 meses | 0/0 | 0/0 | −0.75% · +0.22% | −0.75% · +0.22% | no · no · sí · no |
+| 6 meses | 0/0 | 0/0 | −1.25% · +0.60% | −1.25% · +0.60% | no · no · sí · no |
+| 9 meses | 0/0 | 10/10 | −2.12% · +0.76% | −1.70% · +0.83% (0/0) | no · sí · no · no |
+| 12 meses | 10/10 | 0/0 | −2.82% · +1.33% | −2.82% · +1.33% | sí · no · sí · no |
+| 18 meses | 10/10 | 0/0 | −3.57% · +2.28% | −3.57% · +2.28% | sí · no · sí · no |
+| 24 meses | 10/0 | 10/10 | −4.80% · +1.93% | −4.54% · +2.86% (0/0) | no · sí · no · no |
+| 36 meses | 20/0 | 10/10 | −5.74% · +3.00% | −4.82% · +3.75% (10/0) | no · sí · no · no |
+| 48 meses | 50/0 | 20/20 | −5.38% · +3.62% | −3.37% · +4.96% (10/0) | no · sí · no · no |
+| 60 meses | 50/0 | 30/10 | −1.97% · +6.20% | −0.88% · +7.17% (30/0) | no · sí · no · no |
+
+- **Ningún plazo cumple a la vez las condiciones 1 y 2.** Por la regla de §39, la etapa 2 (diferencial e ISR) no
+  se evalúa: los costos sólo reducirían el resultado de los candidatos con dólares.
+- **Fuera de muestra, los dólares empeoran el resultado.** En los cinco plazos en que la selección previa a 2015
+  incluye dólares (9, 24, 36, 48 y 60 meses), su resultado desde 2015 es inferior al de la selección sin dólares,
+  tanto en el cuantil 5% (de 0.26 a 2.01 puntos) como en la mediana (de 0.07 a 1.34 puntos).
+- **Con toda la muestra, la mejora se limita a 12 y 18 meses.** La elección de 10% en renta variable y 10% en
+  dólares eleva el cuantil 5% de −2.33% a −2.08% a 12 meses y de −2.69% a −2.56% a 18 meses (a 18 meses, con una
+  mediana menor: +1.31% frente a +1.45%). Con las ventanas previas a 2015, la regla no elige dólares en esos plazos.
+- **Malla completa de montos.** Con toda la muestra, la elección incluye dólares en 56 de 230 combinaciones de plazo
+  y monto (9, 12 y 18 meses), siempre con 10% en renta variable y 10% en dólares.
+
+**Decisión.** Se conserva E32d en todos los plazos: el panel no incluye el dólar como candidato. El resultado se
+refiere al dólar sin rendimiento; un vehículo en dólares con rendimiento (por ejemplo, ETF de bonos del Tesoro de
+EE. UU. en el SIC) requiere confirmar antes su tratamiento fiscal (§34, §39). Como el FIX no se usa en la
+recomendación, no se añade a los datos de la versión publicada.

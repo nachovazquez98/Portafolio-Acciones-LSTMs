@@ -1012,3 +1012,38 @@ def test_cartera_file_round_trip_and_validation():
     csv = b"Meta,Instrumento,Monto actual\nCorto plazo,CETES a 364 d\xc3\xadas (Cetesdirecto),500\nCorto plazo,X,abc\n"
     state, got, notes = P.parse_cartera(csv, "registro.csv", ["C"])
     assert state == {} and got == {("Corto plazo", "CETES"): 500.0} and "1 tenencia sin" in notes[0]
+
+
+def test_simulate_dollar_block_spread_and_tax():
+    """E34 (§39): dólares con diferencial (mitad en cada compra y en la venta) e ISR sobre la ganancia, sin crédito
+    por pérdida; caso calculable a mano con dos quincenas."""
+    from stockcast import plazos as P
+    udi = np.ones(3)
+    w = np.array([0.5, 0.0, 0.5])
+
+    def run(end, c=0.0, tau=0.0, fx=(2,)):
+        px = np.array([[1.0, 1.0, 10.0], [1.0, 1.0, 10.0], [1.0, 1.0, end]])
+        return P.simulate(px, udi, 1, w, trader=(1,), commission=0.0, isr=0.0, fx=fx, fx_cost=c,
+                          fx_tax=tau)["real"][0]
+
+    assert run(12.0) == pytest.approx(0.1)
+    assert run(12.0) == pytest.approx(run(12.0, fx=()))          # sin costos: igual que un bloque ordinario
+    c, tau = 0.01, 0.35
+    v = 1.2 * (1 - c) * (1 + 0.25 * c) * (1 - c)                  # venta: unidades × 12 × (1 − c)
+    basis = 1 + 0.25 * c
+    final = (1 - 0.25 * c) + v - tau * max(v - basis, 0.0)
+    assert run(12.0, c, tau) == pytest.approx(final / 2 - 1)
+    v_loss = 0.8 * (1 - c) * (1 + 0.25 * c) * (1 - c)             # pérdida: sin ISR ni crédito
+    assert run(8.0, c, tau) == pytest.approx(((1 - 0.25 * c) + v_loss) / 2 - 1)
+    assert run(8.0, c, tau) == pytest.approx(run(8.0, c, 0.0))
+    with pytest.raises(ValueError):
+        run(12.0, fx=(1,))
+
+
+def test_usd_weights_sum_to_one():
+    from stockcast import plazos as P
+    for h in (12, 36):
+        w = P.usd_weights(h, 0.3, 0.2)
+        assert w.sum() == pytest.approx(1.0)
+        assert w[P.USD_IDX[0]] == pytest.approx(0.2)
+        assert w[list(P.DIRECT_TRADER)].sum() == pytest.approx(0.3)

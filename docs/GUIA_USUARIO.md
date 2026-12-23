@@ -111,5 +111,8 @@ mensual) para conocer su efecto.
   resultados futuros.
 - Los costos capturados no se verifican.
 - No se incluye el ISR anual sobre el interés real, que depende de la situación fiscal de cada persona.
+- Instrumentos evaluados y no incluidos en la recomendación: ETF adicionales del SIC (EFA, EEM y VNQ; §34–§37) y
+  dólares (§39–§40), porque no mejoran el resultado en la validación posterior a 2015. Los fondos de inversión de
+  las plataformas no se evalúan por carecer de series públicas de precios.
 - La descripción metodológica completa se encuentra en la pestaña «Metodología» y en
-  [`PREREGISTRO.md`](PREREGISTRO.md) (§28–§38).
+  [`PREREGISTRO.md`](PREREGISTRO.md) (§28–§40).

@@ -7,6 +7,7 @@ Series (tasa de rendimiento de la subasta primaria, % anual):
   CETES: SF43936 28 días · SF43939 91 días · SF43942 182 días · SF43945 364 días
   Bonos M: SF43883 3 años · SF43886 5 · SF44071 10 · SF45384 20 · SF60696 30
   Udibonos (tasa real): SF61592 3 años · SF43924 10 · SF46958 20 · SF46961 30; valor de la UDI: SP68257
+  Tipo de cambio FIX (pesos por dólar, fecha de determinación): SF43718
 
 Al ser un CETE un bono cupón cero, el rendimiento de *mantener* un plazo m se aproxima diariamente con
   r_t = y_{t-1}·Δdías/360  −  D_m · (y_t − y_{t-1})        D_m = (m/360) / (1 + y·m/360)
@@ -35,6 +36,7 @@ BONOS_M = {"BONOM3": ("SF43883", 3), "BONOM5": ("SF43886", 5), "BONOM10": ("SF44
 UDIBONOS = {"UDIBONO3": ("SF61592", 3), "UDIBONO10": ("SF43924", 10), "UDIBONO20": ("SF46958", 20),
             "UDIBONO30": ("SF46961", 30)}
 UDI = "SP68257"   # valor diario de la UDI (pesos por UDI)
+FIX = "SF43718"   # tipo de cambio FIX, pesos por dólar (fecha de determinación)
 GOV = {**{k: v[0] for k, v in CETES.items()}, **{k: v[0] for k, v in BONOS_M.items()},
        **{k: v[0] for k, v in UDIBONOS.items()}}
 
@@ -121,6 +123,15 @@ def government_prices(names: list[str], refresh: bool = True) -> pd.DataFrame:
                 idx = (idx * u / u.dropna().iloc[0]).dropna()   # rendimiento real en UDIS × variación de la UDI
         frames.append(_long_format(idx, name))
     return pd.concat(frames, ignore_index=True) if frames else pd.DataFrame()
+
+
+def fix_rate(refresh: bool = True) -> pd.Series:
+    """Tipo de cambio FIX de Banxico (pesos por dólar) por fecha de determinación, en días hábiles con dato."""
+    cache = config.path("data") / "banxico_fix.parquet"
+    if refresh or not cache.exists():
+        raw = _fetch([FIX], config.load().get("history_start", "2000-01-01"))
+        raw.to_parquet(cache)
+    return pd.read_parquet(cache)[FIX].dropna().rename("FIX")
 
 
 def cetes_prices(refresh: bool = True) -> pd.DataFrame:

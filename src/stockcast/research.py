@@ -1927,3 +1927,106 @@ def e32c(market_key: str | None = None, refresh: bool = False, seed: int = 0) ->
                  m["monto_minimo_sin_custodia"])
     _save(P.MARKET, "E32c", out)
     return out
+
+
+def _usd_inputs() -> dict:
+    """Insumos de E34 (§39): deuda de Cetesdirecto, renta variable de E32d y dólar al FIX, desde START."""
+    from stockcast import plazos as P
+    inp = P.load_inputs()
+    gross = inp["gross"]
+    q = P.quincenas(gross.index)
+    titles = np.zeros((len(q), len(P.DIRECT_USD)))
+    titles[:, list(P.DIRECT_TRADER)] = inp["titles"].loc[q].to_numpy()
+    return {"gross": gross, "direct": P.load_direct(gross.index), "fix": P.load_fix(gross.index), "q": q,
+            "udi": inp["udi"].loc[q].to_numpy(), "today": float(inp["udi"].iloc[-1]), "titles": titles}
+
+
+def _kataoka_usd(rows: list[dict]) -> dict:
+    """Kataoka con los desempates de §39: mayor mediana, menor porcentaje en renta variable y en dólares."""
+    return max(rows, key=lambda r: (round(r["cuantil_5"], 6), round(r["mediana_real"], 6), -r["acciones"],
+                                    -r["dolares"]))
+
+
+def _usd_cell(S: dict, px: np.ndarray, h: int, amount: float, fx_cost: float, fx_tax: float) -> dict:
+    """Una celda de E34: los 66 candidatos con toda la muestra, antes de 2015 y desde 2015; elección, selección y su
+    prueba, también restringidas a d = 0 (§39)."""
+    from stockcast import plazos as P
+    q, years, split = S["q"], len(S["q"]) / 24, pd.Timestamp(P.SPLIT)
+    cands = [(e, d) for e in P.EQUITY_SHARES for d in P.USD_SHARES if e + d <= 1 + 1e-9]
+    full, train, test = [], [], []
+    for e, d in cands:
+        sim = P.simulate(px, S["udi"], h, P.usd_weights(h, e, d), amount=amount, titles=S["titles"],
+                         udi_today=S["today"], trader=P.DIRECT_TRADER, custody=False, commission=P.GBM_COMMISSION,
+                         first=0.0, min_order=0.0, fx=P.USD_IDX, fx_cost=fx_cost, fx_tax=fx_tax)
+        st, en = q[sim["start"]], q[sim["start"] + 2 * h]
+        row = {"acciones": e, "dolares": d}
+        full.append({**row, **P.summarize(sim, h, years)})
+        train.append({**row, **P.summarize(sim, h, years, np.asarray(en < split))})
+        test.append({**row, **P.summarize(sim, h, years, np.asarray(st >= split))})
+    no_usd = [i for i, (_, d) in enumerate(cands) if d == 0]
+    pos = {c: i for i, c in enumerate(cands)}
+    sel = _kataoka_usd([r for r in train if r["ventanas"]]) if any(r["ventanas"] for r in train) else None
+    sel0 = _kataoka_usd([train[i] for i in no_usd if train[i]["ventanas"]]) if sel else None
+    return {"eleccion": _kataoka_usd(full), "eleccion_sin_dolares": _kataoka_usd([full[i] for i in no_usd]),
+            "solo_dolares": full[pos[(0.0, 1.0)]], "solo_deuda": full[pos[(0.0, 0.0)]],
+            "seleccion": sel, "seleccion_sin_dolares": sel0,
+            "prueba_seleccion": test[pos[(sel["acciones"], sel["dolares"])]] if sel else None,
+            "prueba_seleccion_sin_dolares": test[pos[(sel0["acciones"], sel0["dolares"])]] if sel0 else None}
+
+
+def _usd_conditions(c: dict) -> dict:
+    """Condiciones 1–4 de §39 para una celda."""
+    t, t0 = c["prueba_seleccion"], c["prueba_seleccion_sin_dolares"]
+    ok_test = bool(t and t0 and t["ventanas"] and t0["ventanas"])
+    return {"1_eleccion_con_dolares": bool(c["eleccion"]["dolares"] > 0),
+            "2_seleccion_con_dolares": bool(c["seleccion"] is not None and c["seleccion"]["dolares"] > 0),
+            "3_prueba_no_inferior": bool(ok_test and t["cuantil_5"] >= t0["cuantil_5"]
+                                         and t["mediana_real"] >= t0["mediana_real"]),
+            "4_mejora_material": bool(ok_test and t["cuantil_5"] - t0["cuantil_5"] >= 0.001 - 1e-12)}
+
+
+def e34(market_key: str | None = None, refresh: bool = False, seed: int = 0) -> dict:
+    """E34 · Dólar sin rendimiento como instrumento candidato (§39). Etapa 1: sin diferencial ni ISR, malla completa
+    de montos y condiciones 1–4 con 1,000 pesos. Etapa 2: diferenciales de USD_SPREADS e ISR de USD_TAXES en los
+    plazos que cumplen las condiciones 1 y 2 en la etapa 1."""
+    from stockcast import plazos as P
+    S = _usd_inputs()
+    gross, fix = S["gross"], S["fix"]
+    m = pd.concat([fix.resample("ME").last().pct_change().rename("fix"),
+                   gross["Acciones México"].resample("ME").last().pct_change().rename("naftrac")], axis=1).dropna()
+    m = m.loc[P.START:]
+    out = {"market": P.MARKET, "experiment": "E34", "inicio": P.START, "fin": str(gross.index[-1].date()),
+           "corte": P.SPLIT, "fix": {"serie": "SF43718", "inicio": str(fix.dropna().index[0].date()),
+                                      "ultimo": float(fix.iloc[-1])},
+           "correlacion_mensual_fix_naftrac": float(m["fix"].corr(m["naftrac"])), "meses_correlacion": len(m),
+           "plataformas": {"deuda": "Cetesdirecto", "renta_variable": "GBM+ (Trading México)",
+                           "comision": P.GBM_COMMISSION}, "etapa1": {}, "etapa2": {}, "adopcion": {}}
+    log.info("[E34] correlación mensual FIX–NAFTRAC %.2f (%d meses)", out["correlacion_mensual_fix_naftrac"], len(m))
+    for h in P.HORIZONS:
+        px = P.usd_net(S["direct"], gross, fix, h).loc[S["q"]].to_numpy()
+        grid = {str(a): _usd_cell(S, px, h, a, 0.0, 0.0) for a in P.AMOUNTS}
+        cond = _usd_conditions(grid["1000"])
+        out["etapa1"][str(h)] = {"malla": grid, "condiciones": cond}
+        c = grid["1000"]
+        log.info("[E34] %2s meses, etapa 1: elección %3.0f%% RV + %3.0f%% USD (q5 %.2f%%, med %.2f%%) | sin USD %3.0f%% "
+                 "(q5 %.2f%%, med %.2f%%) | sólo USD q5 %.1f%% med %.1f%% | condiciones %s", h,
+                 100 * c["eleccion"]["acciones"], 100 * c["eleccion"]["dolares"], 100 * c["eleccion"]["cuantil_5"],
+                 100 * c["eleccion"]["mediana_real"], 100 * c["eleccion_sin_dolares"]["acciones"],
+                 100 * c["eleccion_sin_dolares"]["cuantil_5"], 100 * c["eleccion_sin_dolares"]["mediana_real"],
+                 100 * c["solo_dolares"]["cuantil_5"], 100 * c["solo_dolares"]["mediana_real"],
+                 "".join("1" if v else "0" for v in cond.values()))
+        best = None
+        if cond["1_eleccion_con_dolares"] and cond["2_seleccion_con_dolares"]:
+            stage2 = {}
+            for s in P.USD_SPREADS:
+                for tau in P.USD_TAXES:
+                    cell = _usd_cell(S, px, h, 1000, s / 2, tau)
+                    stage2[f"{s}|{tau}"] = {"celda": cell, "condiciones": _usd_conditions(cell)}
+            out["etapa2"][str(h)] = stage2
+            ok = [s for s in P.USD_SPREADS
+                  if all(all(stage2[f"{s}|{tau}"]["condiciones"].values()) for tau in P.USD_TAXES)]
+            best = max(ok) if ok else None
+            log.info("[E34] %2s meses, etapa 2: diferencial máximo con adopción en ambos escenarios de ISR: %s", h, best)
+        out["adopcion"][str(h)] = {"adopta": best is not None, "diferencial_maximo": best}
+    _save(P.MARKET, "E34", out)
+    return out

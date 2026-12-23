@@ -71,6 +71,13 @@ SLEEVES = {"G0": ("Acciones México", "Acciones EE. UU."),
                   "Bienes raíces EE. UU. (VNQ)")}
 E32E_START = "2005-01-01"
 FX_TICKER = "MXN=X"
+# E34 (§39): dólares sin rendimiento al tipo de cambio FIX, con diferencial de ida y vuelta e ISR sobre la ganancia
+USD = "Dólares"
+DIRECT_USD = DIRECT + (USD,)
+USD_IDX = (len(DIRECT),)
+USD_SHARES = EQUITY_SHARES
+USD_SPREADS = (0.005, 0.01, 0.02, 0.04)        # etapa 2: diferencial de ida y vuelta
+USD_TAXES = (0.0, 0.35)                        # ISR: exención del art. 93 o tasa máxima del art. 152
 
 
 def debt_blocks(h: int) -> tuple[str, ...]:
@@ -159,7 +166,8 @@ def simulate(prices: np.ndarray, udi: np.ndarray, h: int, w: np.ndarray, amount:
              trader: tuple[int, ...] | None = None, isr: float = ISR_GAIN, commission: float = COMMISSION,
              discrete: bool = True, first: float = FIRST_TRADER, min_order: float = MIN_ORDER,
              accumulate: bool = False, pool_index: np.ndarray | None = None, min_fee: float = 0.0,
-             monthly_fee: float = 0.0, fractions: bool = False) -> dict:
+             monthly_fee: float = 0.0, fractions: bool = False, fx: tuple[int, ...] = (), fx_cost: float = 0.0,
+             fx_tax: float = 0.0) -> dict:
     """Simula todas las ventanas de `h` meses con aportación quincenal.
 
     prices: niveles de los bloques en cada quincena (n × 5); udi: UDI en cada quincena. Sin `amount` (E30) la
@@ -172,6 +180,9 @@ def simulate(prices: np.ndarray, udi: np.ndarray, h: int, w: np.ndarray, amount:
     por quincena; sin él, 0% nominal). Plataforma configurable (§38): `min_fee`, comisión mínima por operación (compra
     y venta); `monthly_fee`, cuota mensual mientras haya posición en renta variable (sustituye a la custodia de BBVA
     Trader); `fractions`, compra en fracciones de título. Montos en pesos de hoy, con IVA, actualizados por la UDI.
+    Dólares (E34, §39): bloques `fx` comprados en cualquier monto con costo `fx_cost` (mitad del diferencial de ida y
+    vuelta) en cada compra y en la venta final, e ISR `fx_tax` sobre la ganancia nominal de la venta, sin acreditar
+    pérdidas.
     Devuelve, por ventana, el resultado real, la pérdida nominal y la desviación máxima de pesos al final.
     """
     n_q, nb = prices.shape
@@ -188,7 +199,13 @@ def simulate(prices: np.ndarray, udi: np.ndarray, h: int, w: np.ndarray, amount:
     paid = np.zeros(nw)
     reserve = np.zeros(nw)          # destinado a BBVA Trader que espera la primera compra (en el fondo de liquidez)
     started = np.zeros(nw, bool)
+    fxm = np.zeros(nb, bool)
+    fxm[list(fx)] = True
+    if (fxm & tr).any():
+        raise ValueError("los bloques en dólares no pueden ser de la plataforma de renta variable")
     if accumulate:
+        if fx:
+            raise ValueError("accumulate no admite bloques en dólares")
         if not (amount and discrete) or first or min_order or custody or min_fee or monthly_fee or fractions:
             raise ValueError("accumulate requiere monto y compra discreta, sin primera compra, orden mínima, custodia, "
                              "comisión mínima, cuota mensual ni fracciones")
@@ -245,6 +262,9 @@ def simulate(prices: np.ndarray, udi: np.ndarray, h: int, w: np.ndarray, amount:
             units[:, tr] += a_tr * (1 - commission) / p[:, tr]
             basis[:, tr] += a_tr
         alloc[:, tr] = 0.0
+        if fx:
+            basis[:, fxm] += alloc[:, fxm]
+            alloc[:, fxm] *= 1 - fx_cost
         units[:, ~tr] += alloc[:, ~tr] / p[:, ~tr]
     p_end = prices[starts + k]
     value = units * p_end
@@ -254,7 +274,10 @@ def simulate(prices: np.ndarray, udi: np.ndarray, h: int, w: np.ndarray, amount:
     else:
         gross_tr = value[:, tr] * (1 - commission)
     tax = isr * np.maximum(gross_tr - basis[:, tr], 0.0)
-    final = value[:, ~tr].sum(1) + (gross_tr - tax).sum(1)
+    final = value[:, ~tr & ~fxm].sum(1) + (gross_tr - tax).sum(1)
+    if fx:
+        v = value[:, fxm] * (1 - fx_cost)
+        final = final + (v - fx_tax * np.maximum(v - basis[:, fxm], 0.0)).sum(1)
     real_paid = k * amt * udi[starts + k] / base      # aportaciones actualizadas por la UDI a la fecha final
     tot = value.sum(1, keepdims=True)
     wt = value / np.where(tot > 0, tot, 1.0)
@@ -413,6 +436,29 @@ def direct_ext_net(direct: pd.DataFrame, equity: pd.DataFrame, sic: pd.DataFrame
     base = direct_net(direct, equity, h)
     extra = (1 + sic.pct_change().fillna(0.0)).cumprod()
     return pd.concat([base, extra], axis=1)[list(DIRECT_EXT)]
+
+
+def load_fix(index: pd.DatetimeIndex) -> pd.Series:
+    """Tipo de cambio FIX (pesos por dólar) en `index`, con el último valor disponible (§39)."""
+    from stockcast.data import banxico
+    return _rate(banxico.fix_rate(refresh=False), index)
+
+
+def usd_net(direct: pd.DataFrame, equity: pd.DataFrame, fix: pd.Series, h: int) -> pd.DataFrame:
+    """Índices sobre DIRECT_USD: los de `direct_net` más el dólar sin rendimiento (el diferencial y el ISR se aplican
+    en la simulación)."""
+    base = direct_net(direct, equity, h)
+    return pd.concat([base, (fix / fix.dropna().iloc[0]).rename(USD)], axis=1)[list(DIRECT_USD)]
+
+
+def usd_weights(h: int, equity: float, usd: float) -> np.ndarray:
+    """Pesos sobre DIRECT_USD: renta variable como en `direct_weights`, dólares `usd` y el resto en deuda (§39)."""
+    n_debt = 3 if h >= DIRECT_BONDS_FROM else 1
+    w = np.zeros(len(DIRECT_USD))
+    w[:n_debt] = (1 - equity - usd) / n_debt
+    w[list(DIRECT_TRADER)] = equity / 2
+    w[USD_IDX[0]] = usd
+    return w
 
 
 def sleeve_weights(h: int, equity: float, sleeve: str) -> np.ndarray:
