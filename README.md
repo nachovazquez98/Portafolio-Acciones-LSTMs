@@ -149,8 +149,9 @@ títulos enteros en BBVA queda dentro de la banda desde 2 millones de pesos (1 m
 
 **Montos reducidos (E29).** El caso de uso considera montos inferiores a 50 mil pesos. BBVA permite comprar ETF, acciones y
 FIBRAs por monto en pesos (verificado en la app; no aparece en sus documentos públicos) y Cetesdirecto vende deuda
-desde 100 pesos, de modo que en E29 la plataforma de renta variable es BBVA y la de deuda, Cetesdirecto. La versión
-publicada sustituye BBVA por GBM+, cuyas condiciones de compra y venta constan en documentos oficiales (E32d). El
+desde 100 pesos, de modo que en E29 la plataforma de renta variable es BBVA y la de deuda, Cetesdirecto. En la
+inversión por plazo, la plataforma de renta variable es la que elige el usuario, con los costos que él mismo captura
+(§38). El
 límite pasa a ser el mínimo de 100 pesos por instrumento (un Udibono cuesta unos 895 pesos). Con
 tendencia, 1 instrumento por clase (unas 10 compras) es equivalente a la cartera completa desde 1 mil pesos; con igual
 peso por clase se requieren el número dinámico (23 a 25 instrumentos) y al menos 9 mil pesos, el monto desde el que cabe
@@ -163,9 +164,13 @@ o elegido por el usuario con la indicación de si está respaldado (E28 y E29).
 se elige la combinación con el mayor cuantil 5% del rendimiento real acumulado (seguridad primero; Kataoka, 1963),
 con todas las ventanas desde enero de 2004. La deuda es el CETE de plazo más largo que no excede la meta y, desde 36
 meses, también Bonos M y Udibonos a 3 años (Redington, 1952); la renta variable, NAFTRAC e IVVPESO en partes iguales,
-de 0 a 100% en pasos de 10 puntos. La simulación compra títulos completos y descuenta la comisión de 0.29% por
-operación, el ISR de 10% sobre la ganancia en bolsa y la retención anual de 0.90% sobre el capital en deuda. En la
-versión publicada, la deuda se adquiere en Cetesdirecto y la renta variable en GBM+ (E32d). Con 1,000 pesos por
+de 0 a 100% en pasos de 10 puntos. La deuda se adquiere en Cetesdirecto, sin comisiones. La renta variable se
+adquiere en la plataforma que elige el usuario, quien captura sus costos: comisión por compra y por venta, comisión
+mínima por operación, cuota mensual, orden mínima, primera compra mínima y compra en fracciones o en títulos
+completos. El panel recalcula la elección con esos costos y explica cómo obtenerlos (§38). La simulación descuenta
+además el ISR de 10% sobre la ganancia en bolsa y la retención anual de 0.90% sobre el capital en deuda. Los valores
+de ejemplo son la tarifa publicada por GBM+ (0.29% por operación con IVA, títulos completos), con la que la elección
+coincide con E32d. Con esos valores y 1,000 pesos por
 quincena, la elección es sólo deuda de 1 a 12 meses y de 10 a 50% en renta variable de 18 a 60 meses; en esos plazos,
 la renta variable mejora el cuantil 5% (de −3.2% a −0.4% a 60 meses) y la mediana (de +3.4% a +8.9%), a cambio de
 una peor ventana más desfavorable a 48 y 60 meses (−15.1% y −9.5%). Ampliar la renta variable con EFA, EEM y VNQ del
@@ -230,7 +235,7 @@ make schedule       # ejecución diaria con systemd (opcional)
 | `stockcast rebalance --cartera mi_cartera.csv --esquema "1/N" --k 3` | Operaciones para llevar la cartera actual (CSV: activo, monto en pesos) a una cartera objetivo de la cartera total, con banda de tolerancia de 2 pp. Con `--k`, cartera simplificada de k instrumentos por clase (E25), en títulos enteros o fracciones y con la plataforma de cada operación; también en la pestaña «Mi cartera» del panel |
 | `stockcast assistant "Significado de «3 por clase»"` | Asistente de preguntas sobre la herramienta con un modelo local (Ollama, qwen2.5:7b): responde con la documentación, la presentación y el estado vigente, y cita la fuente de cada afirmación; también en la pestaña «Preguntas» del panel. Experimental: 83% de respuestas correctas y 83% con cita correcta en 30 preguntas fijadas de antemano (meta de citas: 90%; PREREGISTRO §21). `--eval evaluacion` repite la evaluación |
 | `stockcast research --market cartera_total --exp E25` | Cartera simplificada por clase, liquidez y plataforma (E25), prioridad del vehículo diversificado (`--exp E26`), un vehículo por índice (`--exp E27`) número de instrumentos por clase (`--exp E28`) montos de hasta 50 mil pesos (`--exp E29`) y monto mínimo recomendado (`--exp E29b`) |
-| `stockcast research --market cartera_total --exp E32d` | Inversión quincenal por plazo con Cetesdirecto y GBM+ (E32d); con BBVA, `--exp E32` y `--exp E32c`; renta variable ampliada con ETF del SIC, `--exp E32e` |
+| `stockcast research --market cartera_total --exp E32d` | Inversión quincenal por plazo con Cetesdirecto y la tarifa de GBM+ (E32d, referencia de los valores de ejemplo del panel); con BBVA, `--exp E32` y `--exp E32c`; renta variable ampliada con ETF del SIC, `--exp E32e` |
 | `stockcast orders --market us --capital 10000` | Órdenes de la cartera en CSV; `--submit` las envía a Alpaca en modo simulado |
 | `stockcast data` / `stockcast news` | Actualización de datos o de titulares |
 

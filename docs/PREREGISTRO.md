@@ -1752,3 +1752,40 @@ diferencia queda registrada para una eventual revisión con su propio diseño.
 **Interpretación.** Cuando EFA, EEM y VNQ efectivamente se compran, no mejoran el cuantil 5% de la elección. Las
 elecciones de canastas ampliadas de E32e correspondían a instrumentos que la regla de compra no adquiría, lo que
 confirma la decisión de §35 de conservar E32d en todos los plazos.
+
+## 38. Plataforma de renta variable configurable en «Mi cartera» (22 de diciembre de 2026)
+
+**Motivo.** Las condiciones de compra y venta de las plataformas de renta variable distintas de GBM+ no constan
+completas en documentos oficiales accesibles (§33 y revisión de Actinver Trade, Webull México, Kuspit y Revolut
+México del 22 de diciembre de 2026). En lugar de restringir la recomendación a una plataforma, el usuario captura los
+costos de la suya y la recomendación se calcula con ellos. La aplicación no verifica los costos capturados ni los
+presenta como datos confirmados.
+
+**Método.** Sin cambios respecto de E32d (§32): deuda en Cetesdirecto, renta variable mitad NAFTRAC y mitad IVVPESO,
+porcentaje en renta variable de 0 a 100% en pasos de 10 puntos, aportaciones quincenales de enero de 2004 a la fecha
+de los datos y elección de Kataoka (1963) con los desempates de §28. Diferencias de implementación:
+- La simulación se ejecuta en el panel con la aportación exacta de cada meta, en lugar de la malla de montos de E32d.
+- Costos capturados: comisión porcentual por compra y por venta; comisión mínima por operación (en la compra, el
+  número de títulos se limita a lo que alcanza después de la comisión mayor entre la porcentual y la mínima; en la
+  venta final se cobra la mayor de las dos por instrumento con posición); cuota mensual fija mientras haya posición en
+  renta variable (misma regla que la custodia de BBVA Trader en E31); orden mínima (las compras menores se asignan a
+  CETES); primera compra mínima (la parte de renta variable se mantiene en CETES hasta reunirla, como en E31); compra
+  en fracciones o en títulos completos. Si la plataforma expresa la tarifa sin IVA, se suma 16% (art. 1 de la Ley del
+  IVA) a la comisión, a la comisión mínima y a la cuota. Los montos se expresan en pesos de hoy y se actualizan por la
+  UDI en la simulación.
+- Valores iniciales de ejemplo: los de GBM+ (0.25% + IVA, sin comisión mínima, cuota, orden mínima ni primera compra,
+  títulos completos).
+
+**Verificación.**
+- Con los valores de ejemplo y los datos de la copia publicada del 22 de diciembre de 2026, la recomendación en vivo
+  reproduce E32d en las 230 combinaciones de plazo y monto, tanto la elección como la alternativa de sólo deuda
+  (diferencia máxima menor que 1e-12 en el porcentaje, el cuantil 5%, la mediana, la proporción de periodos sobre la
+  inflación y la desviación). Cada meta se calcula en ≈ 60 milisegundos.
+- Sin costos nuevos, la simulación devuelve resultados idénticos a los anteriores; la cuota mensual igual a la
+  custodia de BBVA reproduce la simulación con custodia (pruebas automáticas con casos calculables a mano).
+- Ilustración con 3,000 pesos por quincena repartidos en tres metas de 1, 3 y 5 años: con los valores de ejemplo, 0%,
+  20% y 50% en renta variable; con una comisión mínima de 50 pesos + IVA por operación, 0% en las tres metas.
+
+**Alcance.** No hay decisión de adopción: el criterio es el de §32 y la recomendación depende de los costos que se
+capturen. La versión publicada sustituye la opción con GBM+ por la opción con plataforma configurable y conserva la
+alternativa de sólo Cetesdirecto. E32d se sigue calculando cada día como referencia con los valores de ejemplo.

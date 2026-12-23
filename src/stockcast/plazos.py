@@ -158,7 +158,8 @@ def simulate(prices: np.ndarray, udi: np.ndarray, h: int, w: np.ndarray, amount:
              titles: np.ndarray | None = None, udi_today: float | None = None, custody: bool = False,
              trader: tuple[int, ...] | None = None, isr: float = ISR_GAIN, commission: float = COMMISSION,
              discrete: bool = True, first: float = FIRST_TRADER, min_order: float = MIN_ORDER,
-             accumulate: bool = False, pool_index: np.ndarray | None = None) -> dict:
+             accumulate: bool = False, pool_index: np.ndarray | None = None, min_fee: float = 0.0,
+             monthly_fee: float = 0.0, fractions: bool = False) -> dict:
     """Simula todas las ventanas de `h` meses con aportación quincenal.
 
     prices: niveles de los bloques en cada quincena (n × 5); udi: UDI en cada quincena. Sin `amount` (E30) la
@@ -168,8 +169,10 @@ def simulate(prices: np.ndarray, udi: np.ndarray, h: int, w: np.ndarray, amount:
     acciones es continua. `first` y `min_order`: primera compra y orden mínima de la plataforma de acciones (BBVA
     Trader por omisión; E32d, GBM+: sin ellas). Con `accumulate` (E32f, §36), la parte de renta variable se acumula
     en un saldo hasta reunir un título del instrumento con mayor déficit; el saldo rinde según `pool_index` (nivel
-    por quincena; sin él, 0% nominal). Devuelve, por ventana, el resultado real, la pérdida nominal y la desviación
-    máxima de pesos al final.
+    por quincena; sin él, 0% nominal). Plataforma configurable (§38): `min_fee`, comisión mínima por operación (compra
+    y venta); `monthly_fee`, cuota mensual mientras haya posición en renta variable (sustituye a la custodia de BBVA
+    Trader); `fractions`, compra en fracciones de título. Montos en pesos de hoy, con IVA, actualizados por la UDI.
+    Devuelve, por ventana, el resultado real, la pérdida nominal y la desviación máxima de pesos al final.
     """
     n_q, nb = prices.shape
     k = 2 * h
@@ -186,17 +189,19 @@ def simulate(prices: np.ndarray, udi: np.ndarray, h: int, w: np.ndarray, amount:
     reserve = np.zeros(nw)          # destinado a BBVA Trader que espera la primera compra (en el fondo de liquidez)
     started = np.zeros(nw, bool)
     if accumulate:
-        if not (amount and discrete) or first or min_order or custody:
-            raise ValueError("accumulate requiere monto y compra discreta, sin primera compra, orden mínima ni custodia")
+        if not (amount and discrete) or first or min_order or custody or min_fee or monthly_fee or fractions:
+            raise ValueError("accumulate requiere monto y compra discreta, sin primera compra, orden mínima, custodia, "
+                             "comisión mínima, cuota mensual ni fracciones")
         return _simulate_accumulate(prices, udi, h, w, amt, titles, base, tr, isr, commission, pool_index)
+    fee_month = CUSTODY if custody else monthly_fee
     for j in range(k):
         t = starts + j
         p = prices[t]
         scale = udi[t] / base
         c = amt * scale
         paid += c
-        if custody and amount:
-            c = c - np.where((units[:, tr].sum(1) > 0) & (j % 2 == 0), CUSTODY * scale, 0.0)
+        if fee_month and amount:
+            c = c - np.where((units[:, tr].sum(1) > 0) & (j % 2 == 0), fee_month * scale, 0.0)
         value = units * p
         total = value.sum(1) + c
         deficit = np.maximum(w * total[:, None] - value, 0.0)
@@ -223,8 +228,15 @@ def simulate(prices: np.ndarray, udi: np.ndarray, h: int, w: np.ndarray, amount:
             to_liq += np.where(small, spend, 0.0).sum(1)
             spend[small] = 0.0
             ttl = titles[t][:, tr]
-            n_tit = np.floor(spend * (1 - commission) / ttl)
-            cost = n_tit * ttl / (1 - commission)
+            if min_fee or fractions:
+                mf = min_fee * scale[:, None]
+                net = np.maximum(np.minimum(spend * (1 - commission), spend - mf), 0.0)
+                n_tit = net / ttl if fractions else np.floor(net / ttl)
+                bought = n_tit * ttl
+                cost = np.where(n_tit > 0, np.maximum(bought / (1 - commission), bought + mf), 0.0)
+            else:
+                n_tit = np.floor(spend * (1 - commission) / ttl)
+                cost = n_tit * ttl / (1 - commission)
             to_liq += (spend - cost).sum(1)
             units[:, tr] += n_tit * ttl / p[:, tr]
             basis[:, tr] += cost
@@ -236,7 +248,11 @@ def simulate(prices: np.ndarray, udi: np.ndarray, h: int, w: np.ndarray, amount:
         units[:, ~tr] += alloc[:, ~tr] / p[:, ~tr]
     p_end = prices[starts + k]
     value = units * p_end
-    gross_tr = value[:, tr] * (1 - commission)
+    if min_fee:                       # venta: comisión porcentual o mínima, la mayor, por instrumento con posición
+        v = value[:, tr]
+        gross_tr = v - np.where(v > 0, np.maximum(v * commission, min_fee * udi[starts + k, None] / base), 0.0)
+    else:
+        gross_tr = value[:, tr] * (1 - commission)
     tax = isr * np.maximum(gross_tr - basis[:, tr], 0.0)
     final = value[:, ~tr].sum(1) + (gross_tr - tax).sum(1)
     real_paid = k * amt * udi[starts + k] / base      # aportaciones actualizadas por la UDI a la fecha final
@@ -436,10 +452,10 @@ def load_exp(exp: str = "E32") -> dict | None:
 
 OPTION_NAMES = {"A": "Opción A · deuda en Cetesdirecto y renta variable en BBVA",
                 "B": "Opción B · todos los instrumentos en BBVA (fondos de deuda de BBVA)",
-                "C": "Cetesdirecto y GBM+ (renta variable en la bolsa mexicana)",
+                "C": "Cetesdirecto y la plataforma de renta variable elegida",
                 "D": "Sólo Cetesdirecto (deuda gubernamental, sin intermediario)"}
 OPTION_EXP = {"A": "E32", "B": "E32c", "C": "E32d", "D": "E32d"}
-PUBLIC_OPTIONS = ("C", "D")      # versión publicada: sólo plataformas con condiciones confirmadas (§32)
+PUBLIC_OPTIONS = ("C", "D")      # versión publicada: Cetesdirecto y la plataforma configurable (§32, §38)
 NOMINAL_DEBT = {"CETES": 10.0, "Bono M": 100.0, "Udibono": 100.0}   # valor nominal por título (Udibono: en UDIS)
 
 
@@ -490,6 +506,60 @@ def recommend(src: dict, months: int, amount: float, custody: str, option: str =
             "monto_minimo": minimum}
 
 
+# Plataforma de renta variable configurable (§38): costos capturados por el usuario. Los valores iniciales son de
+# ejemplo; coinciden con la tarifa máxima publicada por GBM+ (§32), la única plataforma de renta variable con costos
+# confirmados en documentos oficiales en este proyecto.
+IVA = 0.16                        # art. 1 de la Ley del IVA
+PLATFORM_EXAMPLE = {"nombre": "Plataforma de ejemplo", "comision": 0.25, "iva_incluido": False,
+                    "comision_minima": 0.0, "cuota_mensual": 0.0, "orden_minima": 0.0, "primera_compra": 0.0,
+                    "fracciones": False}
+
+
+def platform_costs(spec: dict) -> dict:
+    """Parámetros de `simulate` para la plataforma `spec` (campos de PLATFORM_EXAMPLE): comisión porcentual y montos
+    con IVA (se suma 16% si la plataforma los expresa sin IVA)."""
+    f = 1.0 if spec.get("iva_incluido") else 1.0 + IVA
+    return {"commission": float(spec["comision"]) / 100 * f, "min_fee": float(spec["comision_minima"]) * f,
+            "monthly_fee": float(spec["cuota_mensual"]) * f, "min_order": float(spec["orden_minima"]),
+            "first": float(spec["primera_compra"]), "fractions": bool(spec["fracciones"])}
+
+
+def platform_inputs() -> dict:
+    """Insumos de la recomendación en vivo (§38): índices netos sobre DIRECT por plazo, UDI y precio por título."""
+    inp = load_inputs()
+    gross = inp["gross"]
+    direct = load_direct(gross.index)
+    q = quincenas(gross.index)
+    titles = np.zeros((len(q), len(DIRECT)))
+    titles[:, list(DIRECT_TRADER)] = inp["titles"].loc[q].to_numpy()
+    return {"px": {h: direct_net(direct, gross, h).loc[q].to_numpy() for h in HORIZONS},
+            "udi": inp["udi"].loc[q].to_numpy(), "today": float(inp["udi"].iloc[-1]), "years": len(q) / 24,
+            "titles": titles, "inicio": str(q[0].date()), "fin": str(gross.index[-1].date())}
+
+
+def platform_names(h: int, name: str) -> list[str]:
+    """Instrumentos de la opción con plataforma configurable: deuda en Cetesdirecto y renta variable en `name`."""
+    return instruments(h, None, "D")[:3] + [f"NAFTRAC ({name})", f"IVVPESO ({name})"]
+
+
+def recommend_platform(S: dict, months: int, amount: float, spec: dict, debt_only: bool = False) -> dict:
+    """Recomendación en vivo (§38): elección de Kataoka entre 0 y 100% de renta variable para el plazo y la
+    aportación exacta, con los costos de la plataforma `spec`; con `debt_only`, sólo Cetesdirecto. Con los valores
+    de GBM+ reproduce E32d en cada celda de su malla."""
+    h = horizon_for(months) or HORIZONS[0]
+    costs = platform_costs(spec)
+    rows = []
+    for e in ((0.0,) if debt_only else EQUITY_SHARES):
+        sim = simulate(S["px"][h], S["udi"], h, direct_weights(h, e), amount=amount, titles=S["titles"],
+                       udi_today=S["today"], trader=DIRECT_TRADER, custody=False, **costs)
+        rows.append({"acciones": e, "vehiculo": spec["nombre"], **summarize(sim, h, S["years"])})
+    c = kataoka(rows)
+    return {"plazo": h, "clase": class_of(h), "monto_malla": amount, "tope_malla": False, "eleccion": c,
+            "vehiculo": spec["nombre"] if c["acciones"] > 0 else None, "opcion": "D" if debt_only else "C",
+            "pesos": direct_weights(h, c["acciones"]), "instrumentos": platform_names(h, spec["nombre"]),
+            "monto_minimo": None, "solo_deuda": rows[0]}
+
+
 def unit_prices(names: list[str], udi: float, closes: dict[str, float]) -> np.ndarray:
     """Precio por título de cada instrumento: deuda al valor nominal (CETE 10 pesos, Bono M 100 pesos, Udibono
     100 UDIS; guía de cetesdirecto) y ETF al último cierre (`closes`, por nombre de instrumento)."""
@@ -503,61 +573,77 @@ def unit_prices(names: list[str], udi: float, closes: dict[str, float]) -> np.nd
     return np.array(out)
 
 
-def whole_titles(alloc: np.ndarray, unit: np.ndarray, commission: np.ndarray) -> dict:
-    """Compra en títulos completos: cada instrumento compra los títulos que alcanza (con su comisión); lo que no
-    alcanza un título pasa a CETES (primer instrumento) y el resto menor a un CETE queda sin invertir."""
+def whole_titles(alloc: np.ndarray, unit: np.ndarray, commission: np.ndarray, min_fee: np.ndarray | float = 0.0,
+                 fractions: np.ndarray | bool = False) -> dict:
+    """Compra en títulos completos: cada instrumento compra los títulos que alcanza (con su comisión y, en su caso,
+    la comisión mínima por operación, `min_fee`); lo que no alcanza un título pasa a CETES (primer instrumento) y el
+    resto menor a un CETE queda sin invertir. Con `fractions` (por instrumento), la compra admite fracciones."""
     alloc = np.asarray(alloc, float)
+    commission = np.broadcast_to(np.asarray(commission, float), alloc.shape)
+    mf = np.broadcast_to(np.asarray(min_fee, float), alloc.shape)
+    frac = np.broadcast_to(np.asarray(fractions, bool), alloc.shape)
     ok = np.isfinite(unit) & (unit > 0)
-    n = np.where(ok, np.floor(alloc / np.where(ok, unit * (1 + commission), 1.0) + 1e-9), 0.0)
-    cost = n * unit * (1 + commission)
+    safe = np.where(ok, unit, 1.0)
+    raw = np.maximum(np.minimum(alloc / (safe * (1 + commission)), (alloc - mf) / safe), 0.0)
+    n = np.where(ok, np.where(frac, raw, np.floor(raw + 1e-9)), 0.0)
+    fee = np.where(n > 0, np.maximum(n * safe * commission, mf), 0.0)
+    cost = n * safe + fee
     rest = float(alloc.sum() - cost.sum())
     extra = np.floor(rest / unit[0] + 1e-9)
     n[0] += extra
     cost[0] += extra * unit[0]
-    return {"titulos": n, "monto": n * unit, "comision": n * unit * commission, "sin_invertir": rest - extra * unit[0]}
+    return {"titulos": n, "monto": n * safe, "comision": fee, "sin_invertir": rest - extra * unit[0]}
 
 
-def _deficit_alloc(contribution: float, holdings: np.ndarray, w: np.ndarray, exempt: tuple = ()) -> np.ndarray:
+def _deficit_alloc(contribution: float, holdings: np.ndarray, w: np.ndarray, exempt: tuple = (),
+                   minimums: dict | None = None) -> np.ndarray:
     """Regla de la simulación: la aportación va a los bloques por debajo de su peso objetivo, en proporción a su
     faltante; órdenes menores a 100 pesos pasan al primer bloque (CETES o fondo de liquidez), salvo en `exempt`
-    (plataformas sin orden mínima, como GBM+, que compran títulos completos)."""
+    (plataformas sin orden mínima, como GBM+, que compran títulos completos). `minimums` (bloque → monto) sustituye
+    ese mínimo en los bloques indicados (orden mínima de la plataforma configurable, §38)."""
     total = holdings.sum() + contribution
     deficit = np.maximum(w * total - holdings, 0.0)
     alloc = deficit / deficit.sum() * contribution if deficit.sum() > 0 else w * contribution
-    small = (alloc < MIN_ORDER) & (np.arange(len(w)) > 0) & ~np.isin(np.arange(len(w)), list(exempt))
+    idx = np.arange(len(w))
+    floor = np.where(np.isin(idx, list(exempt)), 0.0, MIN_ORDER)
+    for i, m in (minimums or {}).items():
+        floor[i] = m
+    small = (alloc < floor) & (idx > 0)
     alloc[0] += alloc[small].sum()
     alloc[small] = 0.0
     return alloc
 
 
-def plan_quincena(buckets: list[dict], reserve: float = 0.0, started: bool = False) -> dict:
-    """Compra de la quincena para varias metas que comparten una cuenta de BBVA Trader.
+def plan_quincena(buckets: list[dict], reserve: float = 0.0, started: bool = False, first: float = FIRST_TRADER,
+                  platform: str = "BBVA Trader", reserve_place: str = "BBVA (cuenta o fondo de liquidez)") -> dict:
+    """Compra de la quincena para varias metas que comparten una cuenta de BBVA Trader (o de la plataforma
+    configurable, `platform`, con su primera compra mínima `first`; §38).
 
     buckets: dicts con «aportacion», «tenencias» (montos actuales por bloque), «pesos», «trader» (posiciones de BBVA
-    Trader) y «usa_trader». Mientras la cuenta no tenga la primera compra (`started`), la parte de acciones de todas
-    las metas se aparta en BBVA (`a_reserva`) hasta sumar 3 mil pesos; entonces se compra con la reserva más la parte
-    de la quincena, repartido entre metas en proporción a su parte de acciones."""
+    Trader) y «usa_trader»; opcionales «sin_minimo» y «minimos» (véase _deficit_alloc). Mientras la cuenta no tenga
+    la primera compra (`started`), la parte de acciones de todas las metas se aparta (`a_reserva`, en
+    `reserve_place`) hasta sumar `first`; entonces se compra con la reserva más la parte de la quincena, repartido
+    entre metas en proporción a su parte de acciones."""
     allocs = [_deficit_alloc(b["aportacion"], np.asarray(b["tenencias"], float) + 0.0, np.asarray(b["pesos"]),
-                             tuple(b.get("sin_minimo", ()))) for b in buckets]
+                             tuple(b.get("sin_minimo", ())), b.get("minimos")) for b in buckets]
     tr_parts = [a[list(b["trader"])].sum() if b["usa_trader"] else 0.0 for a, b in zip(allocs, buckets)]
     new_reserve, used, set_aside, note = reserve, 0.0, 0.0, ""
     if any(b["usa_trader"] for b in buckets) and not started:
         pot = reserve + sum(tr_parts)
-        if pot < FIRST_TRADER:
+        if pot < first:
             for a, b in zip(allocs, buckets):
                 if b["usa_trader"]:
                     a[list(b["trader"])] = 0.0
             new_reserve, set_aside = pot, sum(tr_parts)
-            note = (f"La parte de renta variable ({set_aside:,.0f} pesos) se reserva en BBVA (cuenta o fondo de liquidez) "
-                    f"hasta reunir la primera compra de {FIRST_TRADER:,.0f} pesos en BBVA Trader; reserva acumulada: "
-                    f"{pot:,.0f} pesos.")
+            note = (f"La parte de renta variable ({set_aside:,.0f} pesos) se reserva en {reserve_place} hasta reunir la "
+                    f"primera compra de {first:,.0f} pesos en {platform}; reserva acumulada: {pot:,.0f} pesos.")
         elif sum(tr_parts) > 0:
             for a, b, t in zip(allocs, buckets, tr_parts):
                 if b["usa_trader"] and t > 0:
                     idx = list(b["trader"])
                     a[idx] *= (t + reserve * t / sum(tr_parts)) / t
             new_reserve, used = 0.0, reserve
-            note = (f"Primera compra en BBVA Trader: se usan los {reserve:,.0f} pesos de la reserva más la parte de "
+            note = (f"Primera compra en {platform}: se usan los {reserve:,.0f} pesos de la reserva más la parte de "
                     "renta variable de esta quincena.")
     return {"compras": allocs, "reserva": new_reserve, "reserva_usada": used, "a_reserva": set_aside, "nota": note}
 

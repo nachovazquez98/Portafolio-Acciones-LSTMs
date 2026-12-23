@@ -43,6 +43,16 @@ Estado al 22 de diciembre de 2026. Marcado: hecho o confirmado. Sin marcar: falt
 
 ## Otras plataformas por confirmar (versión publicada)
 
+- [x] **Plataforma de renta variable configurable** (PREREGISTRO §38, 22-dic-2026): el usuario captura los costos de
+  su plataforma (cualquiera) y la recomendación se recalcula en vivo; valores de ejemplo = tarifa de GBM+, con los que
+  coincide con E32d en las 230 combinaciones. Las revisiones siguientes quedan como guía para capturar costos.
+- [ ] **E34 · Dólar como instrumento candidato** (tipo de cambio FIX de Banxico, ya disponible): registrar el diseño
+  antes de estimar, con el diferencial de compra y venta capturado por el usuario.
+- [ ] **Fondos de inversión y portafolios de las plataformas:** sin serie pública gratuita de precios (docs/ROADMAP.md);
+  buscar fuente oficial antes de proponerlos.
+- [ ] **Primera visita de la versión publicada:** ≈ 4 minutos en una copia limpia (descarga y cálculos iniciales de
+  todas las pestañas); medir qué parte tarda y precalcularla en el flujo diario.
+
 - [ ] **Actinver Trade:** corretaje de 0.25% + IVA y sin custodia (Guía de Servicios de Inversión, versión 26.1.3,
   vigente desde el 22/07/2026, §6.4), pero la guía menciona comisiones mínimas por compraventa de acciones sin
   indicar el importe; el folleto oficial de Bursanet (2021) no las menciona. Los 200 pesos + IVA de §6.2 son del
