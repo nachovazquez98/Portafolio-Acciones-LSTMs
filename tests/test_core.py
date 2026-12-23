@@ -890,3 +890,92 @@ def test_accumulation_rule_buys_when_pool_reaches_a_title():
     assert cur["deviation"][0] == pytest.approx(0.5)                     # sin acumulación nunca alcanza el título
     with pytest.raises(ValueError):
         P.simulate(prices, udi, 3, w, accumulate=True, **{**kw, "first": 3000.0})
+
+
+def test_platform_costs_and_new_fees_in_simulation():
+    """§38: costos de la plataforma configurable. Casos calculables a mano con precio constante de 1 (sin ganancia ni
+    ISR): toda la aportación a renta variable, títulos de 10 o 30 pesos, 100 pesos por quincena durante 3 meses."""
+    from stockcast import plazos as P
+    ex = P.platform_costs(P.PLATFORM_EXAMPLE)
+    assert ex["commission"] == pytest.approx(P.GBM_COMMISSION) and ex["min_fee"] == 0 and not ex["fractions"]
+    assert P.platform_costs({**P.PLATFORM_EXAMPLE, "iva_incluido": True, "comision_minima": 5.0})["min_fee"] == 5.0
+    assert P.platform_costs({**P.PLATFORM_EXAMPLE, "comision_minima": 5.0})["min_fee"] == pytest.approx(5.8)
+    k = 6
+    prices, udi, w = np.ones((k + 1, 2)), np.ones(k + 1), np.array([0.0, 1.0])
+
+    def run(title, **kw):
+        titles = np.zeros((k + 1, 2))
+        titles[:, 1] = title
+        base = dict(amount=100.0, titles=titles, udi_today=1.0, trader=(1,), isr=0.0, commission=0.0, first=0.0,
+                    min_order=0.0)
+        return P.simulate(prices, udi, 3, w, **{**base, **kw})
+    # comisión mínima de 5: 9 títulos (90) + 5 de comisión por quincena, 5 a CETES; venta final con mínimo de 5
+    assert run(10.0, min_fee=5.0)["real"][0] == pytest.approx((6 * 90 - 5 + 6 * 5) / 600 - 1)
+    # cuota mensual de 10 desde que hay posición (quincenas 3 y 5): 580 invertidos de 600
+    assert run(10.0, monthly_fee=10.0)["real"][0] == pytest.approx(580 / 600 - 1)
+    # títulos de 30: completos dejan 60 en CETES (desviación 10%); con fracciones, ninguna desviación
+    assert run(30.0)["deviation"][0] == pytest.approx(0.1)
+    assert run(30.0, fractions=True)["deviation"][0] == pytest.approx(0.0)
+    # sin costos nuevos, el resultado es idéntico al de la simulación anterior; la cuota fija equivale a la custodia
+    rng = np.random.default_rng(0)
+    px = np.cumprod(1 + rng.normal(0.003, 0.02, (60, 5)), axis=0)
+    tt = np.zeros((60, 5))
+    tt[:, 3:] = px[:, 3:] * 50
+    kw = dict(amount=1_000.0, titles=tt, udi_today=1.0, trader=(3, 4))
+    u = np.linspace(1, 1.2, 60)
+    a = P.simulate(px, u, 12, P.direct_weights(12, 0.5), **kw)
+    b = P.simulate(px, u, 12, P.direct_weights(12, 0.5), min_fee=0.0, monthly_fee=0.0, fractions=False, **kw)
+    assert np.array_equal(a["real"], b["real"])
+    c = P.simulate(px, u, 12, P.direct_weights(12, 0.5), custody=True, **kw)
+    d = P.simulate(px, u, 12, P.direct_weights(12, 0.5), monthly_fee=P.CUSTODY, **kw)
+    assert np.array_equal(c["real"], d["real"])
+    with pytest.raises(ValueError):
+        run(10.0, accumulate=True, min_fee=5.0)
+
+
+def test_whole_titles_with_minimum_fee_and_fractions():
+    from stockcast import plazos as P
+    unit = np.array([10.0, 30.0])
+    r = P.whole_titles(np.array([0.0, 100.0]), unit, np.array([0.0, 0.01]), np.array([0.0, 5.0]))
+    assert list(r["titulos"]) == [0, 3] and r["comision"][1] == pytest.approx(5.0)   # mínimo > 1% de 90
+    assert r["sin_invertir"] == pytest.approx(5.0)
+    f = P.whole_titles(np.array([0.0, 100.0]), unit, np.array([0.0, 0.01]), np.array([0.0, 5.0]),
+                       np.array([False, True]))
+    assert f["titulos"][1] == pytest.approx(95 / 30) and f["sin_invertir"] == pytest.approx(0.0)
+
+
+def test_plan_quincena_with_platform_minimums_and_first_purchase():
+    from stockcast import plazos as P
+    w = P.direct_weights(60, 0.5)
+    b = {"aportacion": 300.0, "tenencias": np.zeros(5), "pesos": w, "trader": P.DIRECT_TRADER, "usa_trader": False,
+         "sin_minimo": P.DIRECT_TRADER, "minimos": {3: 200.0, 4: 200.0}}
+    out = P.plan_quincena([b])
+    assert out["compras"][0][3:].sum() == 0 and out["compras"][0].sum() == pytest.approx(300.0)   # 75 < 200: a CETES
+    out = P.plan_quincena([{**b, "minimos": None, "usa_trader": True}], first=5_000.0, platform="Plataforma X",
+                          reserve_place="CETES (Cetesdirecto)")
+    assert out["a_reserva"] == pytest.approx(150.0) and "Plataforma X" in out["nota"] and "CETES" in out["nota"]
+
+
+def test_recommend_platform_live_choice():
+    """§38: elección de Kataoka con los costos capturados; con una comisión mínima mayor que cualquier compra no se
+    adquiere renta variable y la elección es 0%."""
+    from stockcast import plazos as P
+    rng = np.random.default_rng(1)
+    n = 24 * 12
+    px = np.cumprod(1 + rng.normal(0.002, 0.01, (n, 5)), axis=0)
+    titles = np.zeros((n, 5))
+    titles[:, 3:] = 50.0
+    S = {"px": {h: px for h in P.HORIZONS}, "udi": np.linspace(1, 1.5, n), "today": 1.5, "years": n / 24,
+         "titles": titles}
+    pf = {**P.PLATFORM_EXAMPLE, "nombre": "Plataforma X"}
+    r = P.recommend_platform(S, 24, 1_000.0, pf)
+    rows = []
+    for e in P.EQUITY_SHARES:
+        sim = P.simulate(px, S["udi"], 24, P.direct_weights(24, e), amount=1_000.0, titles=titles, udi_today=1.5,
+                         trader=P.DIRECT_TRADER, custody=False, **P.platform_costs(pf))
+        rows.append({"acciones": e, **P.summarize(sim, 24, S["years"])})
+    assert r["eleccion"]["acciones"] == P.kataoka(rows)["acciones"]
+    assert r["instrumentos"][3:] == ["NAFTRAC (Plataforma X)", "IVVPESO (Plataforma X)"] and r["opcion"] == "C"
+    assert P.recommend_platform(S, 24, 1_000.0, pf, debt_only=True)["eleccion"]["acciones"] == 0.0
+    costly = P.recommend_platform(S, 24, 1_000.0, {**pf, "comision_minima": 10_000.0})
+    assert costly["eleccion"]["acciones"] == 0.0 and costly["vehiculo"] is None

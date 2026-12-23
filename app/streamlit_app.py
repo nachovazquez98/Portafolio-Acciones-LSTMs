@@ -76,9 +76,102 @@ POR_CONFIRMAR = ("Supuestos pendientes de confirmación en la aplicación de BBV
 def _platform(name: str) -> str:
     if "Cetesdirecto" in name:
         return "Cetesdirecto"
-    if "GBM+" in name:
-        return "GBM+ (Trading México)"
-    return "BBVA Trader" if "Trader" in name else "Fondos de BBVA"
+    if name.startswith("Fondo"):
+        return "Fondos de BBVA"
+    if name.endswith("(BBVA Trader)"):
+        return "BBVA Trader"
+    return name[name.rfind("(") + 1:].rstrip(")") if "(" in name else name   # plataforma configurable (§38)
+
+
+PF_HELP = {
+    "nombre": "Nombre con el que se identifica la plataforma en la compra propuesta (casa de bolsa o aplicación).",
+    "comision": "Porcentaje que la plataforma cobra sobre el monto de cada compra y de cada venta. Consta en la sección "
+                "de comisiones de la Guía de Servicios de Inversión de la plataforma (arts. 24 y 44 de las disposiciones "
+                "de la CNBV en materia de servicios de inversión) o en el contrato.",
+    "iva_incluido": "Sin marcar, se suma el IVA de 16% (art. 1 de la Ley del IVA) a la comisión, a la comisión mínima y "
+                    "a la cuota mensual, como en las tarifas expresadas «más IVA».",
+    "comision_minima": "Cobro mínimo por operación cuando el porcentaje resulta menor. Si la guía la menciona sin monto, "
+                       "el monto se confirma con la plataforma.",
+    "cuota_mensual": "Cobro fijo por custodia, administración o mantenimiento de la cuenta mientras haya posición en "
+                     "renta variable. Si depende del saldo o de la actividad («en su caso»), se recomienda calcular con "
+                     "y sin el cobro.",
+    "orden_minima": "Monto mínimo aceptado por compra. Las compras menores se asignan a CETES.",
+    "primera_compra": "Monto mínimo de la primera operación o del depósito inicial. Mientras no se reúne, la parte de "
+                      "renta variable se mantiene en CETES.",
+    "fracciones": "Se marca si la plataforma permite comprar fracciones de título de NAFTRAC e IVVPESO. Sin fracciones, la "
+                  "compra es en títulos completos y lo que no alcanza un título se asigna a CETES.",
+}
+PF_PROCEDURE = (
+    "1. **Guía de Servicios de Inversión.** Las entidades que prestan servicios de inversión entregan esta guía antes de "
+    "prestar el servicio o indican la página electrónica donde se consulta (art. 24), y en ella informan las comisiones "
+    "que cobran (art. 44; Disposiciones de carácter general aplicables a las entidades financieras y demás personas que "
+    "proporcionen servicios de inversión, CNBV, DOF del 9 de enero de 2015 y sus reformas). Se consulta la sección de "
+    "comisiones, costos o cargos del servicio de ejecución de operaciones, sin asesoría.\n"
+    "2. **Contrato.** El contrato de intermediación y sus anexos establecen las comisiones pactadas; los contratos de "
+    "adhesión de las entidades financieras se consultan en el Registro de Contratos de Adhesión (RECA) de CONDUSEF.\n"
+    "3. **Comprobante de una operación.** Si ya existe una compra, su comprobante o el estado de cuenta permiten "
+    "verificar la comisión efectivamente cobrada y su IVA.\n"
+    "4. **Atención a clientes.** Los datos que no consten en los documentos se solicitan por escrito: porcentaje por "
+    "compra y por venta y si incluye IVA; comisión mínima por operación; cuotas de custodia, administración o "
+    "inactividad y sus condiciones; monto mínimo por orden y de apertura; y admisión de fracciones de título.\n"
+    "5. **Documentos revisados en este proyecto.** GBM+: Guía de Servicios de Inversión de GBM (septiembre de 2026), "
+    "corretaje de hasta 0.25% + IVA por compra y por venta, sin custodia ni primera compra mínima. Actinver Trade: Guía "
+    "de Servicios de Inversión de Actinver (versión 26.1.3, §6.4), corretaje de 0.25% + IVA (operación acumulada de "
+    "hasta un millón de pesos en 30 días), sin cuota de administración ni custodia, y «comisiones mínimas por "
+    "compraventa de acciones» sin importe publicado.")
+
+
+def _pf_name(text: str) -> str:
+    import re
+    return re.sub(r"[()\[\]*_`#<>|$\\]", "", text or "").strip()[:40] or "Plataforma de ejemplo"
+
+
+def platform_form() -> dict:
+    """Plataforma de renta variable configurable (§38): costos capturados por el usuario; valores iniciales de
+    ejemplo (plazos.PLATFORM_EXAMPLE)."""
+    from stockcast import plazos as P
+    ex = P.PLATFORM_EXAMPLE
+    with st.container(border=True):
+        st.markdown("**Plataforma de renta variable y sus costos**")
+        if st.button("Restablecer los valores de ejemplo", key="pf_reset"):
+            for k, v in ex.items():
+                st.session_state[f"pf_{k}"] = v
+        for k, v in ex.items():
+            st.session_state.setdefault(f"pf_{k}", v)
+        a, b, c = st.columns(3)
+        pf = {"nombre": _pf_name(a.text_input("Nombre de la plataforma", key="pf_nombre", max_chars=40,
+                                               help=PF_HELP["nombre"])),
+              "comision": b.number_input("Comisión por compra y por venta (% del monto)", 0.0, 5.0, step=0.01,
+                                         format="%.3f", key="pf_comision", help=PF_HELP["comision"]),
+              "iva_incluido": c.checkbox("La comisión y las cuotas ya incluyen IVA", key="pf_iva_incluido",
+                                         help=PF_HELP["iva_incluido"])}
+        a, b, c = st.columns(3)
+        pf["comision_minima"] = a.number_input("Comisión mínima por operación (pesos)", 0.0, 10_000.0, step=5.0,
+                                               key="pf_comision_minima", help=PF_HELP["comision_minima"])
+        pf["cuota_mensual"] = b.number_input("Cuota mensual fija (pesos)", 0.0, 10_000.0, step=10.0,
+                                             key="pf_cuota_mensual", help=PF_HELP["cuota_mensual"])
+        pf["orden_minima"] = c.number_input("Monto mínimo por orden (pesos)", 0.0, 100_000.0, step=50.0,
+                                            key="pf_orden_minima", help=PF_HELP["orden_minima"])
+        a, b, _ = st.columns(3)
+        pf["primera_compra"] = a.number_input("Primera compra mínima (pesos)", 0.0, 1_000_000.0, step=500.0,
+                                              key="pf_primera_compra", help=PF_HELP["primera_compra"])
+        pf["fracciones"] = b.checkbox("Compra de fracciones de título", key="pf_fracciones", help=PF_HELP["fracciones"])
+        k = P.platform_costs(pf)
+        if all(pf[f] == ex[f] for f in ex if f != "nombre"):
+            st.caption("Valores de ejemplo (hipotéticos): coinciden con la tarifa máxima publicada por GBM+ (Guía de "
+                       "Servicios de Inversión, septiembre de 2026), la única plataforma de renta variable con costos "
+                       "confirmados en este proyecto. Se sustituyen por los de la plataforma propia.")
+        else:
+            st.caption("Costos capturados por el usuario. La aplicación no los verifica: la recomendación corresponde a "
+                       "esos valores.")
+        st.caption(f"Costo con IVA que se simula: {100 * k['commission']:.3f}% por compra y por venta"
+                   + (f", con mínimo de {k['min_fee']:,.2f} pesos por operación" if k["min_fee"] else "")
+                   + (f"; cuota de {k['monthly_fee']:,.2f} pesos al mes con posición" if k["monthly_fee"] else "")
+                   + (f"; orden mínima de {k['min_order']:,.0f} pesos" if k["min_order"] else "")
+                   + (f"; primera compra de {k['first']:,.0f} pesos" if k["first"] else "")
+                   + ("; compra en fracciones." if k["fractions"] else "; compra en títulos completos."))
+        how_to(PF_PROCEDURE, "Procedimiento para obtener los costos de la plataforma")
+    return pf
 
 
 def plazo_section(src: dict):
@@ -94,23 +187,23 @@ def plazo_section(src: dict):
     if bbva:
         st.caption(POR_CONFIRMAR)
     else:
-        st.caption("Plataformas con condiciones de compra y venta confirmadas en documentos oficiales: Cetesdirecto "
-                   "(sin comisiones; desde 100 pesos) y GBM+ (corretaje de hasta 0.25% + IVA por compra y por venta, "
-                   "sin otra comisión; Guía de Servicios de Inversión de GBM, septiembre de 2026). La renta variable "
-                   "requiere una cuenta en un intermediario como GBM+; la deuda se adquiere directamente en "
-                   "Cetesdirecto.")
+        st.caption("Deuda gubernamental en Cetesdirecto: sin comisiones y desde 100 pesos (condiciones confirmadas en "
+                   "documentos oficiales). La renta variable (NAFTRAC e IVVPESO) se adquiere en la plataforma que elija "
+                   "el usuario, con los costos que se capturan en «Plataforma de renta variable y sus costos»; los "
+                   "valores iniciales son de ejemplo.")
     c1, c2, c3 = st.columns([1, 1.5, 1.3])
     total = c1.number_input("Aportación total de esta quincena (MXN)", 100.0, 1_000_000.0, 3_000.0, 100.0,
                             help="Excedente de la quincena destinado a inversión; el monto puede variar entre quincenas.")
     opt = c2.radio("Opción de inversión", opts, format_func=P.OPTION_NAMES.get,
-                   help="Cetesdirecto y GBM+: la combinación elegida por el criterio, con renta variable (NAFTRAC e "
-                        "IVVPESO) en GBM+. Sólo Cetesdirecto: deuda gubernamental sin intermediario (0% en renta "
-                        "variable)." + (" A: deuda en Cetesdirecto y renta variable en BBVA. B: todos los instrumentos "
+                   help="Cetesdirecto y plataforma elegida: la combinación elegida por el criterio, con renta variable "
+                        "(NAFTRAC e IVVPESO) en la plataforma configurada. Sólo Cetesdirecto: deuda gubernamental sin "
+                        "intermediario (0% en renta variable)." + (" A: deuda en Cetesdirecto y renta variable en BBVA. B: todos los instrumentos "
                                         "dentro de BBVA." if bbva else ""))
     cust = P.CUSTODY_OPTIONS[0] if not bbva else c3.radio("Cobro de custodia en BBVA Trader", P.CUSTODY_OPTIONS,
                     help="Cuota de supervisión de 200 pesos + IVA al mes «en su caso» (Guía de Servicios de BBVA). "
                          "Sin confirmación, se usa la combinación con el mejor resultado en el escenario más "
                          "desfavorable (criterio maximin; Wald, 1950).")
+    pf = platform_form() if "C" in opts else None
     st.markdown("**Reparto entre metas**")
     cols = st.columns(3)
     horizons, shares = {}, {}
@@ -127,17 +220,23 @@ def plazo_section(src: dict):
     amounts = {cls: total * shares[cls] / tot for cls in P.CLASSES if shares[cls] > 0}
     if abs(tot - 100) > 0.05:
         st.caption(f"Los porcentajes suman {tot:.1f}; se reescalan a 100.")
-    recs = {cls: {o: P.recommend(src[o], horizons[cls], a, cust, o) for o in opts} for cls, a in amounts.items()}
+    pf_items = tuple(sorted(pf.items())) if pf else ()
+    recs = {cls: {o: (platform_rec(horizons[cls], round(float(a), 2), pf_items, o == "D") if o in LIVE
+                      else P.recommend(src[o], horizons[cls], a, cust, o)) for o in opts}
+            for cls, a in amounts.items()}
     rows = []
     for cls, a in amounts.items():
         for o in opts:
             r, c = recs[cls][o], recs[cls][o]["eleccion"]
-            rows.append({"Meta": META_LABEL[cls], "Horizonte": PLAZO_LABEL[r["plazo"]], "Aportación": a, "Opción": o,
-                         "Proporción en renta variable": c["acciones"], "Vehículo de renta variable": r["vehiculo"] or "—",
-                         "Rendimiento real, cuantil 5%": c["cuantil_5"], "Rendimiento real, mediana": c["mediana_real"],
-                         "Periodos por encima de la inflación": c["gana_inflacion"],
-                         "Aportación mínima con mediana real no negativa":
-                             (f"{r['monto_minimo']:,}" if r["monto_minimo"] else "no se alcanza en la malla")})
+            row = {"Meta": META_LABEL[cls], "Horizonte": PLAZO_LABEL[r["plazo"]], "Aportación": a, "Opción": o,
+                   "Proporción en renta variable": c["acciones"], "Vehículo de renta variable": r["vehiculo"] or "—",
+                   "Rendimiento real, cuantil 5%": c["cuantil_5"], "Rendimiento real, mediana": c["mediana_real"],
+                   "Periodos por encima de la inflación": c["gana_inflacion"]}
+            if any(x not in LIVE for x in opts):   # malla precalculada (opciones A y B)
+                row["Aportación mínima con mediana real no negativa"] = (
+                    "no aplica (cálculo en vivo)" if o in LIVE else
+                    f"{r['monto_minimo']:,}" if r["monto_minimo"] else "no se alcanza en la malla")
+            rows.append(row)
     st.markdown("**Comparación de las opciones por meta** (rendimiento real acumulado al final del horizonte)")
     st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch",
                  column_config={"Aportación": st.column_config.NumberColumn(format="$%.0f")} |
@@ -166,11 +265,18 @@ def plazo_section(src: dict):
     st.caption("Se captura el valor actual de cada instrumento (cero en la primera quincena) o se carga el registro de "
                "la quincena anterior. La aportación de cada meta se asigna a los instrumentos por debajo de su peso "
                "objetivo, en proporción a su faltante.")
-    uses_trader = any(recs[c][opt]["vehiculo"] == "BBVA Trader" for c in amounts)
+    live_c = opt == "C"
+    costs = P.platform_costs(pf) if live_c else None
+    reserve_name = f"Reserva para la primera compra en {pf['nombre']}" if live_c else P.RESERVE
+    first_c = live_c and costs["first"] > 0
+    if opt in LIVE:
+        uses_trader = first_c and any(recs[c][opt]["vehiculo"] for c in amounts)
+    else:
+        uses_trader = any(recs[c][opt]["vehiculo"] == "BBVA Trader" for c in amounts)
     base = [{"Meta": META_LABEL[cls], "Instrumento": n, "Monto actual": 0.0}
             for cls in amounts for n, w in zip(recs[cls][opt]["instrumentos"], recs[cls][opt]["pesos"]) if w > 0]
     if uses_trader:
-        base.append({"Meta": "Reserva común", "Instrumento": P.RESERVE, "Monto actual": 0.0})
+        base.append({"Meta": "Reserva común", "Instrumento": reserve_name, "Monto actual": 0.0})
     base = pd.DataFrame(base)
     up = st.file_uploader("Registro de la quincena anterior (CSV descargado de este panel)", type="csv",
                           key="meta_registro")
@@ -187,24 +293,35 @@ def plazo_section(src: dict):
     hold = hold.assign(**{"Monto actual": pd.to_numeric(hold["Monto actual"], errors="coerce").fillna(0.0)})
     val = {(mt, it): float(v) for mt, it, v in zip(hold["Meta"], hold["Instrumento"], hold["Monto actual"])}
     spec = P.option_spec(opt)
-    titled = opt in ("C", "D")       # plataformas confirmadas: compra en títulos completos (PREREGISTRO §32)
+    titled = opt in LIVE             # Cetesdirecto y plataforma configurable: títulos completos o fracciones (§32, §38)
+    mins = {i: costs["min_order"] for i in spec["trader"]} if live_c and costs["min_order"] > 0 else None
     buckets = [{"aportacion": a, "pesos": recs[cls][opt]["pesos"], "trader": spec["trader"],
-                "usa_trader": recs[cls][opt]["vehiculo"] == "BBVA Trader",
-                "sin_minimo": spec["trader"] if titled else (),
+                "usa_trader": (first_c and recs[cls][opt]["vehiculo"] is not None) if opt in LIVE
+                else recs[cls][opt]["vehiculo"] == "BBVA Trader",
+                "sin_minimo": spec["trader"] if titled else (), "minimos": mins,
                 "tenencias": np.array([val.get((META_LABEL[cls], n), 0.0) for n in recs[cls][opt]["instrumentos"]])}
                for cls, a in amounts.items()]
     started = any(b["tenencias"][list(spec["trader"])].sum() > 0 for b in buckets)
-    out = P.plan_quincena(buckets, val.get(("Reserva común", P.RESERVE), 0.0), started)
+    if opt in LIVE:
+        out = P.plan_quincena(buckets, val.get(("Reserva común", reserve_name), 0.0), started,
+                              first=costs["first"] if live_c else 0.0, platform=pf["nombre"] if live_c else "",
+                              reserve_place="CETES (Cetesdirecto)")
+    else:
+        out = P.plan_quincena(buckets, val.get(("Reserva común", P.RESERVE), 0.0), started)
     left = 0.0
+    frac_any = bool(live_c and costs["fractions"])
     if titled:
         from stockcast import simplified
-        closes, close_date = etf_closes()
+        base_px, close_date = etf_closes()
         udi = simplified.udi_value()
         buy = []
         for cls, alloc in zip(amounts, out["compras"]):
             names = recs[cls][opt]["instrumentos"]
+            closes = {n: base_px[n.split(" (")[0]] for n in names if n.split(" (")[0] in base_px}
             unit = P.unit_prices(names, udi, closes)
-            r = P.whole_titles(alloc, unit, np.array([P.GBM_COMMISSION if "GBM+" in n else 0.0 for n in names]))
+            eq = np.array([live_c and n.split(" (")[0] in base_px for n in names])
+            r = P.whole_titles(alloc, unit, np.where(eq, costs["commission"] if live_c else 0.0, 0.0),
+                               np.where(eq, costs["min_fee"] if live_c else 0.0, 0.0), eq & frac_any)
             left += r["sin_invertir"]
             buy += [{"Meta": META_LABEL[cls], "Instrumento": n, "Plataforma": _platform(n), "Títulos": t,
                      "Precio por título": u, "Monto de compra": m, "Comisión estimada": c}
@@ -214,22 +331,25 @@ def plazo_section(src: dict):
                for cls, alloc in zip(amounts, out["compras"]) for n, v in zip(recs[cls][opt]["instrumentos"], alloc)
                if v > 0.005]
     if out["a_reserva"] > 0:
-        buy.append({"Meta": "Reserva común", "Instrumento": P.RESERVE, "Plataforma": "BBVA (cuenta o fondo de liquidez)",
+        buy.append({"Meta": "Reserva común", "Instrumento": reserve_name,
+                    "Plataforma": "Cetesdirecto" if opt in LIVE else "BBVA (cuenta o fondo de liquidez)",
                     "Monto de compra": out["a_reserva"]})
     buy = pd.DataFrame(buy)
     if not buy.empty:
         by_pf = buy.groupby("Plataforma")["Monto de compra"].sum()
-        for mc, (pf, v) in zip(st.columns(len(by_pf)), by_pf.items()):
-            mc.metric(f"Destino: {pf}", f"${v:,.0f}")
+        for mc, (dest, v) in zip(st.columns(len(by_pf)), by_pf.items()):
+            mc.metric(f"Destino: {dest}", f"${v:,.0f}")
         st.dataframe(buy, hide_index=True, width="stretch",
                      column_config={"Monto de compra": st.column_config.NumberColumn(format="$%.0f"),
                                     "Precio por título": st.column_config.NumberColumn(format="$%,.2f"),
                                     "Comisión estimada": st.column_config.NumberColumn(format="$%.2f"),
-                                    "Títulos": st.column_config.NumberColumn(format="%d")})
+                                    "Títulos": st.column_config.NumberColumn(format="%.4f" if frac_any else "%d")})
     if titled:
-        st.caption(f"Títulos completos: deuda al valor nominal (CETE 10 pesos, Bono M 100 pesos, Udibono 100 UDIS, "
-                   f"{100 * udi:,.0f} pesos con la UDI vigente) y ETF al cierre del {close_date}; el precio de compra es "
-                   "el vigente en cada plataforma. Lo que no alcanza un título se asigna a CETES."
+        st.caption(f"Deuda en títulos completos al valor nominal (CETE 10 pesos, Bono M 100 pesos, Udibono 100 UDIS, "
+                   f"{100 * udi:,.0f} pesos con la UDI vigente); renta variable "
+                   f"{'en fracciones de título' if frac_any else 'en títulos completos'} al cierre del {close_date}, con "
+                   "la comisión capturada. El precio de compra es el vigente en cada plataforma. Lo que no alcanza un "
+                   "título se asigna a CETES."
                    + (f" Sobrante sin invertir: {left:,.0f} pesos, que se suma a la aportación de la quincena siguiente."
                       if left >= 1 else ""))
     if out["nota"]:
@@ -239,29 +359,35 @@ def plazo_section(src: dict):
     reg["Monto actual"] = [v + add.get((mt, it), 0.0)
                            for mt, it, v in zip(reg["Meta"], reg["Instrumento"], reg["Monto actual"])]
     if out["reserva_usada"]:
-        reg.loc[(reg["Meta"] == "Reserva común") & (reg["Instrumento"] == P.RESERVE), "Monto actual"] = 0.0
+        reg.loc[(reg["Meta"] == "Reserva común") & (reg["Instrumento"] == reserve_name), "Monto actual"] = 0.0
     st.download_button("Descarga del registro posterior a esta compra (CSV)", reg.to_csv(index=False).encode("utf-8"),
                        "registro_plan_quincenal.csv", "text/csv",
                        help="En la quincena siguiente se carga este archivo y se actualizan los montos con el valor que "
                             "reporte cada plataforma.")
     if titled:
+        sale = ""
+        if live_c:
+            sale = (f" En {pf['nombre']}: comisión de {100 * costs['commission']:.3f}% con IVA por la venta"
+                    + (f" (mínimo de {costs['min_fee']:,.2f} pesos por operación)" if costs["min_fee"] else "")
+                    + " e ISR de 10% sobre la ganancia de capital (art. 129 LISR).")
         st.markdown("**Al concluir el horizonte de cada meta** se liquidan todas sus posiciones. En Cetesdirecto, la venta "
                     "anticipada no tiene comisión y se realiza a precio de mercado, con instrucción antes de las 13:00 y "
                     "fuera de los tres días hábiles previos al vencimiento; se paga el mismo día si se solicita antes "
-                    "del mediodía. En GBM+: corretaje de hasta 0.25% + IVA e ISR de 10% sobre la ganancia de capital "
-                    "(art. 129 LISR).")
+                    "del mediodía." + sale)
         how_to("- **Deuda:** CETES del plazo más largo que no supera la meta (28, 91, 182 o 364 días; Redington, 1952) y, "
                "a partir de 3 años, Bono M y Udibono a 3 años, en Cetesdirecto (sin comisiones; retención de ISR de 0.90% "
                "anual, LIF 2026).\n"
-               "- **Renta variable (Cetesdirecto y GBM+):** mitad NAFTRAC (acciones de México) y mitad IVVPESO "
-               "(acciones de EE. UU. en pesos), en títulos completos en GBM+, con corretaje de hasta 0.25% + IVA por "
-               "compra y por venta y sin otra comisión (Guía de Servicios de Inversión de GBM, septiembre de 2026).\n"
+               "- **Renta variable (plataforma elegida):** mitad NAFTRAC (acciones de México) y mitad IVVPESO "
+               "(acciones de EE. UU. en pesos), con los costos capturados en «Plataforma de renta variable y sus "
+               "costos»: comisión por compra y por venta, comisión mínima, cuota mensual mientras haya posición, orden "
+               "mínima, primera compra y compra en fracciones o en títulos completos.\n"
                "- **Sólo Cetesdirecto:** la misma deuda, sin renta variable ni intermediario.\n"
-               "- **Criterio:** en cada meta y monto se elige el porcentaje en renta variable (0 a 100%) con el mayor "
-               "rendimiento real en el cuantil 5% (Kataoka, 1963), con aportaciones quincenales de 2004 a 2026 (E32d, "
-               "PREREGISTRO §32). Cada meta se simula con su proporción de la aportación.\n"
+               "- **Criterio:** en cada meta se elige el porcentaje en renta variable (0 a 100%) con el mayor "
+               "rendimiento real en el cuantil 5% (Kataoka, 1963), con aportaciones quincenales simuladas de 2004 a "
+               "2026 y la aportación exacta de la meta. El cálculo se repite con cada cambio de costos (PREREGISTRO "
+               "§38); con los valores de ejemplo coincide con E32d (§32) en las 230 combinaciones de plazo y monto.\n"
                "- **Limitaciones:** la simulación compra deuda en fracciones y la compra real en títulos completos, lo "
-               "que retrasa la compra de Udibonos con aportaciones pequeñas; la tarifa de GBM es el máximo publicado; "
+               "que retrasa la compra de Udibonos con aportaciones pequeñas; los costos capturados no se verifican; "
                "se omite el ISR anual sobre el interés real; antes de 2015, IVVPESO se aproxima con SPY y cobertura "
                "cambiaria; a 4 y 5 años, el número de periodos independientes es reducido. Resultado informativo: no "
                "se envían órdenes.", "Lectura de la recomendación por horizonte")
@@ -292,27 +418,50 @@ def plazo_section(src: dict):
 # ---------------- carga con caché ----------------
 @st.cache_data(ttl=3600, show_spinner=False)
 def etf_closes() -> tuple[dict, str]:
-    """Último cierre de NAFTRAC e IVVPESO (precio por título en GBM+) y su fecha."""
+    """Último cierre de NAFTRAC e IVVPESO (precio por título en la bolsa mexicana) y su fecha."""
     from stockcast import plazos as P
-    names = {"NAFTRAC (GBM+)": P.SOURCE["Acciones México"], "IVVPESO (GBM+)": P.SOURCE["Acciones EE. UU."]}
+    names = {"NAFTRAC": P.SOURCE["Acciones México"], "IVVPESO": P.SOURCE["Acciones EE. UU."]}
     px = market.load_prices(list(names.values()), refresh=False)
     last = px.sort_values("date").groupby("ticker").tail(1).set_index("ticker")
     return ({n: float(last.loc[t, "close"]) for n, t in names.items() if t in last.index},
             str(pd.to_datetime(last["date"]).max().date()) if len(last) else "–")
 
 
+LIVE = ("C", "D")   # opciones calculadas en vivo con la plataforma configurable (PREREGISTRO §38)
+
+
+@st.cache_resource(ttl=3600, show_spinner="Preparando la simulación por plazo…")
+def platform_ctx():
+    """Insumos de la recomendación en vivo (plazos.platform_inputs) o None si faltan datos."""
+    from stockcast import plazos
+    try:
+        return plazos.platform_inputs()
+    except Exception as e:   # sin datos de deuda, UDI o ETF: las opciones en vivo no se ofrecen
+        st.session_state["_pf_error"] = str(e)
+        return None
+
+
+@st.cache_data(ttl=3600, max_entries=512, show_spinner=False)
+def platform_rec(months: int, amount: float, pf_items: tuple, debt_only: bool) -> dict:
+    from stockcast import plazos
+    pf = dict(pf_items) if pf_items else plazos.PLATFORM_EXAMPLE
+    return plazos.recommend_platform(platform_ctx(), months, amount, pf, debt_only)
+
+
 @st.cache_data(ttl=3600)
 def plazos_src() -> dict:
-    """Opciones del modo por horizonte que existan: A (E32), B (E32c), C y D (E32d). La versión publicada sólo
-    ofrece C y D, con plataformas de condiciones confirmadas (PREREGISTRO §32)."""
+    """Opciones del modo por horizonte: A (E32) y B (E32c), precalculadas y sólo en el equipo local; C (Cetesdirecto
+    y plataforma configurable) y D (sólo Cetesdirecto), calculadas en vivo (PREREGISTRO §38)."""
     from stockcast import plazos
     out = {}
     for o, exp in plazos.OPTION_EXP.items():
-        if PUBLIC and o not in plazos.PUBLIC_OPTIONS:
+        if o in LIVE or (PUBLIC and o not in plazos.PUBLIC_OPTIONS):
             continue
         r = plazos.load_exp(exp)
         if r:
             out[o] = r
+    if platform_ctx() is not None:
+        out.update({o: {"en_vivo": True} for o in LIVE})
     return out
 
 
@@ -606,8 +755,8 @@ def mi_cartera():
         if _e32:
             plazo_section(_e32)
         else:
-            st.info("La combinación por plazo con plataformas confirmadas (E32d) aún no está disponible en esta copia; "
-                    "se calcula en la siguiente actualización diaria.")
+            st.info("La combinación por plazo requiere los precios de deuda gubernamental, NAFTRAC e IVVPESO, que no "
+                    "están disponibles en esta copia; se incorporan en la siguiente actualización diaria.")
         return
     st.markdown("Comparación de la cartera actual con una cartera objetivo y operaciones propuestas para pasar de una "
                 "a otra. Resultado informativo: no se envían órdenes.")
@@ -1261,8 +1410,9 @@ def mejoras_tab():
         "- **Impuestos.** No se incluye el ISR anual sobre el interés real, que depende de la situación fiscal de cada "
         "persona; sí se incluyen la retención de 0.90% anual sobre la deuda (LIF 2026) y el ISR de 10% sobre la ganancia "
         "en la venta de acciones y ETF de la bolsa mexicana (art. 129 LISR).\n"
-        "- **Comisión de GBM+.** Se modela el máximo publicado (0.25% + IVA por operación); el cobro efectivo puede ser "
-        "menor (GBM, Guía de Servicios de Inversión, septiembre de 2026).\n"
+        "- **Costos de la plataforma de renta variable.** Se capturan en «Mi cartera» y la aplicación no los verifica; "
+        "los valores de ejemplo son el máximo publicado por GBM+ (0.25% + IVA por operación; GBM, Guía de Servicios de "
+        "Inversión, septiembre de 2026), cuyo cobro efectivo puede ser menor (§38).\n"
         "- **Más instrumentos en GBM+.** Se evaluó añadir EFA, EEM y VNQ del SIC, comprables con la misma tarifa (E32e y "
         "E32f, §34–§37). Con una regla de compra que acumula efectivo hasta reunir un título, y que por tanto sí los "
         "adquiere, la elección conserva NAFTRAC e IVVPESO en 228 de 230 combinaciones de plazo y monto; en las otras dos "
@@ -1274,13 +1424,14 @@ def mejoras_tab():
         "proporción indicada en las 230 combinaciones (218 con la vigente), pero con 200 pesos a 36, 48 y 60 meses su "
         "cuantil 5% es de 0.14 a 0.39 puntos menor; por la regla fijada de antemano, se conserva la vigente. Desde 400 "
         "pesos, ambas reglas son equivalentes (diferencia de a lo sumo 0.07 puntos).\n"
-        "- **Plataformas.** Sólo se incluyen Cetesdirecto y GBM+, cuyas condiciones de compra y venta constan "
-        "completas en documentos oficiales. Revisión de otras plataformas (22 de diciembre de 2026):\n"
+        "- **Plataformas.** La deuda se adquiere en Cetesdirecto, cuyas condiciones constan completas en documentos "
+        "oficiales. La renta variable se calcula con la plataforma y los costos que captura el usuario, con el "
+        "procedimiento para obtenerlos (§38). Documentos oficiales revisados el 22 de diciembre de 2026:\n"
         "  - **Actinver Trade:** corretaje de 0.25% + IVA (operación acumulada de hasta un millón de pesos en 30 días), "
         "sin cuota de administración ni custodia; su guía menciona comisiones mínimas por compraventa de acciones sin "
         "indicar el importe (Actinver, Guía de Servicios de Inversión, versión 26.1.3, vigente desde el 22 de julio de "
         "2026, §6.4). La comisión mínima de 200 pesos + IVA de la misma guía corresponde al servicio asesorado de la "
-        "casa de bolsa (§6.2). Se incorporará al confirmar el importe para Actinver Trade.\n"
+        "casa de bolsa (§6.2). El importe aplicable a Actinver Trade se confirma con la plataforma.\n"
         "  - **Webull México:** su guía de servicios (Vifaru Casa de Bolsa) sólo describe reportos de deuda "
         "gubernamental sin comisión; según su sitio, los valores listados en EE. UU. se operan por medio de Webull "
         "Financial LLC, sin NAFTRAC ni IVVPESO, y el costo de cambio de divisas no se publica como cifra.\n"
@@ -1290,8 +1441,9 @@ def mejoras_tab():
     st.subheader("Recomendaciones")
     tb = _e32d_table()
     if tb is not None:
-        st.markdown("**Combinación por plazo con plataformas confirmadas** (E32d: Cetesdirecto y GBM+, 1,000 pesos por "
-                    "quincena, aportaciones de 2004 a 2026; rendimiento real acumulado en el plazo):")
+        st.markdown("**Combinación por plazo con los valores de ejemplo** (E32d: Cetesdirecto y la tarifa publicada "
+                    "por GBM+, 1,000 pesos por quincena, aportaciones de 2004 a 2026; rendimiento real acumulado en el "
+                    "plazo). Con otros costos, la combinación se recalcula en «Mi cartera».")
         st.dataframe(tb.drop(columns=["_peor", "_peor_deuda"]).style.format({"Renta variable elegida": "{:.0%}", "Cuantil 5% (mal caso)": "{:+.1%}",
                                       "Mediana": "{:+.1%}", "Periodos sobre la inflación": "{:.0%}",
                                       "Cuantil 5% · sólo Cetesdirecto": "{:+.1%}",
@@ -1305,7 +1457,7 @@ def mejoras_tab():
             recs.append(f"- **Deuda gubernamental en Cetesdirecto** en los plazos {', '.join(debt)}: la regla de "
                         "seguridad primero (Kataoka, 1963) no asigna renta variable, pues ésta empeora el cuantil 5%.")
         if eq:
-            recs.append(f"- **Combinación con renta variable en GBM+** en los plazos {', '.join(eq)}: la parte en "
+            recs.append(f"- **Combinación con renta variable** en los plazos {', '.join(eq)}: la parte en "
                         "acciones mejora el cuantil 5% frente a sólo deuda"
                         + (f" y también la mediana en {', '.join(better_med)}" if better_med else "") + ".")
             worse = mix[mix["_peor"] < mix["_peor_deuda"] - 0.01]
@@ -1315,8 +1467,10 @@ def mejoras_tab():
                     for _, r in worse.iterrows()) + "; a plazos largos hay pocas ventanas independientes (§27).")
         st.markdown("\n".join(recs))
     st.markdown(
-        "- **Costos.** Una compra y su venta en GBM+ cuestan ≈ 0.58% del monto (0.29% cada una), sin costo de "
-        "plataforma; en Cetesdirecto no hay comisiones por invertir, retirar ni vender antes del vencimiento.\n"
+        "- **Costos.** Con los valores de ejemplo, una compra y su venta cuestan ≈ 0.58% del monto (0.29% cada una), "
+        "sin cuota de plataforma; una comisión mínima por operación eleva ese costo en las compras pequeñas y puede "
+        "llevar la recomendación a sólo deuda. En Cetesdirecto no hay comisiones por invertir, retirar ni vender antes "
+        "del vencimiento.\n"
         "- **Uso de los pronósticos.** Sólo los mercados con estado «activo» presentan pronósticos; sus señales "
         "provienen de un ordenamiento relativo con evidencia fuera de muestra y no garantizan rendimientos.\n"
         "- **Revisión periódica.** La validación se repite cada semana; un cambio de estado de un mercado o de la "
