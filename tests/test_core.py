@@ -979,3 +979,36 @@ def test_recommend_platform_live_choice():
     assert P.recommend_platform(S, 24, 1_000.0, pf, debt_only=True)["eleccion"]["acciones"] == 0.0
     costly = P.recommend_platform(S, 24, 1_000.0, {**pf, "comision_minima": 10_000.0})
     assert costly["eleccion"]["acciones"] == 0.0 and costly["vehiculo"] is None
+
+
+def test_cartera_file_round_trip_and_validation():
+    """Archivo de «Mi cartera»: lo guardado se restablece igual; valores fuera de rango, archivos ajenos y CSV
+    anteriores se manejan sin error."""
+    import json
+    from stockcast import plazos as P
+    pf = {**P.PLATFORM_EXAMPLE, "nombre": "Plataforma X", "comision_minima": 5.0, "fracciones": True}
+    metas = {"corto": {"horizonte": 12, "porcentaje": 20.0}, "mediano": {"horizonte": 36, "porcentaje": 30.0},
+             "largo": {"horizonte": 60, "porcentaje": 50.0}}
+    hold = [{"Meta": "Largo plazo", "Instrumento": "NAFTRAC (Plataforma X)", "Monto actual": 1_200.0},
+            {"Meta": "Largo plazo", "Instrumento": "CETES a 364 días (Cetesdirecto)", "Monto actual": 800.0},
+            {"Meta": "Reserva común", "Instrumento": "Reserva para la primera compra en Plataforma X",
+             "Monto actual": 300.0}]
+    raw = json.dumps(P.cartera_file(2_500.0, "C", metas, pf, hold, "2026-12-22T20:00:00")).encode("utf-8")
+    state, got, notes = P.parse_cartera(raw, "mi_cartera.json", ["C", "D"])
+    assert notes == [] and state["meta_total"] == 2_500.0 and state["meta_opt"] == "C"
+    assert state["meta_h_largo"] == 60 and state["meta_s_corto"] == 20.0
+    assert state["pf_nombre"] == "Plataforma X" and state["pf_comision_minima"] == 5.0 and state["pf_fracciones"] is True
+    # las tenencias se reconocen sin el nombre de la plataforma ni el plazo del CETE
+    assert got == {("Largo plazo", "NAFTRAC"): 1_200.0, ("Largo plazo", "CETES"): 800.0,
+                   ("Reserva común", "Reserva"): 300.0}
+    assert P.instrument_family("CETES a 182 días (Cetesdirecto)") == "CETES"
+    bad = json.loads(raw)
+    bad["opcion"], bad["aportacion"], bad["metas"]["largo"]["horizonte"] = "A", 5.0, 7
+    bad["plataforma"]["comision"] = 50.0
+    state, _, notes = P.parse_cartera(json.dumps(bad).encode("utf-8"), "x.json", ["C", "D"])
+    assert "meta_opt" not in state and "meta_total" not in state and "meta_h_largo" not in state
+    assert "pf_comision" not in state and len(notes) == 1 and "fuera de rango" in notes[0]
+    assert P.parse_cartera(b'{"otro": 1}', "x.json", ["C"])[2][0].startswith("El archivo no corresponde")
+    csv = b"Meta,Instrumento,Monto actual\nCorto plazo,CETES a 364 d\xc3\xadas (Cetesdirecto),500\nCorto plazo,X,abc\n"
+    state, got, notes = P.parse_cartera(csv, "registro.csv", ["C"])
+    assert state == {} and got == {("Corto plazo", "CETES"): 500.0} and "1 tenencia sin" in notes[0]

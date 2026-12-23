@@ -4,7 +4,8 @@
 de política monetaria.** Sistema de ejecución local, sin servicios de pago, con una versión publicada que se
 actualiza en servicios gratuitos de la nube (GitHub Actions y Streamlit Community Cloud; [`deploy/README.md`](deploy/README.md)).
 
-**Versión publicada:** <https://portafolio-inversiones.streamlit.app/>
+**Versión publicada:** <https://portafolio-inversiones.streamlit.app/> · guía de uso:
+[`docs/GUIA_USUARIO.md`](docs/GUIA_USUARIO.md)
 
 En cada fecha, el sistema ordena las emisoras de un mercado según su retorno esperado relativo a 1 semana, 2 semanas
 y 1 mes, y emite señales (largo en el quintil superior, corto en el inferior) **sólo** en los horizontes cuya
@@ -307,7 +308,8 @@ Los datos (`data/`), modelos y resultados (`artifacts/`) y bitácoras (`logs/`) 
 
 | Documento | Contenido |
 |---|---|
-| [`docs/PREREGISTRO.md`](docs/PREREGISTRO.md) | Registro de experimentos (E1–E32e), diagnósticos (D1–D8), restricciones operativas y decisiones |
+| [`docs/GUIA_USUARIO.md`](docs/GUIA_USUARIO.md) | Guía de uso del panel: inversión quincenal por metas, datos requeridos, archivo de la cartera y términos |
+| [`docs/PREREGISTRO.md`](docs/PREREGISTRO.md) | Registro de experimentos (E1–E32f), diagnósticos (D1–D8), restricciones operativas y decisiones; plataforma configurable (§38) |
 | [`docs/RESULTS.md`](docs/RESULTS.md) | Resultados por mercado, horizonte y especificación |
 | [`docs/presentacion/`](docs/presentacion/README.md) | Fuente de la presentación del proyecto |
 | [`docs/VARIABLES.md`](docs/VARIABLES.md) | Diccionario de variables |

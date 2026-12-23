@@ -560,6 +560,102 @@ def recommend_platform(S: dict, months: int, amount: float, spec: dict, debt_onl
             "monto_minimo": None, "solo_deuda": rows[0]}
 
 
+# Archivo de «Mi cartera»: aportación, metas, plataforma y tenencias, guardado en el dispositivo del usuario
+CARTERA_FORMAT = "stockcast-mi-cartera"
+PF_RANGES = {"comision": (0.0, 5.0), "comision_minima": (0.0, 10_000.0), "cuota_mensual": (0.0, 10_000.0),
+             "orden_minima": (0.0, 100_000.0), "primera_compra": (0.0, 1_000_000.0)}
+
+
+def instrument_family(name: str) -> str:
+    """Instrumento sin plataforma ni plazo del CETE, para reconocer una tenencia guardada aunque cambien el nombre de
+    la plataforma o el horizonte de la meta."""
+    if name.startswith("CETES"):
+        return "CETES"
+    if name.startswith("Reserva"):
+        return "Reserva"
+    return name.split(" (")[0]
+
+
+def cartera_file(total: float, option: str, metas: dict, platform: dict | None, holdings: list[dict],
+                 saved_at: str) -> dict:
+    """Contenido del archivo de la cartera (JSON)."""
+    return {"formato": CARTERA_FORMAT, "version": 1, "guardado": saved_at, "aportacion": float(total),
+            "opcion": option, "metas": metas, "plataforma": platform,
+            "tenencias": [{"Meta": str(h["Meta"]), "Instrumento": str(h["Instrumento"]),
+                           "Monto actual": float(h["Monto actual"])} for h in holdings]}
+
+
+def parse_cartera(raw: bytes, name: str, options: list[str]) -> tuple[dict, dict, list[str]]:
+    """Lee el archivo de la cartera (JSON de este panel) o el registro anterior (CSV con Meta, Instrumento y Monto
+    actual). Devuelve los valores de los controles del panel (claves de st.session_state), las tenencias por
+    (meta, familia de instrumento) y las notas sobre los valores omitidos por estar fuera de rango."""
+    import io
+    import json
+    state, hold, notes = {}, {}, []
+    if name.lower().endswith(".csv"):
+        prev = pd.read_csv(io.BytesIO(raw))
+        if not {"Meta", "Instrumento", "Monto actual"} <= set(prev.columns):
+            return {}, {}, ["El archivo CSV no contiene las columnas Meta, Instrumento y Monto actual."]
+        rows = prev.to_dict("records")
+    else:
+        d = json.loads(raw.decode("utf-8"))
+        if not isinstance(d, dict) or d.get("formato") != CARTERA_FORMAT:
+            return {}, {}, ["El archivo no corresponde a una cartera guardada en este panel."]
+        num = (lambda v, lo, hi: isinstance(v, (int, float)) and not isinstance(v, bool) and lo <= v <= hi)
+        skipped = []
+        a = d.get("aportacion")
+        if num(a, 100.0, 1_000_000.0):
+            state["meta_total"] = float(a)
+        elif a is not None:
+            skipped.append("aportación")
+        if d.get("opcion") in options:
+            state["meta_opt"] = d["opcion"]
+        elif d.get("opcion") is not None:
+            skipped.append("opción de inversión (no disponible en esta versión)")
+        for cls, m in (d.get("metas") or {}).items():
+            if cls not in CLASSES or not isinstance(m, dict):
+                continue
+            if m.get("horizonte") in CLASSES[cls]:
+                state[f"meta_h_{cls}"] = int(m["horizonte"])
+            else:
+                skipped.append(f"horizonte de la meta de {cls} plazo")
+            if num(m.get("porcentaje"), 0.0, 100.0):
+                state[f"meta_s_{cls}"] = float(m["porcentaje"])
+            else:
+                skipped.append(f"porcentaje de la meta de {cls} plazo")
+        pf = d.get("plataforma")
+        if isinstance(pf, dict):
+            if isinstance(pf.get("nombre"), str):
+                state["pf_nombre"] = pf["nombre"][:40]
+            for k in ("iva_incluido", "fracciones"):
+                if isinstance(pf.get(k), bool):
+                    state[f"pf_{k}"] = pf[k]
+            for k, (lo, hi) in PF_RANGES.items():
+                if num(pf.get(k), lo, hi):
+                    state[f"pf_{k}"] = float(pf[k])
+                elif k in pf:
+                    skipped.append(f"costo «{k}» de la plataforma")
+        rows = d.get("tenencias") or []
+        if skipped:
+            notes.append("Se omitieron valores fuera de rango o no disponibles: " + "; ".join(skipped) + ".")
+    bad = 0
+    for r in rows:
+        try:
+            v = float(r["Monto actual"])
+            key = (str(r["Meta"]), instrument_family(str(r["Instrumento"])))
+        except (KeyError, TypeError, ValueError):
+            bad += 1
+            continue
+        if np.isfinite(v) and v >= 0:
+            hold[key] = hold.get(key, 0.0) + v
+        else:
+            bad += 1
+    if bad:
+        notes.append("Se omitió 1 tenencia sin monto válido." if bad == 1 else
+                     f"Se omitieron {bad} tenencias sin monto válido.")
+    return state, hold, notes
+
+
 def unit_prices(names: list[str], udi: float, closes: dict[str, float]) -> np.ndarray:
     """Precio por título de cada instrumento: deuda al valor nominal (CETE 10 pesos, Bono M 100 pesos, Udibono
     100 UDIS; guía de cetesdirecto) y ETF al último cierre (`closes`, por nombre de instrumento)."""
