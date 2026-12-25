@@ -190,7 +190,7 @@ GBM+).
 Cinco carteras de referencia, todas sólo largas: 1/N (DeMiguel, Garlappi y Uppal, 2009), paridad de riesgo
 (Maillard, Roncalli y Teïletche, 2010), 60/40, tendencia sobre la media de 200 días (Faber, 2007) y paridad de riesgo
 con la inclinación del modelo. En la cartera única, el presupuesto de riesgo se reparte por clase de activo y CETES
-28 es el activo seguro. La pestaña «Mi cartera» compara la cartera actual con la objetivo y propone las operaciones,
+28 es el activo seguro. En la versión local, la pestaña «Mi cartera» compara la cartera actual con la objetivo y propone las operaciones,
 con una banda de tolerancia que evita operar por diferencias pequeñas (Donohue y Yip, 2003).
 
 ### 7. Limitaciones
@@ -327,7 +327,7 @@ REFERENCES = [
 MARKET_GUIDE = {
     "cartera_total": "Todos los instrumentos comprables desde México con datos públicos: deuda gubernamental (Cetesdirecto), "
                      "las emisoras del IPC, NAFTRAC, MEXTRAC, FIBRAs y ETF de la BMV, y los ETF del SIC de clases "
-                     "de activo y de 38 países, en pesos. Universo de «Mi cartera».",
+                     "de activo y de 38 países, en pesos. Universo de la sección «Inversión por metas».",
     "us": "Especificación principal de EE. UU. En cada fecha, las 12 empresas de mayor tamaño del S&P 500 y el "
           "Nasdaq-100 (acciones en circulación reportadas a la SEC por precio), con la información disponible ese día. "
           "Corrige el sesgo de la lista original.",
@@ -335,7 +335,7 @@ MARKET_GUIDE = {
           "previos, con indicadores de liquidez y volumen y banda de no operación.",
     "cartera_mx": "Cartera única en pesos con 36 instrumentos comprables: CETES, Bonos M y Udibonos (Cetesdirecto), NAFTRAC "
                   "y FIBRAs (BMV) y los mismos 17 ETF del multiactivo, convertidos a pesos. Su uso principal es la "
-                  "asignación entre clases de activo y el rebalanceo de la cartera propia (pestaña «Mi cartera»).",
+                  "asignación entre clases de activo y el rebalanceo de la cartera propia (versión local, pestaña «Mi cartera»).",
     "multiactivo": "17 ETF listados en el SIC: acciones de EE. UU., desarrolladas y emergentes; bonos del Tesoro e "
                    "internacionales; crédito; oro, plata, materias primas y bienes raíces. Ordena estos ETF entre sí, en "
                    "dólares, con compra de los mejores y venta en corto de los peores: evidencia moderada, pero la venta "

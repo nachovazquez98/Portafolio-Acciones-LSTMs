@@ -6,18 +6,18 @@ El panel es informativo: no envía órdenes ni constituye asesoría de inversió
 
 ## 1. Aplicaciones del panel
 
-| Aplicación | Ubicación | Resultado |
-|---|---|---|
-| Inversión quincenal por metas | Grupo «Instrumentos y cartera en pesos» → mercado «Cartera total en pesos» → pestaña «Mi cartera» | Combinación de deuda gubernamental y renta variable para cada meta y compra de la quincena |
-| Ordenamiento relativo de acciones | Grupo «Acciones: señales» → pestaña «Señales» | Emisoras con mayor y menor rendimiento esperado relativo, sólo en mercados con estado «activo» |
-| Evidencia y limitaciones | Pestañas «Validación empírica», «Metodología» y «Áreas de mejora y recomendaciones» | Resultados fuera de muestra, supuestos y recomendaciones vigentes |
+El menú superior tiene cuatro secciones:
 
-El grupo y el mercado se eligen en la barra lateral. En dispositivos móviles, la barra lateral se abre con el control
-de la esquina superior izquierda.
+| Sección | Contenido |
+|---|---|
+| Inicio | Descripción de la herramienta, procedimiento de uso y términos principales |
+| Inversión por metas | Combinación de deuda gubernamental y renta variable para cada meta y compra de la quincena |
+| Análisis de mercados | Pronósticos de rendimiento relativo por mercado (pestaña «Pronósticos»), sólo en mercados con estado «activo»; indicadores macrofinancieros, noticias y validación del modelo. El tipo de análisis y el mercado se eligen en los selectores de la parte superior |
+| Metodología y alcance | Método, glosario, referencias, áreas de mejora y recomendaciones, y composición y estado de cada mercado |
 
 ## 2. Inversión quincenal por metas: procedimiento
 
-La sección «Mi cartera» se recorre en siete pasos, numerados en el panel.
+La sección «Inversión por metas» se recorre en siete pasos, numerados en el panel.
 
 1. **Cartera guardada (opcional).** En la primera quincena se omite. En las siguientes se carga el archivo
    `mi_cartera.json` descargado en la quincena anterior; el panel restablece la aportación, las metas, los costos de
@@ -114,5 +114,5 @@ mensual) para conocer su efecto.
 - Instrumentos evaluados y no incluidos en la recomendación: ETF adicionales del SIC (EFA, EEM y VNQ; §34–§37) y
   dólares (§39–§40), porque no mejoran el resultado en la validación posterior a 2015. Los fondos de inversión de
   las plataformas no se evalúan por carecer de series públicas de precios.
-- La descripción metodológica completa se encuentra en la pestaña «Metodología» y en
+- La descripción metodológica completa se encuentra en la sección «Metodología y alcance» y en
   [`PREREGISTRO.md`](PREREGISTRO.md) (§28–§40).

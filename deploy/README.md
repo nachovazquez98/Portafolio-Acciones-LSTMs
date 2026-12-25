@@ -16,7 +16,7 @@ flujo:
    carteras vigentes. Una vez por semana ISO y por mercado, en la primera ejecución de la semana, realiza la
    evaluación por etapas;
 3. recalcula la combinación por plazo de referencia con Cetesdirecto y la tarifa de GBM+ (E32d, ≈20 segundos); en
-   «Mi cartera», la combinación se calcula en el panel con los costos que captura el usuario (§38);
+   la sección «Inversión por metas», la combinación se calcula en el panel con los costos que captura el usuario (§38);
 4. publica en la rama `datos-publicados` sólo lo que lee el panel: los resultados de sus mercados (con el seguimiento
    en tiempo real ya calculado), las series macrofinancieras y los precios de los instrumentos de los mercados con
    pronósticos o carteras vigentes, divididos en partes menores a 100 MB.
