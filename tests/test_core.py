@@ -1047,3 +1047,17 @@ def test_usd_weights_sum_to_one():
         assert w.sum() == pytest.approx(1.0)
         assert w[P.USD_IDX[0]] == pytest.approx(0.2)
         assert w[list(P.DIRECT_TRADER)].sum() == pytest.approx(0.3)
+
+
+def test_e35_block_bootstrap_and_zero_real_drift():
+    """E35 (§41): valor p del remuestreo por bloques en casos extremos y ajuste del rendimiento real a cero."""
+    from stockcast import research as R
+    rng = np.random.default_rng(1)
+    b = rng.normal(0, 0.02, 200)
+    assert R._block_boot_p(b + 0.05, b, 20, B=2000) == pytest.approx(1 / 2001)
+    assert R._block_boot_p(b, b, 20, B=2000) == pytest.approx(1.0)
+    idx = pd.bdate_range("2010-01-01", periods=500)
+    udi = pd.Series(np.linspace(4.0, 5.0, 500), index=idx)
+    gold = pd.Series(np.exp(np.linspace(0, 0.8, 500)), index=idx)
+    z = R._zero_real_drift(gold, udi)
+    assert (z.iloc[-1] / udi.iloc[-1]) / (z.iloc[0] / udi.iloc[0]) == pytest.approx(1.0)
