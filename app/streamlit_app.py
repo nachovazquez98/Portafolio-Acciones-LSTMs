@@ -308,11 +308,10 @@ def plazo_section(src: dict):
     st.markdown(f"**Paso 4 · Recomendación por meta** · {P.OPTION_NAMES[opt]}")
     if opt in LIVE and (ctx := platform_ctx()) is not None:
         from stockcast.ficha import fecha
-        st.caption(f"Cálculo en vivo con los precios del {fecha(ctx['inicio'])} al {fecha(ctx['fin'])}. La proporción "
-                   "en renta variable se elige en cada consulta a partir de los rendimientos simulados con el monto, el "
-                   "horizonte y los costos capturados, y se actualiza con cada publicación diaria de los datos. Los "
-                   "instrumentos candidatos se fijaron por experimento: los demás ETF, FIBRAs y acciones comprables no "
-                   "cumplieron la regla de adopción (E32e–E35, §34–§42; E37, §46).")
+        st.caption(f"Cálculo con precios del {fecha(ctx['inicio'])} al {fecha(ctx['fin'])}. La parte en acciones se "
+                   "calcula de nuevo en cada consulta con el monto, el plazo y las comisiones indicadas, y cambia con "
+                   "cada actualización diaria de precios. Los instrumentos se eligieron con pruebas: los demás ETF, "
+                   "FIBRAs y acciones disponibles no pasaron la prueba para incluirse (E32e–E35, §34–§42; E37, §46).")
     lines = []
     for cls, a in amounts.items():
         r, c = recs[cls][opt], recs[cls][opt]["eleccion"]
@@ -798,12 +797,13 @@ GROUPS = {g: v for g, v in GROUPS.items() if v} or {"Mercados": avail}
 GOALS_MK = "cartera_total" if "cartera_total" in avail else None   # universo de la inversión por metas
 SECCIONES = ("Inicio", "Inversión por metas", "Análisis de mercados", "Preguntas", "Metodología y alcance")
 SECCION_DESC = {
-    "Inicio": "Descripción de la herramienta y procedimiento de uso.",
-    "Inversión por metas": "Combinación de deuda gubernamental y renta variable para cada meta y compra de cada quincena.",
-    "Análisis de mercados": "Pronósticos de rendimiento relativo, indicadores económicos y validación por mercado.",
-    "Preguntas": "Uso de la herramienta, conceptos básicos, ahorro por metas, fuentes de los datos y lectura de los "
-                 "resultados.",
-    "Metodología y alcance": "Método, supuestos, limitaciones, referencias, áreas de mejora y variantes del universo.",
+    "Inicio": "Descripción de la herramienta y pasos para usarla.",
+    "Inversión por metas": "Reparto del ahorro entre deuda del gobierno y acciones para cada meta, y compra de cada "
+                           "quincena.",
+    "Análisis de mercados": "Pronósticos por mercado, indicadores económicos, noticias y pruebas del modelo.",
+    "Preguntas": "Respuestas sobre el uso de la herramienta, conceptos básicos, el ahorro por metas, el origen de los "
+                 "datos y la lectura de los resultados.",
+    "Metodología y alcance": "Detalle técnico: cálculo, supuestos, límites, referencias y pruebas realizadas.",
 }
 
 
@@ -1793,37 +1793,39 @@ def mejoras_tab():
 
 
 INICIO_PASOS = (
-    "1. Seleccionar **Inversión por metas** en el menú superior.\n"
-    "2. **Paso 1 (opcional).** Cargar el archivo de la cartera guardada en una quincena anterior.\n"
-    "3. **Paso 2.** Capturar la aportación de la quincena, en pesos, y el plazo y la proporción de cada meta (por "
-    "ejemplo, 1, 3 y 5 años).\n"
-    "4. **Paso 3.** Capturar los costos de la plataforma en la que se compra la renta variable o conservar los valores "
-    "de ejemplo; la sección indica dónde consultarlos.\n"
-    "5. **Paso 4.** Revisar la recomendación de cada meta: proporción en deuda gubernamental y en renta variable, y resultado "
-    "histórico en el escenario desfavorable y en el central.\n"
-    "6. **Paso 5.** Capturar el valor actual de cada instrumento, si ya se cuenta con inversiones.\n"
-    "7. **Paso 6.** Consultar la compra de la quincena: instrumento, plataforma, número de títulos y monto.\n"
-    "8. **Paso 7.** Guardar la cartera en un archivo para cargarla en la quincena siguiente.")
+    "1. Abrir **Inversión por metas** en el menú superior.\n"
+    "2. **Paso 1 (opcional).** Cargar el archivo con la cartera guardada la quincena anterior.\n"
+    "3. **Paso 2.** Indicar cuánto se invierte esta quincena y, para cada meta, el plazo y el porcentaje del dinero "
+    "(por ejemplo, metas a 1, 3 y 5 años).\n"
+    "4. **Paso 3.** Indicar las comisiones de la plataforma donde se compran las acciones, o dejar los valores de "
+    "ejemplo. La sección explica dónde encontrarlas.\n"
+    "5. **Paso 4.** Revisar la recomendación de cada meta: qué parte va a deuda del gobierno, qué parte a acciones y "
+    "qué resultado habría tenido en el pasado en un escenario desfavorable y en uno típico.\n"
+    "6. **Paso 5.** Si ya se tienen inversiones, indicar el valor actual de cada una.\n"
+    "7. **Paso 6.** Revisar la compra de esta quincena: instrumento, plataforma, número de títulos y monto.\n"
+    "8. **Paso 7.** Guardar la cartera en un archivo para cargarla la siguiente quincena.")
 INICIO_SECCIONES = (
     "| Sección | Contenido |\n|---|---|\n"
-    "| Inversión por metas | Combinación de deuda gubernamental y renta variable para cada meta, "
-    "con los costos de la plataforma que se capturen; compra de la quincena y archivo de la cartera. |\n"
-    "| Análisis de mercados | Pronósticos de rendimiento relativo de acciones e instrumentos por mercado, indicadores "
-    "económicos y financieros, noticias y validación del modelo. Los pronósticos se emiten sólo en los mercados en que "
-    "el modelo superó la validación fuera de muestra. En «Análisis por emisora», preguntas sobre cada instrumento con su "
-    "ficha de datos. |\n"
-    "| Preguntas | Uso de la herramienta, conceptos básicos (ETF, CETES, FIBRA), ahorro por metas, obtención de los "
-    "datos y lectura de los resultados, con fuentes citadas; al escribir unas letras se proponen preguntas. |\n"
-    "| Metodología y alcance | Método de estimación, glosario, referencias, supuestos, limitaciones, áreas de "
-    "mejora y variantes del universo evaluadas con las mismas reglas. |")
+    "| Inversión por metas | Qué parte del ahorro va a deuda del gobierno y qué parte a acciones, para cada meta y con "
+    "las comisiones de la plataforma elegida. Incluye la compra de cada quincena y el archivo para guardar la cartera. |\n"
+    "| Análisis de mercados | Pronósticos por mercado: qué acciones o instrumentos podrían rendir más o menos que el "
+    "resto. Sólo se muestran en los mercados donde el modelo pasó la prueba con datos que no usó para aprender. Incluye "
+    "indicadores económicos, noticias y preguntas sobre cada instrumento. |\n"
+    "| Preguntas | Respuestas sobre el uso de la herramienta, conceptos básicos (ETF, CETES, FIBRA), el ahorro por "
+    "metas, el origen de los datos y la lectura de los resultados, con la fuente de cada respuesta. Al escribir unas "
+    "letras se sugieren preguntas. |\n"
+    "| Metodología y alcance | Detalle técnico: cómo se calcula, supuestos, límites, referencias y pruebas "
+    "realizadas. |")
 INICIO_TERMINOS = (
-    "- **CETES:** deuda del gobierno federal a plazos de 28 a 364 días; se adquiere en Cetesdirecto desde 100 pesos, "
+    "- **CETES:** deuda del gobierno federal a plazos de 28 a 364 días. Se compran en Cetesdirecto desde 100 pesos y "
     "sin comisiones.\n"
-    "- **Renta variable:** participación en acciones de empresas mediante fondos cotizados (ETF); su precio varía con "
-    "el mercado.\n"
-    "- **Rendimiento real:** rendimiento una vez descontada la inflación.\n"
-    "- **Escenario desfavorable:** resultado que sólo el 5% de los periodos históricos tuvo por debajo (cuantil 5%).\n"
-    "- **Escenario central:** resultado de la mitad de los periodos históricos (mediana).")
+    "- **Renta variable:** inversión en acciones de empresas, aquí mediante fondos que cotizan en bolsa (ETF). Su "
+    "precio sube y baja con el mercado.\n"
+    "- **Rendimiento real:** lo que se gana después de descontar la inflación.\n"
+    "- **Escenario desfavorable:** un resultado malo pero posible; sólo 5 de cada 100 periodos del pasado tuvieron un "
+    "resultado peor.\n"
+    "- **Escenario central:** el resultado típico; la mitad de los periodos del pasado tuvo un resultado mejor y la "
+    "otra mitad, peor.")
 
 
 VARIANTES = "Variantes del universo"
@@ -1906,26 +1908,29 @@ def variantes_tab():
 def inicio_section():
     """Sección inicial: descripción de la herramienta, procedimiento de uso, contenido de las secciones y términos."""
     st.title("Inversión quincenal por metas y análisis de mercados")
-    st.markdown("La herramienta tiene dos aplicaciones. La principal propone cómo invertir una aportación quincenal en "
-                "pesos para metas de 1 mes a 5 años, con instrumentos que se adquieren directamente: CETES en "
-                "Cetesdirecto y renta variable en la plataforma que se indique. La segunda presenta pronósticos de "
-                "rendimiento relativo de acciones e instrumentos, sólo en los mercados en que el modelo superó la "
-                "validación.")
+    st.markdown("La herramienta tiene dos usos:\n"
+                "- **Inversión por metas (uso principal).** Propone cómo invertir el ahorro de cada quincena, en "
+                "pesos, para metas de 1 mes a 5 años. La deuda del gobierno se compra en Cetesdirecto y las acciones, "
+                "en la plataforma que se elija.\n"
+                "- **Análisis de mercados.** Muestra qué acciones o instrumentos podrían rendir más o menos que el "
+                "resto, sólo en los mercados donde el modelo pasó la prueba con datos que no usó para aprender.")
     b1, b2, _ = st.columns([1, 1, 2])
     b1.button("Ir a «Inversión por metas»", type="primary", on_click=_go, args=("Inversión por metas",),
               width="stretch")
     b2.button("Ir a «Análisis de mercados»", on_click=_go, args=("Análisis de mercados",), width="stretch")
-    st.subheader("Procedimiento de uso de la inversión por metas")
+    st.subheader("Pasos para usar la inversión por metas")
     st.markdown(INICIO_PASOS)
     st.subheader("Contenido de las secciones")
     st.markdown(INICIO_SECCIONES)
     st.subheader("Términos principales")
     st.markdown(INICIO_TERMINOS)
     st.subheader("Alcance")
-    st.markdown("Los resultados provienen de simulaciones con datos desde 2004; el desempeño pasado no garantiza "
-                "resultados futuros. La herramienta no envía órdenes ni constituye asesoría de inversión."
-                + (f" Datos al {PUB.get('datos_hasta') or 'sin fecha'}; la actualización se realiza de lunes a viernes, "
-                   "por la tarde." if PUBLIC else ""))
+    from stockcast.plazos import START
+    st.markdown(f"- Los resultados vienen de simulaciones con datos desde {START[:4]}. Lo que pasó antes no garantiza lo que "
+                "pasará después.\n"
+                "- La herramienta no compra ni vende por el usuario y no es asesoría de inversión."
+                + (f"\n- Datos al {PUB.get('datos_hasta') or 'sin fecha'}. Se actualizan de lunes a viernes, por la "
+                   "tarde." if PUBLIC else ""))
     st.caption("Desarrollo: Ignacio David Vázquez Pérez. Créditos y referencias: sección «Metodología y alcance».")
 
 
@@ -2019,30 +2024,30 @@ _st = REG.get(mk, {}).get("status")
 if _st in STATUS_NOTE:
     kind, txt = STATUS_NOTE[_st]
     getattr(st, kind)(txt.format(reason=REG.get(mk, {}).get("reason", "–")))
-_fem = mk not in CFG["gate"].get("panel_markets", [])          # «emisoras» (femenino) o «instrumentos»
-_items, _art, _cada = ("emisoras", "las", "cada una") if _fem else ("instrumentos", "los", "cada uno")
+_fem = mk not in CFG["gate"].get("panel_markets", [])          # acciones (femenino) o instrumentos
+_items, _art, _cada, _rest, _cands = (("acciones", "las", "cada una", "las demás", "Candidatas") if _fem else
+                                      ("instrumentos", "los", "cada uno", "los demás", "Candidatos"))
 _n = M.pit_top_n or len(M.tickers)
-_strat = ("compra del 20% con mejor pronóstico, comparada con el promedio del grupo (sólo compra)" if M.long_only else
-          "compra del 20% con mejor pronóstico y venta en corto del 20% con peor pronóstico, sin depender de la "
-          "dirección del mercado")
-st.markdown(f"**Qué muestra esta sección**\n"
-            f"- Ordena {_art} {_n} {_items} de este mercado según el rendimiento que se espera de {_cada} frente al "
-            "promedio del grupo, en el horizonte que se elija.\n"
-            f"- No pronostica si el mercado en conjunto sube o baja; indica qué {_items} se espera que se comporten "
-            "mejor o peor que el resto.\n"
-            f"- Estrategia con la que se valida el pronóstico: {_strat}.")
+_strat = ("se compra el 20% con mejor pronóstico y su resultado se compara con el promedio del grupo" if M.long_only
+          else "se compra el 20% con mejor pronóstico y se vende en corto el 20% con peor pronóstico (la venta en "
+               "corto gana cuando el precio baja)")
+st.markdown(f"**Contenido**\n"
+            f"- Ordena {_art} {_n} {_items} de este mercado según lo que se espera que gane {_cada} en comparación "
+            "con el promedio del grupo, en el plazo que se elija.\n"
+            f"- No pronostica si la bolsa en general sube o baja; señala cuáles podrían rendir más o menos que {_rest}.\n"
+            f"- Comprobación del pronóstico: {_strat}.")
 if M.caveat:
     st.warning(f"**Advertencia metodológica.** {M.caveat}")
 if M.pit_top_n:
     _cand = "S&P 500 y Nasdaq-100" if M.universe else "lista del mercado"
-    _crit = ("mayor valor de mercado (acciones en circulación reportadas a la SEC × precio, promedio de 21 días)"
-             if M.pit_rank_by == "market_cap" else
-             f"mayor monto operado (mediana de precio × volumen en las {M.pit_window} sesiones previas, alrededor de "
-             f"{round(M.pit_window / 21)} meses)")
-    st.markdown(f"**Cómo se eligen {_art} {M.pit_top_n} {_items}**\n"
-                f"- Candidatas: {len(M.tickers)} {_items} ({_cand}).\n"
-                f"- Criterio: {_crit}.\n"
-                "- Renovación: la lista se recalcula en cada sesión con la información disponible el día anterior.")
+    _crit = (f"las {M.pit_top_n} con mayor valor en bolsa (precio por número de acciones en circulación, según los "
+             "reportes a la SEC; promedio de 21 días)" if M.pit_rank_by == "market_cap" else
+             f"las {M.pit_top_n} con más dinero negociado en la bolsa (precio por número de títulos negociados; valor "
+             f"típico de los últimos {round(M.pit_window / 21)} meses)")
+    st.markdown(f"**Selección de {_art} {M.pit_top_n} {_items}**\n"
+                f"- {_cands}: {len(M.tickers)} {_items} ({_cand}).\n"
+                f"- Se eligen {_crit}.\n"
+                "- La lista se actualiza cada día con la información del día anterior.")
 
 # mercados de instrumentos (ETF, deuda, FIBRAs): «clase» e «instrumento» en lugar de «sector» y «emisora»
 INSTR = mk in CFG["gate"].get("panel_markets", [])

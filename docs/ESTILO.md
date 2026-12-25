@@ -4,6 +4,32 @@ Criterios de redacción para la documentación, el panel, los mensajes del siste
 
 ## 1. Registro
 
+### 1.1 Panel (público general)
+
+El panel se dirige a cualquier persona que ahorra, no a especialistas. Se redacta como la información al cliente de
+un banco o de una aplicación financiera: sencilla, clara e informativa.
+
+- Oraciones cortas, palabras de uso común y cifras concretas; sin palabras rebuscadas ni frases generales sin dato.
+- Un término técnico sólo si es indispensable, explicado en palabras sencillas la primera vez que aparece.
+- Ideas separadas en viñetas o pasos numerados, con saltos de línea; un párrafo no pasa de tres oraciones.
+- Sin coloquialismos. Redacción impersonal y títulos descriptivos sin preguntas («Pasos», «Contenido»).
+- Las referencias a experimentos (E-n, §) van al final y entre paréntesis; el detalle técnico, en «Metodología y
+  alcance».
+
+| Evitar en el panel | Emplear |
+|---|---|
+| retornos de corte transversal | comparación entre acciones del mismo mercado |
+| universo punto en el tiempo | lista que se actualiza cada día |
+| mayor monto operado / mayor liquidez | más negociadas |
+| quintil superior | el 20% con mejor pronóstico |
+| cartera *long-short* | compra de las mejores y venta en corto de las peores |
+| fuera de muestra | en periodos que el modelo no conoció |
+| especificación | modelo o configuración |
+
+### 1.2 Documentación técnica
+
+Aplica a README, docs/, mensajes de la CLI, docstrings y comentarios.
+
 - Redacción impersonal: «se estima», «se excluye», «se reevalúa». Sin segunda persona ni primera del plural.
 - Sin preguntas ni interrogativos en títulos, encabezados de tabla, mensajes ni presentaciones; tampoco en la
   formulación del objetivo de investigación, que se enuncia de forma declarativa («Determinar si…»).
