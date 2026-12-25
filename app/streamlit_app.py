@@ -85,21 +85,21 @@ def _platform(name: str) -> str:
 
 PF_HELP = {
     "nombre": "Nombre con el que se identifica la plataforma en la compra propuesta (casa de bolsa o aplicación).",
-    "comision": "Porcentaje que la plataforma cobra sobre el monto de cada compra y de cada venta. Consta en la sección "
-                "de comisiones de la Guía de Servicios de Inversión de la plataforma (arts. 24 y 44 de las disposiciones "
-                "de la CNBV en materia de servicios de inversión) o en el contrato.",
-    "iva_incluido": "Sin marcar, se suma el IVA de 16% (art. 1 de la Ley del IVA) a la comisión, a la comisión mínima y "
-                    "a la cuota mensual, como en las tarifas expresadas «más IVA».",
-    "comision_minima": "Cobro mínimo por operación cuando el porcentaje resulta menor. Si la guía la menciona sin monto, "
-                       "el monto se confirma con la plataforma.",
-    "cuota_mensual": "Cobro fijo por custodia, administración o mantenimiento de la cuenta mientras haya posición en "
-                     "renta variable. Si depende del saldo o de la actividad («en su caso»), se recomienda calcular con "
-                     "y sin el cobro.",
-    "orden_minima": "Monto mínimo aceptado por compra. Las compras menores se asignan a CETES.",
-    "primera_compra": "Monto mínimo de la primera operación o del depósito inicial. Mientras no se reúne, la parte de "
-                      "renta variable se mantiene en CETES.",
-    "fracciones": "Se marca si la plataforma permite comprar fracciones de título de los instrumentos de renta variable. Sin fracciones, la "
-                  "compra es en títulos completos y lo que no alcanza un título se asigna a CETES.",
+    "comision": ("Porcentaje que cobra la plataforma por cada compra y cada venta. Aparece en la sección de "
+                 "comisiones de su Guía de Servicios de Inversión o en el contrato (arts. 24 y 44 de las "
+                 "disposiciones de la CNBV sobre servicios de inversión)."),
+    "iva_incluido": ("Si no se marca, se suma el IVA de 16% a la comisión, a la comisión mínima y a la cuota "
+                     "mensual, como en las tarifas que dicen «más IVA» (art. 1 de la Ley del IVA)."),
+    "comision_minima": ("Cobro mínimo por operación, cuando el porcentaje da un monto menor. Si la guía lo menciona "
+                        "sin cantidad, la cantidad se confirma con la plataforma."),
+    "cuota_mensual": ("Cobro fijo cada mes por custodia, administración o mantenimiento de la cuenta mientras se "
+                      "tengan acciones. Si depende del saldo o de la actividad («en su caso»), conviene calcular con "
+                      "y sin el cobro."),
+    "orden_minima": "Monto mínimo por compra. Si una compra es menor, ese dinero se invierte en CETES.",
+    "primera_compra": ("Monto mínimo de la primera compra o del depósito inicial. Mientras no se alcanza, la parte "
+                       "de acciones se invierte en CETES."),
+    "fracciones": ("Se marca si la plataforma permite comprar fracciones de un título. Si no, se compran títulos "
+                   "completos y lo que no alcanza para un título se invierte en CETES."),
 }
 PF_PROCEDURE = (
     "1. **Guía de Servicios de Inversión.** Las entidades que prestan servicios de inversión entregan esta guía antes de "
@@ -158,12 +158,12 @@ def platform_form() -> dict:
         pf["fracciones"] = b.checkbox("Compra de fracciones de título", key="pf_fracciones", help=PF_HELP["fracciones"])
         k = P.platform_costs(pf)
         if all(pf[f] == ex[f] for f in ex if f != "nombre"):
-            st.caption("Valores de ejemplo (hipotéticos): coinciden con la tarifa máxima publicada por GBM+ (Guía de "
-                       "Servicios de Inversión, septiembre de 2026), la única plataforma de renta variable con costos "
-                       "confirmados en este proyecto. Se sustituyen por los de la plataforma propia.")
+            st.caption(("Valores de ejemplo: son la tarifa máxima publicada por GBM+ (Guía de Servicios de "
+                        "Inversión, septiembre de 2026), la única plataforma de acciones con costos confirmados en "
+                        "este proyecto. Se reemplazan por los de la plataforma propia."))
         else:
-            st.caption("Costos capturados por el usuario. La aplicación no los verifica: la recomendación corresponde a "
-                       "esos valores.")
+            st.caption(("Costos indicados por el usuario. La aplicación no los verifica; la recomendación usa esos "
+                        "valores."))
         st.caption(f"Costo con IVA que se simula: {100 * k['commission']:.3f}% por compra y por venta"
                    + (f", con mínimo de {k['min_fee']:,.2f} pesos por operación" if k["min_fee"] else "")
                    + (f"; cuota de {k['monthly_fee']:,.2f} pesos al mes con posición" if k["monthly_fee"] else "")
@@ -175,34 +175,30 @@ def platform_form() -> dict:
 
 
 GUIA_CARTERA = (
-    "1. **Cartera guardada (opcional).** En la primera quincena se omite. En las siguientes se carga el archivo "
-    "descargado con «Guardar la cartera», que restablece la aportación, las metas, los costos de la plataforma y los "
-    "montos.\n"
-    "2. **Aportación, opción y metas.** Se captura la aportación total de la quincena, se elige la opción de inversión "
-    "y, para cada meta (corto, mediano y largo plazo), su horizonte y el porcentaje de la aportación que se le destina.\n"
-    "3. **Plataforma de renta variable y sus costos.** Se capturan el nombre y los costos de la plataforma en la que se "
-    "adquiere la renta variable. Si algún costo se desconoce, el «Procedimiento para obtener los costos de la "
-    "plataforma» indica dónde consultarlo; mientras tanto se emplean los valores de ejemplo.\n"
-    "4. **Recomendación por meta.** El resumen indica, para cada meta, la proporción en renta variable y en deuda "
-    "gubernamental y los resultados simulados; la tabla compara las opciones.\n"
-    "5. **Montos actuales.** En la primera quincena, los montos son cero. En las siguientes, cada monto se actualiza con "
-    "el valor que reporta la plataforma correspondiente.\n"
-    "6. **Compra de la quincena.** La tabla indica, por meta, el instrumento, la plataforma, los títulos y el monto. Las "
-    "órdenes se registran manualmente en cada plataforma: el panel no envía órdenes.\n"
-    "7. **Guardar la cartera.** «Guardar la cartera» descarga un archivo con la aportación, las metas, los costos de la "
-    "plataforma y los montos posteriores a la compra. El archivo se conserva en el dispositivo del usuario; el panel no "
-    "guarda la cartera en el servidor.\n\n"
-    "| Dato | Fuente |\n|---|---|\n"
-    "| Aportación de la quincena | Presupuesto del usuario |\n"
-    "| Horizonte y porcentaje de cada meta | Decisión del usuario |\n"
-    "| Costos de la plataforma de renta variable | Guía de Servicios de Inversión, contrato o atención a clientes |\n"
-    "| Valor actual de cada instrumento | Sección de posiciones o estado de cuenta de Cetesdirecto y de la plataforma |\n\n"
-    "**Términos.** *Rendimiento real:* rendimiento después de descontar la inflación, medida con la UDI. *Cuantil 5%:* "
-    "resultado que se superó en el 95% de los periodos simulados; representa un escenario desfavorable y es el criterio "
-    "de elección. *Mediana:* resultado del periodo central; la mitad de los periodos obtuvo un resultado igual o mayor. "
-    "*Renta variable:* participación en acciones de empresas mediante fondos cotizados (ETF); su precio varía con el "
-    "mercado. *Deuda gubernamental:* títulos de deuda emitidos por el Gobierno Federal, adquiridos en Cetesdirecto. *Título:* unidad mínima de compra de "
-    "un instrumento.")
+    ("1. **Cartera guardada (opcional).** La primera quincena se omite. En las siguientes se carga el archivo que se "
+     "descargó con «Guardar la cartera»; así se recuperan la aportación, las metas, los costos de la plataforma y "
+     "los montos.\n2. **Aportación, opción y metas.** Se indica cuánto se invierte en la quincena, la opción de "
+     "inversión y, para cada meta (corto, mediano y largo plazo), su plazo y qué porcentaje del dinero recibe.\n3. "
+     "**Plataforma de renta variable y sus costos.** Se indican el nombre y las comisiones de la plataforma donde se "
+     "compran las acciones. Si falta algún dato, el «Procedimiento para obtener los costos de la plataforma» explica "
+     "dónde encontrarlo; mientras tanto se usan los valores de ejemplo.\n4. **Recomendación por meta.** Para cada "
+     "meta se indica qué parte va a acciones y qué parte a deuda del gobierno, con su resultado en las simulaciones; "
+     "la tabla compara las opciones.\n5. **Montos actuales.** La primera quincena, los montos son cero. Después, "
+     "cada monto es el valor que muestra la plataforma correspondiente.\n6. **Compra de la quincena.** La tabla "
+     "indica, para cada meta, qué instrumento comprar, en qué plataforma, cuántos títulos y por qué monto. Las "
+     "compras se hacen a mano en cada plataforma: el panel no envía órdenes.\n7. **Guardar la cartera.** El botón "
+     "descarga un archivo con la aportación, las metas, los costos y los montos después de la compra. El archivo se "
+     "queda en el dispositivo del usuario; el panel no lo guarda en el servidor.\n\n| Dato | Dónde se obtiene "
+     "|\n|---|---|\n| Aportación de la quincena | Presupuesto del usuario |\n| Plazo y porcentaje de cada meta | "
+     "Decisión del usuario |\n| Costos de la plataforma de renta variable | Guía de Servicios de Inversión, "
+     "contrato o atención a clientes |\n| Valor actual de cada instrumento | Sección de posiciones o estado de "
+     "cuenta de Cetesdirecto y de la plataforma |\n\n**Términos**\n- *Rendimiento real:* lo que se gana después "
+     "de descontar la inflación, medida con la UDI.\n- *Escenario desfavorable (cuantil 5%):* resultado que sólo 5 "
+     "de cada 100 periodos simulados tuvieron por debajo. Es el criterio para elegir la combinación.\n- *Escenario "
+     "central (mediana):* resultado típico; la mitad de los periodos tuvo un resultado igual o mayor.\n- *Renta "
+     "variable:* inversión en acciones de empresas mediante fondos que cotizan en bolsa (ETF); su precio sube y baja "
+     "con el mercado.\n- *Deuda gubernamental:* préstamos al Gobierno Federal (CETES, Bonos M y Udibonos), "
+     "comprados en Cetesdirecto.\n- *Título:* unidad mínima de compra de un instrumento."))
 
 
 def _load_saved(opts: list[str]) -> None:
@@ -239,18 +235,17 @@ def plazo_section(src: dict):
     plazo; opción A (Cetesdirecto + BBVA, E32) y B (todo en BBVA, E32c); compra de la quincena con una sola cuenta de
     BBVA Trader (PREREGISTRO §28–§31)."""
     from stockcast import plazos as P
-    st.markdown("Aportación quincenal hacia metas con horizonte definido. En cada meta se elige la combinación con el "
-                "mayor rendimiento real en el cuantil 5% de los periodos simulados (criterio de seguridad primero de "
-                "Kataoka, 1963), con aportaciones quincenales simuladas de 2004 a 2026.")
+    st.markdown("El ahorro de cada quincena se reparte entre metas con plazo definido. Para cada meta se elige la "
+                "combinación de deuda y acciones con el mejor resultado en el escenario desfavorable (cuantil 5%) al "
+                f"simular aportaciones quincenales de {sim_years()} (criterio de «seguridad primero»; Kataoka, 1963).")
     opts = [o for o in "ABCD" if o in src]
     bbva = any(o in opts for o in "AB")
     if bbva:
         st.caption(POR_CONFIRMAR)
     else:
-        st.caption("Deuda gubernamental en Cetesdirecto: sin comisiones y desde 100 pesos (condiciones confirmadas en "
-                   "documentos oficiales). La renta variable se adquiere en la plataforma que elija "
-                   "el usuario, con los costos que se capturan en «Plataforma de renta variable y sus costos»; los "
-                   "valores iniciales son de ejemplo.")
+        st.caption(("Deuda del gobierno en Cetesdirecto: sin comisiones y desde 100 pesos (según sus documentos "
+                    "oficiales). Las acciones se compran en la plataforma que se elija, con las comisiones que se "
+                    "indiquen en «Plataforma de renta variable y sus costos»; los valores iniciales son de ejemplo."))
     how_to(GUIA_CARTERA, "Guía de uso de «Mi cartera»")
     st.markdown("**Paso 1 · Cartera guardada (opcional)**")
     _load_saved(opts)
@@ -263,16 +258,17 @@ def plazo_section(src: dict):
     st.markdown("**Paso 2 · Aportación, opción y metas**")
     c1, c2, c3 = st.columns([1, 1.5, 1.3])
     total = c1.number_input("Aportación total de esta quincena (MXN)", 100.0, 1_000_000.0, step=100.0, key="meta_total",
-                            help="Excedente de la quincena destinado a inversión; el monto puede variar entre quincenas.")
+                            help=("Dinero de la quincena que se destina a invertir; puede cambiar de una quincena a "
+                                  "otra."))
     opt = c2.radio("Opción de inversión", opts, format_func=P.OPTION_NAMES.get, key="meta_opt",
-                   help="Cetesdirecto y plataforma elegida: la combinación elegida por el criterio, con renta variable "
-                        "en la plataforma configurada. Sólo Cetesdirecto: deuda gubernamental sin "
-                        "intermediario (0% en renta variable)." + (" A: deuda en Cetesdirecto y renta variable en BBVA. B: todos los instrumentos "
+                   help=("Cetesdirecto y plataforma elegida: la combinación recomendada, con las acciones en la "
+                         "plataforma indicada. Sólo Cetesdirecto: sólo deuda del gobierno, sin intermediario (0% en "
+                         "acciones).") + (" A: deuda en Cetesdirecto y renta variable en BBVA. B: todos los instrumentos "
                                         "dentro de BBVA." if bbva else ""))
     cust = P.CUSTODY_OPTIONS[0] if not bbva else c3.radio("Cobro de custodia en BBVA Trader", P.CUSTODY_OPTIONS,
-                    help="Cuota de supervisión de 200 pesos + IVA al mes «en su caso» (Guía de Servicios de BBVA). "
-                         "Sin confirmación, se usa la combinación con el mejor resultado en el escenario más "
-                         "desfavorable (criterio maximin; Wald, 1950).")
+                    help=("Cuota de supervisión de 200 pesos + IVA al mes «en su caso» (Guía de Servicios de BBVA). "
+                          "Mientras no se confirme, se usa la combinación con el mejor resultado en el peor "
+                          "escenario (criterio maximin; Wald, 1950)."))
     cols = st.columns(3)
     horizons, shares = {}, {}
     for col, cls in zip(cols, P.CLASSES):
@@ -322,25 +318,26 @@ def plazo_section(src: dict):
                f"{e:.0%} en renta variable ({P.equity_names()}, en {r['vehiculo']}) y {1 - e:.0%} en {debt_txt}")
         lines.append(f"- **{META_LABEL[cls]} ({PLAZO_LABEL[r['plazo']]}; {a:,.0f} pesos por quincena):** {mix}. En las "
                      f"simulaciones, el rendimiento real acumulado fue de {c['cuantil_5']:+.1%} en el escenario "
-                     f"desfavorable (cuantil 5%) y de {c['mediana_real']:+.1%} en el periodo central (mediana); el valor "
+                     f"desfavorable (cuantil 5%) y de {c['mediana_real']:+.1%} en el escenario central (mediana); el valor "
                      f"final superó a la inflación en {c['gana_inflacion']:.0%} de los periodos.")
     st.markdown("\n".join(lines))
     if opt != "B" and any(recs[c][opt]["eleccion"]["acciones"] == 0 for c in amounts):
-        st.caption("Una recomendación de 100% en CETES constituye una inversión: los CETES pagan la tasa vigente del "
-                   "plazo." + ("" if opt == "D" else
-                               " En las simulaciones, esa combinación obtuvo el mejor resultado en el escenario "
-                               "desfavorable para la meta indicada; la renta variable se incorpora cuando mejora ese "
-                               "resultado, lo que ocurre en metas más largas."))
-    st.caption("Comparación de las opciones por meta (rendimiento real acumulado al final del horizonte; la descripción "
-               "de cada columna aparece al situar el cursor sobre su encabezado):")
-    col_help = {"Proporción en renta variable": "Porcentaje de la aportación destinado a renta variable; el resto se "
-                                                "destina a deuda gubernamental.",
-                "Rendimiento real, cuantil 5%": "Rendimiento acumulado después de inflación que se superó en el 95% de los "
-                                                "periodos simulados: escenario desfavorable y criterio de elección.",
-                "Rendimiento real, mediana": "Rendimiento acumulado después de inflación del periodo central: la mitad de "
-                                             "los periodos obtuvo un resultado igual o mayor.",
-                "Periodos por encima de la inflación": "Proporción de los periodos simulados en que el valor final superó "
-                                                       "las aportaciones actualizadas por la UDI."}
+        st.caption(("Una recomendación de 100% en CETES también es una inversión: los CETES pagan la tasa vigente de "
+                    "su plazo.") + ("" if opt == "D" else
+                               ("En las simulaciones, esa combinación tuvo el mejor resultado en el escenario "
+                                "desfavorable para esa meta. Las acciones entran cuando mejoran ese resultado, lo "
+                                "que ocurre en metas más largas.")))
+    st.caption(("Comparación de las opciones por meta (rendimiento real acumulado al final del plazo; al pasar el "
+                "cursor sobre el título de cada columna aparece su explicación):"))
+    col_help = {"Proporción en renta variable": ("Porcentaje de la aportación que va a acciones; el resto va a "
+                                                  "deuda del gobierno."),
+                "Rendimiento real, cuantil 5%": ("Rendimiento acumulado después de inflación en el escenario "
+                                                 "desfavorable: el 95% de los periodos simulados tuvo un resultado "
+                                                 "mejor. Es el criterio para elegir la combinación."),
+                "Rendimiento real, mediana": ("Rendimiento acumulado después de inflación en el escenario central: "
+                                              "la mitad de los periodos tuvo un resultado igual o mayor."),
+                "Periodos por encima de la inflación": ("Porcentaje de los periodos simulados en que el valor final "
+                                                         "superó lo aportado, actualizado por la UDI.")}
     st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch",
                  column_config={"Aportación": st.column_config.NumberColumn(format="$%.0f")} |
                                {k: st.column_config.NumberColumn(format="percent", help=h) for k, h in col_help.items()})
@@ -352,20 +349,21 @@ def plazo_section(src: dict):
                        "quincena; se emplea ese monto.")
         dev = recs[cls][opt]["eleccion"].get("desviacion_media") or 0.0
         if dev > P.BAND:
-            st.warning(f"{META_LABEL[cls]}: con {a:,.0f} pesos por quincena, la compra en títulos completos no alcanza "
-                       "la proporción objetivo. En la simulación, al final del horizonte el instrumento más alejado de su peso "
-                       f"objetivo se desvía en promedio {100 * dev:.0f} puntos porcentuales (banda de "
-                       f"{100 * P.BAND:.0f} puntos, §28); la diferencia permanece en CETES. La "
-                       "proporción indicada es una meta, no la exposición efectiva.")
+            st.warning(f"{META_LABEL[cls]}: con {a:,.0f} pesos por quincena, al comprar títulos completos no se "
+                       "alcanza la proporción recomendada. En la simulación, al final del plazo el instrumento más "
+                       f"alejado de su proporción se desvía en promedio {100 * dev:.0f} puntos porcentuales (margen "
+                       f"aceptado: {100 * P.BAND:.0f} puntos, §28); la diferencia queda en CETES. La proporción indicada "
+                       "es una meta; la real puede ser distinta.")
     if any(recs[c][opt]["vehiculo"] == "fondos de renta variable" for c in amounts):
-        st.info("En al menos una meta, la renta variable se adquiere mediante fondos de BBVA: con ese monto, el cobro "
-                "mensual de BBVA Trader, de existir, supera el costo anual del fondo. El fondo específico (uno de "
-                "acciones de México y otro de EE. UU.) se identifica en la aplicación de BBVA.")
+        st.info(("En al menos una meta, las acciones se compran mediante fondos de BBVA: con ese monto, el cobro "
+                 "mensual de BBVA Trader, si existe, supera el costo anual del fondo. El fondo específico (uno de "
+                 "acciones de México y otro de EE. UU.) se identifica en la aplicación de BBVA."))
 
     st.markdown("**Paso 5 · Montos actuales**")
-    st.caption("Valor actual de cada instrumento: cero en la primera quincena; en las siguientes, el valor que reporta "
-               "cada plataforma (la cartera guardada, cargada en el paso 1, llena la tabla). La aportación de cada meta "
-               "se asigna a los instrumentos por debajo de su peso objetivo, en proporción a su faltante.")
+    st.caption(("Valor actual de cada instrumento: cero la primera quincena; después, el valor que muestra cada "
+                "plataforma (al cargar la cartera guardada en el paso 1, la tabla se llena sola). La aportación de "
+                "cada meta se reparte entre los instrumentos que están por debajo de su proporción, según lo que les "
+                "falta."))
     live_c = opt == "C"
     costs = P.platform_costs(pf) if live_c else None
     reserve_name = f"Reserva para la primera compra en {pf['nombre']}" if live_c else P.RESERVE
@@ -439,7 +437,7 @@ def plazo_section(src: dict):
                     "Monto de compra": out["a_reserva"]})
     buy = pd.DataFrame(buy)
     st.markdown(f"**Paso 6 · Compra de esta quincena** · {P.OPTION_NAMES[opt]}")
-    st.caption("Órdenes que se registran manualmente en cada plataforma; el panel no envía órdenes.")
+    st.caption("Las compras se registran a mano en cada plataforma; el panel no envía órdenes.")
     if not buy.empty:
         by_pf = buy.groupby("Plataforma")["Monto de compra"].sum()
         for mc, (dest, v) in zip(st.columns(len(by_pf)), by_pf.items()):
@@ -453,8 +451,8 @@ def plazo_section(src: dict):
         st.caption(f"Deuda en títulos completos al valor nominal (CETE 10 pesos, Bono M 100 pesos, Udibono 100 UDIS, "
                    f"{100 * udi:,.0f} pesos con la UDI vigente); renta variable "
                    f"{'en fracciones de título' if frac_any else 'en títulos completos'} al cierre del {close_date}, con "
-                   "la comisión capturada. El precio de compra es el vigente en cada plataforma. Lo que no alcanza un "
-                   "título se asigna a CETES."
+                   "la comisión indicada. El precio de compra es el vigente en cada plataforma. Lo que no alcanza para un "
+                   "título se invierte en CETES."
                    + (f" Sobrante sin invertir: {left:,.0f} pesos, que se suma a la aportación de la quincena siguiente."
                       if left >= 1 else ""))
     if out["nota"]:
@@ -467,8 +465,8 @@ def plazo_section(src: dict):
         reg.loc[(reg["Meta"] == "Reserva común") & (reg["Instrumento"] == reserve_name), "Monto actual"] = 0.0
     from datetime import datetime
     st.markdown("**Paso 7 · Guardar la cartera**")
-    st.caption("El archivo conserva la aportación, las metas, los costos de la plataforma y los montos posteriores a "
-               "esta compra; en la quincena siguiente se carga en el paso 1.")
+    st.caption(("El archivo conserva la aportación, las metas, los costos de la plataforma y los montos después de "
+                "esta compra; la siguiente quincena se carga en el paso 1."))
     saved = P.cartera_file(total, opt, {cls: {"horizonte": int(horizons[cls]), "porcentaje": float(shares[cls])}
                                         for cls in P.CLASSES}, pf, reg.to_dict("records"),
                            datetime.now().isoformat(timespec="seconds"))
@@ -476,22 +474,22 @@ def plazo_section(src: dict):
     d1.download_button("Guardar la cartera (archivo para cargarla en la quincena siguiente)",
                        json.dumps(saved, ensure_ascii=False, indent=1).encode("utf-8"), "mi_cartera.json",
                        "application/json", type="primary",
-                       help="Aportación, metas, costos de la plataforma y montos posteriores a esta compra. El archivo "
-                            "se conserva en el dispositivo del usuario y se carga al inicio de la sección.")
+                       help=("Aportación, metas, costos de la plataforma y montos después de esta compra. El archivo "
+                             "se queda en el dispositivo del usuario y se carga al inicio de la sección."))
     d2.download_button("Tabla de montos posteriores a esta compra (CSV)", reg.to_csv(index=False).encode("utf-8"),
                        "registro_plan_quincenal.csv", "text/csv",
-                       help="Montos por meta e instrumento, para hojas de cálculo; también puede cargarse en la "
-                            "quincena siguiente.")
+                       help=("Montos por meta e instrumento, para hojas de cálculo; también puede cargarse la "
+                             "siguiente quincena."))
     if titled:
         sale = ""
         if live_c:
             sale = (f" En {pf['nombre']}: comisión de {100 * costs['commission']:.3f}% con IVA por la venta"
                     + (f" (mínimo de {costs['min_fee']:,.2f} pesos por operación)" if costs["min_fee"] else "")
                     + " e ISR de 10% sobre la ganancia de capital (art. 129 LISR).")
-        st.markdown("**Al concluir el horizonte de cada meta** se liquidan todas sus posiciones. En Cetesdirecto, la venta "
-                    "anticipada no tiene comisión y se realiza a precio de mercado, con instrucción antes de las 13:00 y "
-                    "fuera de los tres días hábiles previos al vencimiento; se paga el mismo día si se solicita antes "
-                    "del mediodía." + sale)
+        st.markdown(("**Al terminar el plazo de cada meta** se venden todas sus inversiones. En Cetesdirecto, vender "
+                     "antes del vencimiento no tiene comisión y se hace a precio de mercado: la instrucción se da "
+                     "antes de las 13:00 y fuera de los tres días hábiles previos al vencimiento; el dinero llega el "
+                     "mismo día si se pide antes del mediodía.") + sale)
         how_to("- **Deuda:** CETES del plazo más largo que no supera la meta (28, 91, 182 o 364 días; Redington, 1952) y, "
                "a partir de 3 años, Bono M y Udibono a 3 años, en Cetesdirecto (sin comisiones; retención de ISR de 0.90% "
                "anual, LIF 2026).\n"
@@ -502,8 +500,8 @@ def plazo_section(src: dict):
                "mínima, primera compra y compra en fracciones o en títulos completos.\n"
                "- **Sólo Cetesdirecto:** la misma deuda, sin renta variable ni intermediario.\n"
                "- **Criterio:** en cada meta se elige el porcentaje en renta variable (0 a 100%) con el mayor "
-               "rendimiento real en el cuantil 5% (Kataoka, 1963), con aportaciones quincenales simuladas de 2004 a "
-               "2026 y la aportación exacta de la meta. El cálculo se repite con cada cambio de costos (PREREGISTRO "
+               "rendimiento real en el cuantil 5% (Kataoka, 1963), con aportaciones quincenales simuladas de "
+               f"{sim_years()} y la aportación exacta de la meta. El cálculo se repite con cada cambio de costos (PREREGISTRO "
                "§38); con los valores de ejemplo coincide con E32d (§32) en las 230 combinaciones de plazo y monto.\n"
                "- **Limitaciones:** la simulación compra deuda en fracciones y la compra real en títulos completos, lo "
                "que retrasa la compra de Udibonos con aportaciones pequeñas; los costos capturados no se verifican; "
@@ -559,6 +557,13 @@ def platform_ctx():
     except Exception as e:   # sin datos de deuda, UDI o ETF: las opciones en vivo no se ofrecen
         st.session_state["_pf_error"] = str(e)
         return None
+
+
+def sim_years() -> str:
+    """Periodo de las simulaciones («2004 a 2026»), tomado de los datos vigentes."""
+    from stockcast import plazos
+    ctx = platform_ctx()
+    return f"{plazos.START[:4]} a {ctx['fin'][:4]}" if ctx else f"{plazos.START[:4]} a la fecha"
 
 
 @st.cache_data(ttl=3600, max_entries=512, show_spinner=False)
@@ -1749,7 +1754,7 @@ def mejoras_tab():
     if tb is not None:
         st.markdown("**Combinación por plazo con los valores de ejemplo** (E32d: Cetesdirecto y la tarifa publicada "
                     "por GBM+, 1,000 pesos por quincena, aportaciones de 2004 a 2026; rendimiento real acumulado en el "
-                    "plazo). Con otros costos, la combinación se recalcula en «Mi cartera».")
+                    "plazo). Con otros costos, la combinación se recalcula en «Inversión por metas».")
         st.dataframe(tb.drop(columns=["_peor", "_peor_deuda"]).style.format({"Renta variable elegida": "{:.0%}", "Cuantil 5% (mal caso)": "{:+.1%}",
                                       "Mediana": "{:+.1%}", "Periodos sobre la inflación": "{:.0%}",
                                       "Cuantil 5% · sólo Cetesdirecto": "{:+.1%}",
