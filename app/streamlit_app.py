@@ -1822,10 +1822,10 @@ INICIO_TERMINOS = (
     "- **Renta variable:** inversión en acciones de empresas, aquí mediante fondos que cotizan en bolsa (ETF). Su "
     "precio sube y baja con el mercado.\n"
     "- **Rendimiento real:** lo que se gana después de descontar la inflación.\n"
-    "- **Escenario desfavorable:** un resultado malo pero posible; sólo 5 de cada 100 periodos del pasado tuvieron un "
-    "resultado peor.\n"
-    "- **Escenario central:** el resultado típico; la mitad de los periodos del pasado tuvo un resultado mejor y la "
-    "otra mitad, peor.")
+    "- **Escenario desfavorable (cuantil 5%):** un resultado malo pero posible; sólo 5 de cada 100 periodos del "
+    "pasado tuvieron un resultado peor.\n"
+    "- **Escenario central (mediana):** el resultado típico; la mitad de los periodos del pasado tuvo un resultado "
+    "mejor y la otra mitad, peor.")
 
 
 VARIANTES = "Variantes del universo"
@@ -2042,8 +2042,8 @@ if M.pit_top_n:
     _cand = "S&P 500 y Nasdaq-100" if M.universe else "lista del mercado"
     _crit = (f"las {M.pit_top_n} con mayor valor en bolsa (precio por número de acciones en circulación, según los "
              "reportes a la SEC; promedio de 21 días)" if M.pit_rank_by == "market_cap" else
-             f"las {M.pit_top_n} con más dinero negociado en la bolsa (precio por número de títulos negociados; valor "
-             f"típico de los últimos {round(M.pit_window / 21)} meses)")
+             f"las {M.pit_top_n} con más dinero negociado en la bolsa (precio por número de títulos negociados; mediana, "
+             f"es decir, el valor típico, de los últimos {round(M.pit_window / 21)} meses)")
     st.markdown(f"**Selección de {_art} {M.pit_top_n} {_items}**\n"
                 f"- {_cands}: {len(M.tickers)} {_items} ({_cand}).\n"
                 f"- Se eligen {_crit}.\n"
