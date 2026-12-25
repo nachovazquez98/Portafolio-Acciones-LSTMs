@@ -1992,3 +1992,12 @@ cuantil 5% con toda la muestra y desde 2015, valores p con y sin corrección, y 
   de la condición 5 tiene poca potencia en esos plazos.
 - Las FIBRAs y los ETF de países más recientes tienen historia corta; la condición de elegibilidad los excluye de los
   plazos largos.
+
+**Aclaración previa a la estimación completa (24 de diciembre de 2026).** En la verificación del código con una sola
+prueba (GLD) se observó que, a 48 y 60 meses, los bloques del remuestreo (96 y 120 ventanas) ocupan casi toda la
+muestra desde 2015 (≈ 190 y 170 ventanas): cada réplica es casi una rotación de la muestra original, lo que
+subestima la variabilidad y produce valores p artificialmente bajos (0.0001 para GLD a 60 meses), al contrario de
+la limitación anotada arriba. Se fija, antes de estimar las demás pruebas, que la condición 5 sólo puede cumplirse
+si la muestra desde 2015 contiene al menos tres ventanas sin traslape (número de ventanas ≥ 3 × longitud del
+bloque); en otro caso, la prueba entra en la familia con valor p de 1. La aclaración hace la regla más estricta y no
+cambia el resultado de GLD, que no cumple la condición 6 en ningún plazo.
