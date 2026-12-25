@@ -96,7 +96,7 @@ Validación fuera de muestra con selección anidada, ejecución al cierre de la 
 las plataformas (GBM+, BBVA Trader) y banda de no operación; evaluación del 28 de noviembre de 2026 (multiactivo y
 carteras en pesos, recalculados el 1 de diciembre con COMT en lugar de GCC, no listado en el SIC). En los mercados
 operados desde México la cartera evaluada es sólo de compra, porque la venta en corto no está documentada para
-personas físicas. Registro completo de experimentos (E1–E37), diagnósticos (D1–D8) y decisiones en
+personas físicas. Registro completo de experimentos (E1–E39), diagnósticos (D1–D8) y decisiones en
 [`docs/PREREGISTRO.md`](docs/PREREGISTRO.md); tabla por especificación en [`docs/RESULTS.md`](docs/RESULTS.md).
 
 | Especificación | Orden (IC): 1 sem · 2 sem · 1 mes | Cartera operable: 1 sem · 2 sem · 1 mes | Estado |
@@ -122,6 +122,18 @@ semanas (Sharpe de 0.72 y 0.39; p de 0.030 y 0.033; Deflated Sharpe de 0.06 y 0.
 a alrededor de 2 resultados positivos esperados por azar en 39 pruebas. La neutralidad sectorial (E37c) no mejora la
 construcción vigente en el horizonte con evidencia. Las variantes se reevalúan cada semana, también en la versión
 publicada (`.github/workflows/variantes-e37.yml`); el panel las presenta en «Metodología y alcance».
+
+**Asistente de preguntas (E38–E39, 25 de diciembre de 2026).** Dos asistentes con Gemma 4 (Google, 26 mil millones de
+parámetros, en la cuota gratuita de Cloudflare Workers AI), evaluados con bancos de preguntas fijados de antemano. (1)
+Por instrumento, en «Análisis por emisora»: explica la ficha de datos que calcula la herramienta (precio, riesgo,
+compra en México, pronóstico, evidencia y papel en la inversión por metas); 97.5% de respuestas correctas en 80
+preguntas, 100% con la sección correcta y ninguna cifra inventada; toda cifra se verifica contra la ficha y, si no
+figura, se presenta la respuesta de plantilla. (2) General, en la sección «Preguntas»: uso del panel, conceptos básicos
+con un [glosario](docs/GLOSARIO.md) de 27 términos con fuente, ahorro por metas, obtención de los datos y lectura de los
+resultados; 93.3% de respuestas correctas en 30 preguntas, 93.3% con la fuente correcta y ninguna cifra inventada. En
+preguntas coloquiales con errores de escritura, entre 75% y 80% (E39b–E39c), por lo que el panel propone preguntas bien
+redactadas al escribir unas letras. qwen2.5:7b local no alcanzó las metas (82.5% y 80.0%). Cada pregunta consume
+alrededor de 12 a 23 de las 10,000 unidades gratuitas diarias (PREREGISTRO §47–§54).
 
 **Plazos largos (E23; sólo compra, mensual).** Superan la regla con corrección de Holm: México con la combinación de
 plazos (razón de información 0.73); países a 3, 6, 9 y 24 meses (0.43 a 0.56); cartera total de 104 instrumentos a 6,
@@ -256,7 +268,7 @@ make schedule       # ejecución diaria con systemd (opcional)
 | `stockcast report` | Genera `docs/RESULTS.md` y `docs/VARIABLES.md` |
 | `stockcast predict --market mx` | Pronóstico con los modelos almacenados, sin reestimar |
 | `stockcast rebalance --cartera mi_cartera.csv --esquema "1/N" --k 3` | Operaciones para llevar la cartera actual (CSV: activo, monto en pesos) a una cartera objetivo de la cartera total, con banda de tolerancia de 2 pp. Con `--k`, cartera simplificada de k instrumentos por clase (E25), en títulos enteros o fracciones y con la plataforma de cada operación; también en la pestaña «Mi cartera» del panel |
-| `stockcast assistant "Significado de «3 por clase»"` | Asistente de preguntas sobre la herramienta con un modelo local (Ollama, qwen2.5:7b): responde con la documentación, la presentación y el estado vigente, y cita la fuente de cada afirmación; también en la pestaña «Preguntas» del panel. Experimental: 83% de respuestas correctas y 83% con cita correcta en 30 preguntas fijadas de antemano (meta de citas: 90%; PREREGISTRO §21). `--eval evaluacion` repite la evaluación |
+| `stockcast assistant --ficha AC.MX "¿Qué tan confiable es el pronóstico?"` | Pregunta sobre un instrumento con su ficha de datos y Gemma 4 (requiere `STOCKCAST_LLM_BASE_URL` y `STOCKCAST_LLM_API_KEY` de Cloudflare); `--eval-fichas evaluacion` repite E38, `--eval-general evaluacion --normalizar` repite E39b, `--modelo qwen2.5:7b` usa el modelo local y `"pregunta"` sin opciones, el asistente de A1 (PREREGISTRO §21) |
 | `stockcast research --market cartera_total --exp E25` | Cartera simplificada por clase, liquidez y plataforma (E25), prioridad del vehículo diversificado (`--exp E26`), un vehículo por índice (`--exp E27`) número de instrumentos por clase (`--exp E28`) montos de hasta 50 mil pesos (`--exp E29`) y monto mínimo recomendado (`--exp E29b`) |
 | `stockcast research --market cartera_total --exp E32d` | Inversión quincenal por plazo con Cetesdirecto y la tarifa de GBM+ (E32d, referencia de los valores de ejemplo del panel); con BBVA, `--exp E32` y `--exp E32c`; renta variable ampliada con ETF del SIC, `--exp E32e`; dólar como candidato, `--exp E34`; todos los ETF y acciones, `--exp E35`; regla de tendencia y ETF inversos, `--exp E36`; 81 instrumentos adicionales, `--exp E37e` |
 | `stockcast research --market cartera_total --exp E37` | Resumen de las variantes del universo (E37), tras `stockcast evaluate` de los 13 mercados del grupo «Variantes del universo (E37)»; neutralidad sectorial, `--exp E37c`; plazos largos de los 186 instrumentos, `--market todos_instrumentos --exp E23` |
@@ -332,7 +344,8 @@ Los datos (`data/`), modelos y resultados (`artifacts/`) y bitácoras (`logs/`) 
 | Documento | Contenido |
 |---|---|
 | [`docs/GUIA_USUARIO.md`](docs/GUIA_USUARIO.md) | Guía de uso del panel: inversión quincenal por metas, datos requeridos, archivo de la cartera y términos |
-| [`docs/PREREGISTRO.md`](docs/PREREGISTRO.md) | Registro de experimentos (E1–E37), diagnósticos (D1–D8), restricciones operativas y decisiones; plataforma configurable (§38) |
+| [`docs/GLOSARIO.md`](docs/GLOSARIO.md) | Definición y fuente de 27 instrumentos, medidas y conceptos; fuente del asistente de preguntas |
+| [`docs/PREREGISTRO.md`](docs/PREREGISTRO.md) | Registro de experimentos (E1–E39), diagnósticos (D1–D8), restricciones operativas y decisiones; plataforma configurable (§38) |
 | [`docs/RESULTS.md`](docs/RESULTS.md) | Resultados por mercado, horizonte y especificación |
 | [`docs/presentacion/`](docs/presentacion/README.md) | Fuente de la presentación del proyecto |
 | [`docs/VARIABLES.md`](docs/VARIABLES.md) | Diccionario de variables |

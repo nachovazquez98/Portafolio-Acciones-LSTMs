@@ -54,6 +54,15 @@ Estado al 22 de diciembre de 2026. Marcado: hecho o confirmado. Sin marcar: falt
 - [x] **Variantes del universo e instrumentos adicionales (E37, §45–§46, 25-dic-2026):** 13 mercados (México
   ampliado a 81 emisoras, EE. UU. de 25 a 100 con todas las familias, 186 instrumentos en pesos), neutralidad
   sectorial y 81 instrumentos nuevos en la inversión por metas. Ninguno sustituye a lo vigente.
+- [ ] **Asistente en la versión publicada (E38–E39):** agregar en Streamlit Community Cloud (Settings → Secrets) las
+  claves `STOCKCAST_LLM_BASE_URL` y `STOCKCAST_LLM_API_KEY` de Cloudflare, con el formato TOML de
+  `.streamlit/secrets.toml`; sin ellas, la ficha responde sólo las preguntas sugeridas y «Preguntas» lo indica. Lo hace
+  el usuario: la clave no debe pasar por el repositorio.
+- [ ] **Preguntas coloquiales con errores (E39b–E39c):** 75% y 80% de respuestas correctas, por debajo de 90%.
+  Opciones con banco nuevo: incluir en el vocabulario las siglas de 3 letras (ETF, SIC, UDI) y ampliar las
+  equivalencias coloquiales; revisar por qué «volatilida» se declara sin respaldo con el fragmento correcto.
+- [ ] **Ficha: «¿me sirve … para mis metas?»** (E38, las dos fallas de Gemma 4): se responde como solicitud de
+  recomendación; probar una instrucción específica con un banco nuevo.
 - [ ] **Seguimiento de E37:** EE. UU. con 25 y 100 emisoras y todas las familias, «en observación» (evidencia
   moderada a 2 semanas); se activan solos si la evidencia se sostiene en 3 de 4 evaluaciones semanales. Revisar
   también que la nube (`variantes-e37.yml`) termine dentro del límite de 6 horas por trabajo.

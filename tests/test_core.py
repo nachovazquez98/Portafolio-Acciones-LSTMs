@@ -1147,3 +1147,27 @@ def test_e37_sector_neutral_ranks_within_sector():
     assert d1["A"] > d1["B"] and d1["C"] > d1["D"]               # el orden dentro de cada sector se conserva
     assert np.isclose(d1["A"], d1["C"])                          # entre sectores sólo cuenta la posición relativa
     assert R._sector_neutral(pred, {}).loc[:, "q0.5"].groupby(level="date").median().abs().max() < 1e-12
+
+
+def test_ficha_number_verifier_and_score():
+    """E38 (§47): una cifra que no está en la ficha hace incorrecta la respuesta; el redondeo a menos decimales se admite."""
+    from stockcast import ficha
+    c = {"ticker": "X", "secciones": [{"n": 1, "titulo": "Precio y riesgo", "fuente": "f",
+                                       "lineas": ["Rendimiento: 12 meses 34.4%.", "Caída máxima de 12 meses: −16.8%."]}],
+         "datos": {"sec_precio": 1, "rend_12m": 0.344, "caida_12m": -0.168, "pronosticos": []}}
+    ft = ficha.text(c)
+    assert ficha.unverified("Subió 34.4% [1]", ft) == []
+    assert ficha.unverified("Subió 34% [1]", ft) == []
+    assert ficha.unverified("Subió 35.0% [1]", ft) == [35.0]
+    assert ficha.score(c, "rend_12m", "El rendimiento fue de 34.4% [1].")["correcta"]
+    assert not ficha.score(c, "rend_12m", "El rendimiento fue de 34.4% y llegará a 50% [1].")["correcta"]
+    assert ficha.score(c, "caida_12m", "La caída máxima fue de −16.8% [1].")["cita_correcta"]
+    assert ficha.route("¿lo compro?") == "comprar" and ficha.route("cuanta lana necesito") == "compra"
+
+
+def test_glossary_one_fragment_per_term():
+    """E39 (§49): cada término del glosario es un fragmento propio de la búsqueda."""
+    from stockcast import assistant
+    g = assistant._glossary()
+    assert len(g) >= 20 and any(f["fuente"] == "GLOSARIO · ETF" for f in g)
+    assert all(f["encabezado"] and f["texto"] for f in g)

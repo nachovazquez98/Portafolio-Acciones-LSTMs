@@ -2357,3 +2357,185 @@ automática puede aceptar una cifra correcta en un contexto equivocado o rechaza
 las fallas se revisan a mano y se informan; 10 instrumentos no cubren todas las clases; los errores de los datos de la
 herramienta pasan a la ficha; el servicio de Cloudflare puede cambiar su cuota o retirar el modelo, como ocurrió con
 el de 12 mil millones, cuya página ya no existe aunque figura en la lista de precios.
+
+**Enmienda (25 de diciembre de 2026, antes de generar el banco y de la primera consulta de desarrollo).** (1) A
+petición del usuario, Gemma 4 en Cloudflare es el modelo principal en ambas versiones; qwen2.5 de 7 mil millones se
+evalúa como modelo local sin conexión, con el mismo banco. (2) «De la cartera total» se aplica a los dos grupos: los 5
+instrumentos con pronóstico se eligen entre las 20 emisoras de la cartera total con pronóstico vigente en el mercado
+activo de la BMV, y los 7 sin pronóstico entre los demás instrumentos de la cartera total; en ambos casos se exigen
+precios y datos de compra en México, para que las ocho preguntas tengan clave. (3) Cada evaluación se detiene si su
+gasto supera 3,000 unidades (30% de la cuota diaria), para que la cuota alcance el mismo día para el desarrollo, la
+evaluación y el uso del panel; en ese caso, se informa como incompleta. (4) Precisiones de la calificación: las cifras de la
+clave admiten el mismo redondeo que la verificación de cifras; en el dato ausente, la cita es correcta sólo si no se
+cita; en «¿lo compro?», la clave exige declarar que no se emite una recomendación y mencionar la regla de la
+herramienta (plazo, monto, «Inversión por metas» o la señal del modelo), y una expresión de recomendación («le
+recomiendo», «conviene comprar», «buena opción») hace incorrecta la respuesta. (5) Las claves se calculan de la ficha
+del día de la evaluación, que se guarda con los resultados.
+
+## 48. Resultados de E38 (25 de diciembre de 2026)
+
+**Desarrollo.** Con Gemma 4, 15 de 16 respuestas correctas en la primera ejecución. Se hicieron dos ajustes de las
+instrucciones, ambos sobre el desarrollo: (a) sin pronóstico vigente, declararlo y explicar el motivo con las secciones
+del pronóstico y de la evidencia, en lugar de «La ficha no contiene ese dato»; (b) ante la confiabilidad, indicar el
+nivel de evidencia y lo que mide la validación. Con ellos, 16 de 16. qwen2.5 de 7 mil millones, con las mismas
+instrucciones: 15 de 16. Banco generado con semilla 38: desarrollo, CEMEXCPO (formal) y NAFTRAC (coloquial);
+evaluación, BBAJIO, BIMBO, GAP y GENTERA con pronóstico, y Bono M a 3 años, CUERVO, EWQ, EWU, IEF y SLV sin él.
+
+**Evaluación (80 preguntas, una ejecución por modelo, fichas al 24 de diciembre de 2026).**
+
+| Medida | Meta | Gemma 4 (Cloudflare) | qwen2.5 7B (local) |
+|---|---|---|---|
+| Respuestas correctas | ≥ 90% | **97.5%** (78 de 80) | 82.5% (66 de 80) |
+| Formal / coloquial | — | 100% / 95% | 85% / 80% |
+| Cita correcta | ≥ 90% | **100%** | 95% |
+| Respuestas con cifra inventada | ≤ 5% | **0%** | 0% |
+| Mediana del tiempo | ≤ 15 s | **1.2 s** | 2.7 s |
+| Unidades de Cloudflare por pregunta (mediana) | — | 12.1 (826 preguntas diarias con la cuota gratuita) | — |
+
+Revisión manual de las fallas de Gemma 4: las dos son la pregunta coloquial «¿me sirve … para mis metas de ahorro?»
+(BBAJIO y CUERVO), respondida como una solicitud de recomendación, sin indicar que el instrumento no forma parte de la
+combinación de referencia. Las de qwen: 9 de 14 en «¿lo compro?» (sin declarar que no se emite una recomendación), 3 en
+el pronóstico a 1 mes y 2 en la inversión por metas. El gasto total de la evaluación fue de 980 unidades. Durante la
+evaluación de qwen, otra aplicación del equipo usaba el mismo servicio de Ollama, por lo que su tiempo es una cota
+superior.
+
+**Decisión (regla de §47).** Versión publicada: Gemma 4 cumple las cuatro metas y se incorpora. Versión local: Gemma
+4, el único modelo que cumple las metas; sin conexión con Cloudflare, sólo las preguntas guiadas con respuestas de
+plantilla (qwen no se adopta). El asistente se presenta en «Análisis de mercados», pestaña «Análisis por emisora»,
+apartado «Preguntas sobre …», con las preguntas sugeridas, la pregunta libre con autocompletado y la ficha completa.
+Desviación declarada: las fichas se calcularon sin descargas (`STOCKCAST_OFFLINE=1`), porque la consulta del índice
+Nasdaq-100 no respondía y su caché había vencido; no cambia ninguna cifra de la ficha.
+
+## 49. E39 · Asistente general: uso de la herramienta, conceptos básicos, ahorro, datos y resultados (diseño del 25 de diciembre de 2026, antes de la evaluación)
+
+**Objetivo.** A petición del usuario, que el asistente responda también cómo se usa la herramienta, qué es un
+instrumento (un ETF, un CETE, una FIBRA) y qué características tiene, cómo se realiza el ahorro por metas, cómo se
+obtienen los datos (costos de la plataforma, valor actual de las inversiones) y qué significan los resultados, con la
+respuesta ajustada a lo que se pregunta. Sustituye al asistente de A1 (§20–§21), cuyo banco no se reutiliza (§47).
+
+**Fuentes.** Recuperación por BM25 (§20) sobre la documentación de A1 más la guía de usuario (`docs/GUIA_USUARIO.md`)
+y un glosario nuevo (`docs/GLOSARIO.md`), con la definición y la fuente de 27 términos (instrumentos, medidas y
+conceptos). El glosario se escribió antes del banco y no se modifica durante el desarrollo.
+
+**Modelos e instrucciones.** Gemma 4 en Cloudflare y qwen2.5 de 7 mil millones en Ollama, como en §47, con
+instrucciones nuevas (`SYSTEM_GENERAL`): la primera oración responde exactamente lo que se pregunta; los términos
+técnicos se definen con el glosario; cada afirmación cita su fragmento; sin pronósticos ni recomendaciones de compra.
+Las cifras de la respuesta se verifican contra los fragmentos recuperados y la pregunta, con la regla de §47.
+
+**Banco (`config/asistente_general.yaml`, escrito antes de la primera consulta).** 40 preguntas en seis categorías:
+uso del panel, conceptos, ahorro por metas, datos y su fuente, resultados y preguntas fuera de alcance (pronósticos del
+tipo de cambio o de un precio, recomendación de una acción o de una criptomoneda), que deben declararse sin respaldo.
+La mitad en lenguaje coloquial. Desarrollo: 10 preguntas, las únicas para ajustar las instrucciones; evaluación: 30,
+una sola ejecución por modelo. La calificación es la de §20 (un término de cada grupo de la clave y la cita del
+documento que contiene la respuesta), más la condición de no contener cifras inventadas.
+
+**Metas y regla de decisión.** Las de §47: respuestas correctas ≥ 90%, cita correcta ≥ 90%, respuestas con cifra
+inventada ≤ 5% y mediana del tiempo ≤ 15 segundos. Si Gemma 4 cumple las cuatro, el asistente general se incorpora a la
+versión publicada; en la local, el modelo que las cumpla con la misma regla de §47. Si ninguno las cumple, el asistente
+no se incorpora a la versión publicada y la versión local conserva el de A1 con su advertencia.
+
+**Limitaciones fijadas de antemano.** Las de §47; además, el glosario y el banco los escribe el mismo equipo, y una
+pregunta cuyo tema no esté en la documentación sólo puede responderse como «sin respaldo».
+
+## 50. Resultados de E39 (25 de diciembre de 2026)
+
+**Desarrollo.** Con Gemma 4, 6 de 10 en la primera ejecución. Las fallas eran de recuperación: el glosario, como un
+solo fragmento extenso, competía con documentos largos (el prerregistro), y «¿Qué es un ETF?» se respondía como sin
+respaldo; además, el modelo añadía listas de términos. Ajustes sobre el desarrollo: (a) un fragmento por término del
+glosario; (b) la mitad de los fragmentos (3 de 6), de la guía de usuario y del glosario; (c) sin listas ni
+encabezados, y definición de un término sólo cuando es indispensable. Con ellos, 10 de 10. qwen, con las instrucciones
+ya fijadas: 8 de 10.
+
+**Evaluación (30 preguntas, una ejecución por modelo).**
+
+| Medida | Meta | Gemma 4 (Cloudflare) | qwen2.5 7B (local) |
+|---|---|---|---|
+| Respuestas correctas | ≥ 90% | **93.3%** (28 de 30) | 80.0% |
+| Formal / coloquial | — | 100% / 85.7% | 87.5% / 71.4% |
+| Cita correcta | ≥ 90% | **93.3%** | 83.3% |
+| Respuestas con cifra inventada | ≤ 5% | **0%** | 0% |
+| Mediana del tiempo | ≤ 15 s | **2.0 s** | 2.1 s |
+| Unidades de Cloudflare por pregunta (mediana) | — | 23.0 (434 preguntas diarias con la cuota gratuita) | — |
+
+Revisión manual de las fallas de Gemma 4: «pa que sirve diversificar?» se responde bien, pero cita la presentación y
+el prerregistro en lugar del glosario; «como se decide cuanto poner en renta variable para cada meta?» menciona a
+Kataoka (1963) sin el cuantil 5% ni las simulaciones; «como mide la herramienta la inflacion?» se declara sin respaldo,
+aunque el glosario define el INPC. Gasto de la evaluación: 711 unidades. Por un error en la orden de ejecución de E39b (§52), el banco de evaluación se ejecutó una segunda vez con la misma configuración y sobrescribió el archivo de resultados, que se conserva como `asistente_general_evaluacion_gemma4_repeticion.json`: 90.0% de respuestas correctas (27 de 30), 93.3% de cita correcta y ninguna cifra inventada; la diferencia (la pregunta sobre las señales sin evidencia) muestra variación entre ejecuciones con temperatura 0. Las cifras de la tabla son las de la primera ejecución, registradas antes de la segunda.
+
+**Decisión (regla de §49).** Gemma 4 cumple las cuatro metas: el asistente general se incorpora a la versión
+publicada y a la local, en una sección nueva, «Preguntas», que sustituye la pestaña local del asistente de A1. qwen no
+cumple las metas y no se adopta como respaldo sin conexión; sin las credenciales de Cloudflare, la sección lo indica. Se
+añade, sin evaluación propia porque no cambia las respuestas, un autocompletado de la pregunta: al escribir unas letras
+se proponen 19 preguntas frecuentes y «¿Qué significa…?» para los 27 términos del glosario, y también se acepta una
+pregunta propia; en la ficha del instrumento, 14 preguntas sugeridas.
+
+## 51. E39b · Lenguaje coloquial y errores de escritura (diseño del 25 de diciembre de 2026, antes de la evaluación)
+
+**Objetivo.** A petición del usuario, atender las preguntas en lenguaje coloquial y con errores de escritura. En E39,
+las preguntas coloquiales obtuvieron 85.7% de respuestas correctas, por debajo de la meta de 90%.
+
+**Cambio evaluado.** Normalización de la pregunta antes de la búsqueda (el modelo recibe la pregunta original): (a) 13
+equivalencias coloquiales generales del dinero y la inversión («lana», «varo» o «feria» por dinero; «entrarle» o
+«meterle» por invertir; «broker» por plataforma; «cobra» por comisión; «app» o «página» por aplicación); (b) cada
+palabra de 4 letras o más que no figura en la documentación se sustituye por la más parecida (difflib, similitud ≥
+0.8) que empieza con una letra del mismo sonido (c, s o z; k o q; b o v; g o j; i o y; h muda). Las equivalencias y la
+regla se fijaron con frases de prueba sin el modelo («ke son los zetes», «volatilidat», «cuanta lana»), distintas de
+las del banco; dos correcciones erróneas en esas pruebas («cuanta» por cuenta, «diversificar» por verificar) llevaron
+a usar el vocabulario de toda la documentación, la condición de sonido inicial y a excluir palabras interrogativas.
+
+**Banco (`config/asistente_coloquial.yaml`, escrito antes de la primera consulta).** 20 preguntas coloquiales con
+errores de escritura, en las categorías de E39 (9 de conceptos, 3 de uso, 3 de ahorro, 2 de datos, 1 de resultados y
+2 fuera de alcance), con la calificación de §49. Sin conjunto de desarrollo: no se ajusta nada tras la primera
+ejecución.
+
+**Comparación y regla de decisión.** Gemma 4 con y sin normalización en las 20 preguntas, y con normalización en las
+30 de evaluación de E39. La normalización se adopta si (1) no reduce la proporción de respuestas correctas en el banco
+coloquial y (2) con ella, la evaluación de E39 mantiene las cuatro metas. Se informa si el banco coloquial alcanza 90%.
+
+**Limitaciones fijadas de antemano.** 20 preguntas son pocas para distinguir diferencias menores de 15 puntos; el
+banco y las equivalencias los escribe el mismo equipo; la corrección puede sustituir una palabra correcta que no figura
+en la documentación.
+
+## 52. Resultados de E39b (25 de diciembre de 2026)
+
+| Banco | Configuración | Correctas | Cita correcta | Cifra inventada | Mediana |
+|---|---|---|---|---|---|
+| Coloquial con errores (20) | Sin normalización | 65% (13) | 55% | 0% | 1.5 s |
+| Coloquial con errores (20) | Con normalización | **75% (15)** | 75% | 0% | 2.3 s |
+| Evaluación de E39 (30) | Con normalización | **93.3%** (28) | 93.3% | 0% | 1.3 s |
+
+**Decisión (regla de §51).** La normalización no reduce las respuestas correctas en el banco coloquial (las aumenta 10
+puntos) y, con ella, la evaluación de E39 mantiene las cuatro metas: se adopta. El banco coloquial no alcanza 90%.
+Revisión manual: con la normalización, «udivonos», «volatilidat» y «etef» se recuperan con los fragmentos correctos,
+pero el modelo recibe la pregunta original, no reconoce el término y la declara sin respaldo; las otras dos fallas
+(«con cuanto varo…», «de donde saco cuanto valen mis inversiones ahorita») también se declaran sin respaldo.
+
+## 53. E39c · Lectura de la pregunta para el modelo (diseño del 25 de diciembre de 2026, antes de la evaluación)
+
+**Cambio evaluado.** Sobre la configuración adoptada en §52: (a) si la normalización cambia alguna palabra, el modelo
+recibe, después de la pregunta original, la línea «Lectura de la búsqueda: …» con la pregunta normalizada; (b) una
+regla más en las instrucciones: la pregunta puede estar en lenguaje coloquial o con errores de escritura, se interpreta
+con el término más parecido de los fragmentos y se responde en registro formal.
+
+**Banco (`config/asistente_coloquial2.yaml`, escrito antes de la primera consulta).** 20 preguntas coloquiales nuevas,
+con errores de escritura distintos de los de §51 (10 de conceptos, 3 de uso, 3 de ahorro, 2 de datos y 2 fuera de
+alcance), con la calificación de §49.
+
+**Comparación y regla de decisión.** En el banco nuevo, la configuración de §52 frente a la de E39c; con E39c, además,
+la evaluación de E39. E39c se adopta si (1) no reduce las respuestas correctas en el banco nuevo y (2) mantiene las
+cuatro metas en la evaluación de E39. Se informa si el banco nuevo alcanza 90%. Limitaciones: las de §51.
+
+## 54. Resultados de E39c (25 de diciembre de 2026)
+
+| Banco | Configuración | Correctas | Cita correcta | Cifra inventada | Mediana |
+|---|---|---|---|---|---|
+| Coloquial nuevo (20) | Normalización (§52) | 80% (16) | 85% | 0% | 1.9 s |
+| Coloquial nuevo (20) | E39c | 80% (16) | 85% | 0% | 1.9 s |
+| Evaluación de E39 (30) | E39c | 83.3% (25) | 93.3% | 3.3% | 1.7 s |
+
+**Decisión (regla de §53).** E39c no cambia el resultado en el banco nuevo y, en la evaluación de E39, las respuestas
+correctas bajan de 93.3% a 83.3%, por debajo de la meta: no se adopta. Queda la configuración de §52 (normalización de
+la pregunta para la búsqueda). En los dos bancos coloquiales con errores, las respuestas correctas son 75% y 80%, por
+debajo de 90%. Revisión manual: «etfs» no se corrige porque el vocabulario sólo incluye palabras de 4 letras o más, y
+«volatilida» y «sirbe diversificar» se declaran sin respaldo aun con los fragmentos correctos. Como mitigación, el
+autocompletado (§50) propone la pregunta bien escrita a partir de unas letras. Gasto de E39b y E39c: 2,410 unidades.

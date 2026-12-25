@@ -21,6 +21,7 @@ import re
 import time
 import unicodedata
 from collections import Counter
+from functools import lru_cache
 from pathlib import Path
 
 import requests
@@ -34,7 +35,9 @@ TOP_K = 6
 MAX_CHARS = 1500
 NO_SUPPORT = "No hay respaldo para esa pregunta en el material del proyecto."
 DOCS = (("README", "README.md"), ("PREREGISTRO", "docs/PREREGISTRO.md"), ("RESULTADOS", "docs/RESULTS.md"),
-        ("LITERATURA", "docs/PAPERS.md"), ("HOJA DE RUTA", "docs/ROADMAP.md"), ("VARIABLES", "docs/VARIABLES.md"))
+        ("LITERATURA", "docs/PAPERS.md"), ("HOJA DE RUTA", "docs/ROADMAP.md"), ("VARIABLES", "docs/VARIABLES.md"),
+        ("GUIA DE USUARIO", "docs/GUIA_USUARIO.md"))
+USER_DOCS = ("GUIA DE USUARIO", "GLOSARIO")   # documentos para el usuario, con prioridad en E39 (§50)
 SYSTEM = f"""Eres el asistente de stockcast, una herramienta de investigación sobre pronóstico del desempeño relativo de \
 acciones e instrumentos y sobre carteras comprables desde México. Reglas:
 1. Responde sólo con la información de los fragmentos numerados que se te entregan. No uses conocimiento externo.
@@ -164,7 +167,54 @@ def corpus() -> list[dict]:
         p = config.ROOT / rel
         if p.exists():
             docs += _split_markdown(label, p.read_text())
-    return docs + _slides() + _state()
+    return docs + _glossary() + _slides() + _state()
+
+
+# E39b (§51): equivalencias coloquiales generales del dinero y la inversión, fijadas antes del banco
+COLLOQUIAL = {"lana": "dinero", "varo": "dinero", "feria": "dinero", "baro": "dinero", "baros": "dinero",
+              "entrarle": "invertir", "meterle": "invertir", "meter": "invertir", "broker": "plataforma",
+              "cobra": "comision", "cobran": "comisiones", "app": "aplicacion", "pagina": "aplicacion"}
+
+
+@lru_cache(maxsize=1)
+def _vocabulary() -> frozenset:
+    """Palabras de toda la documentación, para corregir errores de escritura de la pregunta."""
+    return frozenset(t for c in corpus() for t in tokens(c["fuente"] + " " + c["texto"])
+                     if len(t) >= 4 and not t[0].isdigit())
+
+
+_ASK = {"cuanta", "cuanto", "cuantas", "cuantos", "necesito", "quiero", "puedo", "tengo"}
+_SOUND = ("csz", "kq", "bv", "gj", "iy", "haeiou")   # iniciales que suenan igual (h muda)
+
+
+def _same_sound(a: str, b: str) -> bool:
+    return a[0] == b[0] or any(a[0] in g and b[0] in g for g in _SOUND)
+
+
+def normalize(question: str) -> str:
+    """Pregunta para la búsqueda: equivalencias coloquiales y corrección de cada palabra desconocida por la más
+    parecida del vocabulario (difflib, similitud ≥ 0.8). El modelo recibe la pregunta original."""
+    import difflib
+    voc, out = _vocabulary(), []
+    for t in re.findall(r"[a-z0-9]+", _fold(question)):
+        t = COLLOQUIAL.get(t, t)
+        if len(t) >= 4 and t not in voc and t not in STOP and t not in _ASK and not t.isdigit():
+            near = [w for w in difflib.get_close_matches(t, voc, n=5, cutoff=0.8) if _same_sound(t, w)]
+            t = near[0] if near else t
+        out.append(t)
+    return " ".join(out)
+
+
+def _glossary() -> list[dict]:
+    """Un fragmento por término del glosario, para que la definición no compita con documentos extensos."""
+    p = config.ROOT / "docs" / "GLOSARIO.md"
+    out = []
+    for line in (p.read_text().splitlines() if p.exists() else []):
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) == 3 and cells[0] not in ("Término", "") and not set(cells[0]) <= set("-"):
+            out.append({"fuente": f"GLOSARIO · {cells[0]}", "encabezado": cells[0],
+                        "texto": f"{cells[0]}: {cells[1]} (fuente: {cells[2]})"})
+    return out
 
 
 class Index:
@@ -221,28 +271,38 @@ def _prompt(question: str, frags: list[dict]) -> str:
 
 
 def answer(question: str, history: list[dict] | None = None, model: str = MODEL, k: int = TOP_K,
-           timeout: float = 120) -> dict:
+           timeout: float = 120, system: str | None = None, normalized: bool = False, reading: bool = False) -> dict:
     """Respuesta con fuentes: {"respuesta", "fuentes" (citadas), "fragmentos", "segundos"}. `history`: turnos previos
     [{"pregunta", "respuesta"}]; la búsqueda incorpora la pregunta anterior para resolver referencias («y eso por qué»)."""
     history = history or []
     query = question + (" " + history[-1]["pregunta"] if history and len(tokens(question)) < 6 else "")
-    frags = index().search(query, k)
+    shown = question
+    if normalized or reading:
+        query = normalize(query)
+        if reading and normalize(question) != " ".join(re.findall(r"[a-z0-9]+", _fold(question))):
+            shown = f"{question}\nLectura de la búsqueda: {normalize(question)}"
+    if system in (SYSTEM_GENERAL, SYSTEM_GENERAL_C):   # E39: la mitad de los fragmentos, de la guía de usuario y del glosario
+        ranked = index().search(query, 200)
+        user = [f for f in ranked if f["fuente"].startswith(USER_DOCS)][:k // 2]
+        frags = sorted(user + [f for f in ranked if f not in user][:k - len(user)], key=lambda f: -f["puntaje"])
+    else:
+        frags = index().search(query, k)
     t0 = time.perf_counter()
     if not frags:
         return {"respuesta": NO_SUPPORT, "fuentes": [], "fragmentos": [], "segundos": 0.0}
-    msgs = [{"role": "system", "content": SYSTEM}]
+    msgs = [{"role": "system", "content": system or SYSTEM}]
     for h in history[-2:]:
         msgs += [{"role": "user", "content": h["pregunta"]}, {"role": "assistant", "content": h["respuesta"]}]
-    msgs.append({"role": "user", "content": _prompt(question, frags)})
-    r = requests.post(f"{OLLAMA_URL}/api/chat", timeout=timeout,
-                      json={"model": model, "messages": msgs, "stream": False,
-                            "options": {"temperature": 0.0, "num_ctx": 8192, "seed": 0}})
-    r.raise_for_status()
-    text = r.json()["message"]["content"].strip()
+    msgs.append({"role": "user", "content": _prompt(shown, frags)})
+    res = chat(msgs, model=model, timeout=timeout)
+    text = res["texto"]
+    from stockcast import ficha
+    invented = ficha.unverified(text, "\n".join(f["texto"] for f in frags), question)
     nums = [int(n) for grp in re.findall(r"\[([\d,\s]+)\]", text) for n in re.findall(r"\d+", grp)]
     cited = sorted({n for n in nums if 1 <= n <= len(frags)})
     return {"respuesta": text, "fuentes": [{"n": n, "fuente": frags[n - 1]["fuente"]} for n in cited],
-            "fragmentos": [f["fuente"] for f in frags], "segundos": time.perf_counter() - t0}
+            "fragmentos": [f["fuente"] for f in frags], "segundos": time.perf_counter() - t0,
+            "unidades": res["unidades"], "cifras_inventadas": invented}
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -274,16 +334,27 @@ def score(item: dict, res: dict) -> dict:
     return {"correcta": bool(ok), "cita_correcta": bool(cite)}
 
 
-def evaluate(split: str = "evaluacion", model: str = MODEL) -> dict:
+def evaluate(split: str = "evaluacion", model: str = MODEL, general: bool = False, bank: str | None = None,
+             normalized: bool = False, reading: bool = False) -> dict:
+    """A1 (§20) o, con `general`, E39 (§49): banco config/asistente_general.yaml, instrucciones SYSTEM_GENERAL y,
+    además, verificación de cifras contra los fragmentos recuperados."""
     import statistics
 
     import yaml
-    bank = yaml.safe_load((config.ROOT / BANK).read_text())[split]
+    bank_path = Path("config") / bank if bank else (BANK_GENERAL if general else BANK)
+    bank = yaml.safe_load((config.ROOT / bank_path).read_text())[split]
+    targets = TARGETS_FICHA if general else TARGETS
     index(refresh=True)
     rows = []
     for item in bank:
-        res = answer(item["pregunta"], model=model)
+        res = answer(item["pregunta"], model=model, normalized=normalized, reading=reading,
+                     system=(SYSTEM_GENERAL_C if reading else SYSTEM_GENERAL) if general else None)
         sc = score(item, res)
+        if general:
+            sc["correcta"] = sc["correcta"] and not res["cifras_inventadas"]
+            sc["cifras_inventadas"] = res["cifras_inventadas"]
+            sc["unidades"] = res["unidades"]
+            sc["categoria"], sc["registro"] = item["categoria"], item["registro"]
         rows.append({"pregunta": item["pregunta"], **sc, "segundos": res["segundos"], "respuesta": res["respuesta"],
                      "fuentes": [f["fuente"] for f in res["fuentes"]], "recuperados": res["fragmentos"]})
         log.info("%s %s %.1f s · %s", "✓" if sc["correcta"] else "✗", "✓" if sc["cita_correcta"] else "✗",
@@ -294,10 +365,183 @@ def evaluate(split: str = "evaluacion", model: str = MODEL) -> dict:
                "cita_correcta": sum(r["cita_correcta"] for r in rows) / n,
                "segundos_mediana": statistics.median(r["segundos"] for r in rows),
                "segundos_p90": sorted(r["segundos"] for r in rows)[int(0.9 * (n - 1))]}
-    summary["cumple"] = {"correctas": summary["correctas"] >= TARGETS["correctas"],
-                         "cita_correcta": summary["cita_correcta"] >= TARGETS["cita_correcta"],
-                         "segundos_mediana": summary["segundos_mediana"] <= TARGETS["segundos_mediana"]}
-    out = {"resumen": summary, "metas": TARGETS, "detalle": rows}
-    dest = config.ROOT / "artifacts" / f"asistente_{split}.json"
+    summary["cumple"] = {"correctas": summary["correctas"] >= targets["correctas"],
+                         "cita_correcta": summary["cita_correcta"] >= targets["cita_correcta"],
+                         "segundos_mediana": summary["segundos_mediana"] <= targets["segundos_mediana"]}
+    if general:
+        summary["cifra_inventada"] = sum(bool(r["cifras_inventadas"]) for r in rows) / n
+        summary["cumple"]["cifra_inventada"] = summary["cifra_inventada"] <= targets["cifra_inventada"]
+        summary["unidades_mediana"] = statistics.median(r["unidades"] for r in rows)
+        summary["unidades_total"] = sum(r["unidades"] for r in rows)
+        for reg in ("formal", "coloquial"):
+            sub = [r for r in rows if r["registro"] == reg]
+            if sub:
+                summary[f"correctas_{reg}"] = sum(r["correcta"] for r in sub) / len(sub)
+    out = {"resumen": summary, "metas": targets, "detalle": rows}
+    tag = ("gemma4" if model == GEMMA else model.replace(":", "_")) + ("_normalizada" if normalized else "") + ("_lectura" if reading else "")
+    if bank_path != BANK_GENERAL and general:
+        split = f"{bank_path.stem.removeprefix('asistente_')}_{split}"
+    dest = config.ROOT / "artifacts" / (f"asistente_general_{split}_{tag}.json" if general else f"asistente_{split}.json")
     dest.write_text(json.dumps(out, indent=2, ensure_ascii=False))
+    return out
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Asistente por instrumento con la ficha de datos (E38, docs/PREREGISTRO.md §47)
+GEMMA = "@cf/google/gemma-4-26b-a4b-it"          # Cloudflare Workers AI
+CF_PRICE = (9091.0, 27273.0)                      # unidades por millón de palabras de entrada y de salida
+CF_DAILY = 10000.0                                # cuota gratuita diaria
+TARGETS_FICHA = {"correctas": 0.90, "cita_correcta": 0.90, "cifra_inventada": 0.05, "segundos_mediana": 15.0}
+SYSTEM_FICHA = """Eres el asistente de stockcast para un instrumento financiero. Respondes en español, en registro \
+formal e impersonal, en dos a cuatro oraciones, sólo con los datos de la ficha que se entrega.
+Reglas:
+1. Copia cada cifra tal como aparece en la ficha. No calcules cifras nuevas: no sumes, restes, conviertas ni redondees.
+2. Después de cada dato, cita entre corchetes el número de la sección de la ficha que lo contiene, por ejemplo [2].
+3. Si la ficha no contiene el dato solicitado, responde «La ficha no contiene ese dato.», sin cifras y sin citas. Si se pide un pronóstico y la ficha indica que no hay pronóstico vigente, decláralo y explica el motivo con las secciones del pronóstico y de la evidencia del mercado. Si se pregunta qué tan confiable es el pronóstico, indica el nivel de evidencia y lo que mide la validación, según la sección del pronóstico.
+4. No recomiendes comprar, vender ni conservar. Si se pregunta si conviene comprar, indica que la herramienta no emite \
+recomendaciones individuales de compra o de venta, describe la señal del modelo si la ficha la contiene y señala que la \
+proporción entre deuda y renta variable depende del plazo y del monto, que se calculan en «Inversión por metas».
+5. Sin introducciones, sin listas de opciones y sin preguntas al usuario."""
+BANK_GENERAL = Path("config") / "asistente_general.yaml"
+LOCAL_GENERAL = False   # qwen2.5:7b como respaldo local sin conexión, sólo si cumple las metas de E39 (§50)
+SYSTEM_GENERAL = f"""Eres el asistente de stockcast, una herramienta de investigación sobre pronóstico del desempeño relativo de acciones \
+e instrumentos y sobre el ahorro por metas con instrumentos comprables desde México. Respondes preguntas sobre el \
+uso de la herramienta, conceptos financieros básicos, el procedimiento de ahorro, las fuentes de los datos y el \
+significado de los resultados. Reglas:
+1. La primera oración responde exactamente lo que se pregunta; después, si ayuda, una explicación breve en lenguaje \
+sencillo, con un máximo de 5 oraciones en total, sin listas ni encabezados. Si un término técnico es indispensable, \
+defínelo en la misma oración con el glosario.
+2. Responde sólo con la información de los fragmentos numerados que se te entregan. No uses conocimiento externo.
+3. Después de cada afirmación, cita entre corchetes el número del fragmento que la respalda, por ejemplo [2].
+4. Copia las cifras tal como aparecen en los fragmentos, con su unidad. No calcules cifras nuevas.
+5. Si los fragmentos no contienen la respuesta, responde exactamente: «{NO_SUPPORT}»
+6. No predigas precios, rendimientos ni tipos de cambio futuros y no recomiendes comprar ni vender instrumentos; si \
+se pide, indícalo y remite a «Inversión por metas», que calcula la combinación para cada plazo y monto.
+7. Redacta en español, en registro formal e impersonal. La herramienta no ejecuta órdenes: sólo propone operaciones, \
+que el usuario registra en su plataforma."""
+
+
+GENERAL_SUGGESTED = (
+    "¿Qué es un ETF?", "¿Qué son los CETES?", "¿Qué es una FIBRA?", "¿Qué diferencia hay entre un Bono M y un Udibono?",
+    "¿Qué es el SIC?", "¿Qué es Cetesdirecto y desde cuánto se puede invertir?", "¿Para qué sirve diversificar?",
+    "¿Cómo se usa la sección «Inversión por metas»?", "¿Cómo se guarda la cartera para la siguiente quincena?",
+    "¿Dónde se consultan las comisiones de una plataforma?", "¿Qué hacer si no se conocen los costos de la plataforma?",
+    "¿De dónde se obtiene el valor actual de las inversiones?", "¿Qué ocurre con el dinero que no alcanza un título?",
+    "¿Qué hacer si la aplicación se suspendió por inactividad?", "¿Dónde se ven los pronósticos de las acciones?",
+    "¿Qué significa la señal de compra del modelo?", "¿Qué significan los escenarios pesimista y optimista?",
+    "¿Por qué un mercado no tiene señales?", "¿Cómo se decide la proporción de renta variable de cada meta?")
+
+
+def suggestions() -> list[str]:
+    """Sugerencias del autocompletado: preguntas frecuentes y «¿Qué significa…?» para cada término del glosario."""
+    terms = [f["encabezado"] for f in _glossary()]
+    return list(dict.fromkeys(list(GENERAL_SUGGESTED) + [f"¿Qué significa «{t}»?" for t in terms]))
+
+
+SYSTEM_GENERAL_C = SYSTEM_GENERAL + """
+8. La pregunta puede estar en lenguaje coloquial o con errores de escritura: interprétala con el término más parecido \
+de los fragmentos (la línea «Lectura de la búsqueda» indica las palabras reconocidas) y responde en registro formal."""
+
+
+def llm_config() -> dict | None:
+    """Credenciales del servicio compatible con OpenAI (Cloudflare): variables de entorno o secretos de Streamlit."""
+    import os
+    base, key = os.environ.get("STOCKCAST_LLM_BASE_URL"), os.environ.get("STOCKCAST_LLM_API_KEY")
+    return {"base": base.rstrip("/"), "key": key} if base and key else None
+
+
+def chat(messages: list[dict], model: str = GEMMA, timeout: float = 90) -> dict:
+    """{"texto", "segundos", "entrada", "salida", "unidades"}; Gemma 4 por Cloudflare o un modelo de Ollama."""
+    t0 = time.perf_counter()
+    if model == GEMMA:
+        cfg = llm_config()
+        if cfg is None:
+            raise RuntimeError("Sin credenciales STOCKCAST_LLM_BASE_URL y STOCKCAST_LLM_API_KEY.")
+        r = requests.post(f"{cfg['base']}/chat/completions", timeout=timeout,
+                          headers={"Authorization": f"Bearer {cfg['key']}"},
+                          json={"model": GEMMA, "messages": messages, "temperature": 0.0, "max_tokens": 400,
+                                "chat_template_kwargs": {"enable_thinking": False}})
+        r.raise_for_status()
+        js = r.json()
+        u = js.get("usage", {})
+        tin, tout = int(u.get("prompt_tokens", 0)), int(u.get("completion_tokens", 0))
+        text = js["choices"][0]["message"]["content"] or ""
+        units = (tin * CF_PRICE[0] + tout * CF_PRICE[1]) / 1e6
+    else:
+        r = requests.post(f"{OLLAMA_URL}/api/chat", timeout=timeout,
+                          json={"model": model, "messages": messages, "stream": False,
+                                "options": {"temperature": 0.0, "num_ctx": 8192, "seed": 0}})
+        r.raise_for_status()
+        js = r.json()
+        tin, tout, units = int(js.get("prompt_eval_count", 0)), int(js.get("eval_count", 0)), 0.0
+        text = js["message"]["content"]
+    return {"texto": text.strip(), "segundos": time.perf_counter() - t0, "entrada": tin, "salida": tout,
+            "unidades": units}
+
+
+def ask_card(ticker: str, question: str, model: str = GEMMA, card: dict | None = None) -> dict:
+    """Respuesta sobre un instrumento. `respuesta` es la del modelo; `presentada` es la que muestra el panel: la del
+    modelo si todas sus cifras están en la ficha y, si no, o si el servicio falla, la respuesta guiada."""
+    from stockcast import ficha
+    c = card or ficha.card(ticker)
+    ft = ficha.text(c)
+    msgs = [{"role": "system", "content": SYSTEM_FICHA},
+            {"role": "user", "content": f"{ft}\n\nPregunta: {question}"}]
+    try:
+        res = chat(msgs, model=model)
+    except (requests.RequestException, RuntimeError, KeyError, ValueError) as e:
+        log.warning("Sin respuesta del modelo %s: %s", model, e)
+        g = ficha.guided(c, ficha.route(question))
+        return {"respuesta": "", "presentada": g, "origen": "guiada", "motivo": "servicio no disponible",
+                "cifras_inventadas": [], "segundos": 0.0, "unidades": 0.0, "error": str(e)[:200]}
+    inv = ficha.unverified(res["texto"], ft, question)
+    shown = ficha.guided(c, ficha.route(question)) if inv else res["texto"]
+    return {"respuesta": res["texto"], "presentada": shown, "origen": "guiada" if inv else model,
+            "motivo": "cifra no verificada" if inv else "", "cifras_inventadas": inv, **res}
+
+
+def evaluate_cards(split: str = "evaluacion", model: str = GEMMA, budget: float = 3000.0) -> dict:
+    """Evaluación de E38 con config/asistente_instrumentos.yaml; se detiene si el gasto supera `budget` unidades."""
+    import statistics
+
+    import yaml
+
+    from stockcast import ficha
+    bank = yaml.safe_load((config.ROOT / "config" / ficha.BANK).read_text())[split]
+    cards, rows, spent = {}, [], 0.0
+    for item in bank:
+        c = cards.setdefault(item["ticker"], ficha.card(item["ticker"]))
+        res = ask_card(item["ticker"], item["pregunta"], model=model, card=c)
+        sc = ficha.score(c, item["tipo"], res["respuesta"], item["pregunta"])
+        spent += res["unidades"]
+        rows.append({**item, **sc, "segundos": res["segundos"], "unidades": res["unidades"],
+                     "respuesta": res["respuesta"], "error": res.get("error", "")})
+        log.info("%s %s %.1f s %.1f u · %s", "✓" if sc["correcta"] else "✗", "✓" if sc["cita_correcta"] else "✗",
+                 res["segundos"], res["unidades"], item["pregunta"])
+        if spent > budget:
+            log.warning("Gasto de %.0f unidades por encima del tope de %.0f; se detiene.", spent, budget)
+            break
+    n = len(rows)
+    med_u = statistics.median(r["unidades"] for r in rows)
+    s = {"modelo": model, "conjunto": split, "preguntas": n, "completa": n == len(bank),
+         "correctas": sum(r["correcta"] for r in rows) / n,
+         "cita_correcta": sum(r["cita_correcta"] for r in rows) / n,
+         "cifra_inventada": sum(bool(r["cifras_inventadas"]) for r in rows) / n,
+         "segundos_mediana": statistics.median(r["segundos"] for r in rows),
+         "unidades_total": spent, "unidades_mediana": med_u,
+         "preguntas_diarias": int(CF_DAILY / med_u) if med_u > 0 else None,
+         "errores": sum(bool(r["error"]) for r in rows)}
+    for reg in ("formal", "coloquial"):
+        sub = [r for r in rows if r["registro"] == reg]
+        if sub:
+            s[f"correctas_{reg}"] = sum(r["correcta"] for r in sub) / len(sub)
+    s["cumple"] = {"correctas": s["correctas"] >= TARGETS_FICHA["correctas"],
+                   "cita_correcta": s["cita_correcta"] >= TARGETS_FICHA["cita_correcta"],
+                   "cifra_inventada": s["cifra_inventada"] <= TARGETS_FICHA["cifra_inventada"],
+                   "segundos_mediana": s["segundos_mediana"] <= TARGETS_FICHA["segundos_mediana"]}
+    out = {"resumen": s, "metas": TARGETS_FICHA, "detalle": rows,
+           "fichas": {t: ficha.text(c) for t, c in cards.items()}}
+    tag = "gemma4" if model == GEMMA else model.replace(":", "_")
+    (config.ROOT / "artifacts" / f"asistente_instrumentos_{split}_{tag}.json").write_text(
+        json.dumps(out, indent=2, ensure_ascii=False, default=str))
     return out
