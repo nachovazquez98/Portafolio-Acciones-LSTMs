@@ -310,13 +310,21 @@ def plazo_section(src: dict):
     for cls, a in amounts.items():
         r, c = recs[cls][opt], recs[cls][opt]["eleccion"]
         e = c["acciones"]
-        mix = ("100% en deuda gubernamental" if e == 0 else
-               f"{e:.0%} en renta variable (NAFTRAC e IVVPESO, en {r['vehiculo']}) y {1 - e:.0%} en deuda gubernamental")
+        debt_txt = ("deuda gubernamental (fondos de deuda de BBVA)" if opt == "B" else
+                    ("CETES" if r["plazo"] < P.DIRECT_BONDS_FROM else "CETES, Bonos M y Udibonos") + " en Cetesdirecto")
+        mix = (f"100% en {debt_txt}" if e == 0 else
+               f"{e:.0%} en renta variable (NAFTRAC e IVVPESO, en {r['vehiculo']}) y {1 - e:.0%} en {debt_txt}")
         lines.append(f"- **{META_LABEL[cls]} ({PLAZO_LABEL[r['plazo']]}; {a:,.0f} pesos por quincena):** {mix}. En las "
                      f"simulaciones, el rendimiento real acumulado fue de {c['cuantil_5']:+.1%} en el escenario "
                      f"desfavorable (cuantil 5%) y de {c['mediana_real']:+.1%} en el periodo central (mediana); el valor "
                      f"final superó a la inflación en {c['gana_inflacion']:.0%} de los periodos.")
     st.markdown("\n".join(lines))
+    if opt != "B" and any(recs[c][opt]["eleccion"]["acciones"] == 0 for c in amounts):
+        st.caption("Una recomendación de 100% en CETES constituye una inversión: los CETES pagan la tasa vigente del "
+                   "plazo." + ("" if opt == "D" else
+                               " En las simulaciones, esa combinación obtuvo el mejor resultado en el escenario "
+                               "desfavorable para la meta indicada; la renta variable se incorpora cuando mejora ese "
+                               "resultado, lo que ocurre en metas más largas."))
     st.caption("Comparación de las opciones por meta (rendimiento real acumulado al final del horizonte; la descripción "
                "de cada columna aparece al situar el cursor sobre su encabezado):")
     col_help = {"Proporción en renta variable": "Porcentaje de la aportación destinado a NAFTRAC e IVVPESO; el resto se "
@@ -640,10 +648,7 @@ def load_moat(ticker: str):
     return fundamentals.moat_table([ticker])
 
 
-# ---------------- barra lateral ----------------
-st.sidebar.title("stockcast")
-st.sidebar.caption("Modelo de retornos esperados de corte transversal con información de mercado, macrofinanciera y de "
-                   "política monetaria." + ("" if PUBLIC else " Ejecución local."))
+# ---------------- navegación superior (sin barra lateral) ----------------
 REG = experiments.load()
 # mercados principales y del panel (en cualquier estado; sin estado «activo», con su ficha), activos y referencias
 # metodológicas; las variantes experimentales se consultan en el registro de experimentos de la pestaña de validación
@@ -660,29 +665,47 @@ _rest = [k for k in avail if not any(k in v for v in GROUPS.values())]
 if _rest:
     GROUPS["Otros mercados activos"] = _rest
 GROUPS = {g: v for g, v in GROUPS.items() if v} or {"Mercados": avail}
-grp = st.sidebar.radio("Grupo", list(GROUPS), captions=[X.GROUP_GUIDE.get(g, "") for g in GROUPS])
-mk = st.sidebar.radio("Mercado", GROUPS[grp], format_func=lambda k: CFG["markets"][k]["name"] + BADGE.get(
-    REG.get(k, {}).get("status"), ""))
-if PUBLIC:
-    st.sidebar.caption(f"Versión publicada · datos al {PUB.get('datos_hasta') or 'sin fecha'}. Se actualiza tras cada "
-                       "ejecución diaria (lunes a viernes, por la tarde). Resultado informativo: no envía órdenes ni "
-                       "constituye asesoría de inversión.")
+GOALS_MK = "cartera_total" if "cartera_total" in avail else None   # universo de la inversión por metas
+SECCIONES = ("Inicio", "Inversión por metas", "Análisis de mercados", "Metodología y alcance")
+SECCION_DESC = {
+    "Inicio": "Descripción de la herramienta y procedimiento de uso.",
+    "Inversión por metas": "Combinación de CETES y renta variable para cada meta y compra de cada quincena.",
+    "Análisis de mercados": "Pronósticos de rendimiento relativo, indicadores económicos y validación por mercado.",
+    "Metodología y alcance": "Método, supuestos, limitaciones, referencias y áreas de mejora.",
+}
+
+
+def _go(section: str) -> None:
+    st.session_state["seccion"] = section
+
+
+st.session_state.setdefault("seccion", SECCIONES[0])
+_hdr = st.columns([3, 2])
+_hdr[0].markdown("**stockcast** · Inversión quincenal por metas y análisis de mercados")
+_hdr[1].caption((f"Versión publicada · datos al {PUB.get('datos_hasta') or 'sin fecha'}" if PUBLIC
+                 else "Ejecución local") + " · Uso académico y educativo; no constituye asesoría de inversión.")
+seccion = st.segmented_control("Sección", SECCIONES, key="seccion", required=True, label_visibility="collapsed",
+                               width="stretch") or SECCIONES[0]
+st.caption(SECCION_DESC[seccion])
+
+if seccion == "Análisis de mercados":
+    _c1, _c2 = st.columns([1, 2])
+    grp = _c1.selectbox("Tipo de análisis", list(GROUPS), key="grupo",
+                        help=" ".join(f"{g}: {X.GROUP_GUIDE.get(g, '')}" for g in GROUPS))
+    mk = _c2.selectbox("Mercado", GROUPS[grp], key=f"mercado_{grp}",
+                       format_func=lambda k: CFG["markets"][k]["name"] + BADGE.get(REG.get(k, {}).get("status"), ""))
+    st.session_state["mercado_vigente"] = mk
+elif seccion == "Inversión por metas" and GOALS_MK:
+    mk = GOALS_MK
+else:   # metodología: el mercado consultado en último lugar en «Análisis de mercados»
+    mk = st.session_state.get("mercado_vigente") or next(iter(GROUPS.values()))[0]
 M = config.market(mk)
 _e = REG.get(mk, {})
-if mk in X.MARKET_GUIDE:
-    st.sidebar.caption(X.MARKET_GUIDE[mk])
-if _e.get("status"):
-    st.sidebar.caption(f"**Estado:** {experiments.STATUS_LABEL.get(_e['status'], _e['status'])}. {_e.get('reason', '')}")
-with st.sidebar.expander("Guía de mercados y estados"):
-    for _g, _ks in GROUPS.items():
-        st.markdown(f"#### {_g}")
-        st.caption(X.GROUP_GUIDE.get(_g, ""))
-        for _k in _ks:
-            st.markdown(f"**{CFG['markets'][_k]['name']}** · "
-                        f"{experiments.STATUS_LABEL.get(REG.get(_k, {}).get('status'), '–')}  \n{X.MARKET_GUIDE.get(_k, '')}")
-    st.markdown("---")
-    for _lbl, _txt in X.STATUS_GUIDE.items():
-        st.markdown(f"**{_lbl}**: {_txt}")
+if seccion == "Análisis de mercados":
+    _desc = X.GROUP_GUIDE.get(grp, "") + (" " + X.MARKET_GUIDE[mk] if mk in X.MARKET_GUIDE else "")
+    if _e.get("status"):
+        _desc += f" **Estado:** {experiments.STATUS_LABEL.get(_e['status'], _e['status'])}. {_e.get('reason', '')}"
+    st.caption(_desc)
 adir = pipeline.artifacts_dir(mk)
 stamp = (adir / "metrics.json").stat().st_mtime if (adir / "metrics.json").exists() else 0
 A = load_artifacts(mk, stamp)
@@ -695,21 +718,33 @@ def evidence(h) -> str:
     return GATE.get(int(h), {}).get("evidence", "fuerte" if GATE.get(int(h), {}).get("validated") else "ninguna")
 SECTOR = M.sectors
 
-st.sidebar.divider()
-if INFO:
-    st.sidebar.markdown(f"**Última actualización**  \n{INFO['run_at'].replace('T', ' ')}")
-if not PUBLIC and st.sidebar.button("🔄 Actualizar datos y pronósticos", width="stretch",
-                     help="Descarga precios y reestima los modelos activos (1–5 min). La validación completa se ejecuta "
-                          "semanalmente (`stockcast evaluate`)."):
-    from stockcast.lock import RunLock
-    with st.spinner("Actualizando datos y pronósticos (1–5 min; en espera si hay otra ejecución en curso)…"), RunLock():
-        pipeline.run(mk, refresh=True, evaluate=False)
-    st.cache_data.clear()
-    st.rerun()
-st.sidebar.divider()
-st.sidebar.caption("La especificación, la validación y sus limitaciones se describen en la pestaña **Metodología**.")
-st.sidebar.caption("Uso académico y educativo. No constituye recomendación de inversión.")
-st.sidebar.caption("Desarrollo: Ignacio David Vázquez Pérez. Créditos y referencias: pestaña **Metodología**.")
+if seccion == "Análisis de mercados":
+    _u = st.columns([3, 1])
+    if INFO:
+        _u[0].caption(f"Última actualización del mercado: {INFO['run_at'].replace('T', ' ')}")
+    if not PUBLIC and _u[1].button("🔄 Actualizar datos y pronósticos", width="stretch",
+                                   help="Descarga precios y reestima los modelos activos (1–5 min). La validación "
+                                        "completa se ejecuta semanalmente (`stockcast evaluate`)."):
+        from stockcast.lock import RunLock
+        with st.spinner("Actualizando datos y pronósticos (1–5 min; en espera si hay otra ejecución en curso)…"), \
+                RunLock():
+            pipeline.run(mk, refresh=True, evaluate=False)
+        st.cache_data.clear()
+        st.rerun()
+
+
+def markets_guide():
+    """Composición de cada mercado del selector y significado de los estados."""
+    for _g, _ks in GROUPS.items():
+        st.markdown(f"#### {_g}")
+        st.caption(X.GROUP_GUIDE.get(_g, ""))
+        for _k in _ks:
+            st.markdown(f"**{CFG['markets'][_k]['name']}** · "
+                        f"{experiments.STATUS_LABEL.get(REG.get(_k, {}).get('status'), '–')}  \n{X.MARKET_GUIDE.get(_k, '')}")
+    st.markdown("---")
+    for _lbl, _txt in X.STATUS_GUIDE.items():
+        st.markdown(f"**{_lbl}**: {_txt}")
+
 
 def experiments_table():
     st.subheader("Registro de experimentos")
@@ -1597,22 +1632,98 @@ def mejoras_tab():
                 st.markdown(f"**{sec}**\n" + "\n".join(f"- {i}" for i in its))
 
 
-PRESENTACION = (
-    "El panel reúne dos aplicaciones:\n"
-    "1. **Inversión quincenal por metas.** En la barra lateral se eligen el grupo «Instrumentos y cartera en pesos» y "
-    "el mercado «Cartera total en pesos». La pestaña «Mi cartera» propone, para cada meta, la combinación de deuda "
-    "gubernamental (Cetesdirecto) y renta variable (NAFTRAC e IVVPESO) y la compra de la quincena, con los costos de la "
-    "plataforma que se capturen. La sección incluye una guía de uso y permite guardar la cartera en un archivo.\n"
-    "2. **Ordenamiento relativo de acciones.** En el grupo «Acciones: señales», la pestaña «Señales» presenta las "
-    "emisoras con mayor y menor rendimiento esperado relativo, sólo en los mercados con evidencia estadística vigente "
-    "(estado «activo»).\n\n"
-    "Las pestañas «Validación empírica» y «Metodología» documentan la evidencia y sus limitaciones; «Áreas de mejora y "
-    "recomendaciones» resume los supuestos y las recomendaciones vigentes. Resultado informativo: el panel no envía "
-    "órdenes ni constituye asesoría de inversión.")
-_first_visit = not st.session_state.get("_presentacion_vista")
-st.session_state["_presentacion_vista"] = True
-with st.expander("Presentación y uso del panel", expanded=_first_visit):
-    st.markdown(PRESENTACION)
+INICIO_PASOS = (
+    "1. Seleccionar **Inversión por metas** en el menú superior.\n"
+    "2. **Paso 1 (opcional).** Cargar el archivo de la cartera guardada en una quincena anterior.\n"
+    "3. **Paso 2.** Capturar la aportación de la quincena, en pesos, y el plazo y la proporción de cada meta (por "
+    "ejemplo, 1, 3 y 5 años).\n"
+    "4. **Paso 3.** Capturar los costos de la plataforma en la que se compra la renta variable o conservar los valores "
+    "de ejemplo; la sección indica dónde consultarlos.\n"
+    "5. **Paso 4.** Revisar la recomendación de cada meta: proporción en CETES y en renta variable, y resultado "
+    "histórico en el escenario desfavorable y en el central.\n"
+    "6. **Paso 5.** Capturar el valor actual de cada instrumento, si ya se cuenta con inversiones.\n"
+    "7. **Paso 6.** Consultar la compra de la quincena: instrumento, plataforma, número de títulos y monto.\n"
+    "8. **Paso 7.** Guardar la cartera en un archivo para cargarla en la quincena siguiente.")
+INICIO_SECCIONES = (
+    "| Sección | Contenido |\n|---|---|\n"
+    "| Inversión por metas | Combinación de CETES (Cetesdirecto) y renta variable (NAFTRAC e IVVPESO) para cada meta, "
+    "con los costos de la plataforma que se capturen; compra de la quincena y archivo de la cartera. |\n"
+    "| Análisis de mercados | Pronósticos de rendimiento relativo de acciones e instrumentos por mercado, indicadores "
+    "económicos y financieros, noticias y validación del modelo. Los pronósticos se emiten sólo en los mercados en que "
+    "el modelo superó la validación fuera de muestra. |\n"
+    "| Metodología y alcance | Método de estimación, glosario, referencias, supuestos, limitaciones y áreas de "
+    "mejora. |")
+INICIO_TERMINOS = (
+    "- **CETES:** deuda del gobierno federal a plazos de 28 a 364 días; se adquiere en Cetesdirecto desde 100 pesos, "
+    "sin comisiones.\n"
+    "- **Renta variable:** NAFTRAC (acciones de la Bolsa Mexicana de Valores) e IVVPESO (acciones de EE. UU. con "
+    "cobertura cambiaria).\n"
+    "- **Rendimiento real:** rendimiento una vez descontada la inflación.\n"
+    "- **Escenario desfavorable:** resultado que sólo el 5% de los periodos históricos tuvo por debajo (cuantil 5%).\n"
+    "- **Escenario central:** resultado de la mitad de los periodos históricos (mediana).")
+
+
+def inicio_section():
+    """Sección inicial: descripción de la herramienta, procedimiento de uso, contenido de las secciones y términos."""
+    st.title("Inversión quincenal por metas y análisis de mercados")
+    st.markdown("La herramienta tiene dos aplicaciones. La principal propone cómo invertir una aportación quincenal en "
+                "pesos para metas de 1 mes a 5 años, con instrumentos que se adquieren directamente: CETES en "
+                "Cetesdirecto y renta variable en la plataforma que se indique. La segunda presenta pronósticos de "
+                "rendimiento relativo de acciones e instrumentos, sólo en los mercados en que el modelo superó la "
+                "validación.")
+    b1, b2, _ = st.columns([1, 1, 2])
+    b1.button("Ir a «Inversión por metas»", type="primary", on_click=_go, args=("Inversión por metas",),
+              width="stretch")
+    b2.button("Ir a «Análisis de mercados»", on_click=_go, args=("Análisis de mercados",), width="stretch")
+    st.subheader("Procedimiento de uso de la inversión por metas")
+    st.markdown(INICIO_PASOS)
+    st.subheader("Contenido de las secciones")
+    st.markdown(INICIO_SECCIONES)
+    st.subheader("Términos principales")
+    st.markdown(INICIO_TERMINOS)
+    st.subheader("Alcance")
+    st.markdown("Los resultados provienen de simulaciones con datos desde 2004; el desempeño pasado no garantiza "
+                "resultados futuros. La herramienta no envía órdenes ni constituye asesoría de inversión."
+                + (f" Datos al {PUB.get('datos_hasta') or 'sin fecha'}; la actualización se realiza de lunes a viernes, "
+                   "por la tarde." if PUBLIC else ""))
+    st.caption("Desarrollo: Ignacio David Vázquez Pérez. Créditos y referencias: sección «Metodología y alcance».")
+
+
+if seccion == "Inicio":
+    inicio_section()
+    st.stop()
+if seccion == "Inversión por metas":
+    st.title("Inversión quincenal por metas")
+    if GOALS_MK and HAS_CARTERA:
+        mi_cartera()
+    else:
+        st.info("La inversión por metas requiere el mercado «Cartera total en pesos», que no está disponible en esta "
+                "copia de los datos.")
+    st.stop()
+if seccion == "Metodología y alcance":
+    st.title("Metodología y alcance")
+    st.caption(f"Las partes específicas de un mercado corresponden a «{M.name}», el último consultado en «Análisis de "
+               "mercados».")
+    _mt = st.tabs(["Metodología", MEJORAS, "Mercados y estados"])
+    with _mt[0]:
+        metodologia_tab()
+    with _mt[1]:
+        mejoras_tab()
+    with _mt[2]:
+        markets_guide()
+    st.stop()
+
+# ---------------- análisis de mercados ----------------
+CARTERA_TAB = HAS_CARTERA and not PUBLIC   # en la versión publicada, la inversión por metas tiene su propia sección
+TAB_DESC = {
+    "Pronósticos": "Ordenamiento de las emisoras o instrumentos por rendimiento esperado relativo en cada horizonte, "
+                   "con su nivel de evidencia.",
+    "Análisis": "Precio, indicadores técnicos, pronóstico y contexto de una emisora o instrumento.",
+    "Entorno macrofinanciero": "Tasas de política monetaria, indicadores de estrés financiero e incertidumbre.",
+    "Noticias": "Noticias recientes y su tono, por emisora o sector.",
+    "Validación del modelo": "Resultados fuera de muestra, criterios de evidencia y registro de experimentos.",
+    "Mi cartera": "Cartera objetivo y operaciones para alcanzarla (versión local).",
+}
 
 if A["forecasts"].empty:
     # ficha de los mercados sin reestimación diaria (cualquier estado distinto de «activo»): estado, motivo, última
@@ -1629,20 +1740,18 @@ if A["forecasts"].empty:
             f"{_g.get('activate_window', 4)} evaluaciones."
             + (f" Última evaluación: {e['updated'][:10]}." if e.get("updated") else ""))
     # todos los resultados de la evaluación semanal (sin pronósticos vigentes ni reestimación diaria)
-    _names = (["Mi cartera"] if HAS_CARTERA else []) + ["Validación empírica", "Entorno macrofinanciero", "Metodología",
-                                                        MEJORAS]
+    _names = (["Mi cartera"] if CARTERA_TAB else []) + ["Validación del modelo", "Entorno macrofinanciero"]
     _tabs = dict(zip(_names, st.tabs(_names)))
-    if HAS_CARTERA:
+    if CARTERA_TAB:
         with _tabs["Mi cartera"]:
+            st.caption(TAB_DESC["Mi cartera"])
             mi_cartera()
-    with _tabs["Validación empírica"]:
+    with _tabs["Validación del modelo"]:
+        st.caption(TAB_DESC["Validación del modelo"])
         validation_tab()
     with _tabs["Entorno macrofinanciero"]:
+        st.caption(TAB_DESC["Entorno macrofinanciero"])
         entorno_tab()
-    with _tabs["Metodología"]:
-        metodologia_tab()
-    with _tabs[MEJORAS]:
-        mejoras_tab()
     st.stop()
 
 STATUS_NOTE = {
@@ -1677,8 +1786,8 @@ if M.pit_top_n:
 # mercados de instrumentos (ETF, deuda, FIBRAs): «clase» e «instrumento» en lugar de «sector» y «emisora»
 INSTR = mk in CFG["gate"].get("panel_markets", [])
 L_SEC, L_ITEM = ("Clase", "Instrumento") if INSTR else ("Sector", "Emisora")
-TAB_NAMES = ["Señales", f"Análisis por {L_ITEM.lower()}", "Entorno macrofinanciero", "Noticias", "Validación empírica",
-             "Metodología"] + (["Mi cartera"] if HAS_CARTERA else []) + [MEJORAS] + ([] if PUBLIC else ["Preguntas"])
+TAB_NAMES = ["Pronósticos", f"Análisis por {L_ITEM.lower()}", "Entorno macrofinanciero", "Noticias",
+             "Validación del modelo"] + (["Mi cartera"] if CARTERA_TAB else []) + ([] if PUBLIC else ["Preguntas"])
 tabs = st.tabs(TAB_NAMES)
 
 
@@ -1686,6 +1795,7 @@ tabs = st.tabs(TAB_NAMES)
 # 1. SEÑALES
 # =====================================================================
 with tabs[0]:
+    st.caption(TAB_DESC["Pronósticos"])
     hs = sorted(FC["horizon"].unique())
     valid = [h for h in hs if evidence(h) != "ninguna"]
     # horizonte por defecto: el de mayor Deflated Sharpe entre los que tienen evidencia
@@ -1830,6 +1940,7 @@ with tabs[0]:
 # 2. ACCIÓN
 # =====================================================================
 with tabs[1]:
+    st.caption(TAB_DESC["Análisis"])
     s1, s2 = st.columns([1, 3])
     sec_pick = s1.selectbox(L_SEC, ["Todos"] + sorted(FC["sector"].unique()))
     opts = sorted(FC.loc[FC["sector"] == sec_pick, "ticker"].unique()) if sec_pick != "Todos" else sorted(FC["ticker"].unique())
@@ -1939,6 +2050,7 @@ with tabs[1]:
 # 3. ENTORNO ECONÓMICO
 # =====================================================================
 with tabs[2]:
+    st.caption(TAB_DESC["Entorno macrofinanciero"])
     entorno_tab()
 
 
@@ -1946,6 +2058,7 @@ with tabs[2]:
 # 4. NOTICIAS (por sector → acción)
 # =====================================================================
 with tabs[3]:
+    st.caption(TAB_DESC["Noticias"])
     st.info("Las noticias son **información contextual** y no forman parte del conjunto de predictores: las fuentes "
             "gratuitas no ofrecen historia suficiente para validarlas. Se almacenan diariamente; con ~1 año de "
             "historia se evaluará su contribución marginal, siguiendo a Zúñiga-Cedillo et al. (2025) para el mercado "
@@ -1985,28 +2098,17 @@ with tabs[3]:
 # 5. VALIDACIÓN EMPÍRICA
 # =====================================================================
 with tabs[4]:
+    st.caption(TAB_DESC["Validación del modelo"])
     validation_tab(h_sig)
 
 
 # =====================================================================
-# 6. METODOLOGÍA
+# 6. MI CARTERA (versión local: rebalanceo hacia una cartera objetivo; E20)
 # =====================================================================
-with tabs[5]:
-    metodologia_tab()
-
-
-# =====================================================================
-# 7. MI CARTERA (rebalanceo hacia una cartera objetivo; E20)
-# =====================================================================
-if HAS_CARTERA:
-    with tabs[6]:
+if CARTERA_TAB:
+    with tabs[TAB_NAMES.index("Mi cartera")]:
+        st.caption(TAB_DESC["Mi cartera"])
         mi_cartera()
-
-# =====================================================================
-# ÁREAS DE MEJORA Y RECOMENDACIONES
-# =====================================================================
-with tabs[TAB_NAMES.index(MEJORAS)]:
-    mejoras_tab()
 
 
 

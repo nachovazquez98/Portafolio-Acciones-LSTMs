@@ -105,7 +105,7 @@ personas físicas. Registro completo de experimentos (E1–E34), diagnósticos (
 | Multiactivo: 17 ETF del SIC | 0.072 · 0.046 · 0.023 | Sólo compra −1.12 · −0.14 · −0.31 | Suspendido |
 | Índices de 39 países (E17) | 0.018 · 0.007 · 0.031 | Sólo compra −1.67 · −1.39 · −0.21 | Suspendido |
 | Cartera única en pesos: 36 instrumentos | 0.049 · 0.011 · 0.013 | Sólo compra −1.43 · −0.30 · 0.24 | Para asignación y rebalanceo |
-| Cartera total en pesos: 104 instrumentos comprables (E24) | 0.015 · 0.012 · 0.044 | Sólo compra −1.53 · −0.90 · −0.05 | Universo de «Mi cartera» |
+| Cartera total en pesos: 104 instrumentos comprables (E24) | 0.015 · 0.012 · 0.044 | Sólo compra −1.53 · −0.90 · −0.05 | Universo de la inversión por metas |
 | EE. UU.: lista original de 12 (referencia) | 0.054 · 0.031 · 0.045 | Long-short 1.32 · 0.70 · 0.46 | Referencia del sesgo |
 | México: lista fija de 26 (referencia) | 0.034 · 0.020 · 0.031 | Sólo compra −0.51 · −0.12 · 0.46 | Referencia |
 
@@ -156,7 +156,7 @@ inversión por plazo, la plataforma de renta variable es la que elige el usuario
 límite pasa a ser el mínimo de 100 pesos por instrumento (un Udibono cuesta unos 895 pesos). Con
 tendencia, 1 instrumento por clase (unas 10 compras) es equivalente a la cartera completa desde 1 mil pesos; con igual
 peso por clase se requieren el número dinámico (23 a 25 instrumentos) y al menos 9 mil pesos, el monto desde el que cabe
-un Udibono (E29b, malla de 1 mil pesos). El panel presenta ese monto mínimo como parte de la recomendación. La pestaña «Mi cartera»
+un Udibono (E29b, malla de 1 mil pesos). El panel presenta ese monto mínimo como parte de la recomendación. En la versión local, la pestaña «Mi cartera»
 muestra todas las opciones de cada clase con su lugar en la regla, precio por título, compra mínima, liquidez y
 rendimiento de 12 meses, y ofrece dos modos para el número de instrumentos: recomendado según el monto y el esquema,
 o elegido por el usuario con la indicación de si está respaldado (E28 y E29).
