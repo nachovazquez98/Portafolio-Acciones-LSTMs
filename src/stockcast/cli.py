@@ -95,7 +95,7 @@ def main(argv: list[str] | None = None) -> int:
                                          "balanceada multiactivo en dólares y en pesos)")
     rs.add_argument("--market", required=True)
     rs.add_argument("--exp", choices=["E8", "E9", "E10", "E13", "E14", "E15", "E18", "E19", "E20", "E23", "E25",
-                                      "E26", "E27", "E28", "E29", "E29b", "E30", "E31", "E32", "E32c", "E32d", "E32e", "E32f", "E34", "E35"], required=True)
+                                      "E26", "E27", "E28", "E29", "E29b", "E30", "E31", "E32", "E32c", "E32d", "E32e", "E32f", "E34", "E35", "E36"], required=True)
 
     sub.add_parser("report", help="genera docs/RESULTS.md y docs/VARIABLES.md")
     asst = sub.add_parser("assistant", help="preguntas sobre la herramienta con un modelo local (Ollama, qwen2.5:7b)")

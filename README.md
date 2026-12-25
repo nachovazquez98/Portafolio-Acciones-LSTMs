@@ -11,7 +11,7 @@ En cada fecha, el sistema ordena las emisoras de un mercado según su retorno es
 y 1 mes, y emite señales (largo en el quintil superior, corto en el inferior) **sólo** en los horizontes cuya
 capacidad predictiva fue validada fuera de muestra, neta de costos y corregida por pruebas múltiples. Para la
 inversión quincenal en pesos, el panel propone además, por plazo de la meta, la combinación de deuda gubernamental y
-renta variable con el mejor rendimiento real en el 5% de los periodos más desfavorables (E30–E35).
+renta variable con el mejor rendimiento real en el 5% de los periodos más desfavorables (E30–E36).
 
 > Proyecto académico y educativo. No constituye recomendación de inversión.
 
@@ -95,7 +95,7 @@ Validación fuera de muestra con selección anidada, ejecución al cierre de la 
 las plataformas (GBM+, BBVA Trader) y banda de no operación; evaluación del 28 de noviembre de 2026 (multiactivo y
 carteras en pesos, recalculados el 1 de diciembre con COMT en lugar de GCC, no listado en el SIC). En los mercados
 operados desde México la cartera evaluada es sólo de compra, porque la venta en corto no está documentada para
-personas físicas. Registro completo de experimentos (E1–E35), diagnósticos (D1–D8) y decisiones en
+personas físicas. Registro completo de experimentos (E1–E36), diagnósticos (D1–D8) y decisiones en
 [`docs/PREREGISTRO.md`](docs/PREREGISTRO.md); tabla por especificación en [`docs/RESULTS.md`](docs/RESULTS.md).
 
 | Especificación | Orden (IC): 1 sem · 2 sem · 1 mes | Cartera operable: 1 sem · 2 sem · 1 mes | Estado |
@@ -161,7 +161,7 @@ muestra todas las opciones de cada clase con su lugar en la regla, precio por t�
 rendimiento de 12 meses, y ofrece dos modos para el número de instrumentos: recomendado según el monto y el esquema,
 o elegido por el usuario con la indicación de si está respaldado (E28 y E29).
 
-**Inversión quincenal por plazo (E30–E35).** Para una aportación quincenal en pesos y una meta de 1 mes a 5 años,
+**Inversión quincenal por plazo (E30–E36).** Para una aportación quincenal en pesos y una meta de 1 mes a 5 años,
 se elige la combinación con el mayor cuantil 5% del rendimiento real acumulado (seguridad primero; Kataoka, 1963),
 con todas las ventanas desde enero de 2004. La deuda es el CETE de plazo más largo que no excede la meta y, desde 36
 meses, también Bonos M y Udibonos a 3 años (Redington, 1952); la renta variable, NAFTRAC e IVVPESO en partes iguales,
@@ -181,7 +181,10 @@ dólar tiende a subir cuando caen las acciones mexicanas (correlación mensual d
 1.7% anual de poder adquisitivo y, fuera de muestra, empeora el cuantil 5% (E34). Tampoco se adopta ninguno de los
 89 ETF y acciones restantes de la cartera total, evaluados uno por uno y en canastas por clase con corrección por
 pruebas múltiples (E35): el oro mejora el cuantil 5% con toda la muestra, pero no cuando su rendimiento real se
-ajusta a cero (Erb y Harvey, 2013), y los bonos del Tesoro de largo plazo empeoran el resultado posterior a 2015. En la validación de E32, entre 11% y 32% de las ventanas posteriores a 2015
+ajusta a cero (Erb y Harvey, 2013), y los bonos del Tesoro de largo plazo empeoran el resultado posterior a 2015. Sin
+venta en corto, que no está documentada para personas físicas, una regla de tendencia sobre la renta variable mejora
+el cuantil 5% antes de 2015 y lo empeora después, y los ETF inversos de EE. UU. (SH, PSQ y DOG) pierden de 11% a
+17% real anual en pesos; ninguno se adopta (E36). En la validación de E32, entre 11% y 32% de las ventanas posteriores a 2015
 quedaron por debajo del cuantil estimado con datos previos, frente al 5% esperado, y a 48 y 60 meses hay menos de seis
 ventanas independientes; por ello la cifra presentada usa toda la muestra.
 
@@ -241,7 +244,7 @@ make schedule       # ejecución diaria con systemd (opcional)
 | `stockcast rebalance --cartera mi_cartera.csv --esquema "1/N" --k 3` | Operaciones para llevar la cartera actual (CSV: activo, monto en pesos) a una cartera objetivo de la cartera total, con banda de tolerancia de 2 pp. Con `--k`, cartera simplificada de k instrumentos por clase (E25), en títulos enteros o fracciones y con la plataforma de cada operación; también en la pestaña «Mi cartera» del panel |
 | `stockcast assistant "Significado de «3 por clase»"` | Asistente de preguntas sobre la herramienta con un modelo local (Ollama, qwen2.5:7b): responde con la documentación, la presentación y el estado vigente, y cita la fuente de cada afirmación; también en la pestaña «Preguntas» del panel. Experimental: 83% de respuestas correctas y 83% con cita correcta en 30 preguntas fijadas de antemano (meta de citas: 90%; PREREGISTRO §21). `--eval evaluacion` repite la evaluación |
 | `stockcast research --market cartera_total --exp E25` | Cartera simplificada por clase, liquidez y plataforma (E25), prioridad del vehículo diversificado (`--exp E26`), un vehículo por índice (`--exp E27`) número de instrumentos por clase (`--exp E28`) montos de hasta 50 mil pesos (`--exp E29`) y monto mínimo recomendado (`--exp E29b`) |
-| `stockcast research --market cartera_total --exp E32d` | Inversión quincenal por plazo con Cetesdirecto y la tarifa de GBM+ (E32d, referencia de los valores de ejemplo del panel); con BBVA, `--exp E32` y `--exp E32c`; renta variable ampliada con ETF del SIC, `--exp E32e`; dólar como candidato, `--exp E34`; todos los ETF y acciones, `--exp E35` |
+| `stockcast research --market cartera_total --exp E32d` | Inversión quincenal por plazo con Cetesdirecto y la tarifa de GBM+ (E32d, referencia de los valores de ejemplo del panel); con BBVA, `--exp E32` y `--exp E32c`; renta variable ampliada con ETF del SIC, `--exp E32e`; dólar como candidato, `--exp E34`; todos los ETF y acciones, `--exp E35`; regla de tendencia y ETF inversos, `--exp E36` |
 | `stockcast orders --market us --capital 10000` | Órdenes de la cartera en CSV; `--submit` las envía a Alpaca en modo simulado |
 | `stockcast data` / `stockcast news` | Actualización de datos o de titulares |
 
@@ -287,9 +290,9 @@ src/stockcast/
   compare.py · gate.py   comparación de especificaciones y criterio de evidencia
   experiments.py         registro de experimentos y evaluación por etapas
   ablation.py            contribución marginal por familia de variables (descriptiva)
-  research.py            experimentos sobre pronósticos fuera de muestra (E8–E10, E13–E15, E23), carteras balanceadas (E18–E22), cartera simplificada (E25–E29) e inversión por plazo (E30–E35)
+  research.py            experimentos sobre pronósticos fuera de muestra (E8–E10, E13–E15, E23), carteras balanceadas (E18–E22), cartera simplificada (E25–E29) e inversión por plazo (E30–E36)
   rebalance.py           rebalanceo de la cartera del usuario hacia una cartera objetivo
-  plazos.py              inversión quincenal por plazo: simulación por ventanas, regla de Kataoka y compra de la quincena (E30–E35)
+  plazos.py              inversión quincenal por plazo: simulación por ventanas, regla de Kataoka y compra de la quincena (E30–E36)
   publication.py         copia de datos de la versión publicada: construcción y descarga en la nube
   simplified.py          cartera simplificada: regla de selección por clase, número dinámico, compra por monto y plataforma (E25–E29)
   assistant.py           asistente de preguntas local: fragmentos de la documentación, búsqueda BM25 y respuesta citada (Ollama)
@@ -314,7 +317,7 @@ Los datos (`data/`), modelos y resultados (`artifacts/`) y bitácoras (`logs/`) 
 | Documento | Contenido |
 |---|---|
 | [`docs/GUIA_USUARIO.md`](docs/GUIA_USUARIO.md) | Guía de uso del panel: inversión quincenal por metas, datos requeridos, archivo de la cartera y términos |
-| [`docs/PREREGISTRO.md`](docs/PREREGISTRO.md) | Registro de experimentos (E1–E35), diagnósticos (D1–D8), restricciones operativas y decisiones; plataforma configurable (§38) |
+| [`docs/PREREGISTRO.md`](docs/PREREGISTRO.md) | Registro de experimentos (E1–E36), diagnósticos (D1–D8), restricciones operativas y decisiones; plataforma configurable (§38) |
 | [`docs/RESULTS.md`](docs/RESULTS.md) | Resultados por mercado, horizonte y especificación |
 | [`docs/presentacion/`](docs/presentacion/README.md) | Fuente de la presentación del proyecto |
 | [`docs/VARIABLES.md`](docs/VARIABLES.md) | Diccionario de variables |
