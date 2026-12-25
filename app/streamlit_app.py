@@ -678,12 +678,15 @@ def instrument_chat(tick: str) -> None:
         st.caption(f"Ficha no disponible para {tick} ({type(e).__name__}).")
         return
     online = assistant.llm_config() is not None
+    R = assistant_results().get("instrumentos", {})
     st.caption("Las respuestas explican la ficha de datos del instrumento, calculada por la herramienta; cada dato cita "
                "su sección entre corchetes. Las preguntas sugeridas se responden con plantillas fijas"
                + (". Las preguntas libres las redacta Gemma 4 (Google, en Cloudflare), que recibe sólo la ficha y la "
                   "pregunta; si una cifra de la respuesta no está en la ficha, se presenta la respuesta de plantilla. "
-                  "En la evaluación con 80 preguntas fijadas de antemano: 97.5% de respuestas correctas, 100% con la "
-                  "sección correcta y ninguna cifra inventada (§48)." if online else
+                  + (f"En la prueba con {R['preguntas']} preguntas fijadas de antemano: {R['correctas']:.1%} de "
+                     f"respuestas correctas, {R['cita_correcta']:.0%} con la sección correcta y "
+                     f"{R['cifra_inventada']:.0%} con cifras inventadas ({R['seccion']})." if R else "")
+                  if online else
                   "; las preguntas libres requieren la conexión con el modelo de lenguaje, no configurada en este "
                   "equipo.") + " No constituye una recomendación de inversión.")
     hist = st.session_state.setdefault(f"chat_{tick}", [])
@@ -720,33 +723,48 @@ def instrument_chat(tick: str) -> None:
         st.text(ficha.text(c))
 
 
-GENERAL_EXAMPLES = ("¿Qué es un ETF?", "¿Qué son los CETES?", "¿Qué es una FIBRA?",
-                    "¿Cómo se guarda la cartera para la siguiente quincena?",
-                    "¿Dónde se consultan las comisiones de una plataforma?", "¿Qué significa la señal de compra del modelo?")
+GENERAL_EXAMPLES = ("¿Qué es un ETF?", "¿Qué son los CETES?", "¿Qué acciones tienen el mayor rendimiento esperado?",
+                    "¿Cuántos ETF del SIC se pueden comprar?", "¿Cómo se guarda la cartera para la siguiente quincena?",
+                    "¿Qué proporción en renta variable resulta para una meta a 5 años?")
+
+
+@st.cache_data(ttl=3600, show_spinner=False)
+def assistant_results() -> dict:
+    """Resultados de las configuraciones adoptadas del asistente (config/asistente_resultados.json)."""
+    f = config.ROOT / "config" / "asistente_resultados.json"
+    return json.loads(f.read_text()) if f.exists() else {}
 
 
 def preguntas_section() -> None:
-    """Asistente general (E39, docs/PREREGISTRO.md §49–§50): uso de la herramienta, conceptos básicos, ahorro por metas,
-    fuentes de los datos y resultados, con la guía de usuario, el glosario y la documentación como fuentes."""
+    """Asistente general (E40, docs/PREREGISTRO.md §55–§56): uso de la herramienta, conceptos básicos, ahorro por metas,
+    origen de los datos, resultados y datos vigentes (pronósticos, instrumentos e inversión por metas)."""
     from stockcast import assistant
     model = assistant.GEMMA if assistant.llm_config() else None
     if model is None and not PUBLIC and assistant.available(assistant.MODEL)[0] and assistant.LOCAL_GENERAL:
         model = assistant.MODEL
-    st.markdown("Preguntas sobre el uso de la herramienta, conceptos financieros básicos (qué es un ETF, un CETE o una "
-                "FIBRA), el procedimiento de ahorro por metas, la obtención de los datos y la lectura de los resultados. "
-                "Las respuestas se redactan sólo con la guía de usuario, el glosario y la documentación del proyecto, y "
-                "cada afirmación cita su fuente entre corchetes. Las preguntas sobre un instrumento en particular se "
-                "responden con su ficha, en «Análisis de mercados», pestaña «Análisis por emisora».")
+    st.markdown("Respuestas sobre:\n"
+                "- **Uso de la herramienta** y **conceptos básicos** (qué es un ETF, un CETE o una FIBRA).\n"
+                "- **Ahorro por metas**, el origen de los datos y cómo leer los resultados.\n"
+                "- **Datos vigentes de la herramienta:** el pronóstico de cada mercado activo, los instrumentos que se "
+                "pueden comprar y los resultados de la inversión por metas con los valores de ejemplo. Se actualizan "
+                "con cada publicación diaria.\n\n"
+                "Cada respuesta usa sólo esos datos, la guía de usuario, el glosario y la documentación, y cita su "
+                "fuente entre corchetes. Para un instrumento en particular, su ficha está en «Análisis de mercados», "
+                "pestaña «Análisis por emisora».")
     if model is None:
         st.info("El asistente requiere la conexión con el modelo de lenguaje, no configurada en esta copia. El glosario "
                 "y la guía de usuario se consultan en «Inicio» y en «Metodología y alcance».")
         return
+    R = assistant_results().get("general", {})
     st.caption(("Modelo: Gemma 4 (Google, en Cloudflare), que recibe sólo la pregunta y los fragmentos recuperados. "
                 if model == assistant.GEMMA else "Modelo local: qwen2.5 de 7 mil millones (Ollama). ")
-               + "En la evaluación con 30 preguntas fijadas de antemano: 93.3% de respuestas correctas, 93.3% con la "
-               "fuente correcta y ninguna cifra inventada; en preguntas coloquiales con errores de escritura, entre 75% "
-               "y 80% de respuestas correctas (§50–§54), por lo que se sugiere elegir la pregunta entre las sugerencias "
-               "del autocompletado. No constituye asesoría de inversión.")
+               + (f"En la prueba con {R['preguntas']} preguntas fijadas de antemano: {R['correctas']:.0%} de respuestas "
+                  f"correctas, {R['cita_correcta']:.0%} con la fuente correcta y {R['cifra_inventada']:.0%} con cifras "
+                  f"inventadas ({R['seccion']}). Con preguntas coloquiales y errores de escritura, entre "
+                  f"{min(R['coloquial_con_errores']):.0%} y {max(R['coloquial_con_errores']):.0%} de respuestas "
+                  f"correctas ({R['coloquial_seccion']}); por eso conviene elegir la pregunta entre las sugerencias. "
+                  if R else "")
+               + "El pronóstico del modelo no es una recomendación de compra ni asesoría de inversión.")
     hist = st.session_state.setdefault("asistente_general", [])
     pick = st.pills("Ejemplos", GENERAL_EXAMPLES, key=f"gen_pill_{len(hist)}")
     # autocompletado: al escribir unas letras se proponen preguntas y términos del glosario; también se acepta una
@@ -755,11 +773,12 @@ def preguntas_section() -> None:
                          key=f"gen_q_{len(hist)}", label_visibility="collapsed",
                          placeholder="Escribir una pregunta o unas letras del concepto (por ejemplo, «udi» o «fibra») "
                                      "y elegir una sugerencia")
-    q = pick or (typed or "").strip()
+    rel = st.session_state.get(f"gen_rel_{len(hist)}")   # pregunta relacionada elegida bajo la última respuesta
+    q = pick or rel or (typed or "").strip()
     if q:
-        with st.spinner("Buscando en la documentación y redactando la respuesta…"):
+        with st.spinner("Buscando en los datos y en la documentación, y redactando la respuesta…"):
             try:
-                res = assistant.answer(q, history=hist, model=model, system=assistant.SYSTEM_GENERAL, normalized=True)
+                res = assistant.answer(q, history=hist, model=model, system=assistant.SYSTEM_DATOS, normalized=True)
                 if res.get("cifras_inventadas"):
                     res["respuesta"] = ("La respuesta generada contenía una cifra que no figura en las fuentes "
                                         "recuperadas, por lo que no se presenta. Fuentes relacionadas: "
@@ -768,15 +787,23 @@ def preguntas_section() -> None:
             except Exception as e:   # el panel no debe fallar si el servicio no responde
                 res = {"respuesta": f"El servicio del modelo no respondió ({type(e).__name__}); se sugiere intentar "
                                     "más tarde.", "fuentes": [], "segundos": 0.0}
-        hist.append({"pregunta": q, **res})
+        sugg = assistant.suggestions()
+        hist.append({"pregunta": q, **res, "relacionadas": [] if q in sugg else assistant.related(q)})
         st.rerun()
-    for h in reversed(hist[-8:]):
+    for i, h in enumerate(reversed(hist[-8:])):
         with st.chat_message("user"):
             st.markdown(h["pregunta"])
         with st.chat_message("assistant"):
             st.markdown(h["respuesta"].replace("$", "\\$"))
             if h["fuentes"]:
                 st.caption(" · ".join(f"[{f['n']}] {f['fuente']}" for f in h["fuentes"]))
+                with st.expander("Datos y textos citados"):
+                    for f in h["fuentes"]:
+                        st.markdown(f"**[{f['n']}] {f['fuente']}**")
+                        st.markdown(f.get("texto", "").replace("$", "\\$"))
+            if i == 0 and h.get("relacionadas"):
+                st.pills("Preguntas relacionadas, ya redactadas (al elegir una se responde)", h["relacionadas"],
+                         key=f"gen_rel_{len(hist)}")
     if hist and st.button("Borrar conversación"):
         st.session_state["asistente_general"] = []
         st.rerun()

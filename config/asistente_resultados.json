@@ -1,0 +1,31 @@
+{
+  "_nota": "Resultados de las configuraciones adoptadas del asistente (docs/PREREGISTRO.md); el panel los cita.",
+  "instrumentos": {
+    "experimento": "E38",
+    "seccion": "§48",
+    "preguntas": 80,
+    "correctas": 0.975,
+    "cita_correcta": 1.0,
+    "cifra_inventada": 0.0,
+    "segundos_mediana": 1.212,
+    "correctas_formal": 1.0,
+    "correctas_coloquial": 0.95
+  },
+  "general": {
+    "experimento": "E40",
+    "seccion": "§56",
+    "preguntas": 30,
+    "correctas": 0.9,
+    "cita_correcta": 0.9667,
+    "segundos_mediana": 1.8562,
+    "cifra_inventada": 0.0,
+    "correctas_formal": 0.9333,
+    "correctas_coloquial": 0.8667,
+    "control_e39_correctas": 0.9333,
+    "coloquial_con_errores": [
+      0.75,
+      0.8
+    ],
+    "coloquial_seccion": "§52–§54"
+  }
+}

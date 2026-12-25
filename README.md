@@ -96,7 +96,7 @@ Validación fuera de muestra con selección anidada, ejecución al cierre de la 
 las plataformas (GBM+, BBVA Trader) y banda de no operación; evaluación del 28 de noviembre de 2026 (multiactivo y
 carteras en pesos, recalculados el 1 de diciembre con COMT en lugar de GCC, no listado en el SIC). En los mercados
 operados desde México la cartera evaluada es sólo de compra, porque la venta en corto no está documentada para
-personas físicas. Registro completo de experimentos (E1–E39), diagnósticos (D1–D8) y decisiones en
+personas físicas. Registro completo de experimentos (E1–E40), diagnósticos (D1–D8) y decisiones en
 [`docs/PREREGISTRO.md`](docs/PREREGISTRO.md); tabla por especificación en [`docs/RESULTS.md`](docs/RESULTS.md).
 
 | Especificación | Orden (IC): 1 sem · 2 sem · 1 mes | Cartera operable: 1 sem · 2 sem · 1 mes | Estado |
@@ -123,17 +123,19 @@ a alrededor de 2 resultados positivos esperados por azar en 39 pruebas. La neutr
 construcción vigente en el horizonte con evidencia. Las variantes se reevalúan cada semana, también en la versión
 publicada (`.github/workflows/variantes-e37.yml`); el panel las presenta en «Metodología y alcance».
 
-**Asistente de preguntas (E38–E39, 25 de diciembre de 2026).** Dos asistentes con Gemma 4 (Google, 26 mil millones de
+**Asistente de preguntas (E38–E40, 25 de diciembre de 2026).** Dos asistentes con Gemma 4 (Google, 26 mil millones de
 parámetros, en la cuota gratuita de Cloudflare Workers AI), evaluados con bancos de preguntas fijados de antemano. (1)
 Por instrumento, en «Análisis por emisora»: explica la ficha de datos que calcula la herramienta (precio, riesgo,
 compra en México, pronóstico, evidencia y papel en la inversión por metas); 97.5% de respuestas correctas en 80
 preguntas, 100% con la sección correcta y ninguna cifra inventada; toda cifra se verifica contra la ficha y, si no
 figura, se presenta la respuesta de plantilla. (2) General, en la sección «Preguntas»: uso del panel, conceptos básicos
 con un [glosario](docs/GLOSARIO.md) de 27 términos con fuente, ahorro por metas, obtención de los datos y lectura de los
-resultados; 93.3% de respuestas correctas en 30 preguntas, 93.3% con la fuente correcta y ninguna cifra inventada. En
-preguntas coloquiales con errores de escritura, entre 75% y 80% (E39b–E39c), por lo que el panel propone preguntas bien
+resultados; desde E40 consulta también los datos vigentes de la herramienta (pronóstico de cada mercado activo,
+estado de los mercados, instrumentos disponibles e inversión por metas con los valores de ejemplo), que se actualizan
+con cada publicación diaria: 90.0% de respuestas correctas en 30 preguntas sobre esos datos, 96.7% con la fuente
+correcta y ninguna cifra inventada, y 93.3% en las 30 preguntas de E39. En preguntas coloquiales con errores de escritura, entre 75% y 80% (E39b–E39c), por lo que el panel propone preguntas bien
 redactadas al escribir unas letras. qwen2.5:7b local no alcanzó las metas (82.5% y 80.0%). Cada pregunta consume
-alrededor de 12 a 23 de las 10,000 unidades gratuitas diarias (PREREGISTRO §47–§54).
+alrededor de 12 a 35 de las 10,000 unidades gratuitas diarias (PREREGISTRO §47–§56).
 
 **Plazos largos (E23; sólo compra, mensual).** Superan la regla con corrección de Holm: México con la combinación de
 plazos (razón de información 0.73); países a 3, 6, 9 y 24 meses (0.43 a 0.56); cartera total de 104 instrumentos a 6,
@@ -345,7 +347,7 @@ Los datos (`data/`), modelos y resultados (`artifacts/`) y bitácoras (`logs/`) 
 |---|---|
 | [`docs/GUIA_USUARIO.md`](docs/GUIA_USUARIO.md) | Guía de uso del panel: inversión quincenal por metas, datos requeridos, archivo de la cartera y términos |
 | [`docs/GLOSARIO.md`](docs/GLOSARIO.md) | Definición y fuente de 27 instrumentos, medidas y conceptos; fuente del asistente de preguntas |
-| [`docs/PREREGISTRO.md`](docs/PREREGISTRO.md) | Registro de experimentos (E1–E39), diagnósticos (D1–D8), restricciones operativas y decisiones; plataforma configurable (§38) |
+| [`docs/PREREGISTRO.md`](docs/PREREGISTRO.md) | Registro de experimentos (E1–E40), diagnósticos (D1–D8), restricciones operativas y decisiones; plataforma configurable (§38) |
 | [`docs/RESULTS.md`](docs/RESULTS.md) | Resultados por mercado, horizonte y especificación |
 | [`docs/presentacion/`](docs/presentacion/README.md) | Fuente de la presentación del proyecto |
 | [`docs/VARIABLES.md`](docs/VARIABLES.md) | Diccionario de variables |
