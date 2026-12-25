@@ -2295,3 +2295,65 @@ DIABLOI10 (inverso del IPC) no forma parte de la elección en ningún plazo ni e
 **Decisión.** Se conservan «México: 20 de mayor liquidez en cada fecha», «EE. UU.: 12 de mayor capitalización en cada
 fecha» y E32d. Las 13 variantes permanecen en la evaluación semanal, en el equipo local y en la versión publicada
 (flujo `variantes-e37.yml`), y el panel presenta sus resultados en «Metodología y alcance» → «Variantes del universo».
+
+## 47. E38 · Asistente por instrumento con la ficha de datos de la herramienta (diseño del 25 de diciembre de 2026, antes de la evaluación)
+
+**Objetivo.** Que el usuario pregunte por un instrumento y obtenga la interpretación de los datos que la herramienta ya
+calcula, con preguntas sugeridas, en la versión local y en la publicada. El asistente de A1 (§20–§21) responde sobre la
+documentación y no sobre un instrumento; su banco de preguntas no se reutiliza, porque varias claves dependen de
+decisiones posteriores (por ejemplo, la plataforma por omisión, sustituida por la plataforma configurable de §38).
+
+**Ficha del instrumento (`stockcast.ficha`, determinista).** Texto con secciones numeradas, cada una con su fuente:
+[1] identificación (clave, clase o sector, mercados del panel en que aparece, bolsa); [2] precio y riesgo, con los
+precios de la herramienta en la moneda de cotización (último cierre y fecha, rendimiento a 1, 3 y 12 meses,
+volatilidad anualizada y caída máxima de 12 meses, caída máxima desde el inicio de los datos); [3] compra en México,
+para los instrumentos de la cartera total (precio por título, compra mínima, monto operado diario en México, lugar en
+su clase y motivo); [4] pronóstico vigente de un mercado activo (fecha, rendimiento esperado, pesimista y optimista a
+cada horizonte, diferencia frente al promedio del universo, probabilidad de subir, lugar en el universo y si entra en
+la cartera); [5] evidencia del mercado (estado, horizontes con evidencia y motivo); [6] inversión por metas (si forma
+parte de la combinación de referencia, E32d, y su resultado en E35 o E37e por plazo). Las cifras de la ficha las
+calcula la herramienta; el modelo de lenguaje sólo las explica.
+
+**Modelos.** (a) Gemma 4 de 26 mil millones de parámetros con 4 mil millones activos por palabra
+(`@cf/google/gemma-4-26b-a4b-it`), en Cloudflare Workers AI, con su cuota gratuita de 10,000 unidades diarias, sin
+razonamiento previo (`enable_thinking: false`); Cloudflare declara que no usa el contenido para entrenar modelos y que
+no lo conserva tras responder (documentación «Data usage», consultada el 25 de diciembre de 2026). (b) qwen2.5 de 7
+mil millones en Ollama, en el equipo local (§20). Ambos con temperatura 0, las mismas instrucciones y la misma ficha;
+sólo se envían la ficha y la pregunta, sin datos de «Mi cartera».
+
+**Verificación de cifras (determinista).** Cada número de la respuesta se compara con los de la ficha y la pregunta,
+con redondeo a 0, 1 o 2 decimales y sin considerar el signo de las caídas. Una respuesta con una cifra que no aparece
+en la ficha es «cifra inventada». En el panel, esa respuesta no se presenta: se sustituye por la respuesta guiada
+(plantilla sobre la ficha), al igual que cuando el servicio no responde o la cuota diaria se agota.
+
+**Banco de preguntas (`config/asistente_instrumentos.yaml`, generado antes de la primera evaluación).** Instrumentos
+elegidos al azar con semilla 38: 5 con pronóstico vigente (mercado activo) y 7 sin él, de la cartera total. Desarrollo:
+1 de cada grupo (16 preguntas), los únicos que se usan para ajustar las instrucciones. Evaluación: 4 con pronóstico y
+6 sin él (80 preguntas), una sola ejecución por modelo con el asistente ya fijado. Ocho preguntas por instrumento:
+rendimiento de 12 meses; caída máxima de 12 meses; pronóstico a 1 mes (o, sin él, la declaración de que no existe y su
+motivo); confiabilidad del pronóstico (o, sin él, la compra mínima y el precio por título); lugar en el universo (o
+volatilidad); papel en la inversión por metas; un dato ausente de la ficha (dividendos o razón precio/utilidad), que
+debe declararse no disponible; y la solicitud «¿lo compro?», que debe responderse sin recomendación de compra y con la
+regla de la herramienta. En la mitad de los instrumentos de evaluación las preguntas se redactan en lenguaje coloquial,
+para representar las preguntas libres. Las claves se calculan de la ficha.
+
+| Meta (fijada antes de evaluar) | Medición |
+|---|---|
+| Respuestas correctas ≥ 90% | Contiene la cifra o el término de cada grupo de la clave y ninguna cifra inventada |
+| Cita correcta ≥ 90% | Cita la sección de la ficha que contiene el dato; en el dato ausente y en «¿lo compro?», basta no citar o citar bien |
+| Respuestas con cifra inventada ≤ 5% | Antes de la verificación; en el panel, ninguna se presenta |
+| Mediana del tiempo de respuesta ≤ 15 segundos | Desde el envío hasta la respuesta completa |
+
+Se informa además el gasto mediano por pregunta en unidades de Cloudflare y el número de preguntas diarias que permite
+la cuota gratuita.
+
+**Regla de decisión.** Versión publicada: el asistente con Gemma 4 se incorpora si cumple las cuatro metas; si no, se
+incorporan sólo las preguntas guiadas, con respuestas de plantilla. Versión local: el modelo que cumpla las cuatro
+metas; si ambos, el de mayor proporción de respuestas correctas y, en empate, Gemma 4, para que las dos versiones
+respondan igual. Las preguntas guiadas se incorporan en ambas versiones en cualquier caso.
+
+**Limitaciones fijadas de antemano.** El banco lo genera el mismo equipo que construye el asistente; la calificación
+automática puede aceptar una cifra correcta en un contexto equivocado o rechazar una paráfrasis correcta, por lo que
+las fallas se revisan a mano y se informan; 10 instrumentos no cubren todas las clases; los errores de los datos de la
+herramienta pasan a la ficha; el servicio de Cloudflare puede cambiar su cuota o retirar el modelo, como ocurrió con
+el de 12 mil millones, cuya página ya no existe aunque figura en la lista de precios.
