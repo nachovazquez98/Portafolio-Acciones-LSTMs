@@ -32,6 +32,14 @@ Detalles del flujo:
   casilla «Incluir la evaluación por etapas pendiente de la semana» permite omitirla (≈20 minutos en lugar de hasta
   ≈2.5 horas).
 
+**Variantes del universo** (`.github/workflows/variantes-e37.yml`). Los sábados (EE. UU.) y domingos (México) a
+las 14:00 UTC, evalúa los 13 mercados del grupo «Variantes del universo (E37)», una vez por semana ISO y por mercado,
+con la misma caché y la misma publicación que la actualización diaria (grupo de concurrencia `panel-publicado`, por lo
+que las dos no se ejecutan a la vez). El domingo recalcula además la neutralidad sectorial (E37c), los instrumentos
+nuevos en la inversión por metas (E37e) y el resumen que lee la pestaña «Variantes del universo». En el equipo local
+se tardó de 2.5 a 19 minutos por mercado (§46). Ejecución manual: «Actions», luego «Variantes del universo (E37)» y
+«Run workflow», con el grupo `us` o `mx`.
+
 **Lectura en la nube** (`stockcast.publication`). Al iniciar, el panel descarga la rama `datos-publicados` y vuelve a
 revisarla cada hora. Las listas de índices se leen de la copia, sin descargarlas (`STOCKCAST_OFFLINE`), y los
 titulares se consultan en vivo.
@@ -39,6 +47,7 @@ titulares se consultan en vivo.
 | Archivo | Función |
 |---|---|
 | `.github/workflows/panel-publicado.yml` | Actualización diaria y publicación de la copia |
+| `.github/workflows/variantes-e37.yml` | Evaluación semanal de las variantes del universo (E37) |
 | `app/requirements.txt` | Dependencias en la nube (las de `pyproject.toml`, sin PyTorch) |
 | `src/stockcast/publication.py` | Construcción de la copia (`build`) y descarga en la nube (`ensure`) |
 

@@ -671,7 +671,7 @@ SECCION_DESC = {
     "Inicio": "Descripción de la herramienta y procedimiento de uso.",
     "Inversión por metas": "Combinación de CETES y renta variable para cada meta y compra de cada quincena.",
     "Análisis de mercados": "Pronósticos de rendimiento relativo, indicadores económicos y validación por mercado.",
-    "Metodología y alcance": "Método, supuestos, limitaciones, referencias y áreas de mejora.",
+    "Metodología y alcance": "Método, supuestos, limitaciones, referencias, áreas de mejora y variantes del universo.",
 }
 
 
@@ -1530,6 +1530,13 @@ def mejoras_tab():
     if (A["ablation"] or {}).get("contribution"):
         pts.append("- **Familias de variables.** Las diferencias de la ablación suelen ser menores que el error de "
                    "estimación del Sharpe (Lo, 2002); por ello se conservan todas las familias.")
+    pts.append("- **Universo de emisoras.** Se evaluaron 13 variantes con las mismas reglas de activación (E37, "
+               "§45–§46): 10, 20 y 30 de 81 emisoras de la BMV; 25, 50 y 100 emisoras de EE. UU. por capitalización, "
+               "con y sin todas las familias de variables, y 186 instrumentos en pesos. Ninguna sustituye a las listas "
+               "vigentes. Dos variantes de EE. UU. (25 y 100 emisoras con todas las familias) tienen evidencia moderada "
+               "a 2 semanas y permanecen en observación; en 39 pruebas se esperaban alrededor de 2 resultados positivos "
+               "por azar. La neutralidad sectorial no mejora la construcción vigente en el horizonte con evidencia. "
+               "El detalle se presenta en «Variantes del universo».")
     if pts:
         st.markdown("**Metodología de pronóstico.**\n" + "\n".join(pts))
     st.markdown(
@@ -1564,7 +1571,9 @@ def mejoras_tab():
         "la mejora desaparece cuando su rendimiento real se ajusta a cero: proviene de su alza excepcional en el periodo "
         "y no de su función de cobertura (Erb y Harvey, 2013). Los bonos del Tesoro de largo plazo empeoran el resultado "
         "posterior a 2015 por su caída de 2022. Algunas emisoras individuales mejoran el resultado, sin significancia "
-        "estadística y con sesgo de supervivencia, porque la lista es la vigente del IPC.\n"
+        "estadística y con sesgo de supervivencia, porque la lista es la vigente del IPC. Con el mismo procedimiento se "
+        "evaluaron después 81 instrumentos más: 55 acciones de la BMV, 8 FIBRAs, 11 ETF sectoriales y 3 de bonos del "
+        "Tesoro de EE. UU. y 4 ETF inversos (E37e, §46); ninguno se adopta en ningún plazo.\n"
         "- **Venta en corto, regla de tendencia y ETF inversos.** La venta en corto directa no está documentada para "
         "personas físicas en las plataformas revisadas (§11). Se evaluaron dos alternativas que sólo requieren compras "
         "(E36, §43–§44). La regla de tendencia, que vende la renta variable cuando su precio está por debajo de su "
@@ -1670,8 +1679,8 @@ INICIO_SECCIONES = (
     "| Análisis de mercados | Pronósticos de rendimiento relativo de acciones e instrumentos por mercado, indicadores "
     "económicos y financieros, noticias y validación del modelo. Los pronósticos se emiten sólo en los mercados en que "
     "el modelo superó la validación fuera de muestra. |\n"
-    "| Metodología y alcance | Método de estimación, glosario, referencias, supuestos, limitaciones y áreas de "
-    "mejora. |")
+    "| Metodología y alcance | Método de estimación, glosario, referencias, supuestos, limitaciones, áreas de "
+    "mejora y variantes del universo evaluadas con las mismas reglas. |")
 INICIO_TERMINOS = (
     "- **CETES:** deuda del gobierno federal a plazos de 28 a 364 días; se adquiere en Cetesdirecto desde 100 pesos, "
     "sin comisiones.\n"
@@ -1680,6 +1689,83 @@ INICIO_TERMINOS = (
     "- **Rendimiento real:** rendimiento una vez descontada la inflación.\n"
     "- **Escenario desfavorable:** resultado que sólo el 5% de los periodos históricos tuvo por debajo (cuantil 5%).\n"
     "- **Escenario central:** resultado de la mitad de los periodos históricos (mediana).")
+
+
+VARIANTES = "Variantes del universo"
+
+
+def variantes_tab():
+    """Resultados de E37 (PREREGISTRO §45): variantes del universo de acciones, neutralidad sectorial, todos los
+    instrumentos disponibles e instrumentos nuevos en la inversión por metas; se recalculan cada semana."""
+    f = pipeline.artifacts_dir("cartera_total") / "research_E37.json"
+    if not f.exists():
+        st.info("Los resultados de las variantes del universo se incorporan después de su primera evaluación semanal.")
+        return
+    R = json.loads(f.read_text())
+    st.markdown("Otras listas de acciones de México y EE. UU. y un universo con todos los instrumentos disponibles, "
+                "evaluados con las mismas reglas que las especificaciones vigentes (PREREGISTRO §45). Una variante "
+                "emite señales sólo si alcanza el estado «activo» (evidencia en 3 de 4 evaluaciones semanales). "
+                f"Última actualización: {R.get('generado', '–')[:10]}.")
+    hl_ = {"5": "1 semana", "10": "2 semanas", "21": "1 mes"}
+    rows = []
+    for k, v in R["mercados"].items():
+        row = {"Mercado": v["nombre"], "Estado": experiments.STATUS_LABEL.get(v["estado"], v["estado"] or "–")}
+        for h, lbl in hl_.items():
+            c = v["horizontes"].get(h)
+            if not c:
+                row[lbl] = "–"
+                continue
+            if v["solo_compra"] and c.get("ir_long_only") is not None:
+                med = f"razón de información {c['ir_long_only']:.2f}"
+            else:
+                med = f"Sharpe {c['sharpe_long_short']:.2f}" if c.get("sharpe_long_short") is not None else ""
+            row[lbl] = f"{c.get('evidence', '–')} · IC {c['ic']:.3f} · {med}"
+        rows.append(row)
+    st.subheader("Evidencia por variante y horizonte")
+    st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch")
+    st.caption("Nivel de evidencia de la selección anidada fuera de muestra, con costos y operación al día siguiente. "
+               "En México y en el universo de todos los instrumentos, la medida es la razón de información de la "
+               "cartera sólo de compra frente al promedio del universo; en EE. UU., el Sharpe long-short. Las dos "
+               "primeras filas corresponden a las especificaciones vigentes.")
+    c = R.get("E37c")
+    if c:
+        rows = []
+        for k, v in c["mercados"].items():
+            name = R["mercados"].get(k, {}).get("nombre", k)
+            if not v.get("evaluado"):
+                rows.append({"Mercado": name, "Horizonte": "–", "Vigente": "–", "Neutral por sector": "–",
+                             "Adoptada": "no evaluada"})
+                continue
+            for h, r in v["horizontes"].items():
+                fmt = lambda x: (f"{x['medida']:.2f}" if x.get("medida") is not None else "–") + \
+                    (" (evidencia)" if x["evidencia"] else "")
+                rows.append({"Mercado": name, "Horizonte": hl_.get(h, h), "Vigente": fmt(r["vigente"]),
+                             "Neutral por sector": fmt(r["neutral"]), "Adoptada": "sí" if v["adoptada"] else "no"})
+        st.subheader("Neutralidad sectorial (E37c)")
+        st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch")
+        st.caption("Misma predicción, ordenada dentro de cada sector (a cada pronóstico se le resta la mediana de su "
+                   "sector en la fecha). Medida: razón de información sólo de compra en México; Sharpe long-short en "
+                   "EE. UU. Las variantes sin comparación completa no superaron la prueba preliminar.")
+    d = R.get("E23_todos")
+    if d:
+        st.subheader("Todos los instrumentos a plazos de 3 a 24 meses (E37d)")
+        st.dataframe(pd.DataFrame([{"Señal": r["senal"], "IC": r.get("ic"), "Rendimiento anual": r.get("rendimiento_anual"),
+                                    "Caída máxima": r.get("caida_maxima"),
+                                    "Razón de información frente al universo": r.get("ir_frente_universo"),
+                                    "p (Holm)": r.get("p_ir_holm"), "Decisión": r.get("decision")} for r in d["rows"]]),
+                     hide_index=True, width="stretch",
+                     column_config={"Rendimiento anual": st.column_config.NumberColumn(format="percent"),
+                                    "Caída máxima": st.column_config.NumberColumn(format="percent")})
+    e = R.get("E37e")
+    if e:
+        st.subheader("Instrumentos nuevos en la inversión por metas (E37e)")
+        st.dataframe(pd.DataFrame([{"Plazo": PLAZO_LABEL.get(int(h), h), "Pruebas elegibles": v["elegibles"],
+                                    "Cumplen las condiciones 1 a 4": ", ".join(v["cumplen_1_a_4"]) or "ninguno",
+                                    "Adoptados": ", ".join(v["adoptados"]) or "ninguno"}
+                                   for h, v in e["adopcion"].items()]), hide_index=True, width="stretch")
+        st.caption("Procedimiento de E35 sobre la combinación vigente: un instrumento se adopta si mejora el escenario "
+                   "desfavorable con toda la muestra, con datos previos a 2015 y desde 2015, con corrección de Holm. Las "
+                   "acciones individuales son informativas por el sesgo de supervivencia.")
 
 
 def inicio_section():
@@ -1723,12 +1809,14 @@ if seccion == "Metodología y alcance":
     st.title("Metodología y alcance")
     st.caption(f"Las partes específicas de un mercado corresponden a «{M.name}», el último consultado en «Análisis de "
                "mercados».")
-    _mt = st.tabs(["Metodología", MEJORAS, "Mercados y estados"])
+    _mt = st.tabs(["Metodología", MEJORAS, VARIANTES, "Mercados y estados"])
     with _mt[0]:
         metodologia_tab()
     with _mt[1]:
         mejoras_tab()
     with _mt[2]:
+        variantes_tab()
+    with _mt[3]:
         markets_guide()
     st.stop()
 

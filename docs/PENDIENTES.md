@@ -51,6 +51,12 @@ Estado al 22 de diciembre de 2026. Marcado: hecho o confirmado. Sin marcar: falt
 - [x] **Venta en corto y protección ante caídas (E36, §43–§44):** regla de tendencia y ETF inversos SH, PSQ y DOG;
   ninguno se adopta. La venta en corto directa no está documentada para personas físicas (§11).
 - [x] **Todos los ETF y acciones comprables (E35, §41–§42):** ninguno se adopta.
+- [x] **Variantes del universo e instrumentos adicionales (E37, §45–§46, 25-dic-2026):** 13 mercados (México
+  ampliado a 81 emisoras, EE. UU. de 25 a 100 con todas las familias, 186 instrumentos en pesos), neutralidad
+  sectorial y 81 instrumentos nuevos en la inversión por metas. Ninguno sustituye a lo vigente.
+- [ ] **Seguimiento de E37:** EE. UU. con 25 y 100 emisoras y todas las familias, «en observación» (evidencia
+  moderada a 2 semanas); se activan solos si la evidencia se sostiene en 3 de 4 evaluaciones semanales. Revisar
+  también que la nube (`variantes-e37.yml`) termine dentro del límite de 6 horas por trabajo.
 - [ ] **Dólar con rendimiento (ETF de bonos del Tesoro en el SIC: SHV, BIL, SGOV):** confirmar su tratamiento fiscal
   para personas físicas antes de evaluarlo como candidato (§34, §39).
 - [ ] **Fondos de inversión y portafolios de las plataformas:** sin serie pública gratuita de precios (docs/ROADMAP.md);

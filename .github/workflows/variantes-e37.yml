@@ -1,0 +1,127 @@
+# Variantes del universo (E37, docs/PREREGISTRO.md §45) en la versión publicada: evaluación semanal en los servidores
+# de GitHub, con el mismo registro y las mismas reglas que el equipo local, sin depender de él. Por su duración
+# (≈ 92 minutos en el equipo local con 16 hilos; de 3 a 4 horas estimadas con los 4 núcleos de GitHub) se divide en dos
+# días, fuera del horario de la actualización diaria: el sábado, las variantes de EE. UU.; el domingo, las de México,
+# todos los instrumentos y los resultados de E37c, E37d (3 a 24 meses), E37e y el resumen. Comparte con el flujo diario
+# el estado (caché `estado-`) y el grupo de concurrencia, de modo que se ejecutan uno después de otro sobre el mismo
+# estado, y publica la copia que lee el panel.
+name: Variantes del universo (E37)
+
+on:
+  schedule:
+    - cron: "0 14 * * 6"   # sábado, 14:00 UTC ≈ 8:00 en la Ciudad de México: EE. UU.
+    - cron: "0 14 * * 0"   # domingo: México, todos los instrumentos y resultados
+  workflow_dispatch:
+    inputs:
+      grupo:
+        description: "Variantes a evaluar"
+        type: choice
+        options: [us, mx]
+        default: mx
+
+permissions:
+  contents: write
+
+concurrency:
+  group: panel-publicado
+  cancel-in-progress: false
+
+jobs:
+  evaluar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      BANXICO_TOKEN: ${{ secrets.BANXICO_TOKEN }}
+      SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+      FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+      GH_TOKEN: ${{ github.token }}
+      STOCKCAST_ROOT: ${{ github.workspace }}
+      VARIANTES_MX: "mx_amp10 mx_amp20 mx_amp30 mx_amp_todas mx_amp20_todo todos_instrumentos"
+      VARIANTES_US: "us_todo12 us_cap25 us_todo25 us_cap50 us_todo50 us_cap100 us_todo100"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Instalación
+        run: pip install -e .
+
+      - name: Estado de la ejecución anterior
+        id: estado
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            data
+            artifacts
+          key: estado-${{ github.run_id }}
+          restore-keys: estado-
+
+      - name: Datos de partida (sólo si no hay estado anterior)
+        if: steps.estado.outputs.cache-matched-key == ''
+        run: |
+          gh release download semilla-datos --pattern semilla.tar.gz --dir "$RUNNER_TEMP"
+          tar xzf "$RUNNER_TEMP/semilla.tar.gz"
+
+      - name: Grupo de variantes del día
+        id: grupo
+        run: |
+          g="${{ inputs.grupo }}"
+          [ -z "$g" ] && { [ "$(date -u +%u)" = "6" ] && g=us || g=mx; }
+          echo "grupo=$g" >> "$GITHUB_OUTPUT"
+          if [ "$g" = us ]; then echo "VARIANTES=$VARIANTES_US" >> "$GITHUB_ENV"; else echo "VARIANTES=$VARIANTES_MX" >> "$GITHUB_ENV"; fi
+
+      - name: Actualización de datos
+        run: stockcast data
+
+      # una vez por semana ISO y por variante (misma marca que la evaluación del flujo diario); una variante que no
+      # concluye en 80 minutos se reintenta la semana siguiente. De las copias fechadas de los datos se conserva sólo
+      # la de la última evaluación de cada variante (≈ 100 MB en EE. UU.), para no exceder la caché de Actions.
+      - name: Evaluación por etapas de las variantes (semanal)
+        timeout-minutes: 300
+        continue-on-error: true
+        run: |
+          semana=$(TZ=America/Mexico_City date +%G-%V)
+          mkdir -p artifacts/.evaluado
+          for mk in $VARIANTES; do
+            [ "$(cat "artifacts/.evaluado/$mk" 2>/dev/null)" = "$semana" ] && continue
+            timeout 4800 stockcast evaluate --market "$mk" || echo "::warning::evaluación de $mk sin concluir"
+            echo "$semana" > "artifacts/.evaluado/$mk"
+            python -c "import sys; from stockcast import snapshot; snapshot.prune(sys.argv[1], 1)" "$mk"
+          done
+
+      - name: Resultados de E37 (neutralidad sectorial, 3 a 24 meses, inversión por metas y resumen)
+        if: steps.grupo.outputs.grupo == 'mx'
+        timeout-minutes: 90
+        continue-on-error: true
+        run: |
+          stockcast research --market todos_instrumentos --exp E23 || echo "::warning::E23 de todos los instrumentos sin calcular"
+          stockcast research --market cartera_total --exp E37c || echo "::warning::E37c sin calcular"
+          stockcast research --market cartera_total --exp E37e || echo "::warning::E37e sin calcular"
+          stockcast research --market cartera_total --exp E37
+
+      - name: Estimación de las variantes activas
+        run: |
+          for mk in $VARIANTES; do
+            stockcast run --market "$mk" --no-eval --offline --no-news || echo "::warning::$mk sin actualizar"
+          done
+
+      - name: Guardar estado
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            data
+            artifacts
+          key: estado-${{ github.run_id }}
+
+      - name: Publicar la copia que lee el panel
+        run: |
+          python -c "import sys; from stockcast import publication; print(publication.build(sys.argv[1]))" "$RUNNER_TEMP/copia"
+          cd "$RUNNER_TEMP/copia"
+          git init -q -b datos-publicados
+          git add -A
+          git -c user.name="stockcast-bot" -c user.email="stockcast-bot@users.noreply.github.com" \
+            commit -q -m "Copia publicada del panel ($(date -u +%F))"
+          git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" datos-publicados

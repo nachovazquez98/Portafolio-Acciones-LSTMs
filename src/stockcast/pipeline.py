@@ -230,11 +230,12 @@ def run(market_key: str, refresh: bool = True, engine: str | None = None,
     decision = gate.decide(market_key)
     engine = engine or cfg["model"]["engine"]
     quantiles, horizons = cfg["quantiles"], cfg["horizons"]
-    if decision.get("evaluated") and cfg["gate"].get("train_only_with_evidence", False):
-        # sólo se reestiman los horizontes con evidencia; el resto no emite señales
+    status = experiments.get(market_key)["status"]
+    if cfg["gate"].get("train_only_with_evidence", False) and (decision.get("evaluated") or status == "descartado"):
+        # sólo se reestiman los horizontes con evidencia; el resto no emite señales. Un mercado descartado en la
+        # prueba preliminar carece de evaluación completa y tampoco se reestima
         horizons = [h for h in horizons
-                    if decision["horizons"].get(h, {}).get("evidence", "ninguna") != "ninguna"]
-        status = experiments.get(market_key)["status"]
+                    if decision.get("horizons", {}).get(h, {}).get("evidence", "ninguna") != "ninguna"]
         if status not in ("activo", "pendiente"):
             # sólo se reestiman los mercados activos (histéresis: sin señales hasta que la evidencia se sostenga);
             # suspendidos, en observación y referencias se reevalúan cada semana, sin reestimación diaria

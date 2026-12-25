@@ -36,6 +36,10 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       STOCKCAST_ROOT: ${{ github.workspace }}
       MERCADOS: "mx us cartera_total cartera_mx multiactivo paises mx_lista26 us_lista12"
+      # evaluación semanal en variantes-e37.yml
+      VARIANTES: >-
+        mx_amp10 mx_amp20 mx_amp30 mx_amp_todas mx_amp20_todo todos_instrumentos
+        us_todo12 us_cap25 us_todo25 us_cap50 us_todo50 us_cap100 us_todo100
     steps:
       - uses: actions/checkout@v4
 
@@ -86,6 +90,11 @@ jobs:
       - name: Estimación y pronóstico
         run: |
           for mk in $MERCADOS; do
+            stockcast run --market "$mk" --no-eval --offline --no-news || echo "::warning::$mk sin actualizar"
+          done
+          # variantes del universo (E37, flujo variantes-e37.yml): sólo se reestiman las que alcanzan el estado «activo»;
+          # las demás actualizan su ficha en segundos
+          for mk in $VARIANTES; do
             stockcast run --market "$mk" --no-eval --offline --no-news || echo "::warning::$mk sin actualizar"
           done
 
