@@ -2001,3 +2001,54 @@ la limitación anotada arriba. Se fija, antes de estimar las demás pruebas, que
 si la muestra desde 2015 contiene al menos tres ventanas sin traslape (número de ventanas ≥ 3 × longitud del
 bloque); en otro caso, la prueba entra en la familia con valor p de 1. La aclaración hace la regla más estricta y no
 cambia el resultado de GLD, que no cumple la condición 6 en ningún plazo.
+
+## 42. Resultados de E35 (24 de diciembre de 2026)
+
+Aportaciones de enero de 2004 (o del mes siguiente al primer precio de cada instrumento) al 21 de diciembre de 2026;
+96 pruebas (89 instrumentos y 7 canastas), 66 candidatos por prueba y plazo, 1,000 pesos por quincena. Cómputo: 54
+segundos con 8 procesos y 1.5 GB de memoria.
+
+**Regla de adopción.** Ningún instrumento ni canasta se adopta en ningún plazo.
+
+| Plazo | Pruebas elegibles | Cumplen 1 | Cumplen 2 | Cumplen 1 y 2 | Cumplen 1 a 4 | Cumplen 5 (Holm) |
+|---|---|---|---|---|---|---|
+| 1 mes | 86 | 0 | 0 | 0 | 0 | 0 |
+| 3 meses | 84 | 0 | 2 | 0 | 0 | 0 |
+| 6 meses | 84 | 1 | 11 | 1 | 0 | 0 |
+| 9 meses | 84 | 2 | 17 | 2 | 1 (ASUR) | 0 |
+| 12 meses | 84 | 16 | 15 | 3 | 0 | 0 |
+| 18 meses | 83 | 15 | 21 | 5 | 0 | 0 |
+| 24 meses | 80 | 15 | 23 | 8 | 0 | 0 |
+| 36 meses | 77 | 15 | 32 | 9 | 2 (GAP, ASUR) | 0 |
+| 48 meses | 70 | 11 | 29 | 8 | 2 (Grupo México, ASUR) | 0 |
+| 60 meses | 69 | 17 | 38 | 14 | 4 (Banorte, Grupo México, ASUR, Arca) | 0 |
+
+- **Sólo acciones individuales cumplen las condiciones 1 a 4,** y no pueden adoptarse por el sesgo de supervivencia
+  de la lista vigente del IPC (§41). Además, ninguna mejora es significativa: donde el remuestreo es evaluable, los
+  valores p sin corrección son de 0.07 a 0.13 (ASUR a 9 y 36 meses, GAP a 36 meses); a 48 y 60 meses la condición 5
+  no puede cumplirse (aclaración de §41).
+- **Oro (GLD).** Con toda la muestra, la elección incluye oro a 18 y 24 meses (10%; mejora del cuantil 5% de 0.26 y
+  0.17 puntos) y a 60 meses (30% con ISR de 10%, 20% con 35%; mejora de 1.64 puntos). Con las ventanas previas a 2015
+  sólo lo selecciona a 60 meses. Con su rendimiento real ajustado a cero, la elección no incluye oro en ningún plazo
+  (condición 6): la mejora proviene del rendimiento excepcional del oro en la muestra y no de su función de cobertura.
+- **Bonos del Tesoro de EE. UU. (SHY, IEF, TLT y B2).** Con toda la muestra casi nunca se eligen. Cuando la selección
+  previa a 2015 los incluye, su resultado desde 2015 es muy inferior: el cuantil 5% de TLT es menor en 15 a 17 puntos
+  a 36–60 meses, por la caída de los bonos de largo plazo en 2022.
+- **Metales preciosos (B1) y plata a 60 meses.** B1 cumple las condiciones 1, 2 y 4: desde 2015, su selección eleva
+  el cuantil 5% en 3.32 puntos con ISR de 10% y en 2.30 con 35%, pero con 35% la mediana es menor (−0.83 puntos), por
+  lo que no cumple la condición 3 en ambos escenarios; tampoco cumple la condición 6. La plata sola no forma parte de
+  la elección con toda la muestra (condición 1).
+- **Acciones de EE. UU. sin cobertura (SPY).** La elección con toda la muestra y la selección previa a 2015 la
+  incluyen a 6, 9, 12 y 60 meses (10% a 30%), pero desde 2015 el cuantil 5% de la selección es menor en 0.29 a 1.00
+  puntos que sin SPY, aunque la mediana es mayor.
+- **Crédito, bonos indexados e internacionales y acciones globales y de países.** Cuando la selección previa a 2015
+  los incluye, el cuantil 5% desde 2015 es menor en la mayoría de los casos (hasta 9.25 puntos, Finlandia a 9 meses);
+  en los casos en que es mayor (MBB y HYG a 36 meses, HYG a 60 meses, B6 a 18 y 36 meses), la mediana es menor y la
+  elección con toda la muestra no los incluye.
+- **FIBRAs.** FUNO, la de mayor historia (desde 2011), es elegible hasta 24 meses; FIBRA Macquarie y Danhos, sólo a
+  1 mes; las demás no reúnen 24 ventanas previas a 2015 en ningún plazo. No mejoran la elección.
+
+**Decisión.** Se conserva E32d en todos los plazos. El panel informa el resultado en «Áreas de mejora y
+recomendaciones». La conclusión se refiere a la evaluación de cada instrumento o canasta sobre E32d con las reglas de
+§41; no excluye combinaciones de varios instrumentos, que requieren un diseño propio y un control más estricto del
+sesgo de selección.

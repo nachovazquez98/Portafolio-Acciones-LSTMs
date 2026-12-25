@@ -2030,3 +2030,179 @@ def e34(market_key: str | None = None, refresh: bool = False, seed: int = 0) -> 
         out["adopcion"][str(h)] = {"adopta": best is not None, "diferencial_maximo": best}
     _save(P.MARKET, "E34", out)
     return out
+
+
+def _e35_universe() -> dict:
+    """Instrumentos de E35 (§41): precios por día hábil (SIC en pesos al FIX), clase, inicio y pruebas (instrumentos
+    individuales y canastas B1–B7)."""
+    from stockcast import config as C, plazos as P
+    from stockcast.data import market
+    inp = P.load_inputs()
+    gross = inp["gross"]
+    mk = C.market("cartera_total")
+    skip = {P.SOURCE["Acciones México"], P.SOURCE["Acciones EE. UU."]}
+    tickers = [t for t in mk.tickers if not t.startswith(("CETES", "BONOM", "UDIBONO")) and t not in skip]
+    raw = market.close_matrix(market.load_prices(tickers, refresh=False))
+    raw = raw.reindex(raw.index.union(gross.index)).ffill().reindex(gross.index)
+    fix = P.load_fix(gross.index)
+    sic = set(mk.fx_convert)
+    px = pd.DataFrame({t: raw[t] * fix if t in sic else raw[t] for t in tickers if t in raw})
+    first = {t: px[t].first_valid_index() for t in px}
+    cls = {t: mk.sectors.get(t, "Otro") for t in px}
+    before = pd.Timestamp(P.E35_BASKET_BEFORE)
+    tests = {t: {"miembros": (t,), "informativa": cls[t] == "Acciones México" and not t.startswith("MEXTRAC")}
+             for t in px if first[t] is not None}
+    for name, members in P.E35_BASKETS.items():
+        if members is None:
+            want = "Acciones por país" if name.startswith("B6") else "Acciones México"
+            members = tuple(t for t in px if cls[t] == want and first[t] is not None and first[t] < before
+                            and not t.startswith("MEXTRAC"))
+        tests[name] = {"miembros": members, "informativa": name.startswith("B7")}
+    return {"inp": inp, "gross": gross, "px": px, "first": first, "clase": cls, "tests": tests,
+            "direct": P.load_direct(gross.index), "udi_daily": inp["udi"]}
+
+
+def _block_boot_p(a: np.ndarray, b: np.ndarray, L: int, B: int = 10_000, seed: int = 0) -> float:
+    """Valor p de H1: cuantil 5% de `a` > cuantil 5% de `b`, con remuestreo circular por bloques pareado (Politis y
+    Romano, 1992) de longitud `L` sobre las ventanas ordenadas por fecha de inicio (§41)."""
+    from stockcast import plazos as P
+    n = len(a)
+    L = max(1, min(L, n))
+    rng = np.random.default_rng(seed)
+    nb = int(np.ceil(n / L))
+    st = rng.integers(0, n, size=(B, nb))
+    idx = ((st[:, :, None] + np.arange(L)[None, None, :]).reshape(B, -1)[:, :n]) % n
+    d = np.quantile(a[idx], P.ALPHA, axis=1) - np.quantile(b[idx], P.ALPHA, axis=1)
+    return float((1 + np.sum(d <= 0)) / (B + 1))
+
+
+def _kataoka_x(rows: list[dict]) -> dict:
+    """Kataoka con los desempates de §41: mayor mediana, menor porcentaje en renta variable y menor en X."""
+    return max(rows, key=lambda r: (round(r["cuantil_5"], 6), round(r["mediana_real"], 6), -r["acciones"], -r["x"]))
+
+
+def _e35_cell(base: np.ndarray, xp: np.ndarray, udi: np.ndarray, q: pd.DatetimeIndex, h: int, today: float,
+              taxes: np.ndarray) -> dict:
+    """Una prueba de E35 en un plazo y un escenario fiscal: 66 candidatos, elección, selección previa a 2015 y su
+    resultado desde 2015, también restringidos a X = 0, con los rendimientos por ventana para el remuestreo."""
+    from stockcast import plazos as P
+    px = np.column_stack([base, xp])
+    nx = xp.shape[1]
+    trader = tuple(P.DIRECT_TRADER) + tuple(range(base.shape[1], base.shape[1] + nx))
+    isr = np.concatenate([[P.ISR_GAIN, P.ISR_GAIN], taxes])
+    years, split = len(q) / 24, pd.Timestamp(P.SPLIT)
+    cands = [(e, x) for e in P.EQUITY_SHARES for x in P.EQUITY_SHARES if e + x <= 1 + 1e-9]
+    full, train, test, reals = [], [], [], []
+    tr_mask = te_mask = None
+    for e, x in cands:
+        w = np.concatenate([P.direct_weights(h, e), np.full(nx, x / nx)])
+        n_debt = 3 if h >= P.DIRECT_BONDS_FROM else 1
+        w[:n_debt] = (1 - e - x) / n_debt
+        sim = P.simulate(px, udi, h, w, amount=1000, udi_today=today, trader=trader, custody=False,
+                         commission=P.GBM_COMMISSION, discrete=False, first=0.0, min_order=0.0, isr=isr)
+        if tr_mask is None:
+            st_, en_ = q[sim["start"]], q[sim["start"] + 2 * h]
+            tr_mask, te_mask = np.asarray(en_ < split), np.asarray(st_ >= split)
+        row = {"acciones": e, "x": x}
+        full.append({**row, **P.summarize(sim, h, years)})
+        train.append({**row, **P.summarize(sim, h, years, tr_mask)})
+        test.append({**row, **P.summarize(sim, h, years, te_mask)})
+        reals.append(sim["real"][te_mask])
+    pos = {c: i for i, c in enumerate(cands)}
+    no_x = [i for i, (_, x) in enumerate(cands) if x == 0]
+    out = {"ventanas_previas": int(tr_mask.sum()), "ventanas_prueba": int(te_mask.sum())}
+    if out["ventanas_previas"] < P.E35_MIN_WINDOWS or out["ventanas_prueba"] < P.E35_MIN_WINDOWS:
+        return {**out, "elegible": False}
+    sel, sel0 = _kataoka_x(train), _kataoka_x([train[i] for i in no_x])
+    i_s, i_0 = pos[(sel["acciones"], sel["x"])], pos[(sel0["acciones"], sel0["x"])]
+    ch, ch0 = _kataoka_x(full), _kataoka_x([full[i] for i in no_x])
+    t, t0 = test[i_s], test[i_0]
+    cond = {"1": bool(ch["x"] > 0), "2": bool(sel["x"] > 0),
+            "3": bool(t["cuantil_5"] >= t0["cuantil_5"] and t["mediana_real"] >= t0["mediana_real"]),
+            "4": bool(t["cuantil_5"] - t0["cuantil_5"] >= 0.001 - 1e-12)}
+    boot_ok = out["ventanas_prueba"] >= 3 * 2 * h      # aclaración de §41: al menos tres ventanas sin traslape
+    p = _block_boot_p(reals[i_s], reals[i_0], 2 * h) if all(cond.values()) and boot_ok else 1.0
+    return {**out, "elegible": True, "remuestreo_evaluable": boot_ok, "eleccion": ch, "eleccion_sin_x": ch0, "seleccion": sel, "seleccion_sin_x": sel0,
+            "prueba": t, "prueba_sin_x": t0, "condiciones": cond, "p": p}
+
+
+def _zero_real_drift(series: pd.Series, udi: pd.Series) -> pd.Series:
+    """Precio ajustado para que el rendimiento real promedio sea cero en su muestra (condición 6 de §41)."""
+    s = series.dropna()
+    r = np.log(s / udi.reindex(s.index))
+    days = (s.index - s.index[0]).days.to_numpy()
+    g = (r.iloc[-1] - r.iloc[0]) / days[-1]
+    return series * pd.Series(np.exp(-g * days), index=s.index).reindex(series.index)
+
+
+def _e35_test(name: str, spec: dict, U: dict) -> dict:
+    """Prueba completa de un instrumento o canasta en los diez plazos y en sus escenarios fiscales (§41)."""
+    from stockcast import plazos as P
+    members = spec["miembros"]
+    gross, px, udi_d = U["gross"], U["px"], U["udi_daily"]
+    start = max(U["first"][m] for m in members) + pd.Timedelta(days=31)
+    q_all = P.quincenas(gross.index)
+    q = q_all[q_all >= start]
+    udi = udi_d.loc[q].to_numpy()
+    today = float(udi_d.iloc[-1])
+    non_eq = any(m in P.E35_NON_EQUITY for m in members)
+    scen = P.E35_TAXES if non_eq else (P.ISR_GAIN,)
+    real = all(m in P.E35_REAL for m in members)
+    xp = px[list(members)].loc[q].to_numpy()
+    xz = (pd.DataFrame({m: _zero_real_drift(px[m], udi_d) for m in members}).loc[q].to_numpy() if real else None)
+    out = {"miembros": list(members), "inicio": str(q[0].date()) if len(q) else None, "informativa": spec["informativa"],
+           "no_accionario": non_eq, "plazos": {}}
+    for h in P.HORIZONS:
+        base = P.direct_net(U["direct"], gross, h).loc[q].to_numpy()
+        res = {}
+        for tau in scen:
+            taxes = np.array([tau if m in P.E35_NON_EQUITY else P.ISR_GAIN for m in members])
+            res[str(tau)] = _e35_cell(base, xp, udi, q, h, today, taxes)
+            if real and res[str(tau)].get("elegible"):
+                z = _e35_cell(base, xz, udi, q, h, today, taxes)
+                res[str(tau)]["condicion_6"] = bool(z["eleccion"]["x"] > 0)
+        out["plazos"][str(h)] = res
+    return out
+
+
+def e35(market_key: str | None = None, refresh: bool = False, seed: int = 0) -> dict:
+    """E35 · Todos los ETF y acciones comprables como candidatos sobre E32d (§41): pruebas por instrumento y por
+    canasta, condiciones 1–6 y corrección de Holm por plazo."""
+    from joblib import Parallel, delayed
+    from stockcast import plazos as P
+    U = _e35_universe()
+    names = list(U["tests"])
+    log.info("[E35] %d pruebas (%d canastas)", len(names), sum(n.startswith("B") and " " in n for n in names))
+    res = Parallel(n_jobs=8, verbose=0)(delayed(_e35_test)(n, U["tests"][n], U) for n in names)
+    tests = dict(zip(names, res))
+    out = {"market": P.MARKET, "experiment": "E35", "inicio": P.START, "fin": str(U["gross"].index[-1].date()),
+           "corte": P.SPLIT, "pruebas": tests, "adopcion": {}}
+    for h in P.HORIZONS:
+        fam = []
+        for n, t in tests.items():
+            cells = t["plazos"][str(h)]
+            if not all(c.get("elegible") for c in cells.values()):
+                continue
+            p = max(c["p"] for c in cells.values())
+            fam.append((n, p))
+        m = len(fam)
+        order = sorted(range(m), key=lambda i: fam[i][1])
+        adj, run = {}, 0.0
+        for k, i in enumerate(order):
+            run = max(run, min(1.0, (m - k) * fam[i][1]))
+            adj[fam[i][0]] = run
+        adopted = []
+        for n, p in fam:
+            cells = tests[n]["plazos"][str(h)]
+            ok = all(all(c["condiciones"].values()) and c.get("condicion_6", True) for c in cells.values())
+            for c in cells.values():
+                c["p_holm"] = adj[n]
+            if ok and adj[n] <= 0.05 and not tests[n]["informativa"]:
+                adopted.append(n)
+        out["adopcion"][str(h)] = {"elegibles": m, "adoptados": adopted,
+                                   "cumplen_1_a_4": [n for n, _ in fam if all(
+                                       all(c["condiciones"].values()) for c in tests[n]["plazos"][str(h)].values())]}
+        log.info("[E35] %2s meses: %d pruebas elegibles; cumplen 1–4: %s; adoptados: %s", h, m,
+                 out["adopcion"][str(h)]["cumplen_1_a_4"] or "ninguna", adopted or "ninguno")
+    _save(P.MARKET, "E35", out)
+    return out

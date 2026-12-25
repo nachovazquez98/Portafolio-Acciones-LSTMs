@@ -78,6 +78,19 @@ USD_IDX = (len(DIRECT),)
 USD_SHARES = EQUITY_SHARES
 USD_SPREADS = (0.005, 0.01, 0.02, 0.04)        # etapa 2: diferencial de ida y vuelta
 USD_TAXES = (0.0, 0.35)                        # ISR: exención del art. 93 o tasa máxima del art. 152
+# E35 (§41): todos los ETF y acciones comprables como candidatos sobre E32d
+E35_NON_EQUITY = ("GLD", "SLV", "COMT", "SHY", "IEF", "TLT", "TIP", "BWX", "LQD", "MBB", "HYG", "EMB")
+E35_REAL = ("GLD", "SLV", "COMT")                # condición 6: rendimiento real ajustado a cero (Erb y Harvey, 2013)
+E35_TAXES = (0.10, 0.35)                         # ETF sin tratamiento fiscal confirmado: art. 129 o tasa máxima
+E35_BASKETS = {"B1 Metales preciosos": ("GLD", "SLV"),
+               "B2 Bonos del Tesoro de EE. UU.": ("SHY", "IEF", "TLT"),
+               "B3 Bonos indexados e internacionales": ("TIP", "BWX"),
+               "B4 Crédito": ("LQD", "MBB", "HYG", "EMB"),
+               "B5 Acciones globales": ("SPY", "IWM", "EFA", "EEM"),
+               "B6 Acciones por país": None,     # ETF de países con precios desde antes de 2008
+               "B7 Emisoras del IPC": None}      # emisoras con precios desde antes de 2008 (sólo informativa)
+E35_BASKET_BEFORE = "2008-01-01"
+E35_MIN_WINDOWS = 24
 
 
 def debt_blocks(h: int) -> tuple[str, ...]:
