@@ -31,7 +31,7 @@ La sección «Inversión por metas» se recorre en siete pasos, numerados en el 
    - Aportación total de la quincena, en pesos. El monto puede variar entre quincenas.
    - Opción de inversión: «Cetesdirecto y la plataforma de renta variable elegida» o «Sólo Cetesdirecto».
    - Para cada meta (corto, mediano y largo plazo), el horizonte y el porcentaje de la aportación que se le destina.
-3. **Plataforma de renta variable y sus costos.** Nombre de la plataforma en la que se adquieren NAFTRAC e IVVPESO y sus
+3. **Plataforma de renta variable y sus costos.** Nombre de la plataforma en la que se adquiere la renta variable y sus
    costos (sección 3). Los valores iniciales son de ejemplo.
 4. **Recomendación por meta.** Un resumen indica, para cada meta, la proporción en renta variable y en deuda
    gubernamental y los resultados de las simulaciones. La tabla compara las opciones; la descripción de cada columna

@@ -296,7 +296,7 @@ def card(ticker: str) -> dict:
                      f"de {_meses(g['plazos'])}.")
     elif g["en_universo"]:
         lines.append("No forma parte de la combinación de referencia (E32d), que usa CETES según el plazo, el Bono M y "
-                     "el Udibono a 3 años desde 36 meses, y NAFTRAC e IVVPESO en la renta variable.")
+                     f"el Udibono a 3 años desde 36 meses, y {plazos.equity_names()} en la renta variable.")
     if g["prueba"]:
         p = g["prueba"]
         txt = (f"Evaluado como candidato adicional en {p['experimento']}: "

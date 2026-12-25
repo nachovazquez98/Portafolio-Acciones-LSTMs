@@ -12,6 +12,7 @@ final con las aportaciones actualizadas por la UDI.
 from __future__ import annotations
 
 import logging
+import re
 
 import numpy as np
 import pandas as pd
@@ -24,12 +25,23 @@ BLOCKS = ("Liquidez", "Bonos M corto", "Udibonos", "Deuda largo plazo", "Accione
 SOURCE = {"Liquidez": "CETES28", "Bonos M corto": "BONOM3", "Udibonos": "UDIBONO10",
           "Deuda largo plazo": {"BONOM10": 0.53, "UDIBONO10": 0.47},
           "Acciones México": "NAFTRACISHRS.MX", "Acciones EE. UU.": "IVVPESOISHRS.MX"}
+EQUITY_NAME = {"Acciones México": "NAFTRAC", "Acciones EE. UU.": "IVVPESO"}   # nombre en la bolsa mexicana
 VEHICLE = {"Liquidez": "fondo de liquidez (GUB C hasta 3 meses; LIQ B desde 3 meses)",
            "Bonos M corto": "fondo de deuda de plazo (PZO B)", "Udibonos": "fondo de Udibonos (UDI C)",
-           "Deuda largo plazo": "fondo de deuda de largo plazo (GLP C)", "Acciones México": "NAFTRAC en BBVA Trader",
-           "Acciones EE. UU.": "IVVPESO en BBVA Trader"}
+           "Deuda largo plazo": "fondo de deuda de largo plazo (GLP C)", "Acciones México": f"{EQUITY_NAME['Acciones México']} en BBVA Trader",
+           "Acciones EE. UU.": f"{EQUITY_NAME['Acciones EE. UU.']} en BBVA Trader"}
 TRADER = ("Acciones México", "Acciones EE. UU.")
 TRADER_IDX = tuple(BLOCKS.index(b) for b in TRADER)
+
+
+def equity_names() -> str:
+    """Instrumentos de renta variable vigentes, enumerados para el texto del panel (p. ej., «NAFTRAC e IVVPESO»);
+    los textos se derivan de esta definición para que reflejen cualquier cambio de instrumentos."""
+    names = [EQUITY_NAME[b] for b in TRADER]
+    if len(names) == 1:
+        return names[0]
+    conj = "e" if re.match(r"h?i(?![aeiou])", names[-1], re.I) else "y"
+    return f"{', '.join(names[:-1])} {conj} {names[-1]}"
 # rendimientos publicados en las fichas (serie para montos pequeños), para la validación descriptiva
 PUBLISHED = {"Liquidez": {"12m": 0.0427, "2023": 0.0995, "2024": 0.0934, "2025": 0.0659},
              "Bonos M corto": {"12m": 0.0695, "2023": 0.0736, "2024": 0.0647, "2025": 0.1008},
@@ -680,7 +692,7 @@ def platform_inputs() -> dict:
 
 def platform_names(h: int, name: str) -> list[str]:
     """Instrumentos de la opción con plataforma configurable: deuda en Cetesdirecto y renta variable en `name`."""
-    return instruments(h, None, "D")[:3] + [f"NAFTRAC ({name})", f"IVVPESO ({name})"]
+    return instruments(h, None, "D")[:3] + [f"{EQUITY_NAME[b]} ({name})" for b in TRADER]
 
 
 def recommend_platform(S: dict, months: int, amount: float, spec: dict, debt_only: bool = False) -> dict:
