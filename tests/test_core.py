@@ -249,6 +249,17 @@ def test_experiment_registry_skips_recent_discards(tmp_path, monkeypatch):
     assert experiments.due_for_evaluation("mx")                       # suspendido → se sigue evaluando
 
 
+def test_forecast_excludes_tickers_that_left_pit_universe():
+    """Universo punto en el tiempo: la emisora que salió del universo (última fila anterior) no recibe pronóstico."""
+    from stockcast import pipeline
+    idx = pd.MultiIndex.from_tuples([(pd.Timestamp("2026-10-28"), "OUT"), (pd.Timestamp("2026-12-23"), "A"),
+                                     (pd.Timestamp("2026-12-24"), "A"), (pd.Timestamp("2026-12-24"), "B")],
+                                    names=["date", "ticker"])
+    pred = pd.DataFrame({"q0.5": [0.1, 0.2, 0.3, 0.4]}, index=idx)
+    assert set(pipeline.latest_rows(pred, pit=True).index.get_level_values("ticker")) == {"A", "B"}
+    assert set(pipeline.latest_rows(pred, pit=False).index.get_level_values("ticker")) == {"A", "B", "OUT"}
+
+
 def test_screen_discard_is_not_reestimated(tmp_path, monkeypatch):
     """Un mercado descartado en la prueba preliminar (sin evaluación completa) no se reestima ni emite pronósticos."""
     from stockcast import experiments, gate, pipeline
