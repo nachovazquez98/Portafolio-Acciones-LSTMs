@@ -222,6 +222,18 @@ def _model_params(engine: str) -> dict:
     return dict(m.get(engine, {}))
 
 
+def latest_rows(pred: pd.DataFrame, pit: bool) -> pd.DataFrame:
+    """Última fila de cada emisora para el pronóstico. Con universo punto en el tiempo, sólo las que lo integran en la
+    última fecha del panel: una emisora que salió del universo conserva en el panel su última fila anterior y no debe
+    recibir un pronóstico con datos atrasados. Sin él, cada emisora usa su última fecha (bolsas con días inhábiles
+    distintos)."""
+    last = pred.groupby(level="ticker").tail(1)
+    if pit:
+        dates = pred.index.get_level_values("date")
+        last = last[last.index.get_level_values("date") == dates.max()]
+    return last
+
+
 def run(market_key: str, refresh: bool = True, engine: str | None = None,
         evaluate: bool = True, with_news: bool = True) -> dict:
     t0 = time.time()
@@ -301,7 +313,7 @@ def run(market_key: str, refresh: bool = True, engine: str | None = None,
         dates = panel.index.get_level_values("date")
         ctx = panel[dates > dates.max() - pd.Timedelta(days=200)]
         pred = model.predict(ctx[feats])
-        last = pred.groupby(level="ticker").tail(1)
+        last = latest_rows(pred, pit=bool(m.pit_top_n or m.pit_per_sector or m.pit_min_dollar_volume > 0))
         k = all_metrics.get(h, {}).get("conformal_k", prev_k.get(h, 1.0))
         last = _calibrate(last, quantiles, k)
         for (d, t), row in last.iterrows():
