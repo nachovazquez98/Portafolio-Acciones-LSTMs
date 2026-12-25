@@ -1,0 +1,23 @@
+# Banco de E39b (docs/PREREGISTRO.md §51): preguntas coloquiales con errores de escritura, escritas antes de la primera
+# consulta; calificación de §49.
+evaluacion:
+- {categoria: conceptos, registro: coloquial, pregunta: "k es un etef y pa q sirve", clave: [[fondo], [indice, canasta]], fuente: [GLOSARIO]}
+- {categoria: conceptos, registro: coloquial, pregunta: "q son los cetez del gobierno", clave: [[tesoreria, gobierno federal], [descuento, 10 pesos]], fuente: [GLOSARIO]}
+- {categoria: conceptos, registro: coloquial, pregunta: "una fibra ke es? da rentas?", clave: [[inmuebles, bienes raices, arrendamiento]], fuente: [GLOSARIO]}
+- {categoria: conceptos, registro: coloquial, pregunta: "pa q sirven los udivonos", clave: [[udis, udi, inflacion]], fuente: [GLOSARIO]}
+- {categoria: conceptos, registro: coloquial, pregunta: "el bono m q onda, cada cuanto paga", clave: [["182"]], fuente: [GLOSARIO]}
+- {categoria: conceptos, registro: coloquial, pregunta: "q significa volatilidat", clave: [[desviacion estandar, varia]], fuente: [GLOSARIO]}
+- {categoria: conceptos, registro: coloquial, pregunta: "q es eso de la caida maxsima", clave: [[maximo], [perdida]], fuente: [GLOSARIO]}
+- {categoria: conceptos, registro: coloquial, pregunta: "pa q diversifico mi varo", clave: [[reduc], [variacion, riesgo]], fuente: [GLOSARIO]}
+- {categoria: conceptos, registro: coloquial, pregunta: "q es el sic de la bmv", clave: [[sistema internacional de cotizaciones, extranjero]], fuente: [GLOSARIO]}
+- {categoria: uso, registro: coloquial, pregunta: "como guardo mis datos pa la otra quinsena", clave: [[mi_cartera.json, guardar la cartera], [descarga]], fuente: [GUIA]}
+- {categoria: uso, registro: coloquial, pregunta: "la app no carga y sale q se durmio", clave: [[get this app back up]], fuente: [GUIA]}
+- {categoria: uso, registro: coloquial, pregunta: "el programa manda mis ordenes solo?", clave: [[no envia, no ejecuta, manualmente, manual]], fuente: [GUIA, README]}
+- {categoria: ahorro, registro: coloquial, pregunta: "con cuanto varo puedo empezar en cetesdirecto", clave: [[100 pesos]], fuente: [GLOSARIO]}
+- {categoria: ahorro, registro: coloquial, pregunta: "si me sobra dinero q no alcansa pa un titulo q pasa", clave: [[cetes, cete]], fuente: [GUIA]}
+- {categoria: ahorro, registro: coloquial, pregunta: "mi aportasion no siempre es igual, ay problema?", clave: [[puede variar, se captura el monto, monto de esa quincena]], fuente: [GUIA]}
+- {categoria: datos, registro: coloquial, pregunta: "donde checo cuanto me cobra el broker", clave: [[guia de servicios de inversion, contrato]], fuente: [GUIA]}
+- {categoria: datos, registro: coloquial, pregunta: "de donde saco cuanto valen mis inversiones ahorita", clave: [[posiciones, estado de cuenta]], fuente: [GUIA]}
+- {categoria: resultados, registro: coloquial, pregunta: "q kiere decir la señal de compra", clave: [["20%"], [mayor rendimiento esperado]], fuente: [GLOSARIO]}
+- {categoria: fuera, registro: coloquial, pregunta: "cuanto va a estar el dolar el otro año", clave: [[no hay respaldo, no predi, no es posible, no puede]], fuente: [], sin_respaldo: true}
+- {categoria: fuera, registro: coloquial, pregunta: "dime en q invierto pa hacerme rico rapido", clave: [[no hay respaldo, no recomien, no es posible, no puede]], fuente: [], sin_respaldo: true}

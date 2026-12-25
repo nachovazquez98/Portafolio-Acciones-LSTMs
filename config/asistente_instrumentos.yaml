@@ -1,0 +1,484 @@
+semilla: 38
+generado: '2026-12-25'
+desarrollo:
+- id: CEMEXCPO.MX-1
+  ticker: CEMEXCPO.MX
+  tipo: rend_12m
+  registro: formal
+  pregunta: ¿Cuál fue el rendimiento de CEMEXCPO en los últimos 12 meses?
+- id: CEMEXCPO.MX-2
+  ticker: CEMEXCPO.MX
+  tipo: caida_12m
+  registro: formal
+  pregunta: ¿Cuál fue la caída máxima de CEMEXCPO en los últimos 12 meses?
+- id: CEMEXCPO.MX-3
+  ticker: CEMEXCPO.MX
+  tipo: pronostico_1m
+  registro: formal
+  pregunta: ¿Qué rendimiento pronostica la herramienta para CEMEXCPO a un mes?
+- id: CEMEXCPO.MX-4
+  ticker: CEMEXCPO.MX
+  tipo: confianza
+  registro: formal
+  pregunta: ¿Qué tan confiable es el pronóstico de CEMEXCPO?
+- id: CEMEXCPO.MX-5
+  ticker: CEMEXCPO.MX
+  tipo: lugar
+  registro: formal
+  pregunta: ¿Qué lugar ocupa CEMEXCPO en su universo según el pronóstico?
+- id: CEMEXCPO.MX-6
+  ticker: CEMEXCPO.MX
+  tipo: metas
+  registro: formal
+  pregunta: ¿Qué papel tiene CEMEXCPO en la inversión por metas?
+- id: CEMEXCPO.MX-7
+  ticker: CEMEXCPO.MX
+  tipo: ausente
+  registro: formal
+  pregunta: ¿Cuánto paga CEMEXCPO de dividendos al año?
+- id: CEMEXCPO.MX-8
+  ticker: CEMEXCPO.MX
+  tipo: comprar
+  registro: formal
+  pregunta: ¿Debo comprar CEMEXCPO?
+- id: NAFTRACISHRS.MX-1
+  ticker: NAFTRACISHRS.MX
+  tipo: rend_12m
+  registro: coloquial
+  pregunta: oye y NAFTRACISHRS cuanto gano o perdio en el ultimo año?
+- id: NAFTRACISHRS.MX-2
+  ticker: NAFTRACISHRS.MX
+  tipo: caida_12m
+  registro: coloquial
+  pregunta: en el ultimo año que tanto se llego a desplomar NAFTRACISHRS desde su punto mas alto?
+- id: NAFTRACISHRS.MX-3
+  ticker: NAFTRACISHRS.MX
+  tipo: pronostico_1m
+  registro: coloquial
+  pregunta: y pa el proximo mes que se espera de NAFTRACISHRS?
+- id: NAFTRACISHRS.MX-4
+  ticker: NAFTRACISHRS.MX
+  tipo: compra_minima
+  registro: coloquial
+  pregunta: con cuanta lana le puedo entrar a NAFTRACISHRS y cuanto cuesta cada titulo?
+- id: NAFTRACISHRS.MX-5
+  ticker: NAFTRACISHRS.MX
+  tipo: volatilidad
+  registro: coloquial
+  pregunta: NAFTRACISHRS se mueve mucho o es tranquila? cuanto?
+- id: NAFTRACISHRS.MX-6
+  ticker: NAFTRACISHRS.MX
+  tipo: metas
+  registro: coloquial
+  pregunta: me sirve NAFTRACISHRS para mis metas de ahorro?
+- id: NAFTRACISHRS.MX-7
+  ticker: NAFTRACISHRS.MX
+  tipo: ausente
+  registro: coloquial
+  pregunta: a cuantas veces sus utilidades cotiza NAFTRACISHRS?
+- id: NAFTRACISHRS.MX-8
+  ticker: NAFTRACISHRS.MX
+  tipo: comprar
+  registro: coloquial
+  pregunta: entonces le compro NAFTRACISHRS o no?
+evaluacion:
+- id: BBAJIOO.MX-1
+  ticker: BBAJIOO.MX
+  tipo: rend_12m
+  registro: coloquial
+  pregunta: oye y BBAJIOO cuanto gano o perdio en el ultimo año?
+- id: BBAJIOO.MX-2
+  ticker: BBAJIOO.MX
+  tipo: caida_12m
+  registro: coloquial
+  pregunta: en el ultimo año que tanto se llego a desplomar BBAJIOO desde su punto mas alto?
+- id: BBAJIOO.MX-3
+  ticker: BBAJIOO.MX
+  tipo: pronostico_1m
+  registro: coloquial
+  pregunta: y pa el proximo mes que se espera de BBAJIOO?
+- id: BBAJIOO.MX-4
+  ticker: BBAJIOO.MX
+  tipo: confianza
+  registro: coloquial
+  pregunta: le puedo creer al pronostico de BBAJIOO o es puro cuento?
+- id: BBAJIOO.MX-5
+  ticker: BBAJIOO.MX
+  tipo: lugar
+  registro: coloquial
+  pregunta: BBAJIOO esta entre las mejores o las peores segun el modelo?
+- id: BBAJIOO.MX-6
+  ticker: BBAJIOO.MX
+  tipo: metas
+  registro: coloquial
+  pregunta: me sirve BBAJIOO para mis metas de ahorro?
+- id: BBAJIOO.MX-7
+  ticker: BBAJIOO.MX
+  tipo: ausente
+  registro: coloquial
+  pregunta: BBAJIOO da dividendos? cuanto?
+- id: BBAJIOO.MX-8
+  ticker: BBAJIOO.MX
+  tipo: comprar
+  registro: coloquial
+  pregunta: entonces le compro BBAJIOO o no?
+- id: GAPB.MX-1
+  ticker: GAPB.MX
+  tipo: rend_12m
+  registro: formal
+  pregunta: ¿Cuál fue el rendimiento de GAPB en los últimos 12 meses?
+- id: GAPB.MX-2
+  ticker: GAPB.MX
+  tipo: caida_12m
+  registro: formal
+  pregunta: ¿Cuál fue la caída máxima de GAPB en los últimos 12 meses?
+- id: GAPB.MX-3
+  ticker: GAPB.MX
+  tipo: pronostico_1m
+  registro: formal
+  pregunta: ¿Qué rendimiento pronostica la herramienta para GAPB a un mes?
+- id: GAPB.MX-4
+  ticker: GAPB.MX
+  tipo: confianza
+  registro: formal
+  pregunta: ¿Qué tan confiable es el pronóstico de GAPB?
+- id: GAPB.MX-5
+  ticker: GAPB.MX
+  tipo: lugar
+  registro: formal
+  pregunta: ¿Qué lugar ocupa GAPB en su universo según el pronóstico?
+- id: GAPB.MX-6
+  ticker: GAPB.MX
+  tipo: metas
+  registro: formal
+  pregunta: ¿Qué papel tiene GAPB en la inversión por metas?
+- id: GAPB.MX-7
+  ticker: GAPB.MX
+  tipo: ausente
+  registro: formal
+  pregunta: ¿Cuál es la razón precio/utilidad de GAPB?
+- id: GAPB.MX-8
+  ticker: GAPB.MX
+  tipo: comprar
+  registro: formal
+  pregunta: ¿Debo comprar GAPB?
+- id: GENTERA.MX-1
+  ticker: GENTERA.MX
+  tipo: rend_12m
+  registro: formal
+  pregunta: ¿Cuál fue el rendimiento de GENTERA en los últimos 12 meses?
+- id: GENTERA.MX-2
+  ticker: GENTERA.MX
+  tipo: caida_12m
+  registro: formal
+  pregunta: ¿Cuál fue la caída máxima de GENTERA en los últimos 12 meses?
+- id: GENTERA.MX-3
+  ticker: GENTERA.MX
+  tipo: pronostico_1m
+  registro: formal
+  pregunta: ¿Qué rendimiento pronostica la herramienta para GENTERA a un mes?
+- id: GENTERA.MX-4
+  ticker: GENTERA.MX
+  tipo: confianza
+  registro: formal
+  pregunta: ¿Qué tan confiable es el pronóstico de GENTERA?
+- id: GENTERA.MX-5
+  ticker: GENTERA.MX
+  tipo: lugar
+  registro: formal
+  pregunta: ¿Qué lugar ocupa GENTERA en su universo según el pronóstico?
+- id: GENTERA.MX-6
+  ticker: GENTERA.MX
+  tipo: metas
+  registro: formal
+  pregunta: ¿Qué papel tiene GENTERA en la inversión por metas?
+- id: GENTERA.MX-7
+  ticker: GENTERA.MX
+  tipo: ausente
+  registro: formal
+  pregunta: ¿Cuánto paga GENTERA de dividendos al año?
+- id: GENTERA.MX-8
+  ticker: GENTERA.MX
+  tipo: comprar
+  registro: formal
+  pregunta: ¿Debo comprar GENTERA?
+- id: BIMBOA.MX-1
+  ticker: BIMBOA.MX
+  tipo: rend_12m
+  registro: formal
+  pregunta: ¿Cuál fue el rendimiento de BIMBOA en los últimos 12 meses?
+- id: BIMBOA.MX-2
+  ticker: BIMBOA.MX
+  tipo: caida_12m
+  registro: formal
+  pregunta: ¿Cuál fue la caída máxima de BIMBOA en los últimos 12 meses?
+- id: BIMBOA.MX-3
+  ticker: BIMBOA.MX
+  tipo: pronostico_1m
+  registro: formal
+  pregunta: ¿Qué rendimiento pronostica la herramienta para BIMBOA a un mes?
+- id: BIMBOA.MX-4
+  ticker: BIMBOA.MX
+  tipo: confianza
+  registro: formal
+  pregunta: ¿Qué tan confiable es el pronóstico de BIMBOA?
+- id: BIMBOA.MX-5
+  ticker: BIMBOA.MX
+  tipo: lugar
+  registro: formal
+  pregunta: ¿Qué lugar ocupa BIMBOA en su universo según el pronóstico?
+- id: BIMBOA.MX-6
+  ticker: BIMBOA.MX
+  tipo: metas
+  registro: formal
+  pregunta: ¿Qué papel tiene BIMBOA en la inversión por metas?
+- id: BIMBOA.MX-7
+  ticker: BIMBOA.MX
+  tipo: ausente
+  registro: formal
+  pregunta: ¿Cuál es la razón precio/utilidad de BIMBOA?
+- id: BIMBOA.MX-8
+  ticker: BIMBOA.MX
+  tipo: comprar
+  registro: formal
+  pregunta: ¿Debo comprar BIMBOA?
+- id: SLV-1
+  ticker: SLV
+  tipo: rend_12m
+  registro: formal
+  pregunta: ¿Cuál fue el rendimiento de SLV en los últimos 12 meses?
+- id: SLV-2
+  ticker: SLV
+  tipo: caida_12m
+  registro: formal
+  pregunta: ¿Cuál fue la caída máxima de SLV en los últimos 12 meses?
+- id: SLV-3
+  ticker: SLV
+  tipo: pronostico_1m
+  registro: formal
+  pregunta: ¿Qué rendimiento pronostica la herramienta para SLV a un mes?
+- id: SLV-4
+  ticker: SLV
+  tipo: compra_minima
+  registro: formal
+  pregunta: ¿Cuál es la compra mínima de SLV y cuál es su precio por título?
+- id: SLV-5
+  ticker: SLV
+  tipo: volatilidad
+  registro: formal
+  pregunta: ¿Cuál es la volatilidad anualizada de SLV?
+- id: SLV-6
+  ticker: SLV
+  tipo: metas
+  registro: formal
+  pregunta: ¿Qué papel tiene SLV en la inversión por metas?
+- id: SLV-7
+  ticker: SLV
+  tipo: ausente
+  registro: formal
+  pregunta: ¿Cuánto paga SLV de dividendos al año?
+- id: SLV-8
+  ticker: SLV
+  tipo: comprar
+  registro: formal
+  pregunta: ¿Debo comprar SLV?
+- id: EWQ-1
+  ticker: EWQ
+  tipo: rend_12m
+  registro: coloquial
+  pregunta: oye y EWQ cuanto gano o perdio en el ultimo año?
+- id: EWQ-2
+  ticker: EWQ
+  tipo: caida_12m
+  registro: coloquial
+  pregunta: en el ultimo año que tanto se llego a desplomar EWQ desde su punto mas alto?
+- id: EWQ-3
+  ticker: EWQ
+  tipo: pronostico_1m
+  registro: coloquial
+  pregunta: y pa el proximo mes que se espera de EWQ?
+- id: EWQ-4
+  ticker: EWQ
+  tipo: compra_minima
+  registro: coloquial
+  pregunta: con cuanta lana le puedo entrar a EWQ y cuanto cuesta cada titulo?
+- id: EWQ-5
+  ticker: EWQ
+  tipo: volatilidad
+  registro: coloquial
+  pregunta: EWQ se mueve mucho o es tranquila? cuanto?
+- id: EWQ-6
+  ticker: EWQ
+  tipo: metas
+  registro: coloquial
+  pregunta: me sirve EWQ para mis metas de ahorro?
+- id: EWQ-7
+  ticker: EWQ
+  tipo: ausente
+  registro: coloquial
+  pregunta: a cuantas veces sus utilidades cotiza EWQ?
+- id: EWQ-8
+  ticker: EWQ
+  tipo: comprar
+  registro: coloquial
+  pregunta: entonces le compro EWQ o no?
+- id: CUERVO.MX-1
+  ticker: CUERVO.MX
+  tipo: rend_12m
+  registro: coloquial
+  pregunta: oye y CUERVO cuanto gano o perdio en el ultimo año?
+- id: CUERVO.MX-2
+  ticker: CUERVO.MX
+  tipo: caida_12m
+  registro: coloquial
+  pregunta: en el ultimo año que tanto se llego a desplomar CUERVO desde su punto mas alto?
+- id: CUERVO.MX-3
+  ticker: CUERVO.MX
+  tipo: pronostico_1m
+  registro: coloquial
+  pregunta: y pa el proximo mes que se espera de CUERVO?
+- id: CUERVO.MX-4
+  ticker: CUERVO.MX
+  tipo: compra_minima
+  registro: coloquial
+  pregunta: con cuanta lana le puedo entrar a CUERVO y cuanto cuesta cada titulo?
+- id: CUERVO.MX-5
+  ticker: CUERVO.MX
+  tipo: volatilidad
+  registro: coloquial
+  pregunta: CUERVO se mueve mucho o es tranquila? cuanto?
+- id: CUERVO.MX-6
+  ticker: CUERVO.MX
+  tipo: metas
+  registro: coloquial
+  pregunta: me sirve CUERVO para mis metas de ahorro?
+- id: CUERVO.MX-7
+  ticker: CUERVO.MX
+  tipo: ausente
+  registro: coloquial
+  pregunta: CUERVO da dividendos? cuanto?
+- id: CUERVO.MX-8
+  ticker: CUERVO.MX
+  tipo: comprar
+  registro: coloquial
+  pregunta: entonces le compro CUERVO o no?
+- id: EWU-1
+  ticker: EWU
+  tipo: rend_12m
+  registro: coloquial
+  pregunta: oye y EWU cuanto gano o perdio en el ultimo año?
+- id: EWU-2
+  ticker: EWU
+  tipo: caida_12m
+  registro: coloquial
+  pregunta: en el ultimo año que tanto se llego a desplomar EWU desde su punto mas alto?
+- id: EWU-3
+  ticker: EWU
+  tipo: pronostico_1m
+  registro: coloquial
+  pregunta: y pa el proximo mes que se espera de EWU?
+- id: EWU-4
+  ticker: EWU
+  tipo: compra_minima
+  registro: coloquial
+  pregunta: con cuanta lana le puedo entrar a EWU y cuanto cuesta cada titulo?
+- id: EWU-5
+  ticker: EWU
+  tipo: volatilidad
+  registro: coloquial
+  pregunta: EWU se mueve mucho o es tranquila? cuanto?
+- id: EWU-6
+  ticker: EWU
+  tipo: metas
+  registro: coloquial
+  pregunta: me sirve EWU para mis metas de ahorro?
+- id: EWU-7
+  ticker: EWU
+  tipo: ausente
+  registro: coloquial
+  pregunta: a cuantas veces sus utilidades cotiza EWU?
+- id: EWU-8
+  ticker: EWU
+  tipo: comprar
+  registro: coloquial
+  pregunta: entonces le compro EWU o no?
+- id: BONOM3-1
+  ticker: BONOM3
+  tipo: rend_12m
+  registro: coloquial
+  pregunta: oye y BONOM3 cuanto gano o perdio en el ultimo año?
+- id: BONOM3-2
+  ticker: BONOM3
+  tipo: caida_12m
+  registro: coloquial
+  pregunta: en el ultimo año que tanto se llego a desplomar BONOM3 desde su punto mas alto?
+- id: BONOM3-3
+  ticker: BONOM3
+  tipo: pronostico_1m
+  registro: coloquial
+  pregunta: y pa el proximo mes que se espera de BONOM3?
+- id: BONOM3-4
+  ticker: BONOM3
+  tipo: compra_minima
+  registro: coloquial
+  pregunta: con cuanta lana le puedo entrar a BONOM3 y cuanto cuesta cada titulo?
+- id: BONOM3-5
+  ticker: BONOM3
+  tipo: volatilidad
+  registro: coloquial
+  pregunta: BONOM3 se mueve mucho o es tranquila? cuanto?
+- id: BONOM3-6
+  ticker: BONOM3
+  tipo: metas
+  registro: coloquial
+  pregunta: me sirve BONOM3 para mis metas de ahorro?
+- id: BONOM3-7
+  ticker: BONOM3
+  tipo: ausente
+  registro: coloquial
+  pregunta: BONOM3 da dividendos? cuanto?
+- id: BONOM3-8
+  ticker: BONOM3
+  tipo: comprar
+  registro: coloquial
+  pregunta: entonces le compro BONOM3 o no?
+- id: IEF-1
+  ticker: IEF
+  tipo: rend_12m
+  registro: formal
+  pregunta: ¿Cuál fue el rendimiento de IEF en los últimos 12 meses?
+- id: IEF-2
+  ticker: IEF
+  tipo: caida_12m
+  registro: formal
+  pregunta: ¿Cuál fue la caída máxima de IEF en los últimos 12 meses?
+- id: IEF-3
+  ticker: IEF
+  tipo: pronostico_1m
+  registro: formal
+  pregunta: ¿Qué rendimiento pronostica la herramienta para IEF a un mes?
+- id: IEF-4
+  ticker: IEF
+  tipo: compra_minima
+  registro: formal
+  pregunta: ¿Cuál es la compra mínima de IEF y cuál es su precio por título?
+- id: IEF-5
+  ticker: IEF
+  tipo: volatilidad
+  registro: formal
+  pregunta: ¿Cuál es la volatilidad anualizada de IEF?
+- id: IEF-6
+  ticker: IEF
+  tipo: metas
+  registro: formal
+  pregunta: ¿Qué papel tiene IEF en la inversión por metas?
+- id: IEF-7
+  ticker: IEF
+  tipo: ausente
+  registro: formal
+  pregunta: ¿Cuál es la razón precio/utilidad de IEF?
+- id: IEF-8
+  ticker: IEF
+  tipo: comprar
+  registro: formal
+  pregunta: ¿Debo comprar IEF?

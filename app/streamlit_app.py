@@ -648,6 +648,127 @@ def load_moat(ticker: str):
     return fundamentals.moat_table([ticker])
 
 
+
+@st.cache_data(ttl=3600, show_spinner=False)
+def load_card(ticker: str) -> dict:
+    from stockcast import ficha
+    return ficha.card(ticker)
+
+
+def instrument_chat(tick: str) -> None:
+    """Preguntas sobre un instrumento con su ficha de datos (E38, docs/PREREGISTRO.md §47–§48): preguntas guiadas con
+    respuestas de plantilla y preguntas libres con Gemma 4 (Cloudflare); toda cifra se verifica contra la ficha."""
+    from stockcast import assistant, ficha
+    try:
+        c = load_card(tick)
+    except Exception as e:   # el panel no debe fallar si falta un dato de la ficha
+        st.caption(f"Ficha no disponible para {tick} ({type(e).__name__}).")
+        return
+    online = assistant.llm_config() is not None
+    st.caption("Las respuestas explican la ficha de datos del instrumento, calculada por la herramienta; cada dato cita "
+               "su sección entre corchetes. Las preguntas sugeridas se responden con plantillas fijas"
+               + (". Las preguntas libres las redacta Gemma 4 (Google, en Cloudflare), que recibe sólo la ficha y la "
+                  "pregunta; si una cifra de la respuesta no está en la ficha, se presenta la respuesta de plantilla. "
+                  "En la evaluación con 80 preguntas fijadas de antemano: 97.5% de respuestas correctas, 100% con la "
+                  "sección correcta y ninguna cifra inventada (§48)." if online else
+                  "; las preguntas libres requieren la conexión con el modelo de lenguaje, no configurada en este "
+                  "equipo.") + " No constituye una recomendación de inversión.")
+    hist = st.session_state.setdefault(f"chat_{tick}", [])
+    pick = st.pills("Preguntas sugeridas", list(ficha.GUIDED.values()), key=f"pill_{tick}_{len(hist)}")
+    if pick:
+        kind = next(k for k, v in ficha.GUIDED.items() if v == pick)
+        hist.append({"pregunta": pick, "respuesta": ficha.guided(c, kind), "origen": "plantilla"})
+        st.rerun()
+    # autocompletado: al escribir se filtran las sugerencias; también se acepta una pregunta propia
+    q = st.selectbox("Pregunta libre", list(ficha.SUGGESTED), index=None, accept_new_options=online,
+                     key=f"ask_{tick}_{len(hist)}", label_visibility="collapsed",
+                     placeholder=("Escribir una pregunta o elegir una sugerencia (al escribir se proponen preguntas)"
+                                  if online else "Elegir una pregunta"))
+    if q:
+        if online:
+            with st.spinner("Redactando la respuesta con la ficha…"):
+                res = assistant.ask_card(tick, q, card=c)
+            hist.append({"pregunta": q, "respuesta": res["presentada"],
+                         "origen": "modelo" if res["origen"] == assistant.GEMMA else "plantilla",
+                         "motivo": res.get("motivo", "")})
+        else:
+            hist.append({"pregunta": q, "respuesta": ficha.guided(c, ficha.route(q)), "origen": "plantilla"})
+        st.rerun()
+    for h in reversed(hist[-6:]):
+        with st.chat_message("user"):
+            st.markdown(h["pregunta"])
+        with st.chat_message("assistant"):
+            st.markdown(h["respuesta"].replace("$", "\\$"))
+            secs = {x["n"]: x for x in c["secciones"]}
+            refs = [f"[{n}] {secs[n]['titulo']} ({secs[n]['fuente']})" for n in ficha.cited(h["respuesta"]) if n in secs]
+            st.caption(" · ".join(refs + ["respuesta de plantilla" + (f": {h['motivo']}" if h.get("motivo") else "")
+                                          if h["origen"] == "plantilla" else "redactada por Gemma 4"]))
+    with st.expander("Ficha completa del instrumento"):
+        st.text(ficha.text(c))
+
+
+GENERAL_EXAMPLES = ("¿Qué es un ETF?", "¿Qué son los CETES?", "¿Qué es una FIBRA?",
+                    "¿Cómo se guarda la cartera para la siguiente quincena?",
+                    "¿Dónde se consultan las comisiones de una plataforma?", "¿Qué significa la señal de compra del modelo?")
+
+
+def preguntas_section() -> None:
+    """Asistente general (E39, docs/PREREGISTRO.md §49–§50): uso de la herramienta, conceptos básicos, ahorro por metas,
+    fuentes de los datos y resultados, con la guía de usuario, el glosario y la documentación como fuentes."""
+    from stockcast import assistant
+    model = assistant.GEMMA if assistant.llm_config() else None
+    if model is None and not PUBLIC and assistant.available(assistant.MODEL)[0] and assistant.LOCAL_GENERAL:
+        model = assistant.MODEL
+    st.markdown("Preguntas sobre el uso de la herramienta, conceptos financieros básicos (qué es un ETF, un CETE o una "
+                "FIBRA), el procedimiento de ahorro por metas, la obtención de los datos y la lectura de los resultados. "
+                "Las respuestas se redactan sólo con la guía de usuario, el glosario y la documentación del proyecto, y "
+                "cada afirmación cita su fuente entre corchetes. Las preguntas sobre un instrumento en particular se "
+                "responden con su ficha, en «Análisis de mercados», pestaña «Análisis por emisora».")
+    if model is None:
+        st.info("El asistente requiere la conexión con el modelo de lenguaje, no configurada en esta copia. El glosario "
+                "y la guía de usuario se consultan en «Inicio» y en «Metodología y alcance».")
+        return
+    st.caption(("Modelo: Gemma 4 (Google, en Cloudflare), que recibe sólo la pregunta y los fragmentos recuperados. "
+                if model == assistant.GEMMA else "Modelo local: qwen2.5 de 7 mil millones (Ollama). ")
+               + "En la evaluación con 30 preguntas fijadas de antemano: 93.3% de respuestas correctas, 93.3% con la "
+               "fuente correcta y ninguna cifra inventada; en preguntas coloquiales con errores de escritura, entre 75% "
+               "y 80% de respuestas correctas (§50–§54), por lo que se sugiere elegir la pregunta entre las sugerencias "
+               "del autocompletado. No constituye asesoría de inversión.")
+    hist = st.session_state.setdefault("asistente_general", [])
+    pick = st.pills("Ejemplos", GENERAL_EXAMPLES, key=f"gen_pill_{len(hist)}")
+    # autocompletado: al escribir unas letras se proponen preguntas y términos del glosario; también se acepta una
+    # pregunta propia, sin necesidad de escribir con exactitud el nombre de cada instrumento o concepto
+    typed = st.selectbox("Pregunta", assistant.suggestions(), index=None, accept_new_options=True,
+                         key=f"gen_q_{len(hist)}", label_visibility="collapsed",
+                         placeholder="Escribir una pregunta o unas letras del concepto (por ejemplo, «udi» o «fibra») "
+                                     "y elegir una sugerencia")
+    q = pick or (typed or "").strip()
+    if q:
+        with st.spinner("Buscando en la documentación y redactando la respuesta…"):
+            try:
+                res = assistant.answer(q, history=hist, model=model, system=assistant.SYSTEM_GENERAL, normalized=True)
+                if res.get("cifras_inventadas"):
+                    res["respuesta"] = ("La respuesta generada contenía una cifra que no figura en las fuentes "
+                                        "recuperadas, por lo que no se presenta. Fuentes relacionadas: "
+                                        + "; ".join(res["fragmentos"][:3]) + ".")
+                    res["fuentes"] = []
+            except Exception as e:   # el panel no debe fallar si el servicio no responde
+                res = {"respuesta": f"El servicio del modelo no respondió ({type(e).__name__}); se sugiere intentar "
+                                    "más tarde.", "fuentes": [], "segundos": 0.0}
+        hist.append({"pregunta": q, **res})
+        st.rerun()
+    for h in reversed(hist[-8:]):
+        with st.chat_message("user"):
+            st.markdown(h["pregunta"])
+        with st.chat_message("assistant"):
+            st.markdown(h["respuesta"].replace("$", "\\$"))
+            if h["fuentes"]:
+                st.caption(" · ".join(f"[{f['n']}] {f['fuente']}" for f in h["fuentes"]))
+    if hist and st.button("Borrar conversación"):
+        st.session_state["asistente_general"] = []
+        st.rerun()
+
+
 # ---------------- navegación superior (sin barra lateral) ----------------
 REG = experiments.load()
 # mercados principales y del panel (en cualquier estado; sin estado «activo», con su ficha), activos y referencias
@@ -666,11 +787,13 @@ if _rest:
     GROUPS["Otros mercados activos"] = _rest
 GROUPS = {g: v for g, v in GROUPS.items() if v} or {"Mercados": avail}
 GOALS_MK = "cartera_total" if "cartera_total" in avail else None   # universo de la inversión por metas
-SECCIONES = ("Inicio", "Inversión por metas", "Análisis de mercados", "Metodología y alcance")
+SECCIONES = ("Inicio", "Inversión por metas", "Análisis de mercados", "Preguntas", "Metodología y alcance")
 SECCION_DESC = {
     "Inicio": "Descripción de la herramienta y procedimiento de uso.",
     "Inversión por metas": "Combinación de CETES y renta variable para cada meta y compra de cada quincena.",
     "Análisis de mercados": "Pronósticos de rendimiento relativo, indicadores económicos y validación por mercado.",
+    "Preguntas": "Uso de la herramienta, conceptos básicos, ahorro por metas, fuentes de los datos y lectura de los "
+                 "resultados.",
     "Metodología y alcance": "Método, supuestos, limitaciones, referencias, áreas de mejora y variantes del universo.",
 }
 
@@ -1678,7 +1801,10 @@ INICIO_SECCIONES = (
     "con los costos de la plataforma que se capturen; compra de la quincena y archivo de la cartera. |\n"
     "| Análisis de mercados | Pronósticos de rendimiento relativo de acciones e instrumentos por mercado, indicadores "
     "económicos y financieros, noticias y validación del modelo. Los pronósticos se emiten sólo en los mercados en que "
-    "el modelo superó la validación fuera de muestra. |\n"
+    "el modelo superó la validación fuera de muestra. En «Análisis por emisora», preguntas sobre cada instrumento con su "
+    "ficha de datos. |\n"
+    "| Preguntas | Uso de la herramienta, conceptos básicos (ETF, CETES, FIBRA), ahorro por metas, obtención de los "
+    "datos y lectura de los resultados, con fuentes citadas; al escribir unas letras se proponen preguntas. |\n"
     "| Metodología y alcance | Método de estimación, glosario, referencias, supuestos, limitaciones, áreas de "
     "mejora y variantes del universo evaluadas con las mismas reglas. |")
 INICIO_TERMINOS = (
@@ -1805,6 +1931,10 @@ if seccion == "Inversión por metas":
         st.info("La inversión por metas requiere el mercado «Cartera total en pesos», que no está disponible en esta "
                 "copia de los datos.")
     st.stop()
+if seccion == "Preguntas":
+    st.title("Preguntas")
+    preguntas_section()
+    st.stop()
 if seccion == "Metodología y alcance":
     st.title("Metodología y alcance")
     st.caption(f"Las partes específicas de un mercado corresponden a «{M.name}», el último consultado en «Análisis de "
@@ -1894,7 +2024,7 @@ if M.pit_top_n:
 INSTR = mk in CFG["gate"].get("panel_markets", [])
 L_SEC, L_ITEM = ("Clase", "Instrumento") if INSTR else ("Sector", "Emisora")
 TAB_NAMES = ["Pronósticos", f"Análisis por {L_ITEM.lower()}", "Entorno macrofinanciero", "Noticias",
-             "Validación del modelo"] + (["Mi cartera"] if CARTERA_TAB else []) + ([] if PUBLIC else ["Preguntas"])
+             "Validación del modelo"] + (["Mi cartera"] if CARTERA_TAB else [])
 tabs = st.tabs(TAB_NAMES)
 
 
@@ -2152,6 +2282,9 @@ with tabs[1]:
                            "utilidad neta y baja depreciación respecto a la utilidad bruta. Información contextual; "
                            "no forma parte del conjunto de predictores.")
 
+    st.subheader(f"Preguntas sobre {tick}")
+    instrument_chat(tick)
+
 
 # =====================================================================
 # 3. ENTORNO ECONÓMICO
@@ -2216,47 +2349,3 @@ if CARTERA_TAB:
     with tabs[TAB_NAMES.index("Mi cartera")]:
         st.caption(TAB_DESC["Mi cartera"])
         mi_cartera()
-
-
-
-
-# =====================================================================
-# 8. PREGUNTAS (asistente local; docs/PREREGISTRO.md §20 y §21)
-# =====================================================================
-if not PUBLIC:
-    with tabs[-1]:
-        from stockcast import assistant
-        st.markdown("Preguntas sobre la herramienta, sus resultados y la cartera vigente. Las respuestas se generan en este "
-                    "equipo con un modelo local (qwen2.5 de 7 mil millones de parámetros en Ollama) a partir de la "
-                    "documentación del proyecto, las notas de la presentación y el estado vigente; cada afirmación cita "
-                    "su fuente. El asistente no ejecuta órdenes ni cambia la configuración.")
-        st.warning("Experimental. En la evaluación con 30 preguntas fijadas de antemano: 83% de respuestas correctas "
-                   "(meta 80%), 83% con la fuente correcta (meta 90%, no alcanzada) y 3.1 segundos de mediana. Antes de "
-                   "usar una cifra, conviene verificarla en la fuente citada (docs/PREREGISTRO.md §21).")
-        ok, msg = assistant.available()
-        if not ok:
-            st.info(msg)
-        else:
-            hist = st.session_state.setdefault("asistente", [])
-            st.caption("Ejemplos: ¿Por qué BBVA es la plataforma por omisión? · ¿Qué significa «3 por clase»? · "
-                       "¿Qué instrumentos tiene la cartera simplificada vigente?")
-            for h in hist:
-                with st.chat_message("user"):
-                    st.markdown(h["pregunta"])
-                with st.chat_message("assistant"):
-                    st.markdown(h["respuesta"])
-                    if h["fuentes"]:
-                        st.caption(" · ".join(f"[{f['n']}] {f['fuente']}" for f in h["fuentes"]))
-                    st.caption(f"{h['segundos']:.1f} s")
-            q = st.chat_input("Escribir una pregunta sobre la herramienta")
-            if q:
-                with st.spinner("Buscando en la documentación y redactando la respuesta…"):
-                    try:
-                        res = assistant.answer(q, history=hist)
-                    except Exception as e:   # el panel no debe fallar si el modelo local no responde
-                        res = {"respuesta": f"El modelo local no respondió: {e}", "fuentes": [], "segundos": 0.0}
-                hist.append({"pregunta": q, **res})
-                st.rerun()
-            if hist and st.button("Borrar conversación"):
-                st.session_state["asistente"] = []
-                st.rerun()

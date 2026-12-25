@@ -10,13 +10,14 @@ El panel es informativo: no envía órdenes ni constituye asesoría de inversió
 
 ## 1. Aplicaciones del panel
 
-El menú superior tiene cuatro secciones:
+El menú superior tiene cinco secciones:
 
 | Sección | Contenido |
 |---|---|
 | Inicio | Descripción de la herramienta, procedimiento de uso y términos principales |
 | Inversión por metas | Combinación de deuda gubernamental y renta variable para cada meta y compra de la quincena |
-| Análisis de mercados | Pronósticos de rendimiento relativo por mercado (pestaña «Pronósticos»), sólo en mercados con estado «activo»; indicadores macrofinancieros, noticias y validación del modelo. El tipo de análisis y el mercado se eligen en los selectores de la parte superior |
+| Análisis de mercados | Pronósticos de rendimiento relativo por mercado (pestaña «Pronósticos»), sólo en mercados con estado «activo»; indicadores macrofinancieros, noticias y validación del modelo. El tipo de análisis y el mercado se eligen en los selectores de la parte superior. En la pestaña «Análisis por emisora», el apartado «Preguntas sobre …» explica la ficha de datos del instrumento (precio, riesgo, compra en México, pronóstico, evidencia y papel en la inversión por metas) |
+| Preguntas | Asistente sobre el uso del panel, conceptos básicos ([glosario](GLOSARIO.md)), el ahorro por metas, la obtención de los datos y la lectura de los resultados; cada afirmación cita su fuente. Al escribir unas letras («udi», «fibra») se proponen preguntas, y también se acepta una pregunta propia. Las respuestas las redacta Gemma 4 (Google, en Cloudflare) y no constituyen asesoría de inversión |
 | Metodología y alcance | Método, glosario, referencias, áreas de mejora y recomendaciones, variantes del universo evaluadas (E37) y composición y estado de cada mercado |
 
 ## 2. Inversión quincenal por metas: procedimiento
@@ -99,6 +100,8 @@ mensual) para conocer su efecto.
 
 ## 6. Términos
 
+El [glosario](GLOSARIO.md) define, con su fuente, 27 instrumentos, medidas y conceptos.
+
 | Término | Definición |
 |---|---|
 | Rendimiento real | Rendimiento después de descontar la inflación, medida con la UDI |
@@ -123,4 +126,4 @@ mensual) para conocer su efecto.
   (§11). Los fondos de inversión de
   las plataformas no se evalúan por carecer de series públicas de precios.
 - La descripción metodológica completa se encuentra en la sección «Metodología y alcance» y en
-  [`PREREGISTRO.md`](PREREGISTRO.md) (§28–§46).
+  [`PREREGISTRO.md`](PREREGISTRO.md) (§28–§54).

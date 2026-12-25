@@ -102,6 +102,17 @@ def main(argv: list[str] | None = None) -> int:
     asst.add_argument("pregunta", nargs="?", help="pregunta en lenguaje natural")
     asst.add_argument("--eval", choices=["desarrollo", "evaluacion"],
                       help="evalúa el asistente con el banco de preguntas (docs/PREREGISTRO.md §20)")
+    asst.add_argument("--ficha", metavar="CLAVE", help="pregunta sobre un instrumento, con su ficha de datos (E38)")
+    asst.add_argument("--eval-fichas", choices=["desarrollo", "evaluacion"],
+                      help="evalúa el asistente por instrumento (docs/PREREGISTRO.md §47)")
+    asst.add_argument("--eval-general", choices=["desarrollo", "evaluacion"],
+                      help="evalúa el asistente general de E39 (docs/PREREGISTRO.md §49)")
+    asst.add_argument("--coloquial", action="store_true", help="con --eval-general: banco coloquial de E39b (§51)")
+    asst.add_argument("--coloquial2", action="store_true", help="con --eval-general: banco coloquial de E39c (§53)")
+    asst.add_argument("--lectura", action="store_true", help="con --eval-general: lectura de la búsqueda (E39c)")
+    asst.add_argument("--normalizar", action="store_true", help="con --eval-general: normaliza la pregunta (E39b)")
+    asst.add_argument("--banco", action="store_true", help="genera config/asistente_instrumentos.yaml (semilla 38)")
+    asst.add_argument("--modelo", default="gemma4", help="gemma4 (Cloudflare) o un modelo de Ollama")
     sub.add_parser("data", help="actualiza precios, tasas de política monetaria y series de FRED")
     sub.add_parser("app", help="abre el panel de Streamlit")
 
@@ -188,6 +199,29 @@ def _dispatch(a) -> int:
     elif a.cmd == "assistant":
         import json
         from stockcast import assistant
+        model = assistant.GEMMA if a.modelo == "gemma4" else a.modelo
+        if a.banco:
+            import yaml
+            from stockcast import ficha
+            dest = config.ROOT / "config" / ficha.BANK
+            dest.write_text(yaml.safe_dump(ficha.generate_bank(), allow_unicode=True, sort_keys=False, width=120))
+            print(f"Banco escrito en {dest}.")
+            return 0
+        if a.eval_fichas:
+            out = assistant.evaluate_cards(a.eval_fichas, model=model)
+            print(json.dumps(out["resumen"], indent=2, ensure_ascii=False))
+            return 0
+        if a.eval_general:
+            out = assistant.evaluate(a.eval_general, model=model, general=True, normalized=a.normalizar,
+                                     reading=a.lectura, bank="asistente_coloquial2.yaml" if a.coloquial2 else
+                                     "asistente_coloquial.yaml" if a.coloquial else None)
+            print(json.dumps(out["resumen"], indent=2, ensure_ascii=False))
+            return 0
+        if a.ficha:
+            res = assistant.ask_card(a.ficha, a.pregunta or "", model=model)
+            print(res["presentada"])
+            print(f"  (origen: {res['origen']}; {res['segundos']:.1f} s; {res['unidades']:.1f} unidades)")
+            return 0
         ok, msg = assistant.available()
         if not ok:
             print(msg)

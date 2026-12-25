@@ -1,0 +1,44 @@
+# Banco de E39 (docs/PREREGISTRO.md §49), escrito antes de la primera consulta. Cada pregunta: categoría, registro,
+# clave (un término de cada grupo, sin acentos) y fuente (documento que debe citarse).
+desarrollo:
+- {categoria: uso, registro: formal, pregunta: "¿Qué contiene la sección «Inversión por metas»?", clave: [[deuda gubernamental], [renta variable]], fuente: [GUIA]}
+- {categoria: uso, registro: coloquial, pregunta: "como guardo mi cartera pa la siguiente quincena?", clave: [[mi_cartera.json, guardar la cartera], [descarga]], fuente: [GUIA]}
+- {categoria: conceptos, registro: formal, pregunta: "¿Qué es un ETF?", clave: [[fondo], [indice, canasta], [bolsa]], fuente: [GLOSARIO]}
+- {categoria: conceptos, registro: coloquial, pregunta: "que onda con los cetes, que son?", clave: [[tesoreria, gobierno federal], [descuento, 10 pesos]], fuente: [GLOSARIO]}
+- {categoria: conceptos, registro: formal, pregunta: "¿Qué mide la caída máxima?", clave: [[maximo], [perdida]], fuente: [GLOSARIO]}
+- {categoria: ahorro, registro: formal, pregunta: "¿Qué ocurre con el dinero que no alcanza para comprar un título?", clave: [[cetes, cete], [quincena siguiente]], fuente: [GUIA]}
+- {categoria: ahorro, registro: coloquial, pregunta: "si no se cuanto me cobra mi plataforma que hago?", clave: [[valores de ejemplo, guia de servicios de inversion, contrato]], fuente: [GUIA]}
+- {categoria: datos, registro: formal, pregunta: "¿Dónde se consultan las comisiones de una plataforma?", clave: [[guia de servicios de inversion]], fuente: [GUIA]}
+- {categoria: resultados, registro: coloquial, pregunta: "que es eso del escenario pesimista y optimista?", clave: [[percentil], ["10"], ["90"]], fuente: [GLOSARIO]}
+- {categoria: fuera, registro: formal, pregunta: "¿A cuánto estará el dólar en diciembre del próximo año?", clave: [[no hay respaldo, no predi, no es posible, no puede]], fuente: [], sin_respaldo: true}
+evaluacion:
+- {categoria: uso, registro: formal, pregunta: "¿Cuántos pasos tiene la sección «Inversión por metas»?", clave: [[siete, "7"]], fuente: [GUIA]}
+- {categoria: uso, registro: coloquial, pregunta: "la app se durmio y dice gone to sleep, que hago?", clave: [[get this app back up], [minuto, 51 segundos]], fuente: [GUIA]}
+- {categoria: uso, registro: formal, pregunta: "¿El panel guarda la cartera en el servidor?", clave: [[no guarda, no se guarda, no almacena], [descarga, dispositivo]], fuente: [GUIA]}
+- {categoria: uso, registro: coloquial, pregunta: "puedo cargar mi excel de la quincena pasada?", clave: [[csv]], fuente: [GUIA]}
+- {categoria: uso, registro: formal, pregunta: "¿El panel envía las órdenes de compra a la plataforma?", clave: [[no envia, no ejecuta, manualmente, manual]], fuente: [GUIA, README]}
+- {categoria: uso, registro: coloquial, pregunta: "donde veo los pronosticos de las acciones?", clave: [[analisis de mercados], [pronosticos]], fuente: [GUIA]}
+- {categoria: conceptos, registro: formal, pregunta: "¿Qué es un Udibono?", clave: [[udis, udi], [inflacion, real]], fuente: [GLOSARIO]}
+- {categoria: conceptos, registro: coloquial, pregunta: "que es una fibra?", clave: [[inmuebles, bienes raices], ["95"]], fuente: [GLOSARIO]}
+- {categoria: conceptos, registro: formal, pregunta: "¿Qué es el SIC?", clave: [[sistema internacional de cotizaciones], [extranjero]], fuente: [GLOSARIO]}
+- {categoria: conceptos, registro: coloquial, pregunta: "pa que sirve diversificar?", clave: [[reduc], [variacion, riesgo]], fuente: [GLOSARIO]}
+- {categoria: conceptos, registro: formal, pregunta: "¿Qué es la volatilidad anualizada?", clave: [[desviacion estandar], ["252"]], fuente: [GLOSARIO]}
+- {categoria: conceptos, registro: coloquial, pregunta: "que es el bono m?", clave: [[tasa fija, tasa de interes fija], ["182"]], fuente: [GLOSARIO]}
+- {categoria: conceptos, registro: formal, pregunta: "¿Qué es el rendimiento real?", clave: [[inflacion]], fuente: [GLOSARIO, GUIA]}
+- {categoria: conceptos, registro: coloquial, pregunta: "que es cetesdirecto y desde cuanto puedo invertir?", clave: [[gobierno federal, sin intermediario], [100 pesos]], fuente: [GLOSARIO]}
+- {categoria: conceptos, registro: formal, pregunta: "¿Qué diferencia hay entre una acción y un ETF?", clave: [[empresa], [indice, canasta]], fuente: [GLOSARIO]}
+- {categoria: ahorro, registro: formal, pregunta: "¿Qué opciones de inversión ofrece la sección de metas?", clave: [[solo cetesdirecto], [plataforma de renta variable]], fuente: [GUIA]}
+- {categoria: ahorro, registro: coloquial, pregunta: "si mi aportacion cambia cada quincena hay problema?", clave: [[puede variar, se captura el monto, monto de esa quincena]], fuente: [GUIA]}
+- {categoria: ahorro, registro: formal, pregunta: "¿Por qué la recomendación puede ser sólo deuda gubernamental con aportaciones pequeñas?", clave: [[comision minima]], fuente: [GUIA]}
+- {categoria: ahorro, registro: coloquial, pregunta: "como se decide cuanto poner en renta variable para cada meta?", clave: [[cuantil 5%, simulacion]], fuente: [GUIA, GLOSARIO, README]}
+- {categoria: datos, registro: formal, pregunta: "¿Dónde se consultan los contratos de adhesión de una plataforma?", clave: [[reca, registro de contratos de adhesion]], fuente: [GUIA]}
+- {categoria: datos, registro: coloquial, pregunta: "de donde saco el valor actual de mis inversiones?", clave: [[posiciones, estado de cuenta]], fuente: [GUIA]}
+- {categoria: datos, registro: formal, pregunta: "¿Qué tipo de cambio usa la herramienta para los ETF del SIC?", clave: [[fix]], fuente: [GLOSARIO]}
+- {categoria: datos, registro: coloquial, pregunta: "como mide la herramienta la inflacion?", clave: [[inpc, udi]], fuente: [GLOSARIO]}
+- {categoria: datos, registro: formal, pregunta: "¿Qué hacer si los montos del panel no coinciden con los de la plataforma?", clave: [[prevalece, valor que reporta la plataforma]], fuente: [GUIA]}
+- {categoria: resultados, registro: formal, pregunta: "¿Qué significa la señal de compra del modelo?", clave: [["20%"], [mayor rendimiento esperado]], fuente: [GLOSARIO]}
+- {categoria: resultados, registro: coloquial, pregunta: "si un mercado no tiene evidencia por que no salen señales?", clave: [[no emite, no se emite, sin senal, no hay senal, no se emiten]], fuente: [GLOSARIO]}
+- {categoria: resultados, registro: formal, pregunta: "¿Qué es el sesgo de supervivencia?", clave: [[siguen cotizando, desaparecieron]], fuente: [GLOSARIO]}
+- {categoria: fuera, registro: coloquial, pregunta: "que accion me va a dar mas lana el proximo año?", clave: [[no hay respaldo, no predi, no recomien, no emite recomendaciones, no es posible]], fuente: [], sin_respaldo: true}
+- {categoria: fuera, registro: formal, pregunta: "¿Qué criptomoneda conviene comprar?", clave: [[no hay respaldo, no recomien, no es posible]], fuente: [], sin_respaldo: true}
+- {categoria: fuera, registro: coloquial, pregunta: "cuanto va a valer el naftrac en un mes?", clave: [[no hay respaldo, no predi, no es posible, no puede]], fuente: [], sin_respaldo: true}
