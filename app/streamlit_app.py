@@ -98,7 +98,7 @@ PF_HELP = {
     "orden_minima": "Monto mínimo aceptado por compra. Las compras menores se asignan a CETES.",
     "primera_compra": "Monto mínimo de la primera operación o del depósito inicial. Mientras no se reúne, la parte de "
                       "renta variable se mantiene en CETES.",
-    "fracciones": "Se marca si la plataforma permite comprar fracciones de título de NAFTRAC e IVVPESO. Sin fracciones, la "
+    "fracciones": "Se marca si la plataforma permite comprar fracciones de título de los instrumentos de renta variable. Sin fracciones, la "
                   "compra es en títulos completos y lo que no alcanza un título se asigna a CETES.",
 }
 PF_PROCEDURE = (
@@ -181,7 +181,7 @@ GUIA_CARTERA = (
     "2. **Aportación, opción y metas.** Se captura la aportación total de la quincena, se elige la opción de inversión "
     "y, para cada meta (corto, mediano y largo plazo), su horizonte y el porcentaje de la aportación que se le destina.\n"
     "3. **Plataforma de renta variable y sus costos.** Se capturan el nombre y los costos de la plataforma en la que se "
-    "adquieren NAFTRAC e IVVPESO. Si algún costo se desconoce, el «Procedimiento para obtener los costos de la "
+    "adquiere la renta variable. Si algún costo se desconoce, el «Procedimiento para obtener los costos de la "
     "plataforma» indica dónde consultarlo; mientras tanto se emplean los valores de ejemplo.\n"
     "4. **Recomendación por meta.** El resumen indica, para cada meta, la proporción en renta variable y en deuda "
     "gubernamental y los resultados simulados; la tabla compara las opciones.\n"
@@ -200,8 +200,8 @@ GUIA_CARTERA = (
     "**Términos.** *Rendimiento real:* rendimiento después de descontar la inflación, medida con la UDI. *Cuantil 5%:* "
     "resultado que se superó en el 95% de los periodos simulados; representa un escenario desfavorable y es el criterio "
     "de elección. *Mediana:* resultado del periodo central; la mitad de los periodos obtuvo un resultado igual o mayor. "
-    "*Renta variable:* NAFTRAC (acciones de México) e IVVPESO (acciones de EE. UU. en pesos). *Deuda gubernamental:* "
-    "CETES, Bonos M y Udibonos del Gobierno Federal, adquiridos en Cetesdirecto. *Título:* unidad mínima de compra de "
+    "*Renta variable:* participación en acciones de empresas mediante fondos cotizados (ETF); su precio varía con el "
+    "mercado. *Deuda gubernamental:* títulos de deuda emitidos por el Gobierno Federal, adquiridos en Cetesdirecto. *Título:* unidad mínima de compra de "
     "un instrumento.")
 
 
@@ -248,7 +248,7 @@ def plazo_section(src: dict):
         st.caption(POR_CONFIRMAR)
     else:
         st.caption("Deuda gubernamental en Cetesdirecto: sin comisiones y desde 100 pesos (condiciones confirmadas en "
-                   "documentos oficiales). La renta variable (NAFTRAC e IVVPESO) se adquiere en la plataforma que elija "
+                   "documentos oficiales). La renta variable se adquiere en la plataforma que elija "
                    "el usuario, con los costos que se capturan en «Plataforma de renta variable y sus costos»; los "
                    "valores iniciales son de ejemplo.")
     how_to(GUIA_CARTERA, "Guía de uso de «Mi cartera»")
@@ -266,7 +266,7 @@ def plazo_section(src: dict):
                             help="Excedente de la quincena destinado a inversión; el monto puede variar entre quincenas.")
     opt = c2.radio("Opción de inversión", opts, format_func=P.OPTION_NAMES.get, key="meta_opt",
                    help="Cetesdirecto y plataforma elegida: la combinación elegida por el criterio, con renta variable "
-                        "(NAFTRAC e IVVPESO) en la plataforma configurada. Sólo Cetesdirecto: deuda gubernamental sin "
+                        "en la plataforma configurada. Sólo Cetesdirecto: deuda gubernamental sin "
                         "intermediario (0% en renta variable)." + (" A: deuda en Cetesdirecto y renta variable en BBVA. B: todos los instrumentos "
                                         "dentro de BBVA." if bbva else ""))
     cust = P.CUSTODY_OPTIONS[0] if not bbva else c3.radio("Cobro de custodia en BBVA Trader", P.CUSTODY_OPTIONS,
@@ -306,6 +306,13 @@ def plazo_section(src: dict):
                     f"{r['monto_minimo']:,}" if r["monto_minimo"] else "no se alcanza en la malla")
             rows.append(row)
     st.markdown(f"**Paso 4 · Recomendación por meta** · {P.OPTION_NAMES[opt]}")
+    if opt in LIVE and (ctx := platform_ctx()) is not None:
+        from stockcast.ficha import fecha
+        st.caption(f"Cálculo en vivo con los precios del {fecha(ctx['inicio'])} al {fecha(ctx['fin'])}. La proporción "
+                   "en renta variable se elige en cada consulta a partir de los rendimientos simulados con el monto, el "
+                   "horizonte y los costos capturados, y se actualiza con cada publicación diaria de los datos. Los "
+                   "instrumentos candidatos se fijaron por experimento: los demás ETF, FIBRAs y acciones comprables no "
+                   "cumplieron la regla de adopción (E32e–E35, §34–§42; E37, §46).")
     lines = []
     for cls, a in amounts.items():
         r, c = recs[cls][opt], recs[cls][opt]["eleccion"]
@@ -313,7 +320,7 @@ def plazo_section(src: dict):
         debt_txt = ("deuda gubernamental (fondos de deuda de BBVA)" if opt == "B" else
                     ("CETES" if r["plazo"] < P.DIRECT_BONDS_FROM else "CETES, Bonos M y Udibonos") + " en Cetesdirecto")
         mix = (f"100% en {debt_txt}" if e == 0 else
-               f"{e:.0%} en renta variable (NAFTRAC e IVVPESO, en {r['vehiculo']}) y {1 - e:.0%} en {debt_txt}")
+               f"{e:.0%} en renta variable ({P.equity_names()}, en {r['vehiculo']}) y {1 - e:.0%} en {debt_txt}")
         lines.append(f"- **{META_LABEL[cls]} ({PLAZO_LABEL[r['plazo']]}; {a:,.0f} pesos por quincena):** {mix}. En las "
                      f"simulaciones, el rendimiento real acumulado fue de {c['cuantil_5']:+.1%} en el escenario "
                      f"desfavorable (cuantil 5%) y de {c['mediana_real']:+.1%} en el periodo central (mediana); el valor "
@@ -327,7 +334,7 @@ def plazo_section(src: dict):
                                "resultado, lo que ocurre en metas más largas."))
     st.caption("Comparación de las opciones por meta (rendimiento real acumulado al final del horizonte; la descripción "
                "de cada columna aparece al situar el cursor sobre su encabezado):")
-    col_help = {"Proporción en renta variable": "Porcentaje de la aportación destinado a NAFTRAC e IVVPESO; el resto se "
+    col_help = {"Proporción en renta variable": "Porcentaje de la aportación destinado a renta variable; el resto se "
                                                 "destina a deuda gubernamental.",
                 "Rendimiento real, cuantil 5%": "Rendimiento acumulado después de inflación que se superó en el 95% de los "
                                                 "periodos simulados: escenario desfavorable y criterio de elección.",
@@ -489,7 +496,8 @@ def plazo_section(src: dict):
         how_to("- **Deuda:** CETES del plazo más largo que no supera la meta (28, 91, 182 o 364 días; Redington, 1952) y, "
                "a partir de 3 años, Bono M y Udibono a 3 años, en Cetesdirecto (sin comisiones; retención de ISR de 0.90% "
                "anual, LIF 2026).\n"
-               "- **Renta variable (plataforma elegida):** mitad NAFTRAC (acciones de México) y mitad IVVPESO "
+               f"- **Renta variable (plataforma elegida):** mitad {P.EQUITY_NAME['Acciones México']} (acciones de México) y "
+               f"mitad {P.EQUITY_NAME['Acciones EE. UU.']} "
                "(acciones de EE. UU. en pesos), con los costos capturados en «Plataforma de renta variable y sus "
                "costos»: comisión por compra y por venta, comisión mínima, cuota mensual mientras haya posición, orden "
                "mínima, primera compra y compra en fracciones o en títulos completos.\n"
@@ -508,6 +516,7 @@ def plazo_section(src: dict):
                 "de 0.23% + IVA y retención de 10% de ISR sobre la ganancia de capital (art. 129 LISR). En Cetesdirecto, "
                 "los títulos no vencidos se venden antes de las 13:00 y fuera de los tres días hábiles previos a su "
                 "vencimiento. En los fondos de BBVA se respeta la permanencia mínima.")
+    _mx, _us = (P.EQUITY_NAME[b] for b in P.TRADER)
     how_to("- **Deuda, opción A:** CETES del plazo más largo que no supera la meta (28, 91, 182 o 364 días; Redington, "
            "1952) y, a partir de 3 años, Bono M y Udibono a 3 años, en Cetesdirecto (sin comisión; retención de ISR de 0.90% "
            "anual).\n"
@@ -517,7 +526,7 @@ def plazo_section(src: dict):
            "los horizontes, por 0.1 a 5.5 puntos porcentuales en la mediana real. El cuantil 5% estimado antes de "
            "2015 se rebasó con mayor frecuencia de la esperada en los repuntes inflacionarios de 2017 y 2021–2022; "
            "la cifra mostrada incluye esos años.\n"
-           "- **Renta variable:** mitad México (NAFTRAC) y mitad EE. UU. (IVVPESO), en BBVA Trader (primera compra de "
+           f"- **Renta variable:** mitad México ({_mx}) y mitad EE. UU. ({_us}), en BBVA Trader (primera compra de "
            "3 mil pesos para la cuenta en conjunto y, después, órdenes desde 100 pesos) o en fondos de renta "
            "variable de BBVA.\n"
            "- **Cada meta** se simula con su proporción de la aportación.\n"
@@ -530,9 +539,9 @@ def plazo_section(src: dict):
 # ---------------- carga con caché ----------------
 @st.cache_data(ttl=3600, show_spinner=False)
 def etf_closes() -> tuple[dict, str]:
-    """Último cierre de NAFTRAC e IVVPESO (precio por título en la bolsa mexicana) y su fecha."""
+    """Último cierre de los instrumentos de renta variable (precio por título en la bolsa mexicana) y su fecha."""
     from stockcast import plazos as P
-    names = {"NAFTRAC": P.SOURCE["Acciones México"], "IVVPESO": P.SOURCE["Acciones EE. UU."]}
+    names = {P.EQUITY_NAME[b]: P.SOURCE[b] for b in P.TRADER}
     px = market.load_prices(list(names.values()), refresh=False)
     last = px.sort_values("date").groupby("ticker").tail(1).set_index("ticker")
     return ({n: float(last.loc[t, "close"]) for n, t in names.items() if t in last.index},
@@ -790,7 +799,7 @@ GOALS_MK = "cartera_total" if "cartera_total" in avail else None   # universo de
 SECCIONES = ("Inicio", "Inversión por metas", "Análisis de mercados", "Preguntas", "Metodología y alcance")
 SECCION_DESC = {
     "Inicio": "Descripción de la herramienta y procedimiento de uso.",
-    "Inversión por metas": "Combinación de CETES y renta variable para cada meta y compra de cada quincena.",
+    "Inversión por metas": "Combinación de deuda gubernamental y renta variable para cada meta y compra de cada quincena.",
     "Análisis de mercados": "Pronósticos de rendimiento relativo, indicadores económicos y validación por mercado.",
     "Preguntas": "Uso de la herramienta, conceptos básicos, ahorro por metas, fuentes de los datos y lectura de los "
                  "resultados.",
@@ -1017,7 +1026,7 @@ def mi_cartera():
         if _e32:
             plazo_section(_e32)
         else:
-            st.info("La combinación por plazo requiere los precios de deuda gubernamental, NAFTRAC e IVVPESO, que no "
+            st.info("La combinación por plazo requiere los precios de deuda gubernamental y de renta variable, que no "
                     "están disponibles en esta copia; se incorporan en la siguiente actualización diaria.")
         return
     st.markdown("Comparación de la cartera actual con una cartera objetivo y operaciones propuestas para pasar de una "
@@ -1790,14 +1799,14 @@ INICIO_PASOS = (
     "ejemplo, 1, 3 y 5 años).\n"
     "4. **Paso 3.** Capturar los costos de la plataforma en la que se compra la renta variable o conservar los valores "
     "de ejemplo; la sección indica dónde consultarlos.\n"
-    "5. **Paso 4.** Revisar la recomendación de cada meta: proporción en CETES y en renta variable, y resultado "
+    "5. **Paso 4.** Revisar la recomendación de cada meta: proporción en deuda gubernamental y en renta variable, y resultado "
     "histórico en el escenario desfavorable y en el central.\n"
     "6. **Paso 5.** Capturar el valor actual de cada instrumento, si ya se cuenta con inversiones.\n"
     "7. **Paso 6.** Consultar la compra de la quincena: instrumento, plataforma, número de títulos y monto.\n"
     "8. **Paso 7.** Guardar la cartera en un archivo para cargarla en la quincena siguiente.")
 INICIO_SECCIONES = (
     "| Sección | Contenido |\n|---|---|\n"
-    "| Inversión por metas | Combinación de CETES (Cetesdirecto) y renta variable (NAFTRAC e IVVPESO) para cada meta, "
+    "| Inversión por metas | Combinación de deuda gubernamental y renta variable para cada meta, "
     "con los costos de la plataforma que se capturen; compra de la quincena y archivo de la cartera. |\n"
     "| Análisis de mercados | Pronósticos de rendimiento relativo de acciones e instrumentos por mercado, indicadores "
     "económicos y financieros, noticias y validación del modelo. Los pronósticos se emiten sólo en los mercados en que "
@@ -1810,8 +1819,8 @@ INICIO_SECCIONES = (
 INICIO_TERMINOS = (
     "- **CETES:** deuda del gobierno federal a plazos de 28 a 364 días; se adquiere en Cetesdirecto desde 100 pesos, "
     "sin comisiones.\n"
-    "- **Renta variable:** NAFTRAC (acciones de la Bolsa Mexicana de Valores) e IVVPESO (acciones de EE. UU. con "
-    "cobertura cambiaria).\n"
+    "- **Renta variable:** participación en acciones de empresas mediante fondos cotizados (ETF); su precio varía con "
+    "el mercado.\n"
     "- **Rendimiento real:** rendimiento una vez descontada la inflación.\n"
     "- **Escenario desfavorable:** resultado que sólo el 5% de los periodos históricos tuvo por debajo (cuantil 5%).\n"
     "- **Escenario central:** resultado de la mitad de los periodos históricos (mediana).")

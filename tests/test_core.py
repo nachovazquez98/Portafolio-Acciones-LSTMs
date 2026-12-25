@@ -1171,3 +1171,9 @@ def test_glossary_one_fragment_per_term():
     g = assistant._glossary()
     assert len(g) >= 20 and any(f["fuente"] == "GLOSARIO · ETF" for f in g)
     assert all(f["encabezado"] and f["texto"] for f in g)
+
+
+def test_equity_names_follow_definition():
+    from stockcast import plazos
+    assert plazos.equity_names() == "NAFTRAC e IVVPESO"
+    assert all(plazos.EQUITY_NAME[b] in plazos.VEHICLE[b] for b in plazos.TRADER)
