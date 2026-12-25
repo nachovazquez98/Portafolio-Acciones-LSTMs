@@ -283,7 +283,8 @@ def answer(question: str, history: list[dict] | None = None, model: str = MODEL,
     invented = ficha.unverified(text, "\n".join(f["texto"] for f in frags), question)
     nums = [int(n) for grp in re.findall(r"\[([\d,\s]+)\]", text) for n in re.findall(r"\d+", grp)]
     cited = sorted({n for n in nums if 1 <= n <= len(frags)})
-    return {"respuesta": text, "fuentes": [{"n": n, "fuente": frags[n - 1]["fuente"]} for n in cited],
+    return {"respuesta": text, "fuentes": [{"n": n, "fuente": frags[n - 1]["fuente"], "texto": frags[n - 1]["texto"]}
+                                           for n in cited],
             "fragmentos": [f["fuente"] for f in frags], "segundos": time.perf_counter() - t0,
             "unidades": res["unidades"], "cifras_inventadas": invented}
 
@@ -433,6 +434,15 @@ usuario registra en su plataforma."""
 GENERAL_SUGGESTED = (
     "¿Qué es un ETF?", "¿Qué son los CETES?", "¿Qué es una FIBRA?", "¿Qué diferencia hay entre un Bono M y un Udibono?",
     "¿Qué es el SIC?", "¿Qué es Cetesdirecto y desde cuánto se puede invertir?", "¿Para qué sirve diversificar?",
+    "¿Qué acciones tienen el mayor rendimiento esperado?", "¿Qué acciones tienen el menor rendimiento esperado?",
+    "¿Qué acciones podrían subir más que el promedio, según el modelo?",
+    "¿Qué cartera tiene rendimientos mayores que los CETES?",
+    "¿Qué nivel de evidencia tiene el pronóstico vigente?", "¿Qué mercados tienen pronóstico vigente?",
+    "¿Por qué EE. UU. no tiene pronóstico vigente?", "¿Cuántos ETF del SIC se pueden comprar?",
+    "¿Cuántos instrumentos de deuda del gobierno hay en Cetesdirecto?",
+    "¿Qué proporción en renta variable resulta para una meta a 5 años?",
+    "¿Cuál es el escenario desfavorable de una meta a 3 años?",
+    "¿Cuánto rinde sólo deuda en Cetesdirecto frente a la combinación con renta variable?",
     "¿Cómo se usa la sección «Inversión por metas»?", "¿Cómo se guarda la cartera para la siguiente quincena?",
     "¿Dónde se consultan las comisiones de una plataforma?", "¿Qué hacer si no se conocen los costos de la plataforma?",
     "¿De dónde se obtiene el valor actual de las inversiones?", "¿Qué ocurre con el dinero que no alcanza un título?",
@@ -445,6 +455,20 @@ def suggestions() -> list[str]:
     """Sugerencias del autocompletado: preguntas frecuentes y «¿Qué significa…?» para cada término del glosario."""
     terms = [f["encabezado"] for f in _glossary()]
     return list(dict.fromkeys(list(GENERAL_SUGGESTED) + [f"¿Qué significa «{t}»?" for t in terms]))
+
+
+def related(question: str, n: int = 3) -> list[str]:
+    """Preguntas sugeridas más parecidas a una pregunta libre, para proponerla bien redactada: palabras en común
+    después de normalizar la pregunta (§52) y, en empate, parecido de la escritura."""
+    import difflib
+    q = set(tokens(normalize(question)))
+    fq = _fold(question)
+    scored = []
+    for s in suggestions():
+        common = len(q & set(tokens(s)))
+        if common and _fold(s) != fq:
+            scored.append((common, difflib.SequenceMatcher(None, fq, _fold(s)).ratio(), s))
+    return [s for *_, s in sorted(scored, reverse=True)[:n]]
 
 
 SYSTEM_GENERAL_C = SYSTEM_GENERAL + """

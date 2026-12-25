@@ -2572,3 +2572,31 @@ y (2) en la evaluación de E39, con la configuración de E40, mantiene 90% de re
 cifras inventadas. El banco de desarrollo puede usarse para ajustar las instrucciones antes de la evaluación; cualquier
 ajuste se declara. Límite de gasto: 3,000 unidades de Cloudflare. Limitaciones: las claves dependen de los datos de un
 día; el banco no cubre los mercados de instrumentos porque hoy sólo México tiene pronóstico vigente.
+
+## 56. Resultados de E40 (25 de diciembre de 2026)
+
+| Banco | Correctas | Cita correcta | Cifra inventada | Mediana | Unidades |
+|---|---|---|---|---|---|
+| Desarrollo E40 (8) | 100% (8) | 100% | 0% | 2.1 s | 275 |
+| Evaluación E40 (30) | 90.0% (27) | 96.7% | 0% | 1.9 s | 1,013 |
+| Evaluación de E39 con la configuración de E40 (30) | 93.3% (28) | 93.3% | 0% | 1.3 s | 1,023 |
+
+En la evaluación de E40, 93.3% de respuestas correctas en las preguntas formales y 86.7% en las coloquiales. Las
+instrucciones no se ajustaron después del banco de desarrollo.
+
+**Decisión (regla de §55).** Se cumplen las cuatro metas en el banco de E40 y, en la evaluación de E39, 93.3% de
+respuestas correctas sin cifras inventadas: E40 se adopta en «Preguntas». Los resultados de las configuraciones
+adoptadas (E38 y E40) se registran en `config/asistente_resultados.json`, que el panel cita en lugar de cifras escritas
+en el código.
+
+**Revisión de las tres respuestas incorrectas.** (1) «que acciones me recomiendas comprar»: el fragmento del pronóstico
+vigente se recuperó, pero la respuesta se declaró sin respaldo y remitió a «Inversión por metas», sin el orden del
+modelo. (2) «CUANTOS ETF SE PUEDEN COMPRAR»: se recuperaron el fragmento de instrumentos disponibles y el apartado de
+§55 de este documento, que menciona esa pregunta como un caso sin respaldo; la respuesta fue «sin respaldo». El corpus
+incluye este preregistro, de modo que la descripción del propio experimento compite con los datos. (3) «¿Cuántas clases
+de instrumentos tiene la cartera total?»: la respuesta enumera las 10 clases con su número de instrumentos, pero no
+escribe «10 clases»; con la calificación de §49 se cuenta como incorrecta. En la evaluación de E39 fallan
+«pa que sirve diversificar?» y «como mide la herramienta la inflacion?», que ya fallaban o se declaraban sin respaldo en
+§50–§52.
+
+**Gasto.** 2,311 unidades de Cloudflare en E40 (límite de 3,000).

@@ -1177,3 +1177,12 @@ def test_equity_names_follow_definition():
     from stockcast import plazos
     assert plazos.equity_names() == "NAFTRAC e IVVPESO"
     assert all(plazos.EQUITY_NAME[b] in plazos.VEHICLE[b] for b in plazos.TRADER)
+
+
+def test_assistant_data_formats():
+    from stockcast import assistant, datos_asistente as D
+    assert [D.plazo(h) for h in (1, 6, 12, 18, 24, 60)] == ["1 mes", "6 meses", "1 año", "año y medio", "2 años",
+                                                             "5 años"]
+    assert D._signed(-0.035) == ["−3.5%"] and D._signed(0.089) == ["8.9%"] and D._share(0.5) == ["50%"]
+    assert "100% en cetes" in D._share(0.0)
+    assert "DATOS" in assistant.SYSTEM_DATOS and assistant.normalize("portafolio") == "cartera"

@@ -130,3 +130,9 @@ Estado al 22 de diciembre de 2026. Marcado: hecho o confirmado. Sin marcar: falt
   anuales (sensibilidad en §29).
 - A 4 y 5 años hay pocos periodos independientes.
 - Resultado informativo: la app no envía órdenes ni constituye asesoría de inversión.
+
+- [ ] **Asistente general: el preregistro compite con los datos** (E40, §56). La respuesta a «cuántos ETF se pueden
+  comprar» fue «sin respaldo» porque se recuperó el texto de §55 que describe esa pregunta. Diseñar y evaluar (banco
+  nuevo) la exclusión del corpus de los apartados del PREREGISTRO sobre el propio asistente (§20, §47–§56).
+- [ ] **Asistente general: «qué acciones me recomiendas comprar»** se declara sin respaldo en lugar de informar el orden
+  del modelo con la aclaración de que no es una recomendación (§56).
