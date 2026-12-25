@@ -59,8 +59,14 @@ class Market:
 
 @lru_cache(maxsize=1)
 def load() -> dict[str, Any]:
+    """Configuración; en el nombre de cada mercado, {n} se sustituye por pit_top_n y {total} por el número de
+    instrumentos de la lista, para que el nombre refleje la especificación vigente."""
     with open(CONFIG_PATH, encoding="utf-8") as f:
-        return yaml.safe_load(f)
+        cfg = yaml.safe_load(f)
+    for m in (cfg.get("markets") or {}).values():
+        if isinstance(m, dict) and "{" in str(m.get("name", "")):
+            m["name"] = m["name"].format(n=m.get("pit_top_n"), total=len(m.get("tickers") or []))
+    return cfg
 
 
 def path(name: str) -> Path:
