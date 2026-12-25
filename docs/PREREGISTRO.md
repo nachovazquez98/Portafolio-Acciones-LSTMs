@@ -1911,3 +1911,84 @@ plazos (de −0.4% a 1 mes a −5.1% a 60 meses) y cuantil 5% de −3.3% a −22
 refiere al dólar sin rendimiento; un vehículo en dólares con rendimiento (por ejemplo, ETF de bonos del Tesoro de
 EE. UU. en el SIC) requiere confirmar antes su tratamiento fiscal (§34, §39). Como el FIX no se usa en la
 recomendación, no se añade a los datos de la versión publicada.
+
+## 41. E35 · Todos los ETF y acciones comprables como candidatos (diseño del 24 de diciembre de 2026, antes de la estimación)
+
+**Motivación.** El usuario solicita evaluar para la versión publicada todos los ETF y acciones disponibles, entre
+ellos oro, plata, bonos y acciones individuales, así como instrumentos que suban cuando cae la renta variable. En
+los 24 peores meses de la renta variable de E32d entre 2006 y 2026, en pesos, subieron los CETES en 24, el dólar en
+18, los bonos del Tesoro de EE. UU. (IEF y TLT) en 15, el oro (GLD) en 14 y la plata (SLV) en 9; en 2022 sólo
+subieron los CETES (análisis descriptivo previo a este diseño, sin elección de candidatos). La literatura documenta
+la función de refugio del oro en caídas bursátiles (Baur y Lucey, 2010) y advierte que su rendimiento real de largo
+plazo es bajo y que un precio real alto anticipa rendimientos menores (Erb y Harvey, 2013).
+
+**Universo.** Los 89 instrumentos de la cartera total en pesos (§14) distintos de la deuda y de NAFTRAC e IVVPESO,
+que ya forman parte de E32d: 26 emisoras del IPC, MEXTRAC, CSPX, seis FIBRAs, SPY, IWM, EFA, EEM, 38 ETF de países,
+VNQ, GLD, SLV, COMT, SHY, IEF, TLT, TIP, BWX, LQD, MBB, HYG y EMB. Los ETF del SIC se valúan al cierre ajustado en
+dólares por el FIX del mismo día (§39); los de la BMV, al cierre ajustado en pesos.
+
+**Canastas por clase** (pesos iguales entre sus miembros, DeMiguel, Garlappi y Uppal, 2009; sólo miembros con
+precios desde antes de 2008):
+- B1 Metales preciosos: GLD y SLV.
+- B2 Bonos del Tesoro de EE. UU.: SHY, IEF y TLT.
+- B3 Bonos indexados e internacionales: TIP y BWX.
+- B4 Crédito: LQD, MBB, HYG y EMB.
+- B5 Acciones globales: SPY, IWM, EFA y EEM.
+- B6 Acciones por país: los ETF de países con precios desde antes de 2008.
+- B7 Emisoras del IPC con precios desde antes de 2008.
+
+**Candidatos por prueba.** Cada instrumento o canasta X se evalúa por separado sobre E32d: renta variable *e* de 0 a
+100% en pasos de 10 puntos (mitad NAFTRAC y mitad IVVPESO), X de 0 a 100 − *e* en pasos de 10 puntos y el resto en
+deuda de Cetesdirecto: 66 candidatos, de los cuales 11 (X = 0) son los de E32d. Muestra de cada prueba: aportaciones
+quincenales desde enero de 2004 o desde el mes siguiente al primer precio de X; los candidatos sin X se reestiman en
+la misma muestra.
+
+**Fricciones.** Compra en cualquier monto (fracciones) en la renta variable, el escenario más favorable a X; en el
+panel, la compra se simula con las condiciones de la plataforma que capture el usuario (§38). Comisión de 0.29% en
+cada compra y en la venta final (GBM+). ISR sobre la ganancia al vender:
+- acciones de la BMV, FIBRAs y ETF referenciados a acciones (incluidos VNQ y los de países): 10% (art. 129 LISR);
+- ETF de oro, plata, materias primas y bonos (GLD, SLV, COMT, SHY, IEF, TLT, TIP, BWX, LQD, MBB, HYG, EMB y las
+  canastas B1 a B4): tratamiento sin confirmar (§34); dos escenarios, 10% y 35% (tasa máxima del art. 152), y la
+  adopción debe cumplirse en ambos.
+
+**Regla.** Seguridad primero de Kataoka (1963) con α = 5%; empates (hasta 1e-6): mayor mediana, menor porcentaje en
+renta variable y menor porcentaje en X.
+
+**Elegibilidad.** Una prueba se evalúa en un plazo si tiene al menos 24 ventanas que terminan antes de 2015 y 24 que
+comienzan desde 2015.
+
+**Condiciones de adopción, por plazo y con 1,000 pesos por quincena** (las de §39 más una corrección por pruebas
+múltiples):
+1. la elección con toda la muestra incluye X;
+2. la selección con las ventanas previas a 2015 incluye X;
+3. de 2015 en adelante, la selección tiene cuantil 5% y mediana no inferiores a los de la selección previa a 2015
+   restringida a X = 0;
+4. la mejora del cuantil 5% de 2015 en adelante es de al menos 0.1 puntos;
+5. esa mejora es significativa después de la corrección de Holm (1979) al 5%, con la familia formada por todas las
+   pruebas elegibles del plazo. Valor p: remuestreo circular por bloques de las ventanas desde 2015 (Politis y
+   Romano, 1992), con bloques de la longitud de la ventana, 10,000 réplicas y diferencias pareadas; las pruebas que
+   no cumplen las condiciones 1 a 4 entran en la familia con valor p de 1;
+6. sólo para GLD, SLV, COMT y B1: la condición 1 se mantiene cuando el precio de X se ajusta para que su rendimiento
+   real promedio en la muestra sea cero (Erb y Harvey, 2013), de modo que la adopción no dependa del rendimiento
+   excepcional del periodo.
+
+**Acciones individuales y B7.** El universo de emisoras es la lista vigente del IPC, que excluye a las emisoras que
+salieron del índice o de la bolsa (sesgo de supervivencia). Sus resultados se informan, pero no pueden adoptarse.
+
+**Uso.** Los instrumentos y canastas que cumplan todas las condiciones en un plazo se añaden como candidatos de ese
+plazo en el panel, cada uno con su propia malla (sin combinar dos de ellos), con los costos de la plataforma que
+capture el usuario y, para los ETF sin tratamiento fiscal confirmado, una tasa de ISR configurable con valor inicial
+de 35%. En cualquier otro caso se conserva E32d y la documentación informa el resultado.
+
+**Resultados que se informan.** Por plazo: pruebas elegibles, condiciones cumplidas por cada prueba, mejora del
+cuantil 5% con toda la muestra y desde 2015, valores p con y sin corrección, y las adopciones.
+
+**Limitaciones fijadas de antemano.**
+- No se modela la retención de EE. UU. sobre los dividendos y distribuciones de los ETF del SIC, lo que favorece a
+  esos ETF (§34); en los de bonos, el escenario de 35% sobre la ganancia la compensa en parte.
+- Con 1,000 pesos por quincena y títulos completos, algunos ETF no se alcanzan a comprar (§35); la compra en
+  fracciones es el escenario más favorable.
+- A 48–60 meses hay menos de seis ventanas independientes (§27): con bloques de la longitud de la ventana, la prueba
+  de la condición 5 tiene poca potencia en esos plazos.
+- Las FIBRAs y los ETF de países más recientes tienen historia corta; la condición de elegibilidad los excluye de los
+  plazos largos.
