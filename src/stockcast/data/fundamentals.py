@@ -52,11 +52,16 @@ def ratios(ticker: str) -> dict:
     return row
 
 
+MOAT_DEBT_NI = 4.0      # deuda de largo plazo menor que 4 veces la utilidad neta (Jiménez-Preciado et al., 2022)
+MOAT_DA_GP = 0.15       # depreciación y amortización menor que 15% de la utilidad bruta
+
+
 def moat_table(tickers: list[str]) -> pd.DataFrame:
-    """Cocientes e indicador de ventaja competitiva (regla: deuda LP < 4 × utilidad neta y D&A < 15% de la utilidad bruta)."""
+    """Cocientes e indicador de ventaja competitiva (deuda LP < MOAT_DEBT_NI × utilidad neta y D&A < MOAT_DA_GP de la
+    utilidad bruta)."""
     df = pd.DataFrame([ratios(t) for t in tickers]).set_index("Ticker")
     for col in ("Deuda LP / Utilidad neta", "D&A / Utilidad bruta"):
         if col not in df:
             df[col] = np.nan
-    df["Moat probable"] = (df["Deuda LP / Utilidad neta"] < 4) & (df["D&A / Utilidad bruta"] < 0.15)
+    df["Moat probable"] = (df["Deuda LP / Utilidad neta"] < MOAT_DEBT_NI) & (df["D&A / Utilidad bruta"] < MOAT_DA_GP)
     return df
