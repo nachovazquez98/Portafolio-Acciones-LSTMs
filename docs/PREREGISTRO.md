@@ -2228,3 +2228,70 @@ resultados de E37c, E37d (3 a 24 meses) y E37e se recalculan en la misma ejecuci
 - EE. UU.: la lista de candidatas es la composición vigente del S&P 500 y del Nasdaq-100 (sesgo de supervivencia,
   E1); los fundamentales y utilidades de la SEC se usan en su fecha de presentación.
 - E37d: la disponibilidad de los ETF inversos y sectoriales en el SIC no está confirmada.
+
+## 46. Resultados de E37 (25 de diciembre de 2026)
+
+Evaluación del 25 de diciembre de 2026 con datos al 24 de diciembre. Cómputo en el equipo local: 92 minutos para los 13
+mercados (de 2.5 a 19 minutos cada uno; memoria máxima de 7.7 GB), 9 minutos para E37c, 9 minutos para E37d a 3–24
+meses y 39 segundos para E37e. Aclaración: CSPX ya formaba parte de la cartera total, por lo que el universo de E37d
+tiene 186 instrumentos.
+
+**Regla de adopción.** Ninguna variante sustituye a «México» ni a «EE. UU.»; la neutralidad sectorial no se adopta en
+las especificaciones vigentes; ningún instrumento nuevo se adopta en la inversión por metas.
+
+**E37a y E37b · Evidencia por variante.** Selección anidada fuera de muestra; Sharpe long-short en EE. UU. y razón de
+información sólo de compra frente al universo en México y en E37d. * = evidencia moderada.
+
+| Mercado | 1 semana | 2 semanas | 1 mes | Estado |
+|---|---|---|---|---|
+| México: 20 de 26 (vigente) | 0.19 | 0.05 | 0.40* | activo |
+| México ampliado: 10 de 81 | −0.34 | 0.14 | −0.12 | suspendido |
+| México ampliado: 20 de 81 | −0.30 | 0.18 | 0.16 | suspendido |
+| México ampliado: 30 de 81 | −1.27 | −0.50 | −0.21 | suspendido |
+| México ampliado: todas con ≥ 20 millones diarios | −0.58 | −0.34 | −0.41 | suspendido |
+| México ampliado: 20 de 81 con índices de riesgo | −0.35 | 0.14 | 0.25 | suspendido |
+| EE. UU.: 12 por capitalización (vigente) | −0.06 | −0.05 | 0.15 | suspendido |
+| EE. UU.: 25 por capitalización | 0.01 | −0.12 | 0.21 | suspendido |
+| EE. UU.: 50 por capitalización | 0.22 | 0.37 | 0.45 | suspendido |
+| EE. UU.: 100 por capitalización | – | – | – | descartado (prueba preliminar) |
+| EE. UU.: 12 con todas las familias | 0.19 | −0.40 | −0.16 | suspendido |
+| EE. UU.: 25 con todas las familias | −0.09 | 0.72* | 0.22 | en observación |
+| EE. UU.: 50 con todas las familias | 0.08 | 0.16 | −0.10 | suspendido |
+| EE. UU.: 100 con todas las familias | −0.39 | 0.39* | 0.34 | en observación |
+| Todos los instrumentos en pesos (E37d) | −1.90 | −0.69 | −0.20 | suspendido |
+
+- **México.** Ninguna lista ampliada alcanza el umbral de 0.30 en ningún horizonte; la vigente es la única con
+  evidencia (1 mes). El IC de las listas ampliadas es similar (0.029 a 0.065), pero la cartera sólo de compra no
+  supera al promedio del universo.
+- **EE. UU.** Con 50 emisoras por capitalización, el Sharpe es de 0.37 y 0.45 a 2 semanas y 1 mes, con p de 0.086 y
+  0.083, superior al umbral de 0.05 de los mercados candidatos. Con todas las familias de variables, las listas de 25
+  y 100 tienen evidencia moderada a 2 semanas (Sharpe de 0.72 y 0.39; p de 0.030 y 0.033) y quedan «en
+  observación». Con 13 mercados y 3 horizontes se esperaban alrededor de 2 resultados positivos por azar (§45) y se
+  observan 2; su Deflated Sharpe, con 153 y 171 especificaciones en la familia de EE. UU., es de 0.06 y 0.01. Se
+  activarán sólo si la evidencia se sostiene en 3 de 4 evaluaciones semanales.
+- **Todos los instrumentos (E37d).** Ordena mejor que el azar (IC de 0.017 a 0.030), pero la cartera sólo de compra
+  rinde menos que el promedio del universo en los tres horizontes, como la cartera total.
+
+**E37c · Neutralidad sectorial.** Medida de la construcción vigente → neutral por sector.
+- México vigente: 0.19 → 0.24 (1 semana), 0.05 → 0.54 (2 semanas, con evidencia) y 0.40 → 0.37 (1 mes). En el horizonte
+  con evidencia de la construcción vigente (1 mes), la neutral es menor: no se adopta por la regla (i).
+- México ampliado, 20 de 81: sin evidencia con la construcción vigente; la neutral la tiene a 2 semanas (0.37), por
+  lo que cumple la regla (ii). La variante no está activa y la adopción no tiene efecto operativo.
+- EE. UU. y las demás variantes: la neutral no tiene evidencia en ningún horizonte; donde la vigente la tiene (25 y
+  100 con todas las familias, 2 semanas), la neutral es menor (−0.23 y 0.06).
+- De 39 pruebas de la construcción neutral, 3 tienen evidencia, frente a alrededor de 2 esperadas por azar.
+
+**E37d a 3–24 meses (procedimiento de E23).** Ninguna señal se adopta: el mejor resultado es el plazo de 1 año
+(razón de información de 0.57; p de 0.027 y de 0.106 con corrección de Holm), en el periodo de prueba de abril de
+2020 a diciembre de 2026.
+
+**E37e · Instrumentos nuevos en la inversión por metas.** De 81 instrumentos, ninguno se adopta en ningún plazo.
+Cumplen las condiciones 1 a 4: XLU (servicios públicos de EE. UU.) a 12 meses, con valor p de 0.091 sin corrección
+y de 1.0 con la de Holm; XLE (energía) a 48 y 60 meses y XLK (tecnología) a 60 meses, donde la condición 5 no es
+evaluable (aclaración de §41), y siete acciones mexicanas a 24–60 meses (Accel, Médica Sur, Fragua, Profuturo,
+OMA, ICH y Simec), informativas por el sesgo de supervivencia.
+DIABLOI10 (inverso del IPC) no forma parte de la elección en ningún plazo ni escenario fiscal.
+
+**Decisión.** Se conservan «México: 20 de mayor liquidez en cada fecha», «EE. UU.: 12 de mayor capitalización en cada
+fecha» y E32d. Las 13 variantes permanecen en la evaluación semanal, en el equipo local y en la versión publicada
+(flujo `variantes-e37.yml`), y el panel presenta sus resultados en «Metodología y alcance» → «Variantes del universo».

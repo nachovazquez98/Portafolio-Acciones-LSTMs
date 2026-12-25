@@ -12,7 +12,7 @@ En cada fecha, el sistema ordena las emisoras de un mercado según su retorno es
 y 1 mes, y emite señales (largo en el quintil superior, corto en el inferior) **sólo** en los horizontes cuya
 capacidad predictiva fue validada fuera de muestra, neta de costos y corregida por pruebas múltiples. Para la
 inversión quincenal en pesos, el panel propone además, por plazo de la meta, la combinación de deuda gubernamental y
-renta variable con el mejor rendimiento real en el 5% de los periodos más desfavorables (E30–E36).
+renta variable con el mejor rendimiento real en el 5% de los periodos más desfavorables (E30–E37).
 
 > Proyecto académico y educativo. No constituye recomendación de inversión.
 
@@ -96,7 +96,7 @@ Validación fuera de muestra con selección anidada, ejecución al cierre de la 
 las plataformas (GBM+, BBVA Trader) y banda de no operación; evaluación del 28 de noviembre de 2026 (multiactivo y
 carteras en pesos, recalculados el 1 de diciembre con COMT en lugar de GCC, no listado en el SIC). En los mercados
 operados desde México la cartera evaluada es sólo de compra, porque la venta en corto no está documentada para
-personas físicas. Registro completo de experimentos (E1–E36), diagnósticos (D1–D8) y decisiones en
+personas físicas. Registro completo de experimentos (E1–E37), diagnósticos (D1–D8) y decisiones en
 [`docs/PREREGISTRO.md`](docs/PREREGISTRO.md); tabla por especificación en [`docs/RESULTS.md`](docs/RESULTS.md).
 
 | Especificación | Orden (IC): 1 sem · 2 sem · 1 mes | Cartera operable: 1 sem · 2 sem · 1 mes | Estado |
@@ -111,6 +111,17 @@ personas físicas. Registro completo de experimentos (E1–E36), diagnósticos (
 | México: lista fija de 26 (referencia) | 0.034 · 0.020 · 0.031 | Sólo compra −0.51 · −0.12 · 0.46 | Referencia |
 
 Reino Unido, Japón, Alemania, sectores SPDR, curva del Tesoro y CETES no superan el criterio.
+
+**Variantes del universo (E37, 25 de diciembre de 2026).** Con las mismas reglas de activación se evaluaron 13
+variantes: 10, 20 y 30 de 81 emisoras de la BMV (26 vigentes y 55 adicionales), todas las de monto operado diario de
+al menos 20 millones de pesos y 20 con índices de riesgo; 25, 50 y 100 emisoras de EE. UU. por capitalización, con y
+sin todas las familias de variables (fundamentales, resultados trimestrales e índices de riesgo); y 186 instrumentos
+en pesos. Ninguna sustituye a las listas vigentes: en México, la razón de información de las listas ampliadas no
+alcanza 0.30 en ningún horizonte; en EE. UU., 25 y 100 emisoras con todas las familias tienen evidencia moderada a 2
+semanas (Sharpe de 0.72 y 0.39; p de 0.030 y 0.033; Deflated Sharpe de 0.06 y 0.01) y quedan en observación, frente
+a alrededor de 2 resultados positivos esperados por azar en 39 pruebas. La neutralidad sectorial (E37c) no mejora la
+construcción vigente en el horizonte con evidencia. Las variantes se reevalúan cada semana, también en la versión
+publicada (`.github/workflows/variantes-e37.yml`); el panel las presenta en «Metodología y alcance».
 
 **Plazos largos (E23; sólo compra, mensual).** Superan la regla con corrección de Holm: México con la combinación de
 plazos (razón de información 0.73); países a 3, 6, 9 y 24 meses (0.43 a 0.56); cartera total de 104 instrumentos a 6,
@@ -162,7 +173,7 @@ muestra todas las opciones de cada clase con su lugar en la regla, precio por t�
 rendimiento de 12 meses, y ofrece dos modos para el número de instrumentos: recomendado según el monto y el esquema,
 o elegido por el usuario con la indicación de si está respaldado (E28 y E29).
 
-**Inversión quincenal por plazo (E30–E36).** Para una aportación quincenal en pesos y una meta de 1 mes a 5 años,
+**Inversión quincenal por plazo (E30–E37).** Para una aportación quincenal en pesos y una meta de 1 mes a 5 años,
 se elige la combinación con el mayor cuantil 5% del rendimiento real acumulado (seguridad primero; Kataoka, 1963),
 con todas las ventanas desde enero de 2004. La deuda es el CETE de plazo más largo que no excede la meta y, desde 36
 meses, también Bonos M y Udibonos a 3 años (Redington, 1952); la renta variable, NAFTRAC e IVVPESO en partes iguales,
@@ -185,7 +196,9 @@ pruebas múltiples (E35): el oro mejora el cuantil 5% con toda la muestra, pero 
 ajusta a cero (Erb y Harvey, 2013), y los bonos del Tesoro de largo plazo empeoran el resultado posterior a 2015. Sin
 venta en corto, que no está documentada para personas físicas, una regla de tendencia sobre la renta variable mejora
 el cuantil 5% antes de 2015 y lo empeora después, y los ETF inversos de EE. UU. (SH, PSQ y DOG) pierden de 11% a
-17% real anual en pesos; ninguno se adopta (E36). En la validación de E32, entre 11% y 32% de las ventanas posteriores a 2015
+17% real anual en pesos; ninguno se adopta (E36). Con el mismo procedimiento que E35, tampoco se adopta
+ninguno de 81 instrumentos adicionales: 55 acciones de la BMV, 8 FIBRAs y ETF sectoriales, de bonos del Tesoro de
+EE. UU. e inversos (E37e). En la validación de E32, entre 11% y 32% de las ventanas posteriores a 2015
 quedaron por debajo del cuantil estimado con datos previos, frente al 5% esperado, y a 48 y 60 meses hay menos de seis
 ventanas independientes; por ello la cifra presentada usa toda la muestra.
 
@@ -211,8 +224,8 @@ ventanas independientes; por ello la cifra presentada usa toda la muestra.
    directamente rindió más que el perfil tradicional de BBVA Invest (E22), y unos 25
    instrumentos, con un número distinto por clase, bastan para replicar la cartera completa (E25, E28).
 8. **Resultados negativos.** Descartar emisoras por su historial (E8), LambdaRank (E15), índices de riesgo
-   adicionales (E11), la elección anidada del tamaño del universo (E13) y la inclinación del modelo en carteras
-   balanceadas (E18–E20) no mejoran el resultado.
+   adicionales (E11), la elección anidada del tamaño del universo (E13), la inclinación del modelo en carteras
+   balanceadas (E18–E20) y las listas ampliadas de México y EE. UU. (E37) no mejoran el resultado.
 
 **Potencia del seguimiento en tiempo real.** Con n emisoras, el IC de una fecha tiene una desviación de ≈ 1/√(n−1).
 Detectar un IC de 0.04 con 95% de confianza y 80% de potencia exige ~350 semanas independientes con 12 emisoras
@@ -245,7 +258,8 @@ make schedule       # ejecución diaria con systemd (opcional)
 | `stockcast rebalance --cartera mi_cartera.csv --esquema "1/N" --k 3` | Operaciones para llevar la cartera actual (CSV: activo, monto en pesos) a una cartera objetivo de la cartera total, con banda de tolerancia de 2 pp. Con `--k`, cartera simplificada de k instrumentos por clase (E25), en títulos enteros o fracciones y con la plataforma de cada operación; también en la pestaña «Mi cartera» del panel |
 | `stockcast assistant "Significado de «3 por clase»"` | Asistente de preguntas sobre la herramienta con un modelo local (Ollama, qwen2.5:7b): responde con la documentación, la presentación y el estado vigente, y cita la fuente de cada afirmación; también en la pestaña «Preguntas» del panel. Experimental: 83% de respuestas correctas y 83% con cita correcta en 30 preguntas fijadas de antemano (meta de citas: 90%; PREREGISTRO §21). `--eval evaluacion` repite la evaluación |
 | `stockcast research --market cartera_total --exp E25` | Cartera simplificada por clase, liquidez y plataforma (E25), prioridad del vehículo diversificado (`--exp E26`), un vehículo por índice (`--exp E27`) número de instrumentos por clase (`--exp E28`) montos de hasta 50 mil pesos (`--exp E29`) y monto mínimo recomendado (`--exp E29b`) |
-| `stockcast research --market cartera_total --exp E32d` | Inversión quincenal por plazo con Cetesdirecto y la tarifa de GBM+ (E32d, referencia de los valores de ejemplo del panel); con BBVA, `--exp E32` y `--exp E32c`; renta variable ampliada con ETF del SIC, `--exp E32e`; dólar como candidato, `--exp E34`; todos los ETF y acciones, `--exp E35`; regla de tendencia y ETF inversos, `--exp E36` |
+| `stockcast research --market cartera_total --exp E32d` | Inversión quincenal por plazo con Cetesdirecto y la tarifa de GBM+ (E32d, referencia de los valores de ejemplo del panel); con BBVA, `--exp E32` y `--exp E32c`; renta variable ampliada con ETF del SIC, `--exp E32e`; dólar como candidato, `--exp E34`; todos los ETF y acciones, `--exp E35`; regla de tendencia y ETF inversos, `--exp E36`; 81 instrumentos adicionales, `--exp E37e` |
+| `stockcast research --market cartera_total --exp E37` | Resumen de las variantes del universo (E37), tras `stockcast evaluate` de los 13 mercados del grupo «Variantes del universo (E37)»; neutralidad sectorial, `--exp E37c`; plazos largos de los 186 instrumentos, `--market todos_instrumentos --exp E23` |
 | `stockcast orders --market us --capital 10000` | Órdenes de la cartera en CSV; `--submit` las envía a Alpaca en modo simulado |
 | `stockcast data` / `stockcast news` | Actualización de datos o de titulares |
 
@@ -291,7 +305,7 @@ src/stockcast/
   compare.py · gate.py   comparación de especificaciones y criterio de evidencia
   experiments.py         registro de experimentos y evaluación por etapas
   ablation.py            contribución marginal por familia de variables (descriptiva)
-  research.py            experimentos sobre pronósticos fuera de muestra (E8–E10, E13–E15, E23), carteras balanceadas (E18–E22), cartera simplificada (E25–E29) e inversión por plazo (E30–E36)
+  research.py            experimentos sobre pronósticos fuera de muestra (E8–E10, E13–E15, E23), carteras balanceadas (E18–E22), cartera simplificada (E25–E29), inversión por plazo (E30–E36) y variantes del universo (E37)
   rebalance.py           rebalanceo de la cartera del usuario hacia una cartera objetivo
   plazos.py              inversión quincenal por plazo: simulación por ventanas, regla de Kataoka y compra de la quincena (E30–E36)
   publication.py         copia de datos de la versión publicada: construcción y descarga en la nube
@@ -318,7 +332,7 @@ Los datos (`data/`), modelos y resultados (`artifacts/`) y bitácoras (`logs/`) 
 | Documento | Contenido |
 |---|---|
 | [`docs/GUIA_USUARIO.md`](docs/GUIA_USUARIO.md) | Guía de uso del panel: inversión quincenal por metas, datos requeridos, archivo de la cartera y términos |
-| [`docs/PREREGISTRO.md`](docs/PREREGISTRO.md) | Registro de experimentos (E1–E36), diagnósticos (D1–D8), restricciones operativas y decisiones; plataforma configurable (§38) |
+| [`docs/PREREGISTRO.md`](docs/PREREGISTRO.md) | Registro de experimentos (E1–E37), diagnósticos (D1–D8), restricciones operativas y decisiones; plataforma configurable (§38) |
 | [`docs/RESULTS.md`](docs/RESULTS.md) | Resultados por mercado, horizonte y especificación |
 | [`docs/presentacion/`](docs/presentacion/README.md) | Fuente de la presentación del proyecto |
 | [`docs/VARIABLES.md`](docs/VARIABLES.md) | Diccionario de variables |

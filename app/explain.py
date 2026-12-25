@@ -348,6 +348,19 @@ MARKET_GUIDE = {
                   "fecha.",
     "mx_lista26": "Las mismas emisoras de México sin el filtro de liquidez: la lista fija de 26 del IPC. Se conserva para "
                   "comparar con la de 20; su resultado es frágil ante pequeños recortes de la muestra.",
+    "us_cap25": "Variante de EE. UU. (E37a): en cada fecha, las 25 empresas de mayor tamaño del S&P 500 y el Nasdaq-100, con las variables de la especificación principal.",
+    "us_cap50": "Variante de EE. UU. (E37a): en cada fecha, las 50 empresas de mayor tamaño del S&P 500 y el Nasdaq-100, con las variables de la especificación principal.",
+    "us_cap100": "Variante de EE. UU. (E37a): en cada fecha, las 100 empresas de mayor tamaño del S&P 500 y el Nasdaq-100, con las variables de la especificación principal.",
+    "us_todo12": "Variante de EE. UU. (E37a): las 12 empresas de mayor tamaño en cada fecha, con todas las familias de variables disponibles: fundamentales y sorpresa de utilidades de la SEC, índices de riesgo e indicadores de liquidez.",
+    "us_todo25": "Variante de EE. UU. (E37a): las 25 empresas de mayor tamaño en cada fecha, con todas las familias de variables disponibles: fundamentales y sorpresa de utilidades de la SEC, índices de riesgo e indicadores de liquidez.",
+    "us_todo50": "Variante de EE. UU. (E37a): las 50 empresas de mayor tamaño en cada fecha, con todas las familias de variables disponibles: fundamentales y sorpresa de utilidades de la SEC, índices de riesgo e indicadores de liquidez.",
+    "us_todo100": "Variante de EE. UU. (E37a): las 100 empresas de mayor tamaño en cada fecha, con todas las familias de variables disponibles: fundamentales y sorpresa de utilidades de la SEC, índices de riesgo e indicadores de liquidez.",
+    "mx_amp10": "Variante de México (E37b): de las 81 acciones de la BMV con datos públicos, las 10 con mayor monto operado en los 126 días previos. Sólo emisoras vigentes.",
+    "mx_amp20": "Variante de México (E37b): de las 81 acciones de la BMV con datos públicos, las 20 con mayor monto operado en los 126 días previos. Sólo emisoras vigentes.",
+    "mx_amp30": "Variante de México (E37b): de las 81 acciones de la BMV con datos públicos, las 30 con mayor monto operado en los 126 días previos. Sólo emisoras vigentes.",
+    "mx_amp_todas": "Variante de México (E37b): todas las acciones de la BMV con datos públicos y monto operado mediano de al menos 20 millones de pesos diarios en cada fecha. Sólo emisoras vigentes.",
+    "mx_amp20_todo": "Variante de México (E37b): las 20 acciones de la BMV de mayor monto operado, con los índices de riesgo adicionales (MOVE, VVIX, SKEW, VIX a 3 meses, OVX, NFCI y STLFSI4).",
+    "todos_instrumentos": "Todos los instrumentos con datos disponibles en pesos (E37d): los de la cartera total, las acciones adicionales de la BMV, FIBRAs, ETF sectoriales y del Tesoro de EE. UU., ETF inversos y bitcoin (informativo). Ordenamiento sólo de compra.",
 }
 
 GROUP_GUIDE = {
@@ -356,6 +369,9 @@ GROUP_GUIDE = {
                                        "de activo y rebalanceo de la cartera propia.",
     "Referencias metodológicas": "Listas fijas de las mismas acciones, conservadas sólo para medir el sesgo de selección "
                                  "y la fragilidad; nunca emiten señales.",
+    "Variantes del universo (E37)": "Otras listas de acciones de México y EE. UU. y un universo con todos los "
+                                    "instrumentos disponibles, evaluados con las mismas reglas que las especificaciones "
+                                    "vigentes; emiten señales sólo si alcanzan el estado «activo».",
 }
 
 STATUS_GUIDE = {

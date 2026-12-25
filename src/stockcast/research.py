@@ -2307,3 +2307,180 @@ def e36(market_key: str | None = None, refresh: bool = False, seed: int = 0) -> 
                  c14 or "ninguna", adopted or "ninguno")
     _save(P.MARKET, "E36", out)
     return out
+
+
+# ---------------- E37 · universos alternativos y todos los instrumentos (PREREGISTRO §45) ----------------
+E37A = ("us_cap25", "us_cap50", "us_cap100", "us_todo12", "us_todo25", "us_todo50", "us_todo100")
+E37B = ("mx_amp10", "mx_amp20", "mx_amp30", "mx_amp_todas", "mx_amp20_todo")
+E37D = "todos_instrumentos"
+E37_MARKETS = E37A + E37B + (E37D,)
+E37_BASE = ("mx", "us")
+E37E_NON_EQUITY = ("SHV", "IEI", "TLH", "DIABLOI10.MX")   # dos escenarios fiscales (§45), como los ETF inversos de E36b
+E37E_ETF = ("XLK", "XLF", "XLV", "XLE", "XLI", "XLY", "XLP", "XLU", "XLB", "XLRE", "XLC", "SHV", "IEI", "TLH")
+
+
+def _sector_neutral(pred: pd.DataFrame, sectors: dict) -> pd.DataFrame:
+    """E37c: a cada cuantil pronosticado se le resta, en cada fecha, la mediana de la mediana pronosticada de su
+    sector; el orden resultante compara emisoras dentro de cada sector (los intervalos conservan su ancho)."""
+    t = pred.index.get_level_values("ticker")
+    sec = pd.Index(t).map(lambda x: sectors.get(x, "Otro"))
+    d = pred.index.get_level_values("date")
+    med = pred["q0.5"].groupby([d, sec]).transform("median")
+    out = pred.copy()
+    qc = [c for c in pred.columns if c.startswith("q")]
+    out[qc] = pred[qc].sub(med.to_numpy(), axis=0)
+    return out
+
+
+def _signal_eval(pred: pd.DataFrame, h: int, market_key: str, mkt, cfg: dict, y_step: pd.Series, top_k: int,
+                 cost: float, seed: int = 0) -> dict:
+    """Métricas y pruebas de permutación de la comparación (compare.run) para la selección anidada y condiciones 1 a
+    3 del criterio de evidencia (gate.decide), sin Deflated Sharpe."""
+    g, cc, bt_cfg = cfg["gate"], cfg["compare"], cfg["backtest"]
+    borrow = bt_cfg["borrow_bps_annual"]
+    m = evaluation.metrics(pred, cfg["quantiles"])
+    band = evaluation.band_of(top_k)
+    bt_df = evaluation.backtest(pred, h, top_k, cost, None, borrow, y_step=y_step, band=band)
+    bt = evaluation.summarize_backtest(bt_df, h)
+    cpp = float(bt_df["costo_ls"].mean()) if "costo_ls" in bt_df else None
+    rnd = evaluation.random_test(pred, h, top_k, cost, cc["permutations"], y_step=y_step, borrow_bps_annual=borrow,
+                                 cost_per_period=cpp)
+    if band is not None:
+        rnd.update(evaluation.band_random_test(pred, top_k, band, y_step, cpp, borrow, cc["permutations"]))
+    out = {"ic": float(m["ic"]), "p_ic": rnd.get("p_value_ic"),
+           "sharpe_long_short": bt.get("long_short", {}).get("sharpe"), "p_sharpe": rnd.get("p_value_sharpe")}
+    core = market_key in g["core_markets"]
+    max_p = g["max_p_sharpe"] if core else g.get("candidate_max_p_sharpe", g["max_p_sharpe"])
+    orders = bool(out["p_ic"] is not None and out["p_ic"] < g["max_p_ic"] and out["ic"] >= g.get("min_ic", 0))
+    if mkt.long_only:
+        rng = np.random.default_rng(seed)
+        lb = _long_only(pred, y_step, h, top_k, cost, None)
+        ir = _sharpe(lb["activo_universo"], PPY_W) if not lb.empty else float("nan")
+        null = np.array([_sharpe(_long_only(pred, y_step, h, top_k, cost, None, rng)["activo_universo"], PPY_W)
+                         for _ in range(cc["permutations"])])
+        p_ir = float((1 + np.sum(null >= ir)) / (len(null) + 1))
+        out.update({"ir_long_only": ir, "p_ir_long_only": p_ir})
+        ok = orders and ir == ir and ir >= g["min_sharpe_ls"] and p_ir < max_p
+        out["medida"] = ir
+    else:
+        s = out["sharpe_long_short"]
+        ok = orders and s is not None and s == s and s >= g["min_sharpe_ls"] and out["p_sharpe"] < max_p
+        out["medida"] = s
+    out["evidencia"] = bool(ok)
+    return out
+
+
+def e37c(market_key: str | None = None, seed: int = 0) -> dict:
+    """E37c · Neutralidad sectorial sobre los pronósticos de la selección anidada de «México», «EE. UU.» y de las
+    variantes de E37a y E37b (§45): misma comparación y regla de adopción fijada de antemano."""
+    from stockcast import parallel
+    cfg = config.load()
+    out = {"experiment": "E37c", "mercados": {}}
+    for mk in E37_BASE + E37A + E37B:
+        f = pipeline.artifacts_dir(mk) / "oos_nested.parquet"
+        if not f.exists():
+            out["mercados"][mk] = {"evaluado": False, "motivo": "sin pronósticos de la comparación completa (prueba "
+                                                                  "preliminar no superada)"}
+            log.info("[E37c] %s sin pronósticos de la comparación completa", mk)
+            continue
+        _, mkt, oos, panel, _, top_k, cost = _inputs(mk)
+        y_step = panel["y_5"]
+        preds = {int(h): g.drop(columns="horizon") for h, g in oos.groupby("horizon")}
+
+        def task(t):
+            h, var = t
+            p = preds[h] if var == "vigente" else _sector_neutral(preds[h], mkt.sectors)
+            return h, var, _signal_eval(p, h, mk, mkt, cfg, y_step, top_k, cost, seed)
+
+        res = parallel.map_tasks(task, [(h, v) for h in sorted(preds) for v in ("vigente", "neutral")])
+        rows = {}
+        for h, var, r in res:
+            rows.setdefault(str(h), {})[var] = r
+        with_ev = [h for h, r in rows.items() if r["vigente"]["evidencia"]]
+        if with_ev:
+            adopt = all(rows[h]["neutral"]["evidencia"] and rows[h]["neutral"]["medida"] > rows[h]["vigente"]["medida"]
+                        for h in with_ev)
+        else:
+            adopt = any(r["neutral"]["evidencia"] for r in rows.values())
+        out["mercados"][mk] = {"evaluado": True, "solo_compra": bool(mkt.long_only), "horizontes": rows,
+                               "adoptada": bool(adopt)}
+        log.info("[E37c] %s: %s | adoptada: %s", mk, {h: (round(r["vigente"]["medida"] or 0, 2),
+                                                       round(r["neutral"]["medida"] or 0, 2),
+                                                       r["vigente"]["evidencia"], r["neutral"]["evidencia"])
+                                                   for h, r in rows.items()}, adopt)
+    _save("cartera_total", "E37c", out)
+    return out
+
+
+def e37e(market_key: str | None = None, seed: int = 0) -> dict:
+    """E37e · Instrumentos nuevos de E37d como candidatos de la inversión por metas, con el procedimiento de E35
+    (§41) y la corrección de Holm por plazo (§45)."""
+    from joblib import Parallel, delayed
+    from stockcast import plazos as P
+    from stockcast.data import market
+    inp = P.load_inputs()
+    gross = inp["gross"]
+    mk_all, mk_ct = config.market(E37D), config.market("cartera_total")
+    new = [t for t in mk_all.tickers if t not in set(mk_ct.tickers) and t != "BTC-USD"]
+    raw = market.close_matrix(market.load_prices(new, refresh=False))
+    raw = raw.reindex(raw.index.union(gross.index)).ffill().reindex(gross.index)
+    fix = P.load_fix(gross.index)
+    usd = set(mk_all.fx_convert)
+    px = pd.DataFrame({t: raw[t] * fix if t in usd else raw[t] for t in new if t in raw})
+    U = {"gross": gross, "px": px, "first": {t: px[t].first_valid_index() for t in px},
+         "direct": P.load_direct(gross.index), "udi_daily": inp["udi"]}
+    tests = {t: {"miembros": (t,), "informativa": mk_all.sectors.get(t) == "Acciones México",
+                 "no_accionario": t in E37E_NON_EQUITY} for t in px if U["first"][t] is not None}
+    names = list(tests)
+    log.info("[E37e] %d instrumentos nuevos", len(names))
+    res = Parallel(n_jobs=8, verbose=0)(delayed(_e35_test)(n, tests[n], U) for n in names)
+    tests = dict(zip(names, res))
+    out = {"market": P.MARKET, "experiment": "E37e", "fin": str(gross.index[-1].date()), "corte": P.SPLIT,
+           "pruebas": tests, "adopcion": {}}
+    for h in P.HORIZONS:
+        fam = [(n, max(c["p"] for c in t["plazos"][str(h)].values())) for n, t in tests.items()
+               if all(c.get("elegible") for c in t["plazos"][str(h)].values())]
+        m = len(fam)
+        adj, run = {}, 0.0
+        for k, i in enumerate(sorted(range(m), key=lambda i: fam[i][1])):
+            run = max(run, min(1.0, (m - k) * fam[i][1]))
+            adj[fam[i][0]] = run
+        c14 = [n for n, _ in fam if all(all(c["condiciones"].values()) for c in tests[n]["plazos"][str(h)].values())]
+        adopted = [n for n, _ in fam if n in c14 and adj[n] <= 0.05 and not tests[n]["informativa"]
+                   and all(c.get("condicion_6", True) for c in tests[n]["plazos"][str(h)].values())]
+        for n, _ in fam:
+            for c in tests[n]["plazos"][str(h)].values():
+                c["p_holm"] = adj[n]
+        out["adopcion"][str(h)] = {"elegibles": m, "cumplen_1_a_4": c14, "adoptados": adopted}
+        log.info("[E37e] %2s meses: %d elegibles; cumplen 1–4: %s; adoptados: %s", h, m, c14 or "ninguno",
+                 adopted or "ninguno")
+    _save(P.MARKET, "E37e", out)
+    return out
+
+
+def e37(market_key: str | None = None) -> dict:
+    """E37 · Resumen para el panel (§45): estado y evidencia por horizonte de cada variante frente a «México» y
+    «EE. UU.», neutralidad sectorial (E37c), carteras de 3 a 24 meses de todos los instrumentos (E23 sobre E37d) e
+    instrumentos nuevos en la inversión por metas (E37e)."""
+    from stockcast import experiments, gate
+    out = {"experiment": "E37", "generado": pd.Timestamp.now().isoformat(timespec="seconds"), "mercados": {}}
+    for mk in E37_BASE + E37_MARKETS:
+        m = config.market(mk)
+        d = gate.decide(mk)
+        e = experiments.get(mk)
+        out["mercados"][mk] = {"nombre": m.name, "estado": e.get("status"), "motivo": e.get("reason"),
+                               "etapa": e.get("stage"), "actualizado": e.get("updated"),
+                               "solo_compra": bool(m.long_only), "emisoras_por_pata": m.top_k,
+                               "horizontes": {str(h): {k: v.get(k) for k in ("evidence", "ic", "p_value_ic",
+                                                                             "sharpe_long_short", "p_value_sharpe",
+                                                                             "ir_long_only", "p_value_ir_long_only",
+                                                                             "dsr", "n_trials")}
+                                              for h, v in d.get("horizons", {}).items()}}
+    root = pipeline.artifacts_dir("cartera_total")
+    for k, f in (("E37c", root / "research_E37c.json"), ("E37e", root / "research_E37e.json"),
+                 ("E23_todos", pipeline.artifacts_dir(E37D) / "research_E23.json")):
+        out[k] = json.loads(f.read_text()) if f.exists() else None
+    if out["E37e"]:   # sólo el resumen de adopción (las celdas completas permanecen en research_E37e.json)
+        out["E37e"] = {"adopcion": out["E37e"]["adopcion"], "instrumentos": sorted(out["E37e"]["pruebas"])}
+    _save("cartera_total", "E37", out)
+    return out

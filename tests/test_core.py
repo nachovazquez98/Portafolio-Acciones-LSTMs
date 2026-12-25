@@ -249,6 +249,19 @@ def test_experiment_registry_skips_recent_discards(tmp_path, monkeypatch):
     assert experiments.due_for_evaluation("mx")                       # suspendido → se sigue evaluando
 
 
+def test_screen_discard_is_not_reestimated(tmp_path, monkeypatch):
+    """Un mercado descartado en la prueba preliminar (sin evaluación completa) no se reestima ni emite pronósticos."""
+    from stockcast import experiments, gate, pipeline
+    monkeypatch.setattr(experiments, "_path", lambda: tmp_path / "experiments.json")
+    monkeypatch.setattr(pipeline, "artifacts_dir", lambda mk: tmp_path)
+    monkeypatch.setattr(gate, "decide", lambda mk: {"evaluated": False})
+    monkeypatch.setattr(pipeline, "load_inputs", lambda *a, **k: (_ for _ in ()).throw(AssertionError("reestimó")))
+    (tmp_path / "forecasts.parquet").write_bytes(b"")
+    experiments.record("us", "descartado", "sin señal", "prueba preliminar")
+    info = pipeline.run("us", refresh=False, evaluate=False, with_news=False)
+    assert info["status"] == "descartado" and not (tmp_path / "forecasts.parquet").exists()
+
+
 def test_hysteresis_requires_sustained_evidence(tmp_path, monkeypatch):
     from stockcast import experiments
     monkeypatch.setattr(experiments, "_path", lambda: tmp_path / "experiments.json")
@@ -1107,3 +1120,19 @@ def test_parallel_children_keep_openmp_out_of_parent(monkeypatch):
         parallel.in_child(lambda: 1 / 0)
     monkeypatch.setenv("STOCKCAST_WORKERS", "1")   # secuencial: en el mismo proceso
     assert parallel.map_tasks(lambda t: os.getpid(), [0, 1]) == [os.getpid()] * 2
+
+
+def test_e37_sector_neutral_ranks_within_sector():
+    from stockcast import research as R
+    idx = pd.MultiIndex.from_product([pd.to_datetime(["2024-01-02", "2024-01-03"]), ["A", "B", "C", "D"]],
+                                     names=["date", "ticker"])
+    q5 = np.array([0.05, 0.03, -0.01, -0.03, 0.01, 0.02, 0.00, 0.04])
+    pred = pd.DataFrame({"q0.1": q5 - 0.02, "q0.5": q5, "q0.9": q5 + 0.02}, index=idx)
+    out = R._sector_neutral(pred, {"A": "S1", "B": "S1", "C": "S2", "D": "S2"})
+    med = out["q0.5"].groupby([out.index.get_level_values("date"), out.index.map(lambda i: i[1] in "AB")]).median()
+    assert np.allclose(med, 0)                                    # mediana cero en cada sector y fecha
+    assert np.allclose(out["q0.9"] - out["q0.1"], 0.04)            # el ancho del intervalo se conserva
+    d1 = out.xs(pd.Timestamp("2024-01-02"), level="date")["q0.5"]
+    assert d1["A"] > d1["B"] and d1["C"] > d1["D"]               # el orden dentro de cada sector se conserva
+    assert np.isclose(d1["A"], d1["C"])                          # entre sectores sólo cuenta la posición relativa
+    assert R._sector_neutral(pred, {}).loc[:, "q0.5"].groupby(level="date").median().abs().max() < 1e-12

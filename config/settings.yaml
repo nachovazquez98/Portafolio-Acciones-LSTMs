@@ -560,6 +560,233 @@ markets:
     venue: {Acciones México: 'BMV: BBVA Trader (prioridad) o GBM+', Acciones globales: 'SIC: BBVA Trader (prioridad) o GBM+', Acciones por país: 'SIC: BBVA Trader (prioridad) o GBM+', Activos reales: 'SIC: BBVA Trader (prioridad) o GBM+', Bonos M: Cetesdirecto o BBVA, Bonos globales: 'SIC: BBVA Trader (prioridad) o GBM+', CETES: Cetesdirecto o BBVA, Crédito global: 'SIC: BBVA Trader (prioridad) o GBM+', FIBRAs: 'BMV: BBVA Trader (prioridad) o GBM+', Udibonos: Cetesdirecto o BBVA}
     sectors: {AC.MX: Acciones México, AMXB.MX: Acciones México, ASURB.MX: Acciones México, BBAJIOO.MX: Acciones México, BIMBOA.MX: Acciones México, BOLSAA.MX: Acciones México, BONOM10: Bonos M, BONOM20: Bonos M, BONOM3: Bonos M, BONOM30: Bonos M, BONOM5: Bonos M, BWX: Bonos globales, CEMEXCPO.MX: Acciones México, CETES182: CETES, CETES28: CETES, CETES364: CETES, CETES91: CETES, CSPX.MX: Acciones globales, CUERVO.MX: Acciones México, DANHOS13.MX: FIBRAs, ECH: Acciones por país, EDEN: Acciones por país, EEM: Acciones globales, EFA: Acciones globales, EFNL: Acciones por país, EIDO: Acciones por país, EIRL: Acciones por país, EIS: Acciones por país, EMB: Crédito global, ENZL: Acciones por país, EPHE: Acciones por país, EPOL: Acciones por país, EPU: Acciones por país, EWA: Acciones por país, EWC: Acciones por país, EWD: Acciones por país, EWG: Acciones por país, EWH: Acciones por país, EWI: Acciones por país, EWJ: Acciones por país, EWK: Acciones por país, EWL: Acciones por país, EWM: Acciones por país, EWN: Acciones por país, EWO: Acciones por país, EWP: Acciones por país, EWQ: Acciones por país, EWS: Acciones por país, EWT: Acciones por país, EWU: Acciones por país, EWW: Acciones por país, EWY: Acciones por país, EWZ: Acciones por país, EZA: Acciones por país, FEMSAUBD.MX: Acciones México, FIBRAMQ12.MX: FIBRAs, FIBRATC14.MX: FIBRAs, FIBRAPL14.MX: FIBRAs, FMTY14.MX: FIBRAs, FUNO11.MX: FIBRAs, FXI: Acciones por país, GAPB.MX: Acciones México, GCARSOA1.MX: Acciones México, COMT: Activos reales, GENTERA.MX: Acciones México, GFINBURO.MX: Acciones México, GFNORTEO.MX: Acciones México, GLD: Activos reales, GMEXICOB.MX: Acciones México, GRUMAB.MX: Acciones México, HYG: Crédito global, IEF: Bonos globales, INDA: Acciones por país, IVVPESOISHRS.MX: Acciones globales, IWM: Acciones globales, KIMBERA.MX: Acciones México, KOFUBL.MX: Acciones México, KSA: Acciones por país, LIVEPOLC-1.MX: Acciones México, LQD: Crédito global, MBB: Crédito global, MEGACPO.MX: Acciones México, MEXTRAC09.MX: Acciones México, NAFTRACISHRS.MX: Acciones México, ORBIA.MX: Acciones México, PE&OLES.MX: Acciones México, PINFRA.MX: Acciones México, QAT: Acciones por país, RA.MX: Acciones México, SHY: Bonos globales, SLV: Activos reales, SPY: Acciones globales, THD: Acciones por país, TIP: Bonos globales, TLT: Bonos globales, TUR: Acciones por país, UAE: Acciones por país, UDIBONO10: Udibonos, UDIBONO20: Udibonos, UDIBONO3: Udibonos, UDIBONO30: Udibonos, VESTA.MX: Acciones México, VNQ: Activos reales, WALMEX.MX: Acciones México}
 
+  # --- E37 (PREREGISTRO §45): universos alternativos de acciones y todos los instrumentos disponibles ---
+  # E37a · EE. UU. punto en el tiempo por capitalización: variables vigentes (us_capN) y todas las familias (us_todoN).
+  us_cap25:
+    trial_family: us
+    name: "EE. UU.: 25 de mayor capitalización en cada fecha (E37a)"
+    currency: USD
+    benchmark: "^GSPC"
+    universe: [sp500, nasdaq100]
+    pit_top_n: 25
+    pit_window: 126
+    pit_rank_by: market_cap
+    requires: sec
+    tickers: []
+    liquidity_features: true
+    macro: ["^GSPC", "^VIX", "^TNX", "DX-Y.NYB", "CL=F", "GC=F", "^NDX"]
+    news_lang: {hl: en-US, gl: US, ceid: "US:en"}
+    top_k: 5
+    news: false
+  us_cap50:
+    trial_family: us
+    name: "EE. UU.: 50 de mayor capitalización en cada fecha (E37a)"
+    currency: USD
+    benchmark: "^GSPC"
+    universe: [sp500, nasdaq100]
+    pit_top_n: 50
+    pit_window: 126
+    pit_rank_by: market_cap
+    requires: sec
+    tickers: []
+    liquidity_features: true
+    macro: ["^GSPC", "^VIX", "^TNX", "DX-Y.NYB", "CL=F", "GC=F", "^NDX"]
+    news_lang: {hl: en-US, gl: US, ceid: "US:en"}
+    top_k: 10
+    news: false
+  us_cap100:
+    trial_family: us
+    name: "EE. UU.: 100 de mayor capitalización en cada fecha (E37a)"
+    currency: USD
+    benchmark: "^GSPC"
+    universe: [sp500, nasdaq100]
+    pit_top_n: 100
+    pit_window: 126
+    pit_rank_by: market_cap
+    requires: sec
+    tickers: []
+    liquidity_features: true
+    macro: ["^GSPC", "^VIX", "^TNX", "DX-Y.NYB", "CL=F", "GC=F", "^NDX"]
+    news_lang: {hl: en-US, gl: US, ceid: "US:en"}
+    top_k: 20
+    news: false
+  us_todo12:
+    trial_family: us
+    name: "EE. UU.: 12 de mayor capitalización con todas las familias de variables (E37a)"
+    currency: USD
+    benchmark: "^GSPC"
+    universe: [sp500, nasdaq100]
+    pit_top_n: 12
+    pit_window: 126
+    pit_rank_by: market_cap
+    requires: sec
+    tickers: []
+    liquidity_features: true
+    fundamentals: sec
+    earnings: sec
+    macro: ["^GSPC", "^VIX", "^TNX", "DX-Y.NYB", "CL=F", "GC=F", "^NDX", "^MOVE", "^VVIX", "^SKEW", "^VIX3M", "^OVX", "^VXN"]
+    fred_extra: [NFCI, STLFSI4]
+    news_lang: {hl: en-US, gl: US, ceid: "US:en"}
+    top_k: 3
+    news: false
+  us_todo25:
+    trial_family: us
+    name: "EE. UU.: 25 de mayor capitalización con todas las familias de variables (E37a)"
+    currency: USD
+    benchmark: "^GSPC"
+    universe: [sp500, nasdaq100]
+    pit_top_n: 25
+    pit_window: 126
+    pit_rank_by: market_cap
+    requires: sec
+    tickers: []
+    liquidity_features: true
+    fundamentals: sec
+    earnings: sec
+    macro: ["^GSPC", "^VIX", "^TNX", "DX-Y.NYB", "CL=F", "GC=F", "^NDX", "^MOVE", "^VVIX", "^SKEW", "^VIX3M", "^OVX", "^VXN"]
+    fred_extra: [NFCI, STLFSI4]
+    news_lang: {hl: en-US, gl: US, ceid: "US:en"}
+    top_k: 5
+    news: false
+  us_todo50:
+    trial_family: us
+    name: "EE. UU.: 50 de mayor capitalización con todas las familias de variables (E37a)"
+    currency: USD
+    benchmark: "^GSPC"
+    universe: [sp500, nasdaq100]
+    pit_top_n: 50
+    pit_window: 126
+    pit_rank_by: market_cap
+    requires: sec
+    tickers: []
+    liquidity_features: true
+    fundamentals: sec
+    earnings: sec
+    macro: ["^GSPC", "^VIX", "^TNX", "DX-Y.NYB", "CL=F", "GC=F", "^NDX", "^MOVE", "^VVIX", "^SKEW", "^VIX3M", "^OVX", "^VXN"]
+    fred_extra: [NFCI, STLFSI4]
+    news_lang: {hl: en-US, gl: US, ceid: "US:en"}
+    top_k: 10
+    news: false
+  us_todo100:
+    trial_family: us
+    name: "EE. UU.: 100 de mayor capitalización con todas las familias de variables (E37a)"
+    currency: USD
+    benchmark: "^GSPC"
+    universe: [sp500, nasdaq100]
+    pit_top_n: 100
+    pit_window: 126
+    pit_rank_by: market_cap
+    requires: sec
+    tickers: []
+    liquidity_features: true
+    fundamentals: sec
+    earnings: sec
+    macro: ["^GSPC", "^VIX", "^TNX", "DX-Y.NYB", "CL=F", "GC=F", "^NDX", "^MOVE", "^VVIX", "^SKEW", "^VIX3M", "^OVX", "^VXN"]
+    fred_extra: [NFCI, STLFSI4]
+    news_lang: {hl: en-US, gl: US, ceid: "US:en"}
+    top_k: 20
+    news: false
+  # E37b · México con las 26 emisoras actuales y las 55 acciones adicionales de la BMV con datos (consulta del
+  # 25-dic-2026); las emisoras sin datos, incluidas las que dejaron de cotizar, no se consideran.
+  mx_amp10:
+    long_only: true      # operado desde México: venta en corto no verificada para personas físicas (§11)
+    trial_family: mx
+    name: "México ampliado: 10 de mayor liquidez en cada fecha (E37b)"
+    currency: MXN
+    benchmark: "^MXX"
+    tickers: &mx_amp_tickers ["WALMEX.MX", "AMXB.MX", "GFNORTEO.MX", "FEMSAUBD.MX", "GMEXICOB.MX", "CEMEXCPO.MX", "GFINBURO.MX", "BIMBOA.MX", "GRUMAB.MX", "GAPB.MX", "ASURB.MX", "ORBIA.MX", "PINFRA.MX", "AC.MX", "KOFUBL.MX", "PE&OLES.MX", "KIMBERA.MX", "BOLSAA.MX", "GENTERA.MX", "MEGACPO.MX", "LIVEPOLC-1.MX", "BBAJIOO.MX", "GCARSOA1.MX", "RA.MX", "CUERVO.MX", "VESTA.MX", "TLEVISACPO.MX", "Q.MX", "OMAB.MX", "LABB.MX", "ALSEA.MX", "ALPEKA.MX", "VOLARA.MX", "CHDRAUIB.MX", "NEMAKA.MX", "LACOMERUBC.MX", "TRAXIONA.MX", "AXTELCPO.MX", "ICHB.MX", "SORIANAB.MX", "ARA.MX", "AGUA.MX", "HCITY.MX", "GCC.MX", "HERDEZ.MX", "SIMECB.MX", "AUTLANB.MX", "SPORTS.MX", "GISSAA.MX", "POCHTECB.MX", "HOTEL.MX", "ACTINVRB.MX", "KUOB.MX", "VITROA.MX", "CADUA.MX", "CMOCTEZ.MX", "VINTE.MX", "CULTIBAB.MX", "GBMO.MX", "TMMA.MX", "FRAGUAB.MX", "ACCELSAB.MX", "BEVIDESB.MX", "CIDMEGA.MX", "CIEB.MX", "CONVERA.MX", "GMD.MX", "GIGANTE.MX", "FINAMEXO.MX", "DINEB.MX", "GPROFUT.MX", "PASAB.MX", "MINSAB.MX", "MEDICAB.MX", "INVEXA.MX", "POSADASA.MX", "RLHA.MX", "VALUEGFO.MX", "VASCONI.MX", "MFRISCOA-1.MX", "IDEALB-1.MX"]
+    macro: *mx_macro
+    news_lang: {hl: es-419, gl: MX, ceid: "MX:es-419"}
+    cost_bps: 25
+    pit_top_n: 10
+    liquidity_features: true
+    sectors: &mx_amp_sectors {"WALMEX.MX": "Consumo básico", "FEMSAUBD.MX": "Consumo básico", "BIMBOA.MX": "Consumo básico", "GRUMAB.MX": "Consumo básico", "AC.MX": "Consumo básico", "KOFUBL.MX": "Consumo básico", "KIMBERA.MX": "Consumo básico", "CUERVO.MX": "Consumo básico", "GFNORTEO.MX": "Financiero", "GFINBURO.MX": "Financiero", "BOLSAA.MX": "Financiero", "GENTERA.MX": "Financiero", "BBAJIOO.MX": "Financiero", "RA.MX": "Financiero", "GMEXICOB.MX": "Materiales", "CEMEXCPO.MX": "Materiales", "ORBIA.MX": "Materiales", "PE&OLES.MX": "Materiales", "GAPB.MX": "Industrial", "ASURB.MX": "Industrial", "PINFRA.MX": "Industrial", "GCARSOA1.MX": "Industrial", "AMXB.MX": "Comunicaciones", "MEGACPO.MX": "Comunicaciones", "LIVEPOLC-1.MX": "Consumo discrecional", "VESTA.MX": "Inmobiliario", "TLEVISACPO.MX": "Comunicaciones", "Q.MX": "Financiero", "OMAB.MX": "Industrial", "LABB.MX": "Salud", "ALSEA.MX": "Consumo discrecional", "ALPEKA.MX": "Materiales", "VOLARA.MX": "Industrial", "CHDRAUIB.MX": "Consumo básico", "NEMAKA.MX": "Consumo discrecional", "LACOMERUBC.MX": "Consumo básico", "TRAXIONA.MX": "Industrial", "AXTELCPO.MX": "Comunicaciones", "ICHB.MX": "Materiales", "SORIANAB.MX": "Consumo básico", "ARA.MX": "Consumo discrecional", "AGUA.MX": "Industrial", "HCITY.MX": "Consumo discrecional", "GCC.MX": "Materiales", "HERDEZ.MX": "Consumo básico", "SIMECB.MX": "Materiales", "AUTLANB.MX": "Materiales", "SPORTS.MX": "Consumo discrecional", "GISSAA.MX": "Industrial", "POCHTECB.MX": "Industrial", "HOTEL.MX": "Consumo discrecional", "ACTINVRB.MX": "Financiero", "KUOB.MX": "Industrial", "VITROA.MX": "Materiales", "CADUA.MX": "Consumo discrecional", "CMOCTEZ.MX": "Materiales", "VINTE.MX": "Consumo discrecional", "CULTIBAB.MX": "Consumo básico", "GBMO.MX": "Financiero", "TMMA.MX": "Industrial", "FRAGUAB.MX": "Consumo básico", "ACCELSAB.MX": "Industrial", "BEVIDESB.MX": "Consumo básico", "CIDMEGA.MX": "Consumo discrecional", "CIEB.MX": "Comunicaciones", "CONVERA.MX": "Materiales", "GMD.MX": "Industrial", "GIGANTE.MX": "Consumo discrecional", "FINAMEXO.MX": "Financiero", "DINEB.MX": "Inmobiliario", "GPROFUT.MX": "Financiero", "PASAB.MX": "Industrial", "MINSAB.MX": "Consumo básico", "MEDICAB.MX": "Salud", "INVEXA.MX": "Financiero", "POSADASA.MX": "Consumo discrecional", "RLHA.MX": "Consumo discrecional", "VALUEGFO.MX": "Financiero", "VASCONI.MX": "Industrial", "MFRISCOA-1.MX": "Materiales", "IDEALB-1.MX": "Industrial"}
+    top_k: 3
+    news: false
+  mx_amp20:
+    long_only: true      # operado desde México: venta en corto no verificada para personas físicas (§11)
+    trial_family: mx
+    name: "México ampliado: 20 de mayor liquidez en cada fecha (E37b)"
+    currency: MXN
+    benchmark: "^MXX"
+    tickers: *mx_amp_tickers
+    macro: *mx_macro
+    news_lang: {hl: es-419, gl: MX, ceid: "MX:es-419"}
+    cost_bps: 25
+    pit_top_n: 20
+    liquidity_features: true
+    sectors: *mx_amp_sectors
+    top_k: 3
+    news: false
+  mx_amp30:
+    long_only: true      # operado desde México: venta en corto no verificada para personas físicas (§11)
+    trial_family: mx
+    name: "México ampliado: 30 de mayor liquidez en cada fecha (E37b)"
+    currency: MXN
+    benchmark: "^MXX"
+    tickers: *mx_amp_tickers
+    macro: *mx_macro
+    news_lang: {hl: es-419, gl: MX, ceid: "MX:es-419"}
+    cost_bps: 25
+    pit_top_n: 30
+    liquidity_features: true
+    sectors: *mx_amp_sectors
+    top_k: 5
+    news: false
+  mx_amp_todas:
+    long_only: true      # operado desde México: venta en corto no verificada para personas físicas (§11)
+    trial_family: mx
+    name: "México ampliado: todas con monto operado ≥ 20 millones de pesos diarios (E37b)"
+    currency: MXN
+    benchmark: "^MXX"
+    tickers: *mx_amp_tickers
+    macro: *mx_macro
+    news_lang: {hl: es-419, gl: MX, ceid: "MX:es-419"}
+    cost_bps: 25
+    pit_min_dollar_volume: 2.0e+7
+    liquidity_features: true
+    sectors: *mx_amp_sectors
+    top_k: 5
+    news: false
+  mx_amp20_todo:
+    long_only: true      # operado desde México: venta en corto no verificada para personas físicas (§11)
+    trial_family: mx
+    name: "México ampliado: 20 de mayor liquidez en cada fecha, con índices de riesgo (E37b)"
+    currency: MXN
+    benchmark: "^MXX"
+    tickers: *mx_amp_tickers
+    macro: ["^MXX", "^GSPC", "^VIX", "MXN=X", "^TNX", "DX-Y.NYB", "CL=F", "^BVSP", "EWW", "^MOVE", "^VVIX", "^SKEW", "^VIX3M", "^OVX"]
+    news_lang: {hl: es-419, gl: MX, ceid: "MX:es-419"}
+    cost_bps: 25
+    pit_top_n: 20
+    liquidity_features: true
+    sectors: *mx_amp_sectors
+    fred_extra: [NFCI, STLFSI4]
+    top_k: 3
+    news: false
+  # E37d · Todos los instrumentos disponibles en pesos (las acciones individuales de EE. UU. se evalúan en E37a).
+  todos_instrumentos:
+    trial_family: cartera_total
+    requires: banxico
+    long_only: true      # operado desde México: venta en corto no verificada para personas físicas (§11)
+    name: "Todos los instrumentos disponibles en pesos (186; E37d)"
+    currency: MXN
+    benchmark: "NAFTRACISHRS.MX"
+    tickers: ["CETES28", "CETES91", "CETES182", "CETES364", "BONOM3", "BONOM5", "BONOM10", "BONOM20", "BONOM30", "UDIBONO3", "UDIBONO10", "UDIBONO20", "UDIBONO30", "NAFTRACISHRS.MX", "FUNO11.MX", "FIBRAPL14.MX", "FMTY14.MX", "FIBRAMQ12.MX", "DANHOS13.MX", "SPY", "IWM", "EFA", "EEM", "SHY", "IEF", "TLT", "TIP", "BWX", "LQD", "HYG", "EMB", "MBB", "GLD", "SLV", "COMT", "VNQ", "WALMEX.MX", "AMXB.MX", "GFNORTEO.MX", "FEMSAUBD.MX", "GMEXICOB.MX", "CEMEXCPO.MX", "GFINBURO.MX", "BIMBOA.MX", "GRUMAB.MX", "GAPB.MX", "ASURB.MX", "ORBIA.MX", "PINFRA.MX", "AC.MX", "KOFUBL.MX", "PE&OLES.MX", "KIMBERA.MX", "BOLSAA.MX", "GENTERA.MX", "MEGACPO.MX", "LIVEPOLC-1.MX", "BBAJIOO.MX", "GCARSOA1.MX", "RA.MX", "CUERVO.MX", "VESTA.MX", "EWA", "EWC", "EWD", "EWG", "EWH", "EWI", "EWJ", "EWK", "EWL", "EWM", "EWN", "EWO", "EWP", "EWQ", "EWS", "EWU", "EWW", "EWY", "EWT", "EWZ", "EZA", "ECH", "TUR", "THD", "EIDO", "EPHE", "EPOL", "INDA", "FXI", "EIS", "ENZL", "EPU", "EDEN", "EIRL", "EFNL", "KSA", "QAT", "UAE", "MEXTRAC09.MX", "IVVPESOISHRS.MX", "CSPX.MX", "FIBRATC14.MX", "TLEVISACPO.MX", "Q.MX", "OMAB.MX", "LABB.MX", "ALSEA.MX", "ALPEKA.MX", "VOLARA.MX", "CHDRAUIB.MX", "NEMAKA.MX", "LACOMERUBC.MX", "TRAXIONA.MX", "AXTELCPO.MX", "ICHB.MX", "SORIANAB.MX", "ARA.MX", "AGUA.MX", "HCITY.MX", "GCC.MX", "HERDEZ.MX", "SIMECB.MX", "AUTLANB.MX", "SPORTS.MX", "GISSAA.MX", "POCHTECB.MX", "HOTEL.MX", "ACTINVRB.MX", "KUOB.MX", "VITROA.MX", "CADUA.MX", "CMOCTEZ.MX", "VINTE.MX", "CULTIBAB.MX", "GBMO.MX", "TMMA.MX", "FRAGUAB.MX", "ACCELSAB.MX", "BEVIDESB.MX", "CIDMEGA.MX", "CIEB.MX", "CONVERA.MX", "GMD.MX", "GIGANTE.MX", "FINAMEXO.MX", "DINEB.MX", "GPROFUT.MX", "PASAB.MX", "MINSAB.MX", "MEDICAB.MX", "INVEXA.MX", "POSADASA.MX", "RLHA.MX", "VALUEGFO.MX", "VASCONI.MX", "MFRISCOA-1.MX", "IDEALB-1.MX", "FIHO12.MX", "FCFE18.MX", "FSHOP13.MX", "FINN13.MX", "STORAGE18.MX", "FIBRAHD15.MX", "FIBRAUP18.MX", "EDUCA18.MX", "XLK", "XLF", "XLV", "XLE", "XLI", "XLY", "XLP", "XLU", "XLB", "XLRE", "XLC", "SHV", "IEI", "TLH", "SH", "PSQ", "DOG", "DIABLOI10.MX", "BTC-USD"]
+    fx_convert: ["SPY", "IWM", "EFA", "EEM", "SHY", "IEF", "TLT", "TIP", "BWX", "LQD", "HYG", "EMB", "MBB", "GLD", "SLV", "COMT", "VNQ", "EWA", "EWC", "EWD", "EWG", "EWH", "EWI", "EWJ", "EWK", "EWL", "EWM", "EWN", "EWO", "EWP", "EWQ", "EWS", "EWU", "EWW", "EWY", "EWT", "EWZ", "EZA", "ECH", "TUR", "THD", "EIDO", "EPHE", "EPOL", "INDA", "FXI", "EIS", "ENZL", "EPU", "EDEN", "EIRL", "EFNL", "KSA", "QAT", "UAE", "XLK", "XLF", "XLV", "XLE", "XLI", "XLY", "XLP", "XLU", "XLB", "XLRE", "XLC", "SHV", "IEI", "TLH", "SH", "PSQ", "DOG", "BTC-USD"]
+    fx_ticker: "MXN=X"
+    macro: ["^MXX", "^GSPC", "^VIX", "MXN=X", "^TNX", "DX-Y.NYB", "CL=F", "^MOVE"]
+    fred_extra: ["DGS3MO", "DGS10"]
+    news_lang: {hl: es-419, gl: MX, ceid: "MX:es-419"}
+    pit_min_dollar_volume: 2.0e+6
+    liquidity_features: true
+    top_k: 20
+    cost_bps: 30
+    cost_bps_by_class: {"CETES": 5, "Bonos M": 5, "Udibonos": 5}
+    news: false
+    venue: {"Acciones México": "BMV: BBVA Trader (prioridad) o GBM+", "Acciones globales": "SIC: BBVA Trader (prioridad) o GBM+", "Acciones por país": "SIC: BBVA Trader (prioridad) o GBM+", "Activos reales": "SIC: BBVA Trader (prioridad) o GBM+", "Bonos M": "Cetesdirecto o BBVA", "Bonos globales": "SIC: BBVA Trader (prioridad) o GBM+", "CETES": "Cetesdirecto o BBVA", "Crédito global": "SIC: BBVA Trader (prioridad) o GBM+", "FIBRAs": "BMV: BBVA Trader (prioridad) o GBM+", "Udibonos": "Cetesdirecto o BBVA", "Sectores de EE. UU.": "SIC (por confirmar)", "Inversos": "SIC o BMV (por confirmar)", "Activos digitales": "No disponible en las plataformas revisadas"}
+    sectors: {"AC.MX": "Acciones México", "AMXB.MX": "Acciones México", "ASURB.MX": "Acciones México", "BBAJIOO.MX": "Acciones México", "BIMBOA.MX": "Acciones México", "BOLSAA.MX": "Acciones México", "BONOM10": "Bonos M", "BONOM20": "Bonos M", "BONOM3": "Bonos M", "BONOM30": "Bonos M", "BONOM5": "Bonos M", "BWX": "Bonos globales", "CEMEXCPO.MX": "Acciones México", "CETES182": "CETES", "CETES28": "CETES", "CETES364": "CETES", "CETES91": "CETES", "CSPX.MX": "Acciones globales", "CUERVO.MX": "Acciones México", "DANHOS13.MX": "FIBRAs", "ECH": "Acciones por país", "EDEN": "Acciones por país", "EEM": "Acciones globales", "EFA": "Acciones globales", "EFNL": "Acciones por país", "EIDO": "Acciones por país", "EIRL": "Acciones por país", "EIS": "Acciones por país", "EMB": "Crédito global", "ENZL": "Acciones por país", "EPHE": "Acciones por país", "EPOL": "Acciones por país", "EPU": "Acciones por país", "EWA": "Acciones por país", "EWC": "Acciones por país", "EWD": "Acciones por país", "EWG": "Acciones por país", "EWH": "Acciones por país", "EWI": "Acciones por país", "EWJ": "Acciones por país", "EWK": "Acciones por país", "EWL": "Acciones por país", "EWM": "Acciones por país", "EWN": "Acciones por país", "EWO": "Acciones por país", "EWP": "Acciones por país", "EWQ": "Acciones por país", "EWS": "Acciones por país", "EWT": "Acciones por país", "EWU": "Acciones por país", "EWW": "Acciones por país", "EWY": "Acciones por país", "EWZ": "Acciones por país", "EZA": "Acciones por país", "FEMSAUBD.MX": "Acciones México", "FIBRAMQ12.MX": "FIBRAs", "FIBRATC14.MX": "FIBRAs", "FIBRAPL14.MX": "FIBRAs", "FMTY14.MX": "FIBRAs", "FUNO11.MX": "FIBRAs", "FXI": "Acciones por país", "GAPB.MX": "Acciones México", "GCARSOA1.MX": "Acciones México", "COMT": "Activos reales", "GENTERA.MX": "Acciones México", "GFINBURO.MX": "Acciones México", "GFNORTEO.MX": "Acciones México", "GLD": "Activos reales", "GMEXICOB.MX": "Acciones México", "GRUMAB.MX": "Acciones México", "HYG": "Crédito global", "IEF": "Bonos globales", "INDA": "Acciones por país", "IVVPESOISHRS.MX": "Acciones globales", "IWM": "Acciones globales", "KIMBERA.MX": "Acciones México", "KOFUBL.MX": "Acciones México", "KSA": "Acciones por país", "LIVEPOLC-1.MX": "Acciones México", "LQD": "Crédito global", "MBB": "Crédito global", "MEGACPO.MX": "Acciones México", "MEXTRAC09.MX": "Acciones México", "NAFTRACISHRS.MX": "Acciones México", "ORBIA.MX": "Acciones México", "PE&OLES.MX": "Acciones México", "PINFRA.MX": "Acciones México", "QAT": "Acciones por país", "RA.MX": "Acciones México", "SHY": "Bonos globales", "SLV": "Activos reales", "SPY": "Acciones globales", "THD": "Acciones por país", "TIP": "Bonos globales", "TLT": "Bonos globales", "TUR": "Acciones por país", "UAE": "Acciones por país", "UDIBONO10": "Udibonos", "UDIBONO20": "Udibonos", "UDIBONO3": "Udibonos", "UDIBONO30": "Udibonos", "VESTA.MX": "Acciones México", "VNQ": "Activos reales", "WALMEX.MX": "Acciones México", "TLEVISACPO.MX": "Acciones México", "Q.MX": "Acciones México", "OMAB.MX": "Acciones México", "LABB.MX": "Acciones México", "ALSEA.MX": "Acciones México", "ALPEKA.MX": "Acciones México", "VOLARA.MX": "Acciones México", "CHDRAUIB.MX": "Acciones México", "NEMAKA.MX": "Acciones México", "LACOMERUBC.MX": "Acciones México", "TRAXIONA.MX": "Acciones México", "AXTELCPO.MX": "Acciones México", "ICHB.MX": "Acciones México", "SORIANAB.MX": "Acciones México", "ARA.MX": "Acciones México", "AGUA.MX": "Acciones México", "HCITY.MX": "Acciones México", "GCC.MX": "Acciones México", "HERDEZ.MX": "Acciones México", "SIMECB.MX": "Acciones México", "AUTLANB.MX": "Acciones México", "SPORTS.MX": "Acciones México", "GISSAA.MX": "Acciones México", "POCHTECB.MX": "Acciones México", "HOTEL.MX": "Acciones México", "ACTINVRB.MX": "Acciones México", "KUOB.MX": "Acciones México", "VITROA.MX": "Acciones México", "CADUA.MX": "Acciones México", "CMOCTEZ.MX": "Acciones México", "VINTE.MX": "Acciones México", "CULTIBAB.MX": "Acciones México", "GBMO.MX": "Acciones México", "TMMA.MX": "Acciones México", "FRAGUAB.MX": "Acciones México", "ACCELSAB.MX": "Acciones México", "BEVIDESB.MX": "Acciones México", "CIDMEGA.MX": "Acciones México", "CIEB.MX": "Acciones México", "CONVERA.MX": "Acciones México", "GMD.MX": "Acciones México", "GIGANTE.MX": "Acciones México", "FINAMEXO.MX": "Acciones México", "DINEB.MX": "Acciones México", "GPROFUT.MX": "Acciones México", "PASAB.MX": "Acciones México", "MINSAB.MX": "Acciones México", "MEDICAB.MX": "Acciones México", "INVEXA.MX": "Acciones México", "POSADASA.MX": "Acciones México", "RLHA.MX": "Acciones México", "VALUEGFO.MX": "Acciones México", "VASCONI.MX": "Acciones México", "MFRISCOA-1.MX": "Acciones México", "IDEALB-1.MX": "Acciones México", "FIHO12.MX": "FIBRAs", "FCFE18.MX": "FIBRAs", "FSHOP13.MX": "FIBRAs", "FINN13.MX": "FIBRAs", "STORAGE18.MX": "FIBRAs", "FIBRAHD15.MX": "FIBRAs", "FIBRAUP18.MX": "FIBRAs", "EDUCA18.MX": "FIBRAs", "XLK": "Sectores de EE. UU.", "XLF": "Sectores de EE. UU.", "XLV": "Sectores de EE. UU.", "XLE": "Sectores de EE. UU.", "XLI": "Sectores de EE. UU.", "XLY": "Sectores de EE. UU.", "XLP": "Sectores de EE. UU.", "XLU": "Sectores de EE. UU.", "XLB": "Sectores de EE. UU.", "XLRE": "Sectores de EE. UU.", "XLC": "Sectores de EE. UU.", "SHV": "Bonos globales", "IEI": "Bonos globales", "TLH": "Bonos globales", "SH": "Inversos", "PSQ": "Inversos", "DOG": "Inversos", "DIABLOI10.MX": "Inversos", "BTC-USD": "Activos digitales"}
+
 central_banks:
   # Fuente: BIS, Central bank policy rates (WS_CBPOL); acceso público sin clave.
   # "all": los ~40 bancos centrales publicados por el BIS, en el modelo y en el panel.
@@ -672,6 +899,7 @@ panel:
     "Acciones: señales": [mx, us]
     "Instrumentos y cartera en pesos": [cartera_total, cartera_mx, multiactivo, paises]
     "Referencias metodológicas": [mx_lista26, us_lista12]
+    "Variantes del universo (E37)": [us_cap25, us_cap50, us_cap100, us_todo12, us_todo25, us_todo50, us_todo100, mx_amp10, mx_amp20, mx_amp30, mx_amp_todas, mx_amp20_todo, todos_instrumentos]
 
 news:
   max_items_per_ticker: 15

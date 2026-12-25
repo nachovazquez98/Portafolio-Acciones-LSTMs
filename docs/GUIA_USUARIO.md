@@ -17,7 +17,7 @@ El menú superior tiene cuatro secciones:
 | Inicio | Descripción de la herramienta, procedimiento de uso y términos principales |
 | Inversión por metas | Combinación de deuda gubernamental y renta variable para cada meta y compra de la quincena |
 | Análisis de mercados | Pronósticos de rendimiento relativo por mercado (pestaña «Pronósticos»), sólo en mercados con estado «activo»; indicadores macrofinancieros, noticias y validación del modelo. El tipo de análisis y el mercado se eligen en los selectores de la parte superior |
-| Metodología y alcance | Método, glosario, referencias, áreas de mejora y recomendaciones, y composición y estado de cada mercado |
+| Metodología y alcance | Método, glosario, referencias, áreas de mejora y recomendaciones, variantes del universo evaluadas (E37) y composición y estado de cada mercado |
 
 ## 2. Inversión quincenal por metas: procedimiento
 
@@ -118,8 +118,9 @@ mensual) para conocer su efecto.
 - Instrumentos evaluados y no incluidos en la recomendación: todos los ETF y acciones comprables de la cartera total
   (oro, plata, bonos del Tesoro de EE. UU., crédito, ETF de países, FIBRAs y emisoras del IPC; §34–§37 y §41–§42) y
   dólares (§39–§40), porque no mejoran el resultado en la validación posterior a 2015. Tampoco se incluyen la regla
-  de tendencia ni los ETF inversos (§43–§44); la venta en corto directa no está documentada para personas físicas
+  de tendencia ni los ETF inversos (§43–§44), ni 81 instrumentos adicionales (acciones de la BMV, FIBRAs y ETF
+  sectoriales, de bonos e inversos; §46); la venta en corto directa no está documentada para personas físicas
   (§11). Los fondos de inversión de
   las plataformas no se evalúan por carecer de series públicas de precios.
 - La descripción metodológica completa se encuentra en la sección «Metodología y alcance» y en
-  [`PREREGISTRO.md`](PREREGISTRO.md) (§28–§44).
+  [`PREREGISTRO.md`](PREREGISTRO.md) (§28–§46).
