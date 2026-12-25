@@ -26,7 +26,7 @@ markets:
   us_lista12:
     trial_family: us
     reference: true
-    name: "EE. UU.: lista original de 12, elegida hoy (sesgo de selección)"
+    name: "EE. UU.: lista original de {total}, elegida hoy (sesgo de selección)"
     currency: USD
     benchmark: "^GSPC"
     tickers: &us_tickers [AAPL, MSFT, GOOGL, AMZN, NVDA, TSLA, JPM, JNJ, V, WMT, META, BTC-USD]
@@ -45,7 +45,7 @@ markets:
   # familia de liquidez y volumen (E12). Combinación fijada antes de su estimación; cuenta en la familia de pruebas.
   us:
     trial_family: us
-    name: "EE. UU.: 12 de mayor capitalización en cada fecha"
+    name: "EE. UU.: las {n} empresas de mayor valor de mercado (lista renovada cada día)"
     currency: USD
     benchmark: "^GSPC"
     universe: [sp500, nasdaq100]
@@ -66,7 +66,7 @@ markets:
     long_only: true      # operado desde México: venta en corto no verificada para personas físicas (§11)
     trial_family: mx
     reference: true
-    name: "México: lista fija de 26 emisoras"
+    name: "México: lista fija de {total} emisoras"
     currency: MXN
     benchmark: "^MXX"
     tickers: &mx_tickers [WALMEX.MX, AMXB.MX, GFNORTEO.MX, FEMSAUBD.MX, GMEXICOB.MX, CEMEXCPO.MX,
@@ -95,7 +95,7 @@ markets:
   mx:
     long_only: true      # operado desde México: venta en corto no verificada para personas físicas (§11)
     trial_family: mx
-    name: "México: 20 de mayor liquidez en cada fecha"
+    name: "México: las {n} emisoras con mayor monto operado (lista renovada cada día)"
     currency: MXN
     benchmark: "^MXX"
     tickers: *mx_tickers
@@ -108,7 +108,7 @@ markets:
 
   usliq:
     trial_family: us
-    name: "EE. UU. dinámico (50 de mayor liquidez)"
+    name: "EE. UU.: las {n} emisoras con mayor monto operado (lista renovada cada día)"
     currency: USD
     benchmark: "^GSPC"
     # Universo punto en el tiempo (Avramov, Cheng y Metzker, 2023): del S&P 500 y el Nasdaq-100, en cada fecha
@@ -127,7 +127,7 @@ markets:
   # con las 12 de mayor monto operado en cada fecha (aproximación punto en el tiempo al peso en el índice).
   us_pit12:
     trial_family: us
-    name: "EE. UU. punto en el tiempo (12 de mayor liquidez)"
+    name: "EE. UU.: las {n} emisoras con mayor monto operado (lista renovada cada día)"
     currency: USD
     benchmark: "^GSPC"
     universe: [sp500, nasdaq100]
@@ -142,7 +142,7 @@ markets:
   # con acciones en circulación punto en el tiempo de la SEC (desde ~2009). Requiere SEC_USER_AGENT.
   us_cap12:
     trial_family: us
-    name: "EE. UU. punto en el tiempo (12 de mayor capitalización)"
+    name: "EE. UU.: las {n} empresas de mayor valor de mercado (lista renovada cada día)"
     currency: USD
     benchmark: "^GSPC"
     universe: [sp500, nasdaq100]
@@ -159,7 +159,7 @@ markets:
   # N = 50 corresponde al mercado `usliq`. Cada pata conserva ~20% del universo.
   us_pit25:
     trial_family: us
-    name: "EE. UU. punto en el tiempo (25 de mayor liquidez)"
+    name: "EE. UU.: las {n} emisoras con mayor monto operado (lista renovada cada día)"
     currency: USD
     benchmark: "^GSPC"
     universe: [sp500, nasdaq100]
@@ -172,7 +172,7 @@ markets:
     news: false
   us_pit100:
     trial_family: us
-    name: "EE. UU. punto en el tiempo (100 de mayor liquidez)"
+    name: "EE. UU.: las {n} emisoras con mayor monto operado (lista renovada cada día)"
     currency: USD
     benchmark: "^GSPC"
     universe: [sp500, nasdaq100]
@@ -200,7 +200,7 @@ markets:
   # E4: especificación parsimoniosa: las 12 emisoras originales sólo con variables técnicas (20 frente a 86).
   us_tec:
     trial_family: us
-    name: "EE. UU. (12 emisoras), sólo variables técnicas"
+    name: "EE. UU. ({total} emisoras), sólo variables técnicas"
     currency: USD
     benchmark: "^GSPC"
     tickers: [AAPL, MSFT, GOOGL, AMZN, NVDA, TSLA, JPM, JNJ, V, WMT, META, BTC-USD]
@@ -217,7 +217,7 @@ markets:
   # aportan información de corte transversal adicional a las variables de mercado.
   us_fund:
     trial_family: us
-    name: "EE. UU. (12 emisoras) con fundamentales SEC"
+    name: "EE. UU. ({total} emisoras) con fundamentales SEC"
     currency: USD
     benchmark: "^GSPC"
     tickers: [AAPL, MSFT, GOOGL, AMZN, NVDA, TSLA, JPM, JNJ, V, WMT, META, BTC-USD]
@@ -320,7 +320,7 @@ markets:
   # misma lista de candidatas de cada mercado. Cada variante pertenece a la familia de pruebas de su mercado.
   mx_liq20:
     trial_family: mx
-    name: "México: 20 de mayor liquidez en cada fecha"
+    name: "México: las {n} emisoras con mayor monto operado (lista renovada cada día)"
     currency: MXN
     benchmark: "^MXX"
     tickers: *mx_tickers
@@ -331,7 +331,7 @@ markets:
     news: false
   uk_liq20:
     trial_family: uk
-    name: "Reino Unido: 20 de mayor liquidez en cada fecha"
+    name: "Reino Unido: las {n} emisoras con mayor monto operado (lista renovada cada día)"
     currency: GBP
     benchmark: "^FTSE"
     tickers: *uk_tickers
@@ -341,7 +341,7 @@ markets:
     news: false
   de_liq20:
     trial_family: de
-    name: "Alemania: 20 de mayor liquidez en cada fecha"
+    name: "Alemania: las {n} emisoras con mayor monto operado (lista renovada cada día)"
     currency: EUR
     benchmark: "^GDAXI"
     tickers: *de_tickers
@@ -351,7 +351,7 @@ markets:
     news: false
   jp_liq20:
     trial_family: jp
-    name: "Japón: 20 de mayor liquidez en cada fecha"
+    name: "Japón: las {n} emisoras con mayor monto operado (lista renovada cada día)"
     currency: JPY
     benchmark: "^N225"
     tickers: *jp_tickers
@@ -366,7 +366,7 @@ markets:
   # condiciones y de estrés financiero de la Reserva Federal de Chicago (NFCI) y de San Luis (STLFSI4).
   us_riesgo:
     trial_family: us
-    name: "EE. UU. (12 emisoras) con índices de riesgo adicionales"
+    name: "EE. UU. ({total} emisoras) con índices de riesgo adicionales"
     currency: USD
     benchmark: "^GSPC"
     tickers: *us_tickers
@@ -394,7 +394,7 @@ markets:
   # Corwin y Schultz (2012) y liquidez relativa en la fecha; resto de la especificación idéntica al mercado base.
   us_lqf:
     trial_family: us
-    name: "EE. UU. (12 emisoras) con variables de liquidez y volumen"
+    name: "EE. UU. ({total} emisoras) con variables de liquidez y volumen"
     currency: USD
     benchmark: "^GSPC"
     tickers: *us_tickers
@@ -422,7 +422,7 @@ markets:
   us_pead:
     trial_family: us
     requires: sec
-    name: "EE. UU. (12 emisoras) con sorpresa de utilidades"
+    name: "EE. UU. ({total} emisoras) con sorpresa de utilidades"
     currency: USD
     benchmark: "^GSPC"
     tickers: *us_tickers
@@ -440,7 +440,7 @@ markets:
   paises:
     long_only: true      # operado desde México: venta en corto no verificada para personas físicas (§11)
     trial_family: paises
-    name: "Índices de países: 39 ETF del SIC"
+    name: "Índices de países: {total} ETF del SIC"
     venue: {todos: "SIC: BBVA Trader (prioridad) o GBM+; Alpaca en EE. UU."}
     currency: USD
     benchmark: "ACWI"
@@ -476,7 +476,7 @@ markets:
   multiactivo:
     long_only: true      # operado desde México: venta en corto no verificada para personas físicas (§11)
     trial_family: multiactivo
-    name: "Multiactivo en dólares: 17 ETF del SIC"
+    name: "Multiactivo en dólares: {total} ETF del SIC"
     currency: USD
     benchmark: "AOR"
     allocation: [E18, E19]   # se recalculan después de cada comparación
@@ -541,7 +541,7 @@ markets:
     trial_family: cartera_total
     requires: banxico
     long_only: true      # operado desde México: venta en corto no verificada para personas físicas (§11)
-    name: "Cartera total en pesos: todos los instrumentos comprables (104)"
+    name: "Cartera total en pesos: todos los instrumentos comprables ({total})"
     currency: MXN
     benchmark: "NAFTRACISHRS.MX"
     allocation: [E20]
@@ -564,7 +564,7 @@ markets:
   # E37a · EE. UU. punto en el tiempo por capitalización: variables vigentes (us_capN) y todas las familias (us_todoN).
   us_cap25:
     trial_family: us
-    name: "EE. UU.: 25 de mayor capitalización en cada fecha (E37a)"
+    name: "EE. UU.: las {n} empresas de mayor valor de mercado (lista renovada cada día; E37a)"
     currency: USD
     benchmark: "^GSPC"
     universe: [sp500, nasdaq100]
@@ -580,7 +580,7 @@ markets:
     news: false
   us_cap50:
     trial_family: us
-    name: "EE. UU.: 50 de mayor capitalización en cada fecha (E37a)"
+    name: "EE. UU.: las {n} empresas de mayor valor de mercado (lista renovada cada día; E37a)"
     currency: USD
     benchmark: "^GSPC"
     universe: [sp500, nasdaq100]
@@ -596,7 +596,7 @@ markets:
     news: false
   us_cap100:
     trial_family: us
-    name: "EE. UU.: 100 de mayor capitalización en cada fecha (E37a)"
+    name: "EE. UU.: las {n} empresas de mayor valor de mercado (lista renovada cada día; E37a)"
     currency: USD
     benchmark: "^GSPC"
     universe: [sp500, nasdaq100]
@@ -612,7 +612,7 @@ markets:
     news: false
   us_todo12:
     trial_family: us
-    name: "EE. UU.: 12 de mayor capitalización con todas las familias de variables (E37a)"
+    name: "EE. UU.: las {n} empresas de mayor valor de mercado, con todas las familias de variables (E37a)"
     currency: USD
     benchmark: "^GSPC"
     universe: [sp500, nasdaq100]
@@ -631,7 +631,7 @@ markets:
     news: false
   us_todo25:
     trial_family: us
-    name: "EE. UU.: 25 de mayor capitalización con todas las familias de variables (E37a)"
+    name: "EE. UU.: las {n} empresas de mayor valor de mercado, con todas las familias de variables (E37a)"
     currency: USD
     benchmark: "^GSPC"
     universe: [sp500, nasdaq100]
@@ -650,7 +650,7 @@ markets:
     news: false
   us_todo50:
     trial_family: us
-    name: "EE. UU.: 50 de mayor capitalización con todas las familias de variables (E37a)"
+    name: "EE. UU.: las {n} empresas de mayor valor de mercado, con todas las familias de variables (E37a)"
     currency: USD
     benchmark: "^GSPC"
     universe: [sp500, nasdaq100]
@@ -669,7 +669,7 @@ markets:
     news: false
   us_todo100:
     trial_family: us
-    name: "EE. UU.: 100 de mayor capitalización con todas las familias de variables (E37a)"
+    name: "EE. UU.: las {n} empresas de mayor valor de mercado, con todas las familias de variables (E37a)"
     currency: USD
     benchmark: "^GSPC"
     universe: [sp500, nasdaq100]
@@ -691,7 +691,7 @@ markets:
   mx_amp10:
     long_only: true      # operado desde México: venta en corto no verificada para personas físicas (§11)
     trial_family: mx
-    name: "México ampliado: 10 de mayor liquidez en cada fecha (E37b)"
+    name: "México ampliado: las {n} emisoras con mayor monto operado (lista renovada cada día; E37b)"
     currency: MXN
     benchmark: "^MXX"
     tickers: &mx_amp_tickers ["WALMEX.MX", "AMXB.MX", "GFNORTEO.MX", "FEMSAUBD.MX", "GMEXICOB.MX", "CEMEXCPO.MX", "GFINBURO.MX", "BIMBOA.MX", "GRUMAB.MX", "GAPB.MX", "ASURB.MX", "ORBIA.MX", "PINFRA.MX", "AC.MX", "KOFUBL.MX", "PE&OLES.MX", "KIMBERA.MX", "BOLSAA.MX", "GENTERA.MX", "MEGACPO.MX", "LIVEPOLC-1.MX", "BBAJIOO.MX", "GCARSOA1.MX", "RA.MX", "CUERVO.MX", "VESTA.MX", "TLEVISACPO.MX", "Q.MX", "OMAB.MX", "LABB.MX", "ALSEA.MX", "ALPEKA.MX", "VOLARA.MX", "CHDRAUIB.MX", "NEMAKA.MX", "LACOMERUBC.MX", "TRAXIONA.MX", "AXTELCPO.MX", "ICHB.MX", "SORIANAB.MX", "ARA.MX", "AGUA.MX", "HCITY.MX", "GCC.MX", "HERDEZ.MX", "SIMECB.MX", "AUTLANB.MX", "SPORTS.MX", "GISSAA.MX", "POCHTECB.MX", "HOTEL.MX", "ACTINVRB.MX", "KUOB.MX", "VITROA.MX", "CADUA.MX", "CMOCTEZ.MX", "VINTE.MX", "CULTIBAB.MX", "GBMO.MX", "TMMA.MX", "FRAGUAB.MX", "ACCELSAB.MX", "BEVIDESB.MX", "CIDMEGA.MX", "CIEB.MX", "CONVERA.MX", "GMD.MX", "GIGANTE.MX", "FINAMEXO.MX", "DINEB.MX", "GPROFUT.MX", "PASAB.MX", "MINSAB.MX", "MEDICAB.MX", "INVEXA.MX", "POSADASA.MX", "RLHA.MX", "VALUEGFO.MX", "VASCONI.MX", "MFRISCOA-1.MX", "IDEALB-1.MX"]
@@ -706,7 +706,7 @@ markets:
   mx_amp20:
     long_only: true      # operado desde México: venta en corto no verificada para personas físicas (§11)
     trial_family: mx
-    name: "México ampliado: 20 de mayor liquidez en cada fecha (E37b)"
+    name: "México ampliado: las {n} emisoras con mayor monto operado (lista renovada cada día; E37b)"
     currency: MXN
     benchmark: "^MXX"
     tickers: *mx_amp_tickers
@@ -721,7 +721,7 @@ markets:
   mx_amp30:
     long_only: true      # operado desde México: venta en corto no verificada para personas físicas (§11)
     trial_family: mx
-    name: "México ampliado: 30 de mayor liquidez en cada fecha (E37b)"
+    name: "México ampliado: las {n} emisoras con mayor monto operado (lista renovada cada día; E37b)"
     currency: MXN
     benchmark: "^MXX"
     tickers: *mx_amp_tickers
@@ -751,7 +751,7 @@ markets:
   mx_amp20_todo:
     long_only: true      # operado desde México: venta en corto no verificada para personas físicas (§11)
     trial_family: mx
-    name: "México ampliado: 20 de mayor liquidez en cada fecha, con índices de riesgo (E37b)"
+    name: "México ampliado: las {n} emisoras con mayor monto operado, con índices de riesgo (E37b)"
     currency: MXN
     benchmark: "^MXX"
     tickers: *mx_amp_tickers
@@ -769,7 +769,7 @@ markets:
     trial_family: cartera_total
     requires: banxico
     long_only: true      # operado desde México: venta en corto no verificada para personas físicas (§11)
-    name: "Todos los instrumentos disponibles en pesos (186; E37d)"
+    name: "Todos los instrumentos disponibles en pesos ({total}; E37d)"
     currency: MXN
     benchmark: "NAFTRACISHRS.MX"
     tickers: ["CETES28", "CETES91", "CETES182", "CETES364", "BONOM3", "BONOM5", "BONOM10", "BONOM20", "BONOM30", "UDIBONO3", "UDIBONO10", "UDIBONO20", "UDIBONO30", "NAFTRACISHRS.MX", "FUNO11.MX", "FIBRAPL14.MX", "FMTY14.MX", "FIBRAMQ12.MX", "DANHOS13.MX", "SPY", "IWM", "EFA", "EEM", "SHY", "IEF", "TLT", "TIP", "BWX", "LQD", "HYG", "EMB", "MBB", "GLD", "SLV", "COMT", "VNQ", "WALMEX.MX", "AMXB.MX", "GFNORTEO.MX", "FEMSAUBD.MX", "GMEXICOB.MX", "CEMEXCPO.MX", "GFINBURO.MX", "BIMBOA.MX", "GRUMAB.MX", "GAPB.MX", "ASURB.MX", "ORBIA.MX", "PINFRA.MX", "AC.MX", "KOFUBL.MX", "PE&OLES.MX", "KIMBERA.MX", "BOLSAA.MX", "GENTERA.MX", "MEGACPO.MX", "LIVEPOLC-1.MX", "BBAJIOO.MX", "GCARSOA1.MX", "RA.MX", "CUERVO.MX", "VESTA.MX", "EWA", "EWC", "EWD", "EWG", "EWH", "EWI", "EWJ", "EWK", "EWL", "EWM", "EWN", "EWO", "EWP", "EWQ", "EWS", "EWU", "EWW", "EWY", "EWT", "EWZ", "EZA", "ECH", "TUR", "THD", "EIDO", "EPHE", "EPOL", "INDA", "FXI", "EIS", "ENZL", "EPU", "EDEN", "EIRL", "EFNL", "KSA", "QAT", "UAE", "MEXTRAC09.MX", "IVVPESOISHRS.MX", "CSPX.MX", "FIBRATC14.MX", "TLEVISACPO.MX", "Q.MX", "OMAB.MX", "LABB.MX", "ALSEA.MX", "ALPEKA.MX", "VOLARA.MX", "CHDRAUIB.MX", "NEMAKA.MX", "LACOMERUBC.MX", "TRAXIONA.MX", "AXTELCPO.MX", "ICHB.MX", "SORIANAB.MX", "ARA.MX", "AGUA.MX", "HCITY.MX", "GCC.MX", "HERDEZ.MX", "SIMECB.MX", "AUTLANB.MX", "SPORTS.MX", "GISSAA.MX", "POCHTECB.MX", "HOTEL.MX", "ACTINVRB.MX", "KUOB.MX", "VITROA.MX", "CADUA.MX", "CMOCTEZ.MX", "VINTE.MX", "CULTIBAB.MX", "GBMO.MX", "TMMA.MX", "FRAGUAB.MX", "ACCELSAB.MX", "BEVIDESB.MX", "CIDMEGA.MX", "CIEB.MX", "CONVERA.MX", "GMD.MX", "GIGANTE.MX", "FINAMEXO.MX", "DINEB.MX", "GPROFUT.MX", "PASAB.MX", "MINSAB.MX", "MEDICAB.MX", "INVEXA.MX", "POSADASA.MX", "RLHA.MX", "VALUEGFO.MX", "VASCONI.MX", "MFRISCOA-1.MX", "IDEALB-1.MX", "FIHO12.MX", "FCFE18.MX", "FSHOP13.MX", "FINN13.MX", "STORAGE18.MX", "FIBRAHD15.MX", "FIBRAUP18.MX", "EDUCA18.MX", "XLK", "XLF", "XLV", "XLE", "XLI", "XLY", "XLP", "XLU", "XLB", "XLRE", "XLC", "SHV", "IEI", "TLH", "SH", "PSQ", "DOG", "DIABLOI10.MX", "BTC-USD"]

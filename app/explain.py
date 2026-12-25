@@ -1,12 +1,5 @@
 """Textos metodológicos del panel, separados del código de la interfaz."""
 
-INTRO = """
-**stockcast** estima retornos esperados de corte transversal: en cada fecha ordena las emisoras de un mismo
-mercado según su retorno esperado relativo en el horizonte seleccionado. El objeto de estimación no es el nivel
-del precio ni la dirección del mercado, sino la **prima relativa** entre activos, explotable mediante una cartera
-*long-short* (largo en el quintil superior, corto en el inferior) neutral al mercado.
-"""
-
 HOW_TO_READ_SIGNALS = """
 - **COMPRA**: la emisora pertenece al quintil superior de retorno esperado del mercado en ese horizonte.
 - **VENTA EN CORTO**: pertenece al quintil inferior. La señal es **relativa**: indica un desempeño esperado

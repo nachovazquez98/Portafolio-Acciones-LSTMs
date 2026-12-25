@@ -2019,15 +2019,30 @@ _st = REG.get(mk, {}).get("status")
 if _st in STATUS_NOTE:
     kind, txt = STATUS_NOTE[_st]
     getattr(st, kind)(txt.format(reason=REG.get(mk, {}).get("reason", "–")))
-st.caption(X.INTRO)
+_fem = mk not in CFG["gate"].get("panel_markets", [])          # «emisoras» (femenino) o «instrumentos»
+_items, _art, _cada = ("emisoras", "las", "cada una") if _fem else ("instrumentos", "los", "cada uno")
+_n = M.pit_top_n or len(M.tickers)
+_strat = ("compra del 20% con mejor pronóstico, comparada con el promedio del grupo (sólo compra)" if M.long_only else
+          "compra del 20% con mejor pronóstico y venta en corto del 20% con peor pronóstico, sin depender de la "
+          "dirección del mercado")
+st.markdown(f"**Qué muestra esta sección**\n"
+            f"- Ordena {_art} {_n} {_items} de este mercado según el rendimiento que se espera de {_cada} frente al "
+            "promedio del grupo, en el horizonte que se elija.\n"
+            f"- No pronostica si el mercado en conjunto sube o baja; indica qué {_items} se espera que se comporten "
+            "mejor o peor que el resto.\n"
+            f"- Estrategia con la que se valida el pronóstico: {_strat}.")
 if M.caveat:
     st.warning(f"**Advertencia metodológica.** {M.caveat}")
 if M.pit_top_n:
     _cand = "S&P 500 y Nasdaq-100" if M.universe else "lista del mercado"
-    _crit = ("mayor capitalización (acciones en circulación de la SEC × precio, promedio de 21 días)"
-             if M.pit_rank_by == "market_cap" else f"mayor monto operado en los {M.pit_window} días previos")
-    st.caption(f"Universo punto en el tiempo: de {len(M.tickers)} emisoras candidatas ({_cand}), en cada fecha se "
-               f"incluyen las {M.pit_top_n} de {_crit}, con información disponible el día anterior.")
+    _crit = ("mayor valor de mercado (acciones en circulación reportadas a la SEC × precio, promedio de 21 días)"
+             if M.pit_rank_by == "market_cap" else
+             f"mayor monto operado (mediana de precio × volumen en las {M.pit_window} sesiones previas, alrededor de "
+             f"{round(M.pit_window / 21)} meses)")
+    st.markdown(f"**Cómo se eligen {_art} {M.pit_top_n} {_items}**\n"
+                f"- Candidatas: {len(M.tickers)} {_items} ({_cand}).\n"
+                f"- Criterio: {_crit}.\n"
+                "- Renovación: la lista se recalcula en cada sesión con la información disponible el día anterior.")
 
 # mercados de instrumentos (ETF, deuda, FIBRAs): «clase» e «instrumento» en lugar de «sector» y «emisora»
 INSTR = mk in CFG["gate"].get("panel_markets", [])
