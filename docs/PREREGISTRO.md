@@ -2539,3 +2539,36 @@ la pregunta para la búsqueda). En los dos bancos coloquiales con errores, las r
 debajo de 90%. Revisión manual: «etfs» no se corrige porque el vocabulario sólo incluye palabras de 4 letras o más, y
 «volatilida» y «sirbe diversificar» se declaran sin respaldo aun con los fragmentos correctos. Como mitigación, el
 autocompletado (§50) propone la pregunta bien escrita a partir de unas letras. Gasto de E39b y E39c: 2,410 unidades.
+
+## 55. E40 · Asistente general con los datos vigentes de la herramienta (diseño del 25 de diciembre de 2026, antes de la evaluación)
+
+**Motivo.** En la versión publicada, el asistente general (§52) declaró sin respaldo preguntas como «qué acción podría
+repuntar» o «cuántos ETF se pueden comprar», porque su corpus sólo contiene la documentación. Además, el fragmento
+«ESTADO VIGENTE · regla de plataforma» describía una regla anterior (BBVA para toda la renta variable), distinta de la
+inversión por metas publicada (Cetesdirecto y plataforma configurable, §38).
+
+**Cambio evaluado.** (1) El corpus sustituye los fragmentos «ESTADO VIGENTE» por cuatro fragmentos «DATOS», construidos
+con los archivos de la actualización diaria (`stockcast.datos_asistente`): pronóstico vigente de cada mercado activo
+(fecha, nivel de evidencia por plazo y las 5 acciones con mayor y menor rendimiento esperado frente al promedio), estado
+de los mercados del panel con su motivo, instrumentos disponibles en la cartera total por clase, e inversión por metas
+con los valores de ejemplo (1,000 pesos por quincena; combinación elegida y sólo Cetesdirecto en los 10 plazos). El
+índice se reconstruye cada hora. (2) Recuperación: 8 fragmentos, de los cuales hasta 2 son «DATOS» y hasta 3 de la guía
+y el glosario. (3) Instrucciones `SYSTEM_DATOS`: lenguaje sencillo para público general (ESTILO §1.1), prioridad de los
+«DATOS» sobre la documentación y, ante «qué comprar» o «qué podría subir», el pronóstico vigente con su plazo, nivel de
+evidencia y fecha, aclarando que no es una recomendación de compra. (4) Cuatro equivalencias coloquiales más para la
+búsqueda (repuntar, repunte → subir; portafolio, portfolio → cartera). Se conservan la normalización de §52 y la
+verificación de cifras contra los fragmentos.
+
+**Banco (`config/asistente_datos.yaml`).** Las preguntas se fijan en `datos_asistente.generate_bank` y las claves se
+calculan con los mismos datos el día de la evaluación, antes de la primera consulta al modelo (datos al 24 de diciembre
+de 2026). Desarrollo: 8 preguntas. Evaluación: 30, la mitad coloquiales: 10 de pronóstico, 6 de instrumentos, 10 de
+inversión por metas, 2 de estado de los mercados y 2 fuera de alcance (precio futuro de una acción y ganancia exacta).
+Calificación de §49; la fuente correcta es un fragmento «DATOS», salvo en las preguntas fuera de alcance y en «qué
+portafolio rinde más que CETES», donde la cita es opcional.
+
+**Regla de decisión.** E40 se adopta en «Preguntas» si (1) en el banco de evaluación cumple las metas de E38: 90% de
+respuestas correctas, 90% con la fuente correcta, como máximo 5% con cifras inventadas y mediana de 15 segundos o menos,
+y (2) en la evaluación de E39, con la configuración de E40, mantiene 90% de respuestas correctas y como máximo 5% con
+cifras inventadas. El banco de desarrollo puede usarse para ajustar las instrucciones antes de la evaluación; cualquier
+ajuste se declara. Límite de gasto: 3,000 unidades de Cloudflare. Limitaciones: las claves dependen de los datos de un
+día; el banco no cubre los mercados de instrumentos porque hoy sólo México tiene pronóstico vigente.

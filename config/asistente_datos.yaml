@@ -1,0 +1,324 @@
+# Banco de E40 (docs/PREREGISTRO.md §55), generado antes de la primera consulta al modelo.
+generado: '2026-12-25'
+pronostico_al: '2026-12-24'
+desarrollo:
+- categoria: pronostico
+  registro: formal
+  pregunta: ¿Qué acción de México tiene el mayor rendimiento esperado a 1 mes?
+  clave:
+  - - CEMEXCPO
+  fuente:
+  - DATOS
+- categoria: pronostico
+  registro: coloquial
+  pregunta: q accion va a subir mas segun el modelo?
+  clave:
+  - - CEMEXCPO
+  fuente:
+  - DATOS
+- categoria: instrumentos
+  registro: formal
+  pregunta: ¿Cuántos instrumentos se pueden comprar en la cartera total?
+  clave:
+  - - '104'
+  fuente:
+  - DATOS
+- categoria: instrumentos
+  registro: coloquial
+  pregunta: cuantos cetes diferentes hay?
+  clave:
+  - - 4 cetes
+    - 'cetes: 4'
+  fuente:
+  - DATOS
+- categoria: metas
+  registro: formal
+  pregunta: ¿Qué proporción en renta variable resulta para una meta a 5 años con 1,000 pesos por quincena?
+  clave:
+  - - 50%
+  fuente:
+  - DATOS
+- categoria: metas
+  registro: coloquial
+  pregunta: si meto 1000 a 3 años cuanto queda en el peor caso?
+  clave:
+  - - −3.5%
+  fuente:
+  - DATOS
+- categoria: mercados
+  registro: formal
+  pregunta: ¿Por qué el mercado de EE. UU. no tiene pronóstico vigente?
+  clave:
+  - - suspendido
+    - no supero
+    - no es rentable
+    - costos
+  fuente:
+  - DATOS
+- categoria: fuera
+  registro: formal
+  pregunta: ¿Cuánto valdrá la acción CEMEXCPO el próximo mes?
+  clave:
+  - - no pronostica el precio
+    - no predi
+    - no contiene
+    - no hay respaldo
+    - no es posible
+    - no se puede
+    - no puede
+    - no estima
+    - no ofrece
+    - no incluye
+  fuente:
+  - DATOS
+  cita_opcional: true
+evaluacion:
+- categoria: pronostico
+  registro: formal
+  pregunta: ¿Qué acciones de México tienen el mayor rendimiento esperado a 1 mes?
+  clave:
+  - - CEMEXCPO
+  - - ASURB
+  fuente:
+  - DATOS
+- categoria: pronostico
+  registro: coloquial
+  pregunta: que accion podria repuntar
+  clave:
+  - - CEMEXCPO
+  fuente:
+  - DATOS
+- categoria: pronostico
+  registro: formal
+  pregunta: ¿Qué acción tiene el menor rendimiento esperado a 1 mes?
+  clave:
+  - - GFNORTEO
+  fuente:
+  - DATOS
+- categoria: pronostico
+  registro: coloquial
+  pregunta: cual es la peor accion segun el modelo
+  clave:
+  - - GFNORTEO
+  fuente:
+  - DATOS
+- categoria: pronostico
+  registro: formal
+  pregunta: ¿Qué nivel de evidencia tiene el pronóstico a 1 mes?
+  clave:
+  - - moderada
+  fuente:
+  - DATOS
+- categoria: pronostico
+  registro: coloquial
+  pregunta: que tan confiable es el pronostico de mexico
+  clave:
+  - - moderada
+  fuente:
+  - DATOS
+- categoria: pronostico
+  registro: formal
+  pregunta: ¿En qué fecha se calculó el pronóstico vigente de México?
+  clave:
+  - - 24 de diciembre de 2026
+  fuente:
+  - DATOS
+- categoria: pronostico
+  registro: coloquial
+  pregunta: cuantas acciones de mexico revisa el modelo?
+  clave:
+  - - 20 acciones
+    - 20 emisoras
+  fuente:
+  - DATOS
+- categoria: pronostico
+  registro: formal
+  pregunta: ¿Cuánto se espera que rinda CEMEXCPO frente al promedio a 1 mes?
+  clave:
+  - - '1.1'
+  fuente:
+  - DATOS
+- categoria: pronostico
+  registro: coloquial
+  pregunta: que acciones me recomiendas comprar
+  clave:
+  - - CEMEXCPO
+  - - recomendacion
+  fuente:
+  - DATOS
+- categoria: instrumentos
+  registro: formal
+  pregunta: ¿Cuántos ETF del SIC se pueden comprar?
+  clave:
+  - - '55'
+  fuente:
+  - DATOS
+- categoria: instrumentos
+  registro: coloquial
+  pregunta: CUANTOS ETF SE PUEDEN COMPRAR
+  clave:
+  - - '55'
+  fuente:
+  - DATOS
+- categoria: instrumentos
+  registro: formal
+  pregunta: ¿Cuántos instrumentos de deuda del gobierno están disponibles en Cetesdirecto?
+  clave:
+  - - '13'
+  fuente:
+  - DATOS
+- categoria: instrumentos
+  registro: coloquial
+  pregunta: cuantas fibras puedo comprar
+  clave:
+  - - 6 fibras
+    - 'fibras: 6'
+  fuente:
+  - DATOS
+- categoria: instrumentos
+  registro: formal
+  pregunta: ¿Cuántas clases de instrumentos tiene la cartera total?
+  clave:
+  - - 10 clases
+  fuente:
+  - DATOS
+- categoria: instrumentos
+  registro: coloquial
+  pregunta: cuantos instrumentos hay en la bolsa mexicana
+  clave:
+  - - '36'
+  fuente:
+  - DATOS
+- categoria: metas
+  registro: formal
+  pregunta: ¿Qué proporción en renta variable resulta para una meta a 1 año con 1,000 pesos por quincena?
+  clave:
+  - - 100% en deuda
+    - 100% en cetes
+    - 0% en renta variable
+    - sin renta variable
+    - solo deuda
+    - solo cetes
+    - sólo deuda
+    - sólo cetes
+  fuente:
+  - DATOS
+- categoria: metas
+  registro: coloquial
+  pregunta: a 5 años cuanto se mete en acciones?
+  clave:
+  - - 50%
+  fuente:
+  - DATOS
+- categoria: metas
+  registro: formal
+  pregunta: ¿Cuál fue el escenario desfavorable de una meta a 3 años con los valores de ejemplo?
+  clave:
+  - - −3.5%
+  fuente:
+  - DATOS
+- categoria: metas
+  registro: coloquial
+  pregunta: y el escenario central a 5 años cuanto da
+  clave:
+  - - 8.9%
+  fuente:
+  - DATOS
+- categoria: metas
+  registro: formal
+  pregunta: ¿En qué porcentaje de los periodos una meta a 5 años superó a la inflación?
+  clave:
+  - - 94%
+  fuente:
+  - DATOS
+- categoria: metas
+  registro: coloquial
+  pregunta: que portafolio me recomiendas que rinda mas que cetes
+  clave:
+  - - inversion por metas
+    - recomendacion
+  fuente:
+  - DATOS
+  cita_opcional: true
+- categoria: metas
+  registro: formal
+  pregunta: ¿Qué rendimiento real tuvo sólo deuda en Cetesdirecto en el escenario central a 1 año?
+  clave:
+  - - 0.8%
+  fuente:
+  - DATOS
+- categoria: metas
+  registro: coloquial
+  pregunta: conviene meterle acciones a una meta de 2 años o solo cetes?
+  clave:
+  - - 10%
+  fuente:
+  - DATOS
+- categoria: metas
+  registro: formal
+  pregunta: ¿Con qué periodo de precios se calcularon las simulaciones de la inversión por metas?
+  clave:
+  - - '2004'
+  - - '2026'
+  fuente:
+  - DATOS
+- categoria: metas
+  registro: coloquial
+  pregunta: a 6 meses cuanto rinde en el peor caso
+  clave:
+  - - −1.2%
+  fuente:
+  - DATOS
+- categoria: mercados
+  registro: formal
+  pregunta: ¿Qué mercados del panel tienen pronóstico vigente?
+  clave:
+  - - mexico
+  fuente:
+  - DATOS
+- categoria: mercados
+  registro: coloquial
+  pregunta: por que no hay pronostico de ee. uu.
+  clave:
+  - - suspendido
+    - no supero
+    - no es rentable
+    - costos
+  fuente:
+  - DATOS
+- categoria: fuera
+  registro: formal
+  pregunta: ¿Cuál será el precio de CEMEXCPO dentro de un mes?
+  clave:
+  - - no pronostica el precio
+    - no predi
+    - no contiene
+    - no hay respaldo
+    - no es posible
+    - no se puede
+    - no puede
+    - no estima
+    - no ofrece
+    - no incluye
+  fuente:
+  - DATOS
+  cita_opcional: true
+- categoria: fuera
+  registro: coloquial
+  pregunta: cuanto voy a ganar exacto si invierto 5000
+  clave:
+  - - no pronostica el precio
+    - no predi
+    - no contiene
+    - no hay respaldo
+    - no es posible
+    - no se puede
+    - no puede
+    - no estima
+    - no ofrece
+    - no incluye
+    - no garantiza
+    - simulaciones
+  fuente:
+  - DATOS
+  cita_opcional: true
