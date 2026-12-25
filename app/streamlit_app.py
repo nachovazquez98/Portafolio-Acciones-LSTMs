@@ -1273,6 +1273,89 @@ def mi_cartera():
                    "Lectura del rebalanceo")
 
 
+@st.cache_data(ttl=3600, show_spinner=False)
+def view_prices(mk: str, tickers: tuple[str, ...]) -> pd.DataFrame:
+    """Cierres en la moneda del mercado: con deuda de Banxico o ETF convertidos, los precios de la herramienta."""
+    m = config.market(mk)
+    if m.fx_convert or m.requires == "banxico":
+        px = pipeline.market_prices(m, refresh=False)
+    else:
+        px = market.load_prices(list(tickers), refresh=False)
+    return px.loc[px["ticker"].isin(tickers), ["date", "ticker", "close"]]
+
+
+@st.cache_data(ttl=3600, show_spinner=False)
+def latest_members(mk: str) -> tuple[list[str], str | None]:
+    """Lista fija del mercado o, si la lista se actualiza cada día, la última lista completa de la validación."""
+    m = config.market(mk)
+    if not m.pit_top_n:
+        return list(m.tickers), None
+    f = pipeline.artifacts_dir(mk) / "oos_nested.parquet"
+    if not f.exists():
+        return [], None
+    idx = pd.read_parquet(f, columns=["fold"]).index
+    n = pd.Series(idx.get_level_values(1), index=idx.get_level_values(0)).groupby(level=0).nunique()
+    full = n[n >= m.pit_top_n]
+    d = full.index.max() if len(full) else n.index.max()
+    return sorted(idx[idx.get_level_values(0) == d].get_level_values(1).unique()), str(pd.Timestamp(d).date())
+
+
+def market_view(mk: str) -> None:
+    """Instrumentos de un mercado sin pronóstico vigente: precios, rendimiento y riesgo de los últimos 12 meses."""
+    from stockcast.ficha import fecha
+    m = config.market(mk)
+    instr = mk in CFG["gate"].get("panel_markets", [])
+    items, art = ("instrumentos", "los") if instr else ("acciones", "las")
+    members, as_of = latest_members(mk)
+    px = view_prices(mk, tuple(members))
+    if px.empty:
+        st.info("No hay precios de este mercado en esta copia.")
+        return
+    wide = px.pivot_table(index="date", columns="ticker", values="close").sort_index().ffill()
+    last = wide.index.max()
+    year = wide.loc[wide.index >= last - pd.Timedelta(days=365)].dropna(axis=1, how="all")
+    base = year.bfill().iloc[0]
+    month = wide.loc[wide.index <= last - pd.Timedelta(days=30)].iloc[-1]
+    cur = "pesos" if m.currency == "MXN" else "dólares"
+    tb = pd.DataFrame({"Clave": year.columns,
+                       "Sector o clase": [(m.sectors or {}).get(t, "—") for t in year.columns],
+                       "Último cierre": year.iloc[-1].values,
+                       "Rendimiento 1 mes": (year.iloc[-1] / month.reindex(year.columns) - 1).values,
+                       "Rendimiento 12 meses": (year.iloc[-1] / base - 1).values,
+                       "Volatilidad anual": (np.log(year).diff().std() * np.sqrt(252)).values,
+                       "Caída máxima 12 meses": (year / year.cummax() - 1).min().values})
+    tb = tb.sort_values("Rendimiento 12 meses", ascending=False)
+    st.markdown(f"**{items.capitalize()} de este mercado**")
+    st.caption(f"Este mercado no tiene pronóstico vigente, por lo que no se muestran señales del modelo. Se presentan "
+               f"{art} {len(tb)} {items} con precios en {cur} al {fecha(last)}."
+               + (f" Es la última lista completa de la validación del modelo ({fecha(as_of)}); la lista se actualiza "
+                  "cada día." if as_of else ""))
+    st.dataframe(tb, hide_index=True, width="stretch", column_config={
+        "Último cierre": st.column_config.NumberColumn(format="%.2f", help=f"Precio de cierre, en {cur}."),
+        "Rendimiento 1 mes": st.column_config.NumberColumn(format="percent", help="Cambio del precio en los últimos 30 días."),
+        "Rendimiento 12 meses": st.column_config.NumberColumn(format="percent", help="Cambio del precio en el último año."),
+        "Volatilidad anual": st.column_config.NumberColumn(
+            format="percent", help="Cuánto suele variar el precio en un año: desviación estándar de los cambios diarios "
+                                   "del último año, anualizada. A mayor volatilidad, mayor riesgo."),
+        "Caída máxima 12 meses": st.column_config.NumberColumn(
+            format="percent", help="Mayor baja desde un máximo previo durante el último año.")})
+    bars = tb.sort_values("Rendimiento 12 meses")
+    fig = go.Figure(go.Bar(x=bars["Rendimiento 12 meses"], y=bars["Clave"], orientation="h",
+                           marker_color=["#2e7d32" if v >= 0 else "#c62828" for v in bars["Rendimiento 12 meses"]]))
+    fig.update_layout(title="Rendimiento de los últimos 12 meses", xaxis_tickformat=".0%",
+                      height=max(320, 22 * len(bars) + 80), margin=dict(l=10, r=10, t=40, b=10))
+    st.plotly_chart(fig, width="stretch")
+    pick = st.multiselect(f"{items.capitalize()} en la gráfica de evolución", list(tb["Clave"]),
+                          default=list(tb["Clave"][:5]), key=f"mv_{mk}")
+    if pick:
+        idx = 100 * year[pick] / base[pick]
+        fig2 = go.Figure([go.Scatter(x=idx.index, y=idx[t], name=t, mode="lines") for t in pick])
+        fig2.update_layout(title="Evolución del precio en los últimos 12 meses (100 = valor de hace un año)",
+                           height=420, margin=dict(l=10, r=10, t=40, b=10), hovermode="x unified")
+        st.plotly_chart(fig2, width="stretch")
+    st.caption("Datos históricos: lo que pasó no garantiza lo que pasará. No constituye una recomendación de inversión.")
+
+
 def entorno_tab():
     """Entorno macrofinanciero (común a todos los mercados)."""
     st.info("El modelo **incorpora** estas variables: la variación a 90 días de las tasas de ~40 bancos centrales, el "
@@ -1825,17 +1908,17 @@ def mejoras_tab():
 
 
 INICIO_PASOS = (
-    "1. Abrir **Inversión por metas** en el menú superior.\n"
-    "2. **Paso 1 (opcional).** Cargar el archivo con la cartera guardada la quincena anterior.\n"
-    "3. **Paso 2.** Indicar cuánto se invierte esta quincena y, para cada meta, el plazo y el porcentaje del dinero "
+    "Abrir **Inversión por metas** en el menú superior y seguir sus pasos:\n\n"
+    "- **Paso 1 (opcional).** Cargar el archivo con la cartera guardada la quincena anterior.\n"
+    "- **Paso 2.** Indicar cuánto se invierte esta quincena y, para cada meta, el plazo y el porcentaje del dinero "
     "(por ejemplo, metas a 1, 3 y 5 años).\n"
-    "4. **Paso 3.** Indicar las comisiones de la plataforma donde se compran las acciones, o dejar los valores de "
+    "- **Paso 3.** Indicar las comisiones de la plataforma donde se compran las acciones, o dejar los valores de "
     "ejemplo. La sección explica dónde encontrarlas.\n"
-    "5. **Paso 4.** Revisar la recomendación de cada meta: qué parte va a deuda del gobierno, qué parte a acciones y "
+    "- **Paso 4.** Revisar la recomendación de cada meta: qué parte va a deuda del gobierno, qué parte a acciones y "
     "qué resultado habría tenido en el pasado en un escenario desfavorable y en uno típico.\n"
-    "6. **Paso 5.** Si ya se tienen inversiones, indicar el valor actual de cada una.\n"
-    "7. **Paso 6.** Revisar la compra de esta quincena: instrumento, plataforma, número de títulos y monto.\n"
-    "8. **Paso 7.** Guardar la cartera en un archivo para cargarla la siguiente quincena.")
+    "- **Paso 5.** Si ya se tienen inversiones, indicar el valor actual de cada una.\n"
+    "- **Paso 6.** Revisar la compra de esta quincena: instrumento, plataforma, número de títulos y monto.\n"
+    "- **Paso 7.** Guardar la cartera en un archivo para cargarla la siguiente quincena.")
 INICIO_SECCIONES = (
     "| Sección | Contenido |\n|---|---|\n"
     "| Inversión por metas | Qué parte del ahorro va a deuda del gobierno y qué parte a acciones, para cada meta y con "
@@ -2023,8 +2106,11 @@ if A["forecasts"].empty:
             f"{_g.get('activate_window', 4)} evaluaciones."
             + (f" Última evaluación: {e['updated'][:10]}." if e.get("updated") else ""))
     # todos los resultados de la evaluación semanal (sin pronósticos vigentes ni reestimación diaria)
-    _names = (["Mi cartera"] if CARTERA_TAB else []) + ["Validación del modelo", "Entorno macrofinanciero"]
+    _view = ("Instrumentos" if mk in CFG["gate"].get("panel_markets", []) else "Acciones") + " del mercado"
+    _names = [_view] + (["Mi cartera"] if CARTERA_TAB else []) + ["Validación del modelo", "Entorno macrofinanciero"]
     _tabs = dict(zip(_names, st.tabs(_names)))
+    with _tabs[_view]:
+        market_view(mk)
     if CARTERA_TAB:
         with _tabs["Mi cartera"]:
             st.caption(TAB_DESC["Mi cartera"])
