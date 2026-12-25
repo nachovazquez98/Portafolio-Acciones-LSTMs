@@ -1274,6 +1274,24 @@ def mi_cartera():
 
 
 @st.cache_data(ttl=3600, show_spinner=False)
+def research_line() -> pd.DataFrame | None:
+    """Artículos marcados con † en las referencias y su incorporación, tomados del mapa de docs/PAPERS.md."""
+    import re as _re
+    f = config.ROOT / "docs" / "PAPERS.md"
+    if not f.exists():
+        return None
+    # (primer apellido, año) de cada referencia marcada, p. ej., («Santillán», «2018»)
+    keys = {(_re.split(r"[ ,-]", r[2:].strip())[0], _re.search(r"\((\d{4})\)", r).group(1))
+            for r in X.REFERENCES if r.startswith("† ") and _re.search(r"\((\d{4})\)", r)}
+    rows = []
+    for line in f.read_text().splitlines():
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if line.startswith("| ") and len(cells) == 3 and any(sn in cells[0] and yr in cells[0] for sn, yr in keys):
+            rows.append({"Artículo": cells[0], "Hallazgo": cells[1], "Uso en la herramienta": cells[2].replace("`", "")})
+    return pd.DataFrame(rows) if rows else None
+
+
+@st.cache_data(ttl=3600, show_spinner=False)
 def view_prices(mk: str, tickers: tuple[str, ...]) -> pd.DataFrame:
     """Cierres en la moneda del mercado: con deuda de Banxico o ETF convertidos, los precios de la herramienta."""
     m = config.market(mk)
@@ -1665,8 +1683,14 @@ def metodologia_tab():
     st.subheader("Créditos")
     st.markdown(X.CREDITS)
     st.subheader("Referencias")
-    st.caption("† Línea de investigación de la Escuela Superior de Economía (IPN) incorporada en el sistema.")
+    st.caption("† Línea de investigación de la Escuela Superior de Economía (IPN) incorporada en el sistema; su uso "
+               "se detalla debajo de la lista.")
     st.markdown("\n".join(f"- {r}" for r in X.REFERENCES))
+    _line = research_line()
+    if _line is not None:
+        with st.expander("Uso en la herramienta de la línea de investigación de la ESE (IPN)"):
+            st.dataframe(_line, hide_index=True, width="stretch")
+            st.caption("Fuente: docs/PAPERS.md, mapa de la literatura con la incorporación de cada referencia.")
 
 
 MEJORAS = "Áreas de mejora y recomendaciones"
@@ -2425,9 +2449,22 @@ with tabs[1]:
                         for k, f in fmt.items()]
                 st.dataframe(pd.DataFrame(rows, columns=["Indicador", "Valor"]), hide_index=True, width="stretch")
                 st.markdown("**Moat probable** ✅" if r.get("Moat probable") else "**Moat probable** ✗")
-                st.caption("Criterio de Jiménez-Preciado et al. (2022): bajo endeudamiento de largo plazo respecto a la "
-                           "utilidad neta y baja depreciación respecto a la utilidad bruta. Información contextual; "
-                           "no forma parte del conjunto de predictores.")
+                _fs = REG.get("us_fund", {}).get("status")
+                st.caption(
+                    "Cálculo (Jiménez-Preciado et al., 2022), con el último reporte anual (10-K) presentado a la SEC:\n"
+                    "- **Deuda LP / Utilidad neta:** cuántos años de utilidad costaría pagar la deuda de largo plazo. "
+                    f"Menos de {fundamentals.MOAT_DEBT_NI:.0f} indica ventaja.\n"
+                    "- **D&A / Utilidad bruta:** parte de la utilidad bruta que se va en depreciación y amortización "
+                    f"(desgaste de equipo e instalaciones). Menos de {fundamentals.MOAT_DA_GP:.0%} indica ventaja.\n"
+                    "- **Moat probable:** se cumplen las dos condiciones; la empresa tendría una ventaja competitiva "
+                    "duradera.\n\n"
+                    "Información de contexto: el modelo de pronóstico de este mercado no la usa. Como variables del "
+                    "modelo se prueban en el mercado «EE. UU. (12 emisoras) con fundamentales SEC»"
+                    + (f", hoy {experiments.STATUS_LABEL.get(_fs, _fs).lower()}" if _fs else "") + ".")
+            else:
+                st.caption("Sin datos para esta emisora. Los cocientes de Jiménez-Preciado et al. (2022) se calculan "
+                           "con los reportes anuales que las empresas de EE. UU. presentan a la SEC; la herramienta no "
+                           "incorpora una fuente de estados financieros de las emisoras mexicanas.")
 
     st.subheader(f"Preguntas sobre {tick}")
     instrument_chat(tick)
