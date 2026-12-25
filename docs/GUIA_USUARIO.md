@@ -2,6 +2,10 @@
 
 Versión publicada: <https://portafolio-inversiones.streamlit.app/>
 
+Streamlit Community Cloud suspende las aplicaciones sin visitas durante 12 horas; en ese caso, la página muestra «This
+app has gone to sleep due to inactivity» y se reactiva con el botón «Yes, get this app back up!», en alrededor de un
+minuto (51 segundos medidos el 24 de diciembre de 2026; con la aplicación activa, 5 segundos).
+
 El panel es informativo: no envía órdenes ni constituye asesoría de inversión.
 
 ## 1. Aplicaciones del panel

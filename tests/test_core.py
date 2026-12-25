@@ -1092,3 +1092,18 @@ def test_trend_signal_uses_closed_months_only():
     assert not sig[1]                   # caída sostenida: cierre de febrero bajo el promedio
     m = level.resample("ME").last()
     assert sig[2] == bool(m.loc["2021-02"].iloc[0] >= m.loc[:"2021-02"].tail(10).mean())
+
+
+def test_parallel_children_keep_openmp_out_of_parent(monkeypatch):
+    """in_child y map_tasks con una sola tarea se ejecutan en otro proceso (LightGBM, FAQ 11); los errores se propagan."""
+    import os
+    from stockcast import parallel
+    monkeypatch.setenv("STOCKCAST_WORKERS", "4")
+    seen = []
+    parallel.in_child(lambda: seen.append(1))      # la lista del hijo no es la del proceso principal
+    assert seen == []
+    assert parallel.map_tasks(lambda t: os.getpid(), [0])[0] != os.getpid()
+    with pytest.raises(ZeroDivisionError):
+        parallel.in_child(lambda: 1 / 0)
+    monkeypatch.setenv("STOCKCAST_WORKERS", "1")   # secuencial: en el mismo proceso
+    assert parallel.map_tasks(lambda t: os.getpid(), [0, 1]) == [os.getpid()] * 2

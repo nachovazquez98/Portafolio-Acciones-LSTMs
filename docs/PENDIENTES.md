@@ -55,8 +55,13 @@ Estado al 22 de diciembre de 2026. Marcado: hecho o confirmado. Sin marcar: falt
   para personas físicas antes de evaluarlo como candidato (§34, §39).
 - [ ] **Fondos de inversión y portafolios de las plataformas:** sin serie pública gratuita de precios (docs/ROADMAP.md);
   buscar fuente oficial antes de proponerlos.
-- [ ] **Primera visita de la versión publicada:** ≈ 4 minutos en una copia limpia (descarga y cálculos iniciales de
-  todas las pestañas); medir qué parte tarda y precalcularla en el flujo diario.
+- [x] **Primera visita de la versión publicada (medida el 24-dic-2026):** en una copia limpia, el recorrido de las
+  cuatro secciones y los ocho mercados toma ≈ 5 s (descarga de datos: 6 s); no se requiere precálculo. En línea:
+  5 s con la aplicación activa; 51 s y un clic cuando está suspendida (12 horas sin visitas, documentación de
+  Streamlit). Mantenerla activa con visitas automáticas no se hace sin decisión del usuario: los términos de uso
+  (§7, punto 6) restringen el acceso mediante robots u otros programas automáticos.
+- [x] **Evaluaciones semanales detenidas (7 y 21-dic-2026):** LightGBM en el proceso principal antes de crear
+  procesos por fork (LightGBM, FAQ 11); corregido con `parallel.in_child` y reproducido antes y después.
 
 - [ ] **Actinver Trade:** corretaje de 0.25% + IVA y sin custodia (Guía de Servicios de Inversión, versión 26.1.3,
   vigente desde el 22/07/2026, §6.4), pero la guía menciona comisiones mínimas por compraventa de acciones sin
