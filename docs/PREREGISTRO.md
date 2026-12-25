@@ -2052,3 +2052,48 @@ segundos con 8 procesos y 1.5 GB de memoria.
 recomendaciones». La conclusión se refiere a la evaluación de cada instrumento o canasta sobre E32d con las reglas de
 §41; no excluye combinaciones de varios instrumentos, que requieren un diseño propio y un control más estricto del
 sesgo de selección.
+
+## 43. E36 · Protección ante caídas sin venta en corto: regla de tendencia y ETF inversos (diseño del 24 de diciembre de 2026, antes de la estimación)
+
+**Motivación.** El usuario solicita evaluar la venta en corto y los instrumentos que protegen cuando cae la renta
+variable. La venta en corto directa no está documentada para personas físicas en GBM+ ni en BBVA Trader (§11). Se
+evalúan dos alternativas que sólo requieren compras:
+- **E36a · Regla de tendencia** (Faber, 2007; Moskowitz, Ooi y Pedersen, 2012): cada instrumento de renta variable se
+  mantiene sólo cuando su precio está por encima de su promedio de 10 meses; en otro caso se vende y el importe pasa
+  a CETES.
+- **E36b · ETF inversos** de índices de EE. UU.: SH (−1 vez el S&P 500 cada día), PSQ (Nasdaq-100) y DOG (Dow
+  Jones), con precios desde junio de 2006. Su rendimiento a plazos de meses difiere de −1 vez el del índice por el
+  reajuste diario (Cheng y Madhavan, 2009). Su listado en el SIC y su tratamiento fiscal no están confirmados: la
+  evaluación es previa a esa confirmación, que se requiere para integrarlos al panel.
+
+**E36a, especificación.**
+- Señal mensual por instrumento (NAFTRAC e IVVPESO): cierre del último día hábil del mes frente al promedio de los
+  últimos 10 cierres mensuales; rige desde la primera quincena posterior, con información del día previo (sin
+  información futura). Con menos de 10 meses de historia, la señal es positiva.
+- Señal negativa: se vende la posición del instrumento (comisión de 0.29% e ISR de 10% sobre la ganancia, art. 129
+  LISR) y el importe neto se destina a CETES; mientras dure la señal, la parte de la aportación de ese instrumento se
+  destina a CETES.
+- Señal positiva después de una negativa: se compra el instrumento hasta su peso objetivo con el saldo de CETES
+  (comisión de 0.29%; Cetesdirecto no cobra por vender).
+- Las pérdidas realizadas se acumulan dentro de la ventana y se restan de las ganancias posteriores (el art. 129
+  LISR permite disminuirlas de ganancias del mismo tipo). La misma regla fiscal se aplica a la variante sin
+  tendencia, con la que se compara.
+- Compra en fracciones en ambas variantes, para aislar el efecto de la regla.
+- Candidatos: renta variable de 10 a 100% en pasos de 10 puntos, con y sin regla, más sólo deuda (21 candidatos).
+
+**E36b, especificación.** Procedimiento de E35 (§41, con su aclaración) con X = SH, PSQ y DOG, cada uno por
+separado; ISR de 10% y de 35%, y la adopción debe cumplirse en ambos.
+
+**Regla y adopción.** Kataoka (1963) con α = 5%; empates: mayor mediana, menor porcentaje en renta variable y, en
+E36a, la variante sin regla. Condiciones 1 a 5 de §41, con 1,000 pesos por quincena; en E36a, «incluye X» significa
+«aplica la regla de tendencia». La familia de Holm de cada plazo la forman las cuatro pruebas de E36.
+
+**Uso.** Si E36a se adopta en un plazo, el panel indica la señal vigente de cada instrumento y la operación que
+corresponde. Si se adopta un ETF inverso, se integra sólo después de confirmar su listado en el SIC y su tratamiento
+fiscal.
+
+**Limitaciones fijadas de antemano.**
+- La regla de tendencia realiza ganancias antes del final del plazo y adelanta el ISR; la simulación lo incluye.
+- Los ETF inversos cobran ≈ 0.9% anual, incluido en su precio.
+- Antes de 2015, IVVPESO se aproxima con SPY con cobertura cambiaria (§26); su señal se calcula sobre ese índice.
+- A 48–60 meses, la condición 5 no puede cumplirse (aclaración de §41).

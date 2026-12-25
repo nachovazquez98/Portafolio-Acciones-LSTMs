@@ -135,6 +135,7 @@ antes del vencimiento; se descarta como estrategia.
 | Baur y Lucey (2010) | El oro funciona como refugio en los días de caídas extremas de las acciones, no de forma permanente. | E35: oro y plata como candidatos de la inversión por metas (PREREGISTRO §41). Resultado propio: el oro mejora el cuantil 5% con toda la muestra a 18, 24 y 60 meses, pero no con su rendimiento real ajustado a cero (§42). |
 | Erb y Harvey (2013) | El rendimiento real del oro a largo plazo es bajo y un precio real alto anticipa rendimientos menores. | E35: condición de adopción con el rendimiento real del oro ajustado a cero (§41). |
 | Politis y Romano (1992) | El remuestreo circular por bloques conserva la dependencia temporal de series estacionarias. | E35: valor p de la mejora del cuantil 5% con ventanas traslapadas (§41). |
+| Cheng y Madhavan (2009) | Los ETF apalancados e inversos reajustan su exposición cada día; a plazos mayores, su rendimiento difiere del múltiplo del índice y se deteriora con la volatilidad. | E36: ETF inversos (SH, PSQ, DOG) como candidatos de protección (PREREGISTRO §43). |
 | Holm (1979) | Corrección secuencial de valores p para pruebas múltiples. | E18–E25: familias de pruebas por mercado y experimento. |
 
 **Disponibilidad.** Sólo se analizan instrumentos comprables desde México: deuda gubernamental (Cetesdirecto), BMV
