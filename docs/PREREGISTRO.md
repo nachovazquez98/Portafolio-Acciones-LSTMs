@@ -2150,3 +2150,81 @@ el dólar al FIX), ninguno lo tuvo en todos: SHY en 21, dólar en 20, TIP en 18,
 **Decisión.** Se conserva E32d en todos los plazos. El panel informa el resultado en «Áreas de mejora y
 recomendaciones». No se requiere confirmar el listado en el SIC ni el tratamiento fiscal de los ETF inversos, ya que
 no se adoptan.
+
+## 45. E37 · Universos alternativos de acciones y todos los instrumentos disponibles (diseño del 25 de diciembre de 2026, antes de la estimación)
+
+**Motivación.** El usuario solicita evaluar si otras listas de emisoras mejoran las señales de «México: 20 de mayor
+liquidez en cada fecha» y «EE. UU.: 12 de mayor capitalización en cada fecha», con todos los datos e instrumentos
+disponibles. Ya se evaluaron: 12, 25, 50 y 100 por liquidez en EE. UU. (E1, E2), dos por sector (E3), 20 por
+liquidez en todos los mercados (E7) y el número de emisoras elegido de forma anidada (E13). No se han evaluado: la
+capitalización con más de 12 emisoras; las familias de fundamentales (E6), sorpresa de utilidades (E16) e índices
+de riesgo (E11) sobre universos punto en el tiempo (sólo sobre la lista fija de 12, con sesgo de selección); un
+universo mexicano más amplio que las 26 emisoras actuales; la neutralidad sectorial; ni un universo con todos los
+instrumentos disponibles.
+
+**Procedimiento común (E37a, E37b, E37d).** Cada variante es un mercado de la configuración y se evalúa con la
+evaluación semanal vigente (`stockcast evaluate`): prueba preliminar, comparación completa con selección anidada,
+ablación y criterio de evidencia (umbrales de candidato: p del IC < 0.05, IC ≥ 0.02, Sharpe ≥ 0.3 y p del Sharpe
+< 0.05; en mercados sólo de compra, razón de información frente al universo en lugar del Sharpe long-short). Las
+variantes de EE. UU. y de México suman sus pruebas a su familia (`trial_family`) en el Deflated Sharpe. El estado
+de cada variante sigue el registro: con evidencia, «en observación» hasta reunir evidencia en 3 de 4 evaluaciones
+semanales.
+
+**E37a · EE. UU., universo punto en el tiempo por capitalización (S&P 500 y Nasdaq-100).**
+- Variables vigentes de «EE. UU.» (técnicas, macrofinancieras, bancos centrales y liquidez): 25, 50 y 100 emisoras
+  (`us_cap25`, `us_cap50`, `us_cap100`; 5, 10 y 20 por pata, 20% del universo, como E2).
+- Todas las familias disponibles (las vigentes, más fundamentales de la SEC, sorpresa de utilidades e índices de
+  riesgo de E11: MOVE, VVIX, SKEW, VIX a 3 meses, OVX, VXN, NFCI y STLFSI4): 12, 25, 50 y 100 emisoras
+  (`us_todo12`, `us_todo25`, `us_todo50`, `us_todo100`; 3, 5, 10 y 20 por pata).
+
+**E37b · México con todas las emisoras disponibles.** Candidatas: las 26 actuales y las 55 acciones adicionales de
+la BMV con precios en Yahoo Finance hasta diciembre de 2026 (consulta del 25 de diciembre de 2026 sobre 93 claves;
+se excluyen FIBRAs, ETF y BAFARB, con un solo día de datos). Las emisoras sin datos, incluidas las que dejaron de
+cotizar, no se consideran, a solicitud del usuario: el sesgo de supervivencia se mantiene (E5). Variables vigentes de
+«México», sólo de compra, costo de 25 pb:
+- 10, 20 y 30 de mayor liquidez en cada fecha (`mx_amp10`, `mx_amp20`, `mx_amp30`; 3, 3 y 5 por pata).
+- Todas las de monto operado mediano ≥ 20 millones de pesos diarios en cada fecha (`mx_amp_todas`; 5 por pata).
+- 20 de mayor liquidez con los índices de riesgo de E11 (`mx_amp20_todo`; 3 por pata).
+
+**E37c · Neutralidad sectorial.** Sobre los pronósticos fuera de muestra de la selección anidada de «México»,
+«EE. UU.» y de cada variante de E37a y E37b: en cada fecha, a cada cuantil pronosticado se le resta la mediana de
+su sector (GICS en EE. UU.; clasificación sectorial del panel en México), de modo que la cartera ordena emisoras
+dentro de cada sector. Mismas métricas y pruebas de permutación que la comparación (IC, Sharpe long-short con
+banda, razón de información sólo de compra) y condiciones 1 a 3 del criterio de evidencia. Se adopta en un mercado
+si (i) en cada horizonte con evidencia de la construcción vigente, la neutral también la tiene y su Sharpe (razón
+de información en México) es mayor, o (ii) la construcción vigente no tiene evidencia en ningún horizonte y la
+neutral la tiene en al menos uno. No se calcula Deflated Sharpe propio: el nivel máximo es «moderado».
+
+**E37d · Todos los instrumentos disponibles en pesos (`todos_instrumentos`).** Los 104 de la cartera total, las 55
+acciones mexicanas adicionales, 8 FIBRAs adicionales, los 11 ETF sectoriales de EE. UU., los ETF del Tesoro SHV,
+IEI y TLH, los ETF inversos SH, PSQ, DOG y DIABLOI10 (inverso del IPC en la BMV), CSPX y bitcoin (BTC-USD, no
+disponible en las plataformas revisadas; informativo). Las acciones individuales de EE. UU. se evalúan en E37a.
+Especificación de la cartera total: sólo de compra, 20 por pata, monto operado mínimo de 2 millones de pesos
+diarios en cada fecha, costos de 30 pb (5 pb en deuda gubernamental) y conversión al tipo de cambio de los activos
+en dólares. Familia de pruebas: la de la cartera total. Además, carteras de 3 a 24 meses con el procedimiento de
+E23.
+
+**E37e · Instrumentos nuevos en la inversión por metas.** Procedimiento de E35 (§41, con su aclaración) sobre E32d
+para cada instrumento nuevo con al menos 24 ventanas previas a 2015 en el plazo: ETF sectoriales, SHV, IEI, TLH,
+CSPX, FIBRAs adicionales y acciones mexicanas adicionales (estas últimas, informativas por el sesgo de
+supervivencia). DIABLOI10 se evalúa como los ETF inversos de E36b, con ISR de 10% y de 35%. Corrección de Holm por
+plazo sobre las pruebas de E37e.
+
+**Uso y adopción.** Una variante de E37a o E37b sustituye al mercado del panel («México» o «EE. UU.») sólo si
+alcanza el estado «activo» y, en los horizontes con evidencia del mercado vigente, tiene evidencia y mayor Sharpe
+(razón de información en México). Hasta entonces, el panel informa sus resultados. E37d se presenta con la cartera
+total; E37e sigue la regla de adopción de §41.
+
+**Versión publicada.** Las variantes se presentan en el panel en un grupo propio y se evalúan cada semana también en
+la versión publicada (GitHub Actions), con el mismo registro y las mismas reglas, sin depender del equipo local; los
+resultados de E37c, E37d (3 a 24 meses) y E37e se recalculan en la misma ejecución semanal.
+
+**Limitaciones fijadas de antemano.**
+- Con 13 mercados nuevos y 3 horizontes, al nivel de 5% se esperan alrededor de 2 resultados positivos por azar; la
+  activación exige evidencia en 3 de 4 evaluaciones semanales y el Deflated Sharpe corrige por todas las pruebas de
+  la familia.
+- México: sólo emisoras vigentes; las adicionales tienen montos operados bajos (7 con mediana ≥ 20 millones de
+  pesos diarios).
+- EE. UU.: la lista de candidatas es la composición vigente del S&P 500 y del Nasdaq-100 (sesgo de supervivencia,
+  E1); los fundamentales y utilidades de la SEC se usan en su fecha de presentación.
+- E37d: la disponibilidad de los ETF inversos y sectoriales en el SIC no está confirmada.
