@@ -10,7 +10,9 @@ El panel se dirige a cualquier persona que ahorra, no a especialistas. Se redact
 un banco o de una aplicación financiera: sencilla, clara e informativa.
 
 - Oraciones cortas, palabras de uso común y cifras concretas; sin palabras rebuscadas ni frases generales sin dato.
-- Un término técnico sólo si es indispensable, explicado en palabras sencillas la primera vez que aparece.
+- Se usan los términos precisos (cuantil, mediana, ETF, venta en corto) y se explican en palabras sencillas la
+  primera vez que aparecen; las palabras de uso común (desfavorable, rendimiento, plazo) no requieren explicación.
+  Un término preciso no se sustituye por una paráfrasis vaga.
 - Ideas separadas en viñetas o pasos numerados, con saltos de línea; un párrafo no pasa de tres oraciones.
 - Sin coloquialismos. Redacción impersonal y títulos descriptivos sin preguntas («Pasos», «Contenido»).
 - Las referencias a experimentos (E-n, §) van al final y entre paréntesis; el detalle técnico, en «Metodología y
