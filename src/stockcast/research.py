@@ -2108,9 +2108,17 @@ def _e35_cell(base: np.ndarray, xp: np.ndarray, udi: np.ndarray, q: pd.DatetimeI
         train.append({**row, **P.summarize(sim, h, years, tr_mask)})
         test.append({**row, **P.summarize(sim, h, years, te_mask)})
         reals.append(sim["real"][te_mask])
+    return _x_decision(cands, full, train, test, reals, int(tr_mask.sum()), int(te_mask.sum()), h)
+
+
+def _x_decision(cands: list, full: list, train: list, test: list, reals: list, n_train: int, n_test: int,
+                h: int) -> dict:
+    """Elección, selección previa a 2015, resultado desde 2015 y condiciones 1–5 de §41 (con su aclaración) para una
+    malla de candidatos (e, x) en la que x = 0 identifica a los candidatos sin X (E35 y E36)."""
+    from stockcast import plazos as P
     pos = {c: i for i, c in enumerate(cands)}
     no_x = [i for i, (_, x) in enumerate(cands) if x == 0]
-    out = {"ventanas_previas": int(tr_mask.sum()), "ventanas_prueba": int(te_mask.sum())}
+    out = {"ventanas_previas": n_train, "ventanas_prueba": n_test}
     if out["ventanas_previas"] < P.E35_MIN_WINDOWS or out["ventanas_prueba"] < P.E35_MIN_WINDOWS:
         return {**out, "elegible": False}
     sel, sel0 = _kataoka_x(train), _kataoka_x([train[i] for i in no_x])
@@ -2122,8 +2130,8 @@ def _e35_cell(base: np.ndarray, xp: np.ndarray, udi: np.ndarray, q: pd.DatetimeI
             "4": bool(t["cuantil_5"] - t0["cuantil_5"] >= 0.001 - 1e-12)}
     boot_ok = out["ventanas_prueba"] >= 3 * 2 * h      # aclaración de §41: al menos tres ventanas sin traslape
     p = _block_boot_p(reals[i_s], reals[i_0], 2 * h) if all(cond.values()) and boot_ok else 1.0
-    return {**out, "elegible": True, "remuestreo_evaluable": boot_ok, "eleccion": ch, "eleccion_sin_x": ch0, "seleccion": sel, "seleccion_sin_x": sel0,
-            "prueba": t, "prueba_sin_x": t0, "condiciones": cond, "p": p}
+    return {**out, "elegible": True, "remuestreo_evaluable": boot_ok, "eleccion": ch, "eleccion_sin_x": ch0,
+            "seleccion": sel, "seleccion_sin_x": sel0, "prueba": t, "prueba_sin_x": t0, "condiciones": cond, "p": p}
 
 
 def _zero_real_drift(series: pd.Series, udi: pd.Series) -> pd.Series:
@@ -2145,7 +2153,7 @@ def _e35_test(name: str, spec: dict, U: dict) -> dict:
     q = q_all[q_all >= start]
     udi = udi_d.loc[q].to_numpy()
     today = float(udi_d.iloc[-1])
-    non_eq = any(m in P.E35_NON_EQUITY for m in members)
+    non_eq = bool(spec.get("no_accionario")) or any(m in P.E35_NON_EQUITY for m in members)
     scen = P.E35_TAXES if non_eq else (P.ISR_GAIN,)
     real = all(m in P.E35_REAL for m in members)
     xp = px[list(members)].loc[q].to_numpy()
@@ -2156,7 +2164,8 @@ def _e35_test(name: str, spec: dict, U: dict) -> dict:
         base = P.direct_net(U["direct"], gross, h).loc[q].to_numpy()
         res = {}
         for tau in scen:
-            taxes = np.array([tau if m in P.E35_NON_EQUITY else P.ISR_GAIN for m in members])
+            taxes = np.array([tau if (spec.get("no_accionario") or m in P.E35_NON_EQUITY) else P.ISR_GAIN
+                              for m in members])
             res[str(tau)] = _e35_cell(base, xp, udi, q, h, today, taxes)
             if real and res[str(tau)].get("elegible"):
                 z = _e35_cell(base, xz, udi, q, h, today, taxes)
@@ -2205,4 +2214,96 @@ def e35(market_key: str | None = None, refresh: bool = False, seed: int = 0) -> 
         log.info("[E35] %2s meses: %d pruebas elegibles; cumplen 1–4: %s; adoptados: %s", h, m,
                  out["adopcion"][str(h)]["cumplen_1_a_4"] or "ninguna", adopted or "ninguno")
     _save(P.MARKET, "E35", out)
+    return out
+
+
+E36_INVERSE = ("SH", "PSQ", "DOG")
+
+
+def _e36a(base: np.ndarray, sig: np.ndarray, udi: np.ndarray, q: pd.DatetimeIndex, h: int, today: float) -> dict:
+    """E36a en un plazo (§43): renta variable con y sin regla de tendencia; x = 1 identifica la regla."""
+    from stockcast import plazos as P
+    years, split = len(q) / 24, pd.Timestamp(P.SPLIT)
+    allon = np.ones_like(sig)
+    cands = [(0.0, 0)] + [(e, r) for e in P.EQUITY_SHARES if e > 0 for r in (0, 1)]
+    full, train, test, reals = [], [], [], []
+    tr_mask = te_mask = None
+    for e, r in cands:
+        sim = P.simulate_trend(base, udi, h, P.direct_weights(h, e), sig if r else allon, 1000, today,
+                               P.DIRECT_TRADER)
+        if tr_mask is None:
+            st_, en_ = q[sim["start"]], q[sim["start"] + 2 * h]
+            tr_mask, te_mask = np.asarray(en_ < split), np.asarray(st_ >= split)
+        row = {"acciones": e, "x": r}
+        full.append({**row, **P.summarize(sim, h, years)})
+        train.append({**row, **P.summarize(sim, h, years, tr_mask)})
+        test.append({**row, **P.summarize(sim, h, years, te_mask)})
+        reals.append(sim["real"][te_mask])
+    return _x_decision(cands, full, train, test, reals, int(tr_mask.sum()), int(te_mask.sum()), h)
+
+
+def e36(market_key: str | None = None, refresh: bool = False, seed: int = 0) -> dict:
+    """E36 · Protección ante caídas sin venta en corto (§43): regla de tendencia sobre la renta variable de E32d
+    (E36a) y ETF inversos SH, PSQ y DOG como candidatos (E36b), con la corrección de Holm por plazo."""
+    from stockcast import plazos as P
+    from stockcast.data import market
+    inp = P.load_inputs()
+    gross = inp["gross"]
+    direct = P.load_direct(gross.index)
+    q = P.quincenas(gross.index)
+    udi_d = inp["udi"]
+    today = float(udi_d.iloc[-1])
+    sig = np.ones((len(q), len(P.DIRECT)), bool)
+    for b in P.TRADER:
+        sig[:, P.DIRECT.index(b)] = P.trend_signal(gross[b], q)
+    fix = P.load_fix(gross.index)
+    raw = market.close_matrix(market.load_prices(list(E36_INVERSE), refresh=False))
+    raw = raw.reindex(raw.index.union(gross.index)).ffill().reindex(gross.index)
+    px = pd.DataFrame({t: raw[t] * fix for t in E36_INVERSE})
+    U = {"gross": gross, "px": px, "first": {t: px[t].first_valid_index() for t in px}, "direct": direct,
+         "udi_daily": udi_d}
+    out = {"market": P.MARKET, "experiment": "E36", "inicio": P.START, "fin": str(gross.index[-1].date()),
+           "corte": P.SPLIT, "senal_vigente": {b: bool(P.trend_signal(gross[b], gross.index[-1:] + pd.Timedelta(days=1))[0])
+                                              for b in P.TRADER},
+           "meses_fuera": {b: float((~sig[:, P.DIRECT.index(b)]).mean()) for b in P.TRADER},
+           "tendencia": {}, "inversos": {}, "adopcion": {}}
+    udi = udi_d.loc[q].to_numpy()
+    for h in P.HORIZONS:
+        base = P.direct_net(direct, gross, h).loc[q].to_numpy()
+        out["tendencia"][str(h)] = _e36a(base, sig, udi, q, h, today)
+    for t in E36_INVERSE:
+        out["inversos"][t] = _e35_test(t, {"miembros": (t,), "informativa": False, "no_accionario": True}, U)
+    for h in P.HORIZONS:
+        fam = {}
+        a = out["tendencia"][str(h)]
+        if a.get("elegible"):
+            fam["E36a"] = ({"0.1": a}, a["p"])
+        for t in E36_INVERSE:
+            cells = out["inversos"][t]["plazos"][str(h)]
+            if all(c.get("elegible") for c in cells.values()):
+                fam[t] = (cells, max(c["p"] for c in cells.values()))
+        names = list(fam)
+        order = sorted(names, key=lambda n: fam[n][1])
+        adj, run, m = {}, 0.0, len(names)
+        for k_, n in enumerate(order):
+            run = max(run, min(1.0, (m - k_) * fam[n][1]))
+            adj[n] = run
+        adopted, c14 = [], []
+        for n in names:
+            cells = fam[n][0]
+            ok14 = all(all(c["condiciones"].values()) for c in cells.values())
+            for c in cells.values():
+                c["p_holm"] = adj[n]
+            if ok14:
+                c14.append(n)
+            if ok14 and adj[n] <= 0.05:
+                adopted.append(n)
+        out["adopcion"][str(h)] = {"elegibles": m, "cumplen_1_a_4": c14, "adoptados": adopted}
+        log.info("[E36] %2s meses: tendencia elección %s%% RV %s (q5 %.2f%% vs %.2f%% sin regla) | cumplen 1–4: %s | "
+                 "adoptados: %s", h, int(100 * a["eleccion"]["acciones"]) if a.get("elegible") else "–",
+                 ("con regla" if a.get("elegible") and a["eleccion"]["x"] else "sin regla"),
+                 100 * a["eleccion"]["cuantil_5"] if a.get("elegible") else float("nan"),
+                 100 * a["eleccion_sin_x"]["cuantil_5"] if a.get("elegible") else float("nan"),
+                 c14 or "ninguna", adopted or "ninguno")
+    _save(P.MARKET, "E36", out)
     return out

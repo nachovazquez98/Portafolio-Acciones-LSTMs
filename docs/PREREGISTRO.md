@@ -2097,3 +2097,56 @@ fiscal.
 - Los ETF inversos cobran ≈ 0.9% anual, incluido en su precio.
 - Antes de 2015, IVVPESO se aproxima con SPY con cobertura cambiaria (§26); su señal se calcula sobre ese índice.
 - A 48–60 meses, la condición 5 no puede cumplirse (aclaración de §41).
+
+## 44. Resultados de E36 (24 de diciembre de 2026)
+
+Aportaciones de enero de 2004 (ETF inversos: desde agosto de 2006) al 21 de diciembre de 2026; 1,000 pesos por
+quincena. Cómputo: 17 segundos y 1.6 GB de memoria.
+
+**Regla de adopción.** Ni la regla de tendencia ni los ETF inversos se adoptan en ningún plazo; ninguna de las cuatro
+pruebas cumple las condiciones 1 a 4 en ningún plazo.
+
+**E36a · Regla de tendencia.** Rendimiento real acumulado en el plazo (%), con ISR de 10%.
+
+| Plazo | Elección con toda la muestra | Selección previa a 2015 | Cuantil 5% desde 2015: selección / sin regla | Mediana desde 2015: selección / sin regla |
+|---|---|---|---|---|
+| 1 mes | Sólo deuda | Sólo deuda | −0.36 / −0.36 | 0.07 / 0.07 |
+| 3 meses | Sólo deuda | 10%, con regla | −0.79 / −0.75 | 0.17 / 0.22 |
+| 6 meses | Sólo deuda | 10%, con regla | −1.50 / −1.25 | 0.63 / 0.60 |
+| 9 meses | Sólo deuda | 10%, con regla | −1.94 / −1.70 | 0.81 / 0.83 |
+| 12 meses | 10%, con regla | 10%, con regla | −2.97 / −2.82 | 1.21 / 1.33 |
+| 18 meses | 10%, sin regla | 10%, con regla | −3.97 / −3.57 | 2.03 / 2.28 |
+| 24 meses | 10%, sin regla | 20%, con regla | −5.18 / −4.54 | 2.64 / 2.86 |
+| 36 meses | 20%, sin regla | 30%, con regla | −6.17 / −4.82 | 3.97 / 3.76 |
+| 48 meses | 50%, sin regla | 100%, con regla | −8.69 / −3.37 | 3.64 / 4.99 |
+| 60 meses | 60%, sin regla | 100%, con regla | −6.57 / −0.87 | 5.80 / 7.30 |
+
+- **Antes de 2015, la regla se selecciona en todos los plazos desde 3 meses** (condición 2): en esas ventanas, que
+  incluyen la crisis de 2008, la selección a 60 meses (100% en renta variable con regla) tiene un cuantil 5% de
+  12.62%.
+- **Desde 2015, la selección con regla tiene un cuantil 5% menor** que la selección restringida a la variante sin
+  regla en todos los plazos desde 3 meses (de 0.04 puntos a 3 meses a 5.70 puntos a 60 meses); no cumple la
+  condición 3 en ningún plazo.
+- **Con toda la muestra, la elección aplica la regla sólo a 12 meses** (10% en renta variable; cuantil 5% de −2.09%
+  frente a −2.33% sin regla), donde cumple las condiciones 1 y 2, pero no la 3 ni la 4.
+- **Frecuencia de la señal negativa.** Acciones México: 31% de las quincenas (22% antes de 2015 y 39% desde 2015), con
+  6 salidas antes de 2015 y 15 desde 2015. Acciones EE. UU.: 16% de las quincenas (16% y 17%), con 5 y 10 salidas.
+  Cada salida implica comisión, ISR adelantado sobre la ganancia y recompra posterior. Al 21 de diciembre de 2026, la
+  señal de ambos instrumentos es positiva.
+
+**E36b · ETF inversos (SH, PSQ y DOG).** Ninguno forma parte de la elección con toda la muestra ni de la selección
+previa a 2015 en ningún plazo ni escenario fiscal; son elegibles en los diez plazos. En pesos, de junio de 2006 al
+21 de diciembre de 2026, su rendimiento real anual es de −12.4% (SH), −17.4% (PSQ) y −11.4% (DOG): 100 pesos de
+2006 en SH equivalen hoy a 7 pesos de poder adquisitivo. El de SH es de −11.2% anual antes de 2015 y de −12.9% desde
+2015. Estos ETF ganan sólo en los meses de baja del índice, que en el caso del S&P 500 (SPY) fueron 34% de los 246
+meses del periodo, y su reajuste diario agrega una pérdida cuando la volatilidad es alta (Cheng y Madhavan, 2009).
+
+**Nota descriptiva (fuera de la regla de adopción).** En los 24 meses de mayor caída de la renta variable de E32d
+(promedio de NAFTRAC e IVVPESO) de agosto de 2006 a diciembre de 2026, los CETES a 28 días tuvieron rendimiento
+mensual positivo en los 24 (mínimo de 0.22%). De los otros 56 instrumentos con precio en esos 24 meses (55 de E35 y
+el dólar al FIX), ninguno lo tuvo en todos: SHY en 21, dólar en 20, TIP en 18, TLT y GLD en 17, IEF y MBB en 16. En
+2022, los CETES a 28 días rindieron 7.6% y la renta variable −13.9%.
+
+**Decisión.** Se conserva E32d en todos los plazos. El panel informa el resultado en «Áreas de mejora y
+recomendaciones». No se requiere confirmar el listado en el SIC ni el tratamiento fiscal de los ETF inversos, ya que
+no se adoptan.

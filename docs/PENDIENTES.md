@@ -48,6 +48,9 @@ Estado al 22 de diciembre de 2026. Marcado: hecho o confirmado. Sin marcar: falt
   coincide con E32d en las 230 combinaciones. Las revisiones siguientes quedan como guía para capturar costos.
 - [x] **E34 · Dólar como instrumento candidato (23-dic-2026):** diseño en §39 y resultados en §40. No se adopta en
   ningún plazo, ni sin costos: fuera de muestra, la selección con dólares empeora el cuantil 5% (0.26 a 2.01 puntos).
+- [x] **Venta en corto y protección ante caídas (E36, §43–§44):** regla de tendencia y ETF inversos SH, PSQ y DOG;
+  ninguno se adopta. La venta en corto directa no está documentada para personas físicas (§11).
+- [x] **Todos los ETF y acciones comprables (E35, §41–§42):** ninguno se adopta.
 - [ ] **Dólar con rendimiento (ETF de bonos del Tesoro en el SIC: SHV, BIL, SGOV):** confirmar su tratamiento fiscal
   para personas físicas antes de evaluarlo como candidato (§34, §39).
 - [ ] **Fondos de inversión y portafolios de las plataformas:** sin serie pública gratuita de precios (docs/ROADMAP.md);

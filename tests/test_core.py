@@ -1061,3 +1061,34 @@ def test_e35_block_bootstrap_and_zero_real_drift():
     gold = pd.Series(np.exp(np.linspace(0, 0.8, 500)), index=idx)
     z = R._zero_real_drift(gold, udi)
     assert (z.iloc[-1] / udi.iloc[-1]) / (z.iloc[0] / udi.iloc[0]) == pytest.approx(1.0)
+
+
+def test_simulate_trend_sell_and_equivalence():
+    """E36a (§43): con señal negativa se vende la renta variable (ISR sobre la ganancia) y el importe pasa a CETES;
+    con la señal siempre positiva, la simulación coincide con la compra continua de `simulate`."""
+    from stockcast import plazos as P
+    px = np.array([[1.0, 10.0], [1.0, 12.0], [1.0, 15.0]])
+    udi = np.ones(3)
+    w = np.array([0.5, 0.5])
+    on = np.ones((3, 2), bool)
+    off = on.copy()
+    off[1, 1] = False
+    r_off = P.simulate_trend(px, udi, 1, w, off, 1.0, 1.0, (1,), commission=0.0, isr=0.1)["real"][0]
+    r_on = P.simulate_trend(px, udi, 1, w, on, 1.0, 1.0, (1,), commission=0.0, isr=0.1)["real"][0]
+    assert r_off == pytest.approx(2.09 / 2 - 1)
+    assert r_on == pytest.approx(2.32625 / 2 - 1)
+    ref = P.simulate(px, udi, 1, w, trader=(1,), commission=0.003, isr=0.1, discrete=False)["real"][0]
+    assert P.simulate_trend(px, udi, 1, w, on, 1.0, 1.0, (1,), commission=0.003, isr=0.1)["real"][0] == \
+        pytest.approx(ref)
+
+
+def test_trend_signal_uses_closed_months_only():
+    from stockcast import plazos as P
+    idx = pd.bdate_range("2020-01-01", "2021-06-30")
+    level = pd.Series(np.r_[np.linspace(100, 150, 260), np.linspace(150, 80, len(idx) - 260)], index=idx)
+    q = pd.DatetimeIndex(["2020-06-01", "2021-03-01", "2021-03-31"])
+    sig = P.trend_signal(level, q)
+    assert sig[0]                       # menos de 10 meses de historia: positiva
+    assert not sig[1]                   # caída sostenida: cierre de febrero bajo el promedio
+    m = level.resample("ME").last()
+    assert sig[2] == bool(m.loc["2021-02"].iloc[0] >= m.loc[:"2021-02"].tail(10).mean())

@@ -298,6 +298,88 @@ def simulate(prices: np.ndarray, udi: np.ndarray, h: int, w: np.ndarray, amount:
             "start": starts}
 
 
+def simulate_trend(prices: np.ndarray, udi: np.ndarray, h: int, w: np.ndarray, signal: np.ndarray, amount: float,
+                   udi_today: float, trader: tuple[int, ...], commission: float = GBM_COMMISSION,
+                   isr: float = ISR_GAIN) -> dict:
+    """E36a (§43): aportación quincenal con regla de tendencia sobre los bloques de renta variable `trader`.
+
+    signal: booleano (n_q × nb); False en un bloque de renta variable vende su posición (comisión e ISR sobre la
+    ganancia neta de pérdidas acumuladas) y destina el importe y la aportación de ese bloque al bloque 0 (CETES); al
+    volver a True se compra el bloque hasta su peso con el saldo de CETES. Compra en fracciones. Con la señal siempre
+    en True, es la variante sin regla con el mismo tratamiento fiscal."""
+    n_q, nb = prices.shape
+    k = 2 * h
+    starts = np.arange(n_q - k)
+    nw = len(starts)
+    tr = np.zeros(nb, bool)
+    tr[list(trader)] = True
+    units = np.zeros((nw, nb))
+    basis = np.zeros((nw, nb))
+    carry = np.zeros(nw)               # pérdidas realizadas pendientes de disminuir
+    paid = np.zeros(nw)
+    on = np.ones((nw, nb), bool)
+
+    def _tax(gain):
+        nonlocal carry
+        net = gain - carry
+        carry = np.maximum(-net, 0.0)
+        return isr * np.maximum(net, 0.0)
+
+    for j in range(k):
+        t = starts + j
+        p = prices[t]
+        scale = udi[t] / udi_today
+        c = amount * scale
+        paid += c
+        sig = signal[t]
+        off_now = tr[None, :] & on & ~sig
+        if off_now.any():
+            proceeds = np.where(off_now, units * p * (1 - commission), 0.0)
+            gain = np.where(off_now, proceeds - basis, 0.0).sum(1)
+            cash = proceeds.sum(1) - _tax(gain)
+            units[off_now] = 0.0
+            basis[off_now] = 0.0
+            units[:, 0] += cash / p[:, 0]
+            on &= ~off_now
+        on_now = tr[None, :] & ~on & sig
+        if on_now.any():
+            v = units * p
+            need = np.where(on_now, np.maximum(w[None, :] * v.sum(1)[:, None] - v, 0.0), 0.0)
+            avail = units[:, 0] * p[:, 0]
+            frac = np.minimum(1.0, avail / np.maximum(need.sum(1), 1e-12))
+            spend = need * frac[:, None]
+            units[:, 0] -= spend.sum(1) / p[:, 0]
+            units += spend * (1 - commission) / p
+            basis += spend
+            on |= on_now
+        w_eff = np.broadcast_to(w, (nw, nb)).copy()
+        idle = tr[None, :] & ~on
+        w_eff[:, 0] += np.where(idle, w_eff, 0.0).sum(1)
+        w_eff[idle] = 0.0
+        value = units * p
+        total = value.sum(1) + c
+        deficit = np.maximum(w_eff * total[:, None] - value, 0.0)
+        ds = deficit.sum(1, keepdims=True)
+        alloc = np.where(ds > 0, deficit / np.where(ds > 0, ds, 1.0), w_eff) * c[:, None]
+        units[:, tr] += alloc[:, tr] * (1 - commission) / p[:, tr]
+        basis[:, tr] += alloc[:, tr]
+        units[:, ~tr] += alloc[:, ~tr] / p[:, ~tr]
+    value = units * prices[starts + k]
+    gross_tr = value[:, tr] * (1 - commission)
+    final = value[:, ~tr].sum(1) + gross_tr.sum(1) - _tax((gross_tr - basis[:, tr]).sum(1))
+    real_paid = k * amount * udi[starts + k] / udi_today
+    return {"real": final / real_paid - 1, "nominal_loss": final < paid, "deviation": np.zeros(nw), "start": starts}
+
+
+def trend_signal(level: pd.Series, dates: pd.DatetimeIndex, months: int = 10) -> np.ndarray:
+    """Señal de tendencia de §43 en cada fecha de `dates`: cierre mensual ≥ promedio de los últimos `months` cierres
+    mensuales, con el último mes cerrado antes del día previo a la fecha (sin información futura)."""
+    m = level.dropna().resample("ME").last()
+    sig = (m >= m.rolling(months).mean()) | m.rolling(months).mean().isna()
+    look = sig.reindex(sig.index.union(dates - pd.Timedelta(days=1))).ffill()
+    return look.reindex(dates - pd.Timedelta(days=1)).fillna(True).to_numpy(bool)
+
+
 def _simulate_accumulate(prices: np.ndarray, udi: np.ndarray, h: int, w: np.ndarray, amt: float, titles: np.ndarray,
                          base: float, tr: np.ndarray, isr: float, commission: float,
                          pool_index: np.ndarray | None) -> dict:
