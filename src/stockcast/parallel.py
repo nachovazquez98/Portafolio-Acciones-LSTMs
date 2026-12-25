@@ -51,6 +51,30 @@ def _call(task):
     return SHARED["__fn__"](task)
 
 
+def _child():
+    fn, args, kwargs = SHARED.pop("__child__")
+    fn(*args, **kwargs)
+
+
+def in_child(fn: Callable, *args, **kwargs) -> None:
+    """Ejecuta `fn` en un proceso hijo creado por `fork` y espera a que termine (el resultado se descarta).
+
+    Para ajustes de LightGBM en un proceso que después crea más procesos por `fork` (p. ej., `stockcast evaluate`
+    con varios mercados): si OpenMP se inicializa en el proceso principal, los procesos creados después pueden
+    quedar bloqueados (LightGBM, FAQ, pregunta 11). Reproducido el 24 de diciembre de 2026 (con un ajuste previo en
+    el proceso principal, la primera ronda de procesos se bloquea; sin él, 15 de 15 rondas terminan); coincide con
+    las evaluaciones semanales detenidas del 7 y del 21 de diciembre. Las excepciones del hijo se propagan."""
+    if os.name != "posix":
+        fn(*args, **kwargs)
+        return
+    SHARED["__child__"] = (fn, args, kwargs)
+    try:
+        with ProcessPoolExecutor(1, mp_context=mp.get_context("fork")) as ex:
+            ex.submit(_child).result()
+    finally:
+        SHARED.pop("__child__", None)
+
+
 def map_tasks(fn: Callable, tasks: Iterable, shared: dict | None = None) -> list:
     """Aplica `fn` a cada tarea, en paralelo si hay más de un trabajador; conserva el orden de las tareas.
 
@@ -58,9 +82,10 @@ def map_tasks(fn: Callable, tasks: Iterable, shared: dict | None = None) -> list
     tasks = list(tasks)
     SHARED.clear()
     SHARED.update(shared or {})
-    workers = n_workers(len(tasks))
-    if workers == 1:
+    if n_workers(len(tasks) + 1) == 1:   # ejecución secuencial configurada (o sin fork)
         return [fn(t) for t in tasks]
+    # con una sola tarea también en un proceso hijo: LightGBM no debe inicializarse en el proceso principal (in_child)
+    workers = n_workers(len(tasks))
     SHARED["__fn__"] = fn
     threads = max(1, _physical_cores() // workers)
     with ProcessPoolExecutor(workers, mp_context=mp.get_context("fork"), initializer=_init,

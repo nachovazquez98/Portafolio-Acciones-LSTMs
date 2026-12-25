@@ -153,7 +153,7 @@ def _dispatch(a) -> int:
         df = signals.orders_cli(a.market, a.capital, a.horizon, top_k, a.no_short, a.submit)
         print(df.to_string(index=False))
     elif a.cmd == "evaluate":
-        from stockcast import compare, experiments, pipeline
+        from stockcast import compare, experiments, parallel, pipeline
         mks = config.markets() if a.market == "all" else [a.market]
         from stockcast import snapshot
         for mk in mks:
@@ -161,8 +161,10 @@ def _dispatch(a) -> int:
                 snapshot.save(mk)   # copia fechada de los datos de la evaluación (reproducibilidad)
             e = compare.evaluate(mk, force=a.force)
             print(f"{mk:9s} {experiments.STATUS_LABEL.get(e['status'], e['status']):15s} [{e['stage']}] {e['reason']}")
-            if e["status"] == "activo":
-                pipeline.run(mk, refresh=False, evaluate=True)   # métricas y calibración de los horizontes con evidencia
+            if e["status"] == "activo":   # métricas y calibración de los horizontes con evidencia, en un proceso hijo
+                # para que LightGBM no se inicialice en este proceso, que crea procesos por fork en los mercados
+                # siguientes (parallel.in_child)
+                parallel.in_child(pipeline.run, mk, refresh=False, evaluate=True)
         print()
         print(experiments.summary_table().to_string(index=False))
     elif a.cmd == "ablation":

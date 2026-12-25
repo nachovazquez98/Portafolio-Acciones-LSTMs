@@ -5,7 +5,8 @@ de política monetaria.** Sistema de ejecución local, sin servicios de pago, co
 actualiza en servicios gratuitos de la nube (GitHub Actions y Streamlit Community Cloud; [`deploy/README.md`](deploy/README.md)).
 
 **Versión publicada:** <https://portafolio-inversiones.streamlit.app/> · guía de uso:
-[`docs/GUIA_USUARIO.md`](docs/GUIA_USUARIO.md)
+[`docs/GUIA_USUARIO.md`](docs/GUIA_USUARIO.md). Tras 12 horas sin visitas, Streamlit suspende la aplicación; el botón
+«Yes, get this app back up!» la reactiva en alrededor de un minuto.
 
 En cada fecha, el sistema ordena las emisoras de un mercado según su retorno esperado relativo a 1 semana, 2 semanas
 y 1 mes, y emite señales (largo en el quintil superior, corto en el inferior) **sólo** en los horizontes cuya
