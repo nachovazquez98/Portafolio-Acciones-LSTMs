@@ -131,49 +131,21 @@ def _slides() -> list[dict]:
     return out
 
 
-def _state() -> list[dict]:
-    """Estado vigente: cartera simplificada calculada en la última ejecución y regla de plataforma."""
-    from stockcast import simplified
-    out = []
-    f = config.ROOT / "artifacts" / simplified.MARKET / "allocation_simplified.parquet"
-    try:
-        import pandas as pd
-        cur = pd.read_parquet(f)
-        for (k, s), g in cur.groupby(["k", "cartera"]):
-            g = g.sort_values(["clase", "peso"], ascending=[True, False])
-            fecha = str(pd.Timestamp(g["fecha"].iloc[0]).date())
-            lines = [f"Cartera simplificada vigente al {fecha}, {k} por clase, esquema {s} ({len(g)} instrumentos):"]
-            lines += [f"- {r.clase}: {r.ticker}, peso {100 * r.peso:.1f}%" for r in g.itertuples()]
-            out.append({"fuente": f"ESTADO VIGENTE · cartera simplificada k = {k}, {s}", "texto": "\n".join(lines),
-                        "encabezado": "cartera simplificada vigente"})
-    except Exception as e:   # sin la cartera calculada, el asistente responde con la documentación
-        log.info("sin cartera simplificada vigente: %s", e)
-    out.append({"fuente": "ESTADO VIGENTE · regla de plataforma", "encabezado": "plataforma",
-                "texto": "Regla de plataforma vigente (PREREGISTRO §22): BBVA, por monto en pesos (fracciones de "
-                         "título, verificado por el usuario en la app de BBVA), para ETF del SIC, acciones y FIBRAs, "
-                         "con comisión de 0.23% + IVA; Cetesdirecto para CETES, Bonos M y Udibonos, por monto desde 100 "
-                         "pesos y sin comisión. GBM+ ya no se recomienda: su única ventaja medida eran las fracciones. "
-                         "Mínimo supuesto de 100 pesos por instrumento; un Udibono exige un título (unos 895 pesos). "
-                         f"Monto mínimo recomendado (E29b): {simplified.recommended_minimum('1/N') or 0:,.0f} pesos "
-                         f"con igual peso por clase y {simplified.recommended_minimum('tendencia') or 0:,.0f} pesos con "
-                         "tendencia. «Mi cartera» recomienda el número de instrumentos según el monto o permite "
-                         "elegirlo, con su monto mínimo con respaldo."})
-    return out
-
-
 def corpus() -> list[dict]:
     docs = []
     for label, rel in DOCS:
         p = config.ROOT / rel
         if p.exists():
             docs += _split_markdown(label, p.read_text())
-    return docs + _glossary() + _slides() + _state()
+    from stockcast import datos_asistente
+    return docs + _glossary() + _slides() + datos_asistente.fragments()   # E40: datos vigentes (§55)
 
 
 # E39b (§51): equivalencias coloquiales generales del dinero y la inversión, fijadas antes del banco
 COLLOQUIAL = {"lana": "dinero", "varo": "dinero", "feria": "dinero", "baro": "dinero", "baros": "dinero",
               "entrarle": "invertir", "meterle": "invertir", "meter": "invertir", "broker": "plataforma",
-              "cobra": "comision", "cobran": "comisiones", "app": "aplicacion", "pagina": "aplicacion"}
+              "cobra": "comision", "cobran": "comisiones", "app": "aplicacion", "pagina": "aplicacion",
+              "repuntar": "subir", "repunte": "subir", "portafolio": "cartera", "portfolio": "cartera"}   # E40
 
 
 @lru_cache(maxsize=1)
@@ -246,10 +218,14 @@ class Index:
 _INDEX: Index | None = None
 
 
+INDEX_TTL = 3600.0                # segundos: el corpus incluye los datos del día (E40)
+_INDEX_AT = 0.0
+
+
 def index(refresh: bool = False) -> Index:
-    global _INDEX
-    if _INDEX is None or refresh:
-        _INDEX = Index(corpus())
+    global _INDEX, _INDEX_AT
+    if _INDEX is None or refresh or time.time() - _INDEX_AT > INDEX_TTL:
+        _INDEX, _INDEX_AT = Index(corpus()), time.time()
     return _INDEX
 
 
@@ -281,7 +257,14 @@ def answer(question: str, history: list[dict] | None = None, model: str = MODEL,
         query = normalize(query)
         if reading and normalize(question) != " ".join(re.findall(r"[a-z0-9]+", _fold(question))):
             shown = f"{question}\nLectura de la búsqueda: {normalize(question)}"
-    if system in (SYSTEM_GENERAL, SYSTEM_GENERAL_C):   # E39: la mitad de los fragmentos, de la guía de usuario y del glosario
+    if system == SYSTEM_DATOS:      # E40: 2 fragmentos de datos vigentes, 3 de la guía y el glosario, el resto libres
+        k = TOP_K_DATOS
+        ranked = index().search(query, 200)
+        data = [f for f in ranked if f["fuente"].startswith(DATA_PREFIX)][:2]
+        user = [f for f in ranked if f["fuente"].startswith(USER_DOCS)][:3]
+        fixed = data + user
+        frags = sorted(fixed + [f for f in ranked if f not in fixed][:k - len(fixed)], key=lambda f: -f["puntaje"])
+    elif system in (SYSTEM_GENERAL, SYSTEM_GENERAL_C):   # E39: la mitad de los fragmentos, de la guía y del glosario
         ranked = index().search(query, 200)
         user = [f for f in ranked if f["fuente"].startswith(USER_DOCS)][:k // 2]
         frags = sorted(user + [f for f in ranked if f not in user][:k - len(user)], key=lambda f: -f["puntaje"])
@@ -335,7 +318,7 @@ def score(item: dict, res: dict) -> dict:
 
 
 def evaluate(split: str = "evaluacion", model: str = MODEL, general: bool = False, bank: str | None = None,
-             normalized: bool = False, reading: bool = False) -> dict:
+             normalized: bool = False, reading: bool = False, data: bool = False) -> dict:
     """A1 (§20) o, con `general`, E39 (§49): banco config/asistente_general.yaml, instrucciones SYSTEM_GENERAL y,
     además, verificación de cifras contra los fragmentos recuperados."""
     import statistics
@@ -348,7 +331,8 @@ def evaluate(split: str = "evaluacion", model: str = MODEL, general: bool = Fals
     rows = []
     for item in bank:
         res = answer(item["pregunta"], model=model, normalized=normalized, reading=reading,
-                     system=(SYSTEM_GENERAL_C if reading else SYSTEM_GENERAL) if general else None)
+                     system=SYSTEM_DATOS if data else (SYSTEM_GENERAL_C if reading else SYSTEM_GENERAL) if general
+                     else None)
         sc = score(item, res)
         if general:
             sc["correcta"] = sc["correcta"] and not res["cifras_inventadas"]
@@ -378,7 +362,7 @@ def evaluate(split: str = "evaluacion", model: str = MODEL, general: bool = Fals
             if sub:
                 summary[f"correctas_{reg}"] = sum(r["correcta"] for r in sub) / len(sub)
     out = {"resumen": summary, "metas": targets, "detalle": rows}
-    tag = ("gemma4" if model == GEMMA else model.replace(":", "_")) + ("_normalizada" if normalized else "") + ("_lectura" if reading else "")
+    tag = ("gemma4" if model == GEMMA else model.replace(":", "_")) + ("_normalizada" if normalized else "") + ("_lectura" if reading else "") + ("_datos" if data else "")
     if bank_path != BANK_GENERAL and general:
         split = f"{bank_path.stem.removeprefix('asistente_')}_{split}"
     dest = config.ROOT / "artifacts" / (f"asistente_general_{split}_{tag}.json" if general else f"asistente_{split}.json")
@@ -419,6 +403,31 @@ defínelo en la misma oración con el glosario.
 se pide, indícalo y remite a «Inversión por metas», que calcula la combinación para cada plazo y monto.
 7. Redacta en español, en registro formal e impersonal. La herramienta no ejecuta órdenes: sólo propone operaciones, \
 que el usuario registra en su plataforma."""
+
+
+# E40 (§55): datos vigentes de la herramienta, lenguaje para público general (ESTILO §1.1) y pronóstico del modelo
+DATA_PREFIX = "DATOS"
+BANK_DATOS = "asistente_datos.yaml"
+TOP_K_DATOS = 8
+SYSTEM_DATOS = f"""Eres el asistente de stockcast, una herramienta para el ahorro por metas con instrumentos comprables \
+desde México y para el pronóstico del desempeño relativo de acciones. Respondes preguntas sobre el uso de la \
+herramienta, conceptos financieros básicos, el procedimiento de ahorro, el origen de los datos, el significado de los \
+resultados y los datos vigentes de la herramienta. Reglas:
+1. La primera oración responde exactamente lo que se pregunta; después, si ayuda, una explicación breve, con un \
+máximo de 5 oraciones en total, sin listas ni encabezados.
+2. Escribe para cualquier persona que ahorra: lenguaje claro y sencillo, oraciones cortas, sin coloquialismos ni \
+palabras rebuscadas. Si usas un término técnico (por ejemplo, cuantil o ETF), explícalo en la misma oración.
+3. Responde sólo con la información de los fragmentos numerados. No uses conocimiento externo. Los fragmentos \
+«DATOS» contienen las cifras vigentes de la herramienta; si difieren de la documentación, usa los «DATOS».
+4. Después de cada afirmación, cita entre corchetes el número del fragmento que la respalda, por ejemplo [2].
+5. Copia las cifras tal como aparecen en los fragmentos, con su unidad. No calcules cifras nuevas.
+6. Si los fragmentos no contienen la respuesta, responde exactamente: «{NO_SUPPORT}»
+7. No hagas predicciones propias de precios, rendimientos ni tipos de cambio. Si se pregunta qué comprar o qué podría \
+subir, informa lo que indica el pronóstico vigente de los «DATOS» (orden del modelo, plazo, nivel de evidencia y \
+fecha) y aclara que es un pronóstico del modelo, no una recomendación de compra; para decidir cuánto invertir en cada \
+meta, remite a «Inversión por metas».
+8. Redacta en español, de forma impersonal. La herramienta no ejecuta órdenes: sólo propone operaciones, que el \
+usuario registra en su plataforma."""
 
 
 GENERAL_SUGGESTED = (

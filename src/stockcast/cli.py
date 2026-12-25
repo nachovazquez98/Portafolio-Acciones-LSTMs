@@ -111,7 +111,11 @@ def main(argv: list[str] | None = None) -> int:
     asst.add_argument("--coloquial2", action="store_true", help="con --eval-general: banco coloquial de E39c (§53)")
     asst.add_argument("--lectura", action="store_true", help="con --eval-general: lectura de la búsqueda (E39c)")
     asst.add_argument("--normalizar", action="store_true", help="con --eval-general: normaliza la pregunta (E39b)")
+    asst.add_argument("--datos", action="store_true",
+                      help="con --eval-general: datos vigentes e instrucciones de E40 (§55); con --banco, genera su banco")
     asst.add_argument("--banco", action="store_true", help="genera config/asistente_instrumentos.yaml (semilla 38)")
+    asst.add_argument("--repetir-e39", action="store_true",
+                      help="con --eval-general --datos: banco de E39 con la configuración de E40 (control, §55)")
     asst.add_argument("--modelo", default="gemma4", help="gemma4 (Cloudflare) o un modelo de Ollama")
     sub.add_parser("data", help="actualiza precios, tasas de política monetaria y series de FRED")
     sub.add_parser("app", help="abre el panel de Streamlit")
@@ -200,6 +204,18 @@ def _dispatch(a) -> int:
         import json
         from stockcast import assistant
         model = assistant.GEMMA if a.modelo == "gemma4" else a.modelo
+        if a.banco and a.datos:
+            import yaml
+            from stockcast import datos_asistente
+            dest = config.ROOT / "config" / assistant.BANK_DATOS
+            head = "# Banco de E40 (docs/PREREGISTRO.md §55), generado antes de la primera consulta al modelo.\n"
+            class _Plain(yaml.SafeDumper):
+                def ignore_aliases(self, data):
+                    return True
+            dest.write_text(head + yaml.dump(datos_asistente.generate_bank(), Dumper=_Plain, allow_unicode=True,
+                                             sort_keys=False, width=120))
+            print(f"Banco escrito en {dest}.")
+            return 0
         if a.banco:
             import yaml
             from stockcast import ficha
@@ -212,8 +228,9 @@ def _dispatch(a) -> int:
             print(json.dumps(out["resumen"], indent=2, ensure_ascii=False))
             return 0
         if a.eval_general:
-            out = assistant.evaluate(a.eval_general, model=model, general=True, normalized=a.normalizar,
-                                     reading=a.lectura, bank="asistente_coloquial2.yaml" if a.coloquial2 else
+            out = assistant.evaluate(a.eval_general, model=model, general=True, normalized=a.normalizar or a.datos,
+                                     reading=a.lectura, data=a.datos, bank=assistant.BANK_DATOS if a.datos
+                                     and not a.repetir_e39 else "asistente_coloquial2.yaml" if a.coloquial2 else
                                      "asistente_coloquial.yaml" if a.coloquial else None)
             print(json.dumps(out["resumen"], indent=2, ensure_ascii=False))
             return 0
