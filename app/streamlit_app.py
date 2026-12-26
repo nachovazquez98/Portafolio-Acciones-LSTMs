@@ -1392,8 +1392,9 @@ def market_view(mk: str) -> None:
 
 def entorno_tab():
     """Entorno macrofinanciero (común a todos los mercados)."""
-    st.info("El modelo **incorpora** estas variables: la variación a 90 días de las tasas de ~40 bancos centrales, el "
-            "ciclo monetario global, los diferenciales de tasas frente a la Fed y los indicadores de estrés de FRED.")
+    st.info(("El modelo **usa** estas variables: el cambio a 90 días en las tasas de interés de los bancos centrales "
+             "que publica el BIS, el ciclo mundial de alzas y recortes, la diferencia de tasas frente a la Fed y los "
+             "indicadores de estrés financiero de FRED."))
     rates = load_rates()
     fr = load_fred()
     # --- síntesis del régimen macrofinanciero ---
@@ -1424,8 +1425,8 @@ def entorno_tab():
     with st.container(border=True):
         st.markdown("##### Síntesis del entorno")
         st.markdown("Régimen actual: " + "; ".join(parts) + ".")
-        st.caption("Percentiles calculados sobre la historia desde 2010. Interpretación de cada indicador en las "
-                   "secciones siguientes.")
+        st.caption(("Percentiles calculados con la historia desde 2010; cada indicador se explica en las secciones "
+                    "siguientes."))
     since = st.slider("Periodo desde", 2010, pd.Timestamp.today().year, 2018)
 
     st.subheader("Bancos centrales principales")
@@ -1503,8 +1504,9 @@ def entorno_tab():
 
 def validation_tab(default_h=None):
     """Validación empírica: resultados de la evaluación semanal (no requieren pronósticos vigentes)."""
-    st.markdown("Los resultados de esta sección son **fuera de muestra**: se obtienen mediante validación *walk-forward* "
-                "con purga, sobre periodos no utilizados en la estimación.")
+    st.markdown(("Los resultados de esta sección se obtienen con datos que el modelo no usó para aprender (**fuera "
+                 "de muestra**): el modelo se entrena con el pasado y se prueba en el periodo siguiente, con un "
+                 "espacio entre ambos para que no se filtre información (validación *walk-forward* con purga)."))
     experiments_table()
     diagnostics_section(mk)
     allocation_section(mk)
@@ -1516,31 +1518,31 @@ def validation_tab(default_h=None):
                 ev = evidence(h)
                 st.markdown(f"### {hl(h)} {({'fuerte': '✅', 'moderada': '🟡'}).get(ev, '❌')}")
                 st.markdown(f"**{({'fuerte': 'Evidencia fuerte', 'moderada': 'Evidencia moderada'}).get(ev, 'Sin evidencia')}**")
-                lines = [f"- Ordenamiento superior a la hipótesis nula de orden aleatorio: **{'sí' if v['p_value_ic'] < 0.05 else 'no'}** "
+                lines = [f"- El orden del modelo es mejor que uno al azar: **{'sí' if v['p_value_ic'] < 0.05 else 'no'}** "
                          f"(IC {v['ic']:.3f}, p={v['p_value_ic']:.3f})",
-                         (f"- Cartera sólo de compra supera al universo: **{'sí' if (v.get('ir_long_only') or 0) >= 0.3 else 'no'}** "
+                         (f"- Comprar el 20% con mejor pronóstico supera al promedio: **{'sí' if (v.get('ir_long_only') or 0) >= 0.3 else 'no'}** "
                           f"(razón de información {v.get('ir_long_only') or float('nan'):.2f}, "
                           f"p={v.get('p_value_ir_long_only') or float('nan'):.3f}; sin venta en corto)"
                           if v.get("construccion") == "sólo compra" else
-                          f"- Cartera long-short rentable: **{'sí' if v['sharpe_long_short'] >= 0.3 else 'no'}** "
+                          f"- La estrategia de compra y venta en corto es rentable: **{'sí' if v['sharpe_long_short'] >= 0.3 else 'no'}** "
                           f"(Sharpe {v['sharpe_long_short']:.2f}, p={v['p_value_sharpe']:.3f})")]
                 if v.get("dsr") is not None:
-                    lines.append(f"- Supera la corrección por {v.get('n_trials', '?')} pruebas: "
+                    lines.append(f"- Resiste la corrección por {v.get('n_trials', '?')} pruebas: "
                                  f"**{'sí' if v['dsr'] >= CFG['gate'].get('min_dsr', 0.95) else 'no'}** "
                                  f"(Deflated Sharpe {v['dsr']:.0%})")
                 lines.append(f"- Especificación: {v['engine']}" + (" · selección anidada" if v.get("method") == "nested" else ""))
                 st.markdown("\n".join(lines))
-        how_to("- **IC**: correlación de rangos entre pronóstico y retorno observado (0 = sin información; 0.03–0.10 es "
-               "económicamente relevante).\n"
-               "- **Sharpe long-short**: rendimiento por unidad de riesgo de la cartera larga en el quintil superior y "
-               "corta en el inferior, neto de costos.\n"
-               "- **p**: p-valor de la prueba de permutación frente a la hipótesis nula de ordenamiento aleatorio.\n"
-               "- **Deflated Sharpe**: probabilidad de que el Sharpe verdadero sea positivo, corrigiendo por el número "
-               "de especificaciones evaluadas (modelos × horizontes). Umbral: 95%.\n"
-               "- **Selección anidada**: la especificación de cada bloque se elige sólo con bloques anteriores, lo que "
-               "elimina el sesgo de selección *ex post*.\n"
-               "- ✅ **Fuerte**: satisface todos los criterios. 🟡 **Moderada**: IC y Sharpe significativos, Deflated "
-               "Sharpe inferior a 95%. ❌ **Ninguna**: no se rechaza la hipótesis nula.",
+        how_to(("- **IC:** qué tanto se parece el orden del pronóstico al orden real de los rendimientos "
+                "(correlación de rangos). 0 = sin información; entre 0.03 y 0.10 ya es relevante en la práctica.\n- "
+                "**Sharpe long-short:** rendimiento por unidad de riesgo de comprar el 20% con mejor pronóstico y "
+                "vender en corto el 20% con peor pronóstico, después de costos.\n- **p:** probabilidad de obtener "
+                "un resultado así con un orden al azar (prueba de permutación); entre más pequeña, más confiable el "
+                "resultado.\n- **Deflated Sharpe:** probabilidad de que el Sharpe verdadero sea positivo, después "
+                "de corregir por todas las combinaciones de modelos y plazos que se probaron. Umbral: 95%.\n- "
+                "**Selección anidada:** en cada periodo, el modelo se elige sólo con los periodos anteriores; así se "
+                "evita elegir con información del futuro.\n- ✅ **Fuerte:** cumple todos los criterios. 🟡 "
+                "**Moderada:** IC y Sharpe significativos, pero Deflated Sharpe menor que 95%. ❌ **Ninguna:** el "
+                "orden no es mejor que uno al azar."),
                "Definición de los indicadores")
 
     st.subheader("Seguimiento en tiempo real")
@@ -1548,9 +1550,9 @@ def validation_tab(default_h=None):
     if not live.empty:   # sólo horizontes vigentes (el de 1 día se retiró)
         live = live[live["horizon"].isin(CFG["horizons"])]
     if live.empty:
-        st.info("Aún no vence ningún pronóstico registrado. Cada ejecución diaria almacena sus pronósticos, que se contrastan "
-                "con el retorno realizado al llegar la fecha objetivo. Es la evaluación más estricta, pues no admite "
-                "ninguna selección posterior.")
+        st.info(("Todavía no vence ningún pronóstico registrado. Cada día se guardan los pronósticos y, al llegar su "
+                 "fecha, se comparan con lo que realmente pasó. Es la prueba más estricta, porque no permite elegir "
+                 "nada después."))
     else:
         cols = ["horizon", "fechas", "obs_independientes", "ic_real", "long_short_real", "cobertura_real", "z",
                 "diagnostico"]
@@ -1561,14 +1563,14 @@ def validation_tab(default_h=None):
             .style.format({"IC realizado": "{:.3f}", "Long-short realizado (prom.)": "{:+.2%}",
                            "Cobertura p10–p90": "{:.0%}", "z frente al IC histórico": "{:+.2f}"}, na_rep="–"),
             hide_index=True, width="stretch")
-        how_to("- **Observaciones independientes**: fechas de pronóstico no traslapadas (cada una posterior a la fecha "
-               "objetivo de la anterior). Los pronósticos diarios a varios días comparten información y no son "
-               "observaciones independientes.\n"
-               "- **z frente al IC histórico**: distancia, en errores estándar, entre el IC realizado y el estimado fuera "
-               "de muestra. Con n emisoras, el IC de una fecha tiene una desviación de ≈ 1/√(n−1) (≈ 0.30 con 12).\n"
-               "- **Diagnóstico**: CUSUM unilateral (Page, 1954) sobre el IC estandarizado; señala *ruptura* ante un "
-               "deterioro sostenido. Detectar un IC de 0.04 con 12 emisoras exige ~350 semanas independientes; "
-               "el seguimiento opera como prueba de ruptura, no como confirmación.",
+        how_to(("- **Observaciones independientes:** fechas de pronóstico que no se traslapan (cada una empieza "
+                "después de que vence la anterior). Los pronósticos diarios a varios días comparten información y no "
+                "cuentan como observaciones independientes.\n- **z frente al IC histórico:** distancia, en errores "
+                "estándar, entre el IC observado y el estimado en la validación. Con n acciones, el IC de una sola "
+                "fecha varía alrededor de 1/√(n−1) (≈ 0.30 con 12).\n- **Diagnóstico:** CUSUM unilateral (Page, "
+                "1954) sobre el IC estandarizado; avisa de una *ruptura* si el desempeño se deteriora de forma "
+                "sostenida. Confirmar un IC de 0.04 con 12 acciones requiere unas 350 semanas independientes; por "
+                "eso el seguimiento sirve para detectar rupturas, no para confirmar el modelo."),
                "Interpretación del seguimiento")
 
     names = {"long_short": ("Cartera long-short (quintil superior − inferior)", BLUE, 3),
@@ -1578,7 +1580,7 @@ def validation_tab(default_h=None):
     nb = A["backtest_nested"]
     nb_h = sorted(nb["horizon"].unique()) if not nb.empty else []
     if nb_h:
-        st.subheader("Desempeño simulado fuera de muestra (selección anidada, neto de costos)")
+        st.subheader("Desempeño simulado con datos que el modelo no usó (selección anidada, después de costos)")
         h_bt = st.segmented_control("Horizonte", nb_h, default=default_h if default_h in nb_h else nb_h[-1],
                                     format_func=hl, key="bt_h") or nb_h[-1]
         bt = nb[nb["horizon"] == h_bt].drop(columns=["horizon"])
@@ -1593,8 +1595,8 @@ def validation_tab(default_h=None):
         if not bt.empty:
             st.subheader(f"Desempeño simulado fuera de muestra (rebalanceo cada {hl(CFG['backtest']['horizon'])}, "
                          "neto de costos)")
-        note = ("Simulación de la especificación vigente sin selección anidada; para la serie anidada, ejecutar "
-                "`stockcast compare`.")
+        note = (("Simulación del modelo vigente sin selección anidada; la serie anidada se obtiene con `stockcast "
+                 "compare`."))
     if not bt.empty:
         fig = go.Figure()
         for k, (label, color, w) in names.items():
@@ -1651,9 +1653,10 @@ def validation_tab(default_h=None):
             hovertemplate="<b>%{y}</b><br>%{customdata[1]}<br><i>%{customdata[2]}</i> · peso %{x:.1%}<extra></extra>"))
         fig.update_layout(xaxis_tickformat=".0%", xaxis_title="Importancia relativa", hovermode="closest")
         st.plotly_chart(compact(fig, 480), width="stretch")
-        st.caption("Color por familia: azul, técnicos; naranja, mercado y macro; morado, bancos centrales; turquesa, "
-                   "estrés financiero e incertidumbre (FRED). Medida: ganancia de información (LightGBM) o |coeficiente "
-                   "estandarizado| (Ridge), normalizada a 100%. La definición de cada variable aparece al posicionar el cursor.")
+        st.caption(("Color por familia: azul, técnicos; naranja, mercado y macro; morado, bancos centrales; "
+                    "turquesa, estrés financiero e incertidumbre (FRED). Medida: cuánto aporta cada variable al "
+                    "modelo (ganancia de información en LightGBM o |coeficiente estandarizado| en Ridge), "
+                    "normalizada a 100%. Al pasar el cursor aparece la definición de cada variable."))
 
     with st.expander("Anexo técnico: comparación de especificaciones"):
         cmp = A["comparison"]
@@ -1669,10 +1672,11 @@ def validation_tab(default_h=None):
                                 "Acierto direccional",
                                 "Regla 'siempre sube'", "Cobertura p10–p90", "Segundos"] if c in show]
             st.dataframe(show[keep].style.format(precision=3, na_rep="–"), hide_index=True, width="stretch")
-            st.caption("naive: caminata aleatoria (retorno esperado nulo); momentum: retorno de 6 meses; ridge: regresión lineal "
-                       "regularizada; lightgbm: gradient boosting cuantil; ensemble: promedio de lightgbm y ridge; nested: "
-                       "selección anidada (especificación en uso). Ninguna especificación supera a la regla 'siempre sube' "
-                       "en acierto direccional; el contenido predictivo reside en el ordenamiento relativo (IC).")
+            st.caption(("naive: sin pronóstico (rendimiento esperado de cero); momentum: rendimiento de los últimos "
+                        "6 meses; ridge: regresión lineal con penalización; lightgbm: árboles de decisión por "
+                        "*gradient boosting* para cuantiles; ensemble: promedio de lightgbm y ridge; nested: "
+                        "selección anidada (modelo en uso). Ninguno acierta la dirección más que la regla «siempre "
+                        "sube»; lo que aporta el modelo está en el orden entre acciones (IC)."))
 
 
 def metodologia_tab():
@@ -2122,12 +2126,12 @@ if seccion == "Metodología y alcance":
 # ---------------- análisis de mercados ----------------
 CARTERA_TAB = HAS_CARTERA and not PUBLIC   # en la versión publicada, la inversión por metas tiene su propia sección
 TAB_DESC = {
-    "Pronósticos": "Ordenamiento de las emisoras o instrumentos por rendimiento esperado relativo en cada horizonte, "
-                   "con su nivel de evidencia.",
+    "Pronósticos": "Orden de las acciones o instrumentos según su rendimiento esperado frente al promedio, en cada "
+                   "plazo, con su nivel de evidencia.",
     "Análisis": "Precio, indicadores técnicos, pronóstico y contexto de una emisora o instrumento.",
     "Entorno macrofinanciero": "Tasas de política monetaria, indicadores de estrés financiero e incertidumbre.",
     "Noticias": "Noticias recientes y su tono, por emisora o sector.",
-    "Validación del modelo": "Resultados fuera de muestra, criterios de evidencia y registro de experimentos.",
+    "Validación del modelo": "Resultados con datos que el modelo no usó para aprender, criterios de evidencia y registro de pruebas.",
     "Mi cartera": "Cartera objetivo y operaciones para alcanzarla (versión local).",
 }
 
@@ -2243,12 +2247,13 @@ with tabs[0]:
     c[2].metric("Horizontes con señal", f"{len(valid)} de {len(hs)}",
                 f"{n_strong} con evidencia fuerte" if n_strong else "evidencia moderada" if valid else None,
                 delta_color="off",
-                help="Horizontes en los que, fuera de muestra, el ordenamiento superó al azar y la cartera long-short fue "
-                     "rentable neta de costos. 'Fuerte' = además supera la corrección por pruebas múltiples.")
+                help=("Plazos en los que, con datos que el modelo no usó para aprender, el orden de las acciones fue "
+                      "mejor que uno al azar y la estrategia fue rentable después de costos. «Fuerte»: además "
+                      "resiste la corrección por haber hecho muchas pruebas."))
     c[3].metric(f"Diferencial esperado · {hl(h_sig)}", f"{spread * 100:+.2f} pp",
-                help="Retorno esperado (mediana) del quintil superior menos el del quintil inferior (o menos el promedio "
-                     "del universo si el mercado es sólo de compras). Es la fuente de rendimiento de la cartera "
-                     "long-short, antes de costos.")
+                help=("Diferencia entre el rendimiento esperado (mediana) del 20% con mejor pronóstico y el del 20% "
+                      "con peor pronóstico; en los mercados sólo de compra, frente al promedio del grupo. Es la "
+                      "ganancia que busca la estrategia, antes de costos."))
 
     # --- lectura sintética ---
     sec_rel = cur.groupby("sector")["rel"].mean().sort_values()
@@ -2262,18 +2267,20 @@ with tabs[0]:
         if is_valid:
             g = GATE[h_sig]
             dsr = g.get("dsr")
-            txt += (f" Validación fuera de muestra: IC {g['ic']:.3f} (p = {g['p_value_ic']:.3f}), Sharpe long-short "
-                    f"{g['sharpe_long_short']:.2f} neto de costos"
+            txt += (f" Prueba con datos que el modelo no usó para aprender: IC {g['ic']:.3f} (p = {g['p_value_ic']:.3f}), "
+                    f"Sharpe {g['sharpe_long_short']:.2f} después de costos"
                     + (f", Deflated Sharpe {dsr:.0%}" if dsr is not None else "") + ".")
         st.markdown(txt)
         if not is_valid:
-            st.error("**Sin señal**: en este horizonte no se rechazó la hipótesis nula de ordenamiento aleatorio. "
-                     "Los pronósticos se presentan sólo con fines descriptivos.")
+            st.error(("**Sin señal:** en este plazo el orden del modelo no fue mejor que uno al azar. Los "
+                      "pronósticos se muestran sólo como referencia."))
         elif evidence(h_sig) == "fuerte":
-            st.success("✅ **Evidencia fuerte**: el resultado se mantiene tras la corrección por pruebas múltiples.")
+            st.success(("✅ **Evidencia fuerte:** el resultado se mantiene después de corregir por haber hecho muchas "
+                        "pruebas."))
         else:
-            st.warning("🟡 **Evidencia moderada**: ordenamiento y rentabilidad significativos, pero el Deflated Sharpe "
-                       "no alcanza el umbral de 95%. Se recomienda exposición reducida o simulación (*paper trading*).")
+            st.warning(("🟡 **Evidencia moderada:** el orden y la rentabilidad fueron significativos, pero no "
+                        "resisten por completo la corrección por muchas pruebas (Deflated Sharpe menor que 95%). Se "
+                        "sugiere una exposición reducida o practicar con simulación (*paper trading*)."))
 
     # --- tarjetas: quintil superior e inferior ---
     left, right = st.columns(2)
@@ -2293,10 +2300,9 @@ with tabs[0]:
                 cc.markdown(f"<span style='font-size:0.85em'>Esperado {pct(r['ret_q0.5'])} "
                             f"(p10–p90: {pct(r['ret_q0.1'])} a {pct(r['ret_q0.9'])})<br>"
                             f"Precio {r['close']:,.2f} → {r['price_q0.5']:,.2f}</span>", unsafe_allow_html=True)
-    st.caption("El número principal es el **retorno esperado relativo**: mediana de la emisora menos el promedio del "
-               "universo, en puntos porcentuales. Como la señal es de corte transversal, una emisora del quintil "
-               "inferior puede tener un retorno esperado positivo: lo relevante es que se espera que rinda menos que "
-               "el resto.")
+    st.caption(("El número principal es el **rendimiento esperado relativo**: lo que se espera de la acción menos el "
+                "promedio del grupo, en puntos porcentuales. Una acción del 20% con peor pronóstico puede tener un "
+                "rendimiento esperado positivo; lo importante es que se espera que rinda menos que las demás."))
     how_to(X.HOW_TO_READ_SIGNALS, "Definición de señales e indicadores")
 
     # --- por sector ---
@@ -2308,10 +2314,9 @@ with tabs[0]:
     fig.add_vline(x=0, line_color=GRAY)
     fig.update_layout(xaxis_tickformat="+.1%", xaxis_title="Retorno esperado relativo al promedio del universo")
     st.plotly_chart(compact(fig, max(260, 34 * len(by_sec))), width="stretch")
-    how_to("Promedio sectorial del retorno esperado relativo (mediana de cada emisora menos el promedio del universo). "
-           "Verde: sector favorecido; rojo: desfavorecido. Entre paréntesis, número de emisoras. "
-           "Permite identificar la **rotación sectorial implícita** en el ordenamiento (p. ej., sectores defensivos "
-           "—consumo básico, salud— frente a cíclicos —tecnología, materiales—).")
+    how_to(("Promedio por sector del rendimiento esperado relativo. Verde: sector favorecido; rojo: desfavorecido; "
+            "entre paréntesis, el número de acciones. Muestra hacia qué sectores se inclina el modelo (por ejemplo, "
+            "defensivos como consumo básico y salud, frente a cíclicos como tecnología y materiales)."))
 
     # --- tabla completa ---
     st.subheader("Universo completo")
@@ -2343,9 +2348,11 @@ with tabs[0]:
     # --- rango ---
     with st.expander(f"Intervalos de predicción · {hl(h_sig)}"):
         rng = view.sort_values("ret_q0.5")
-        if len(rng) > 40:
-            rng = pd.concat([rng.head(20), rng.tail(20)])
-            st.caption("Se muestran las 20 emisoras con mayor y las 20 con menor retorno esperado; el filtro sectorial permite ver el resto.")
+        _cut = 20
+        if len(rng) > 2 * _cut:
+            rng = pd.concat([rng.head(_cut), rng.tail(_cut)])
+            st.caption(f"Se muestran las {_cut} con mayor y las {_cut} con menor rendimiento esperado; con el filtro "
+                       "por sector se ven las demás.")
         colors = [GREEN if s == "COMPRA" else RED if s == "VENTA EN CORTO" else BLUE for s in rng["signal"]]
         fig = go.Figure(go.Scatter(
             x=rng["ret_q0.5"], y=rng.index, mode="markers", marker=dict(size=10, color=colors),
@@ -2393,7 +2400,8 @@ with tabs[1]:
              else "Lateral")
     readings = [
         ("Tendencia", trend, f"Precio frente a las medias de 50 y 200 días ({close.iloc[-1] / sma200 - 1:+.1%} respecto a la de 200)."),
-        ("Momentum 6 meses", pct(ret6m), "Persistencia de rendimientos a 3–12 meses (Jegadeesh y Titman, 1993)."),
+        ("Momentum 6 meses", pct(ret6m), ("Tendencia de los rendimientos de 3 a 12 meses: lo que subió suele seguir "
+                                          "subiendo por un tiempo (Jegadeesh y Titman, 1993).")),
         ("RSI 14", f"{rsi:.0f} · " + ("sobrecompra" if rsi > 70 else "sobreventa" if rsi < 30 else "neutral"),
          "> 70: sobrecompra; < 30: sobreventa."),
         ("Volatilidad", f"{vol_now:.0%} anual · " + ("más alta de lo normal" if vol_now > 1.2 * vol_hist
@@ -2442,7 +2450,7 @@ with tabs[1]:
             st.caption("No hay notas disponibles.")
         else:
             st.caption(f"Tono promedio {nd['sentiment'].mean():+.2f} (−1 negativo · +1 positivo). "
-                       "Información contextual; no forma parte del conjunto de predictores.")
+                       "Información de contexto; el modelo no la usa para pronosticar.")
             for _, r in nd.head(8).iterrows():
                 icon = "🟢" if r["sentiment"] > 0.15 else "🔴" if r["sentiment"] < -0.15 else "⚪"
                 when = r["published"].strftime("%d-%b") if pd.notna(r["published"]) else ""
@@ -2453,8 +2461,8 @@ with tabs[1]:
         if tick.endswith("-USD"):
             st.caption("No aplica a criptomonedas.")
         elif INSTR:
-            st.caption("No aplica a ETF, deuda gubernamental ni FIBRAs: el criterio se define para estados financieros "
-                       "de empresas.")
+            st.caption(("No aplica a ETF, deuda del gobierno ni FIBRAs: el cálculo usa estados financieros de "
+                        "empresas."))
         else:
             mt = load_moat(tick)
             if not mt.empty:
