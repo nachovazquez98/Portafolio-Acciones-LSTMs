@@ -1,0 +1,392 @@
+{
+  "market": "mx",
+  "D6": {
+    "rows": [
+      {
+        "horizon": 5,
+        "sharpe_costo_fijo": 0.23639154919098163,
+        "sharpe_costo_por_emisora": 0.15293284668791843,
+        "costo_mediano_pb": 25.0,
+        "costo_fijo_pb": 25.0
+      },
+      {
+        "horizon": 10,
+        "sharpe_costo_fijo": 0.273173613053894,
+        "sharpe_costo_por_emisora": 0.21235382372051198,
+        "costo_mediano_pb": 25.0,
+        "costo_fijo_pb": 25.0
+      },
+      {
+        "horizon": 21,
+        "sharpe_costo_fijo": 0.29939168852540476,
+        "sharpe_costo_por_emisora": 0.2623517112779461,
+        "costo_mediano_pb": 25.0,
+        "costo_fijo_pb": 25.0
+      }
+    ],
+    "metodo": "costo fijo × diferencial relativo de Corwin y Schultz (acotado entre 0.25 y 4)"
+  },
+  "D7": {
+    "market": "mx",
+    "grupos": 6,
+    "prueba": 2,
+    "especificacion": "ensemble",
+    "rows": [
+      {
+        "horizon": 5,
+        "sharpe_trayectorias": [
+          0.135,
+          0.013,
+          -0.049,
+          -0.066,
+          0.04
+        ],
+        "media": 0.014531415642508766,
+        "min": -0.06551570607367706,
+        "max": 0.13505430649170785
+      },
+      {
+        "horizon": 10,
+        "sharpe_trayectorias": [
+          0.151,
+          0.002,
+          0.146,
+          0.145,
+          0.105
+        ],
+        "media": 0.10979183662177901,
+        "min": 0.002414511028417623,
+        "max": 0.15066881819728095
+      },
+      {
+        "horizon": 21,
+        "sharpe_trayectorias": [
+          0.144,
+          -0.026,
+          -0.1,
+          -0.087,
+          0.144
+        ],
+        "media": 0.015056503125300963,
+        "min": -0.09966302747921983,
+        "max": 0.1444552641066045
+      }
+    ]
+  },
+  "D1": {
+    "rows": [
+      {
+        "horizon": 5,
+        "n": 401,
+        "r2": 0.08088151560702472,
+        "alfa_anual": 0.020910064763540775,
+        "t_alfa": 0.5054632944948194,
+        "sharpe_bruto_de_factores": 0.23639145299698355,
+        "coeficientes": {
+          "alfa": {
+            "beta": 0.00041488223737184076,
+            "t": 0.5054632944948194
+          },
+          "momentum": {
+            "beta": -0.2094192547954096,
+            "t": -4.484631194463147
+          },
+          "baja_vol": {
+            "beta": 0.06761552290551183,
+            "t": 1.6395319842242084
+          }
+        }
+      },
+      {
+        "horizon": 10,
+        "n": 400,
+        "r2": 0.08785243083915839,
+        "alfa_anual": 0.017555780849871735,
+        "t_alfa": 0.5197682231494192,
+        "sharpe_bruto_de_factores": 0.2731735390496734,
+        "coeficientes": {
+          "alfa": {
+            "beta": 0.0003483289851165027,
+            "t": 0.5197682231494192
+          },
+          "momentum": {
+            "beta": -0.1796873205747728,
+            "t": -3.9295408497769717
+          },
+          "baja_vol": {
+            "beta": -0.0438079338329535,
+            "t": -1.0809987022818315
+          }
+        }
+      },
+      {
+        "horizon": 21,
+        "n": 397,
+        "r2": 0.25925993288993865,
+        "alfa_anual": 0.014321914915404393,
+        "t_alfa": 0.5621698913100361,
+        "sharpe_bruto_de_factores": 0.29939162264015606,
+        "coeficientes": {
+          "alfa": {
+            "beta": 0.0002841649784802459,
+            "t": 0.5621698913100361
+          },
+          "momentum": {
+            "beta": -0.298235945316871,
+            "t": -8.183660688637657
+          },
+          "baja_vol": {
+            "beta": -0.0035659259246257347,
+            "t": -0.09697726165020207
+          }
+        }
+      }
+    ],
+    "factores": "locales"
+  },
+  "D2": {
+    "rows": [
+      {
+        "horizon": 5,
+        "sharpe": 0.23639145299698355,
+        "ic90_inf": -0.33215428351813436,
+        "ic90_sup": 0.8165491252978977,
+        "prob_sharpe_positivo": 0.7496
+      },
+      {
+        "horizon": 10,
+        "sharpe": 0.2731735390496734,
+        "ic90_inf": -0.287182129715221,
+        "ic90_sup": 0.8111785165989851,
+        "prob_sharpe_positivo": 0.7874
+      },
+      {
+        "horizon": 21,
+        "sharpe": 0.29939162264015606,
+        "ic90_inf": -0.2474652455495455,
+        "ic90_sup": 0.8574691018100494,
+        "prob_sharpe_positivo": 0.8174
+      }
+    ],
+    "reps": 5000
+  },
+  "D3": {
+    "n_pruebas": 36,
+    "semanas_comunes": 531,
+    "desde": "2016-04-11",
+    "p_spa": 0.1475,
+    "romano_wolf": [
+      {
+        "prueba": "mx_lqf|5|ridge",
+        "sharpe": 0.6772068637334245,
+        "t": 2.1981299901588836,
+        "p_romano_wolf": 0.1475
+      },
+      {
+        "prueba": "mx_lqf|10|ridge",
+        "sharpe": 0.6688725711739917,
+        "t": 2.1710777950629665,
+        "p_romano_wolf": 0.156
+      },
+      {
+        "prueba": "mx_lqf|10|ensemble",
+        "sharpe": 0.6686916257664692,
+        "t": 2.17049048098315,
+        "p_romano_wolf": 0.156
+      },
+      {
+        "prueba": "mx_lqf|5|ensemble",
+        "sharpe": 0.6241682923794022,
+        "t": 2.0259733951543595,
+        "p_romano_wolf": 0.194
+      },
+      {
+        "prueba": "mx_liq20|21|ensemble",
+        "sharpe": 0.4946810165440147,
+        "t": 1.6056733303691866,
+        "p_romano_wolf": 0.378
+      },
+      {
+        "prueba": "mx_liq20|21|lightgbm",
+        "sharpe": 0.48167616892736864,
+        "t": 1.5634614984573738,
+        "p_romano_wolf": 0.399
+      },
+      {
+        "prueba": "mx_liq20|21|ridge",
+        "sharpe": 0.4351713634320678,
+        "t": 1.4125127346661963,
+        "p_romano_wolf": 0.4715
+      },
+      {
+        "prueba": "mx_riesgo|10|ensemble",
+        "sharpe": 0.4154371977731984,
+        "t": 1.348457659127599,
+        "p_romano_wolf": 0.4995
+      },
+      {
+        "prueba": "mx_liq20|10|ensemble",
+        "sharpe": 0.39481555970301924,
+        "t": 1.2815226204776442,
+        "p_romano_wolf": 0.5345
+      },
+      {
+        "prueba": "mx_riesgo|21|lightgbm",
+        "sharpe": 0.3842201108445031,
+        "t": 1.2471311080532497,
+        "p_romano_wolf": 0.554
+      },
+      {
+        "prueba": "mx_liq20|5|ensemble",
+        "sharpe": 0.3777069667848636,
+        "t": 1.2259900915303545,
+        "p_romano_wolf": 0.554
+      },
+      {
+        "prueba": "mx_riesgo|21|ensemble",
+        "sharpe": 0.3531058473308206,
+        "t": 1.146137903480482,
+        "p_romano_wolf": 0.595
+      },
+      {
+        "prueba": "mx|21|ensemble",
+        "sharpe": 0.34924910804754095,
+        "t": 1.1336196421631548,
+        "p_romano_wolf": 0.596
+      },
+      {
+        "prueba": "mx|10|ensemble",
+        "sharpe": 0.3462487610260263,
+        "t": 1.1238807748464141,
+        "p_romano_wolf": 0.5975
+      },
+      {
+        "prueba": "mx|10|lightgbm",
+        "sharpe": 0.32381502940018886,
+        "t": 1.0510635186526407,
+        "p_romano_wolf": 0.633
+      }
+    ]
+  },
+  "D4": {
+    "n_pruebas": 36,
+    "semanas": 528,
+    "combinaciones": 12870,
+    "pbo": 0.5195804195804196,
+    "sharpe_is_mejor_mediana": 0.8819565460820165,
+    "sharpe_oos_mejor_mediana": 0.2708489057255184,
+    "prob_oos_negativo": 0.22486402486402488
+  },
+  "D5": {
+    "rows": [
+      {
+        "horizon": 5,
+        "regimen": "VIX bajo",
+        "semanas": 134,
+        "sharpe": -0.011120805417957517
+      },
+      {
+        "horizon": 5,
+        "regimen": "VIX medio",
+        "semanas": 133,
+        "sharpe": 0.3519622686845448
+      },
+      {
+        "horizon": 5,
+        "regimen": "VIX alto",
+        "semanas": 134,
+        "sharpe": 0.3429075752683918
+      },
+      {
+        "horizon": 5,
+        "regimen": "ciclo de alzas",
+        "semanas": 182,
+        "sharpe": -0.11736910109877582
+      },
+      {
+        "horizon": 5,
+        "regimen": "ciclo de recortes",
+        "semanas": 213,
+        "sharpe": 0.586640233594193
+      },
+      {
+        "horizon": 5,
+        "regimen": "neutral",
+        "semanas": 6,
+        "sharpe": -8.182677582374446
+      },
+      {
+        "horizon": 10,
+        "regimen": "VIX bajo",
+        "semanas": 134,
+        "sharpe": 0.05219586552547608
+      },
+      {
+        "horizon": 10,
+        "regimen": "VIX medio",
+        "semanas": 133,
+        "sharpe": 0.4835251346194768
+      },
+      {
+        "horizon": 10,
+        "regimen": "VIX alto",
+        "semanas": 133,
+        "sharpe": 0.29731842028629313
+      },
+      {
+        "horizon": 10,
+        "regimen": "ciclo de alzas",
+        "semanas": 181,
+        "sharpe": -0.028856577868394715
+      },
+      {
+        "horizon": 10,
+        "regimen": "ciclo de recortes",
+        "semanas": 213,
+        "sharpe": 0.4862363824997442
+      },
+      {
+        "horizon": 10,
+        "regimen": "neutral",
+        "semanas": 6,
+        "sharpe": -0.30419875548054376
+      },
+      {
+        "horizon": 21,
+        "regimen": "VIX bajo",
+        "semanas": 133,
+        "sharpe": 0.873729441254734
+      },
+      {
+        "horizon": 21,
+        "regimen": "VIX medio",
+        "semanas": 132,
+        "sharpe": 0.3750165936389463
+      },
+      {
+        "horizon": 21,
+        "regimen": "VIX alto",
+        "semanas": 132,
+        "sharpe": -0.09079681910036684
+      },
+      {
+        "horizon": 21,
+        "regimen": "ciclo de alzas",
+        "semanas": 178,
+        "sharpe": 0.7462746313700206
+      },
+      {
+        "horizon": 21,
+        "regimen": "ciclo de recortes",
+        "semanas": 213,
+        "sharpe": 0.057805648079732486
+      },
+      {
+        "horizon": 21,
+        "regimen": "neutral",
+        "semanas": 6,
+        "sharpe": -0.40266344351384686
+      }
+    ]
+  }
+}

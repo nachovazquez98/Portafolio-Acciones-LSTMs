@@ -1,0 +1,11 @@
+{
+  "market": "us_cap100",
+  "status": "descartado",
+  "gate": {
+    "evaluated": false,
+    "active": false,
+    "horizons": {}
+  },
+  "run_at": "2026-12-26T10:23:36",
+  "metrics": {}
+}

@@ -1,0 +1,122 @@
+{
+  "market": "cartera_mx",
+  "experiment": "E20",
+  "moneda": "MXN",
+  "lambda": 0.5,
+  "rows": [
+    {
+      "horizon": 21,
+      "carteras": {
+        "1/N": {
+          "rendimiento_anual": 0.07516877415882472,
+          "volatilidad": 0.06119724606750523,
+          "sharpe": -0.03665973042242243,
+          "caida_maxima": -0.10205381529580104
+        },
+        "paridad de riesgo": {
+          "rendimiento_anual": 0.07170968112462428,
+          "volatilidad": 0.05866355302905057,
+          "sharpe": -0.0971599195166907,
+          "caida_maxima": -0.1155592451188322
+        },
+        "60/40": {
+          "rendimiento_anual": 0.09459914115846013,
+          "volatilidad": 0.10719950332249828,
+          "sharpe": 0.1833102794476379,
+          "caida_maxima": -0.12016613155894973
+        },
+        "tendencia": {
+          "rendimiento_anual": 0.07184668930594684,
+          "volatilidad": 0.03791205777476822,
+          "sharpe": -0.17887259774216974,
+          "caida_maxima": -0.036225207340158216
+        },
+        "modelo": {
+          "rendimiento_anual": 0.07076321820465226,
+          "volatilidad": 0.050439992462152854,
+          "sharpe": -0.13919189263349915,
+          "caida_maxima": -0.08566828244695601
+        },
+        "perfil tradicional (BBVA)": {
+          "rendimiento_anual": 0.07849789725334588,
+          "volatilidad": 0.006697698332846061,
+          "sharpe": NaN,
+          "caida_maxima": 0.0
+        },
+        "perfil conservador (BBVA)": {
+          "rendimiento_anual": 0.05283286025047329,
+          "volatilidad": 0.04895700385610293,
+          "sharpe": -0.5286547695343188,
+          "caida_maxima": -0.11197121669197552
+        },
+        "perfil moderado (BBVA)": {
+          "rendimiento_anual": 0.06254577725116883,
+          "volatilidad": 0.053219599533731114,
+          "sharpe": -0.28857027503995236,
+          "caida_maxima": -0.12051839754679095
+        },
+        "perfil agresivo (BBVA)": {
+          "rendimiento_anual": 0.0714202331130589,
+          "volatilidad": 0.06185837552626441,
+          "sharpe": -0.0920152770372299,
+          "caida_maxima": -0.12894140630784812
+        }
+      },
+      "ir_modelo_vs_paridad": -0.10191474204616718,
+      "p_ir": 0.026578073089700997,
+      "p_ir_holm": 0.026578073089700997,
+      "activo_anual": -0.0013316644439826503,
+      "ir_modelo_vs_1N": -0.3060550782158487,
+      "semanas": 97,
+      "periodos": "mensuales",
+      "desde": "2019-01-16",
+      "hasta": "2026-11-03",
+      "comparacion_bbva": {
+        "perfil tradicional (BBVA)": {
+          "reconstruido_12m": 0.0712669999636395,
+          "bbva_12m": 0.0404,
+          "reconstruido_24m": 0.17490405694076472,
+          "bbva_24m": 0.1066
+        },
+        "perfil conservador (BBVA)": {
+          "reconstruido_12m": 0.04645667462177894,
+          "bbva_12m": 0.0586,
+          "reconstruido_24m": 0.14158189837487,
+          "bbva_24m": 0.1459
+        },
+        "perfil moderado (BBVA)": {
+          "reconstruido_12m": 0.07268700051202659,
+          "bbva_12m": 0.0688,
+          "reconstruido_24m": 0.18803618195595173,
+          "bbva_24m": 0.164
+        },
+        "perfil agresivo (BBVA)": {
+          "reconstruido_12m": 0.09760644137412822,
+          "bbva_12m": 0.0786,
+          "reconstruido_24m": 0.2327801616250531,
+          "bbva_24m": 0.1817
+        }
+      },
+      "fecha_bbva": "2026-10-02",
+      "ventanas_bbva": {
+        "12": {
+          "desde": "2025-10-02",
+          "hasta": "2026-10-02"
+        },
+        "24": {
+          "desde": "2024-10-02",
+          "hasta": "2026-10-02"
+        }
+      }
+    }
+  ],
+  "decision": "no adoptada",
+  "datos": {
+    "copia": "cartera_mx/2026-12-22",
+    "huella": "a9d86c8da4318704d84b3a526bb77a5e4dda21dbc0a328caa378e8072d348d3f",
+    "codigo": {
+      "commit": "22e8c12a9b3823650d21253525eeeec3cf39953b",
+      "cambios_sin_registrar": false
+    }
+  }
+}

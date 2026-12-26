@@ -1,0 +1,39 @@
+{
+ "creado": "2026-12-26T10:30:26+00:00",
+ "datos_hasta": "2026-12-26",
+ "mercados": [
+  "mx",
+  "us",
+  "cartera_total",
+  "cartera_mx",
+  "multiactivo",
+  "paises",
+  "mx_lista26",
+  "us_lista12",
+  "us_cap25",
+  "us_cap50",
+  "us_cap100",
+  "us_todo12",
+  "us_todo25",
+  "us_todo50",
+  "us_todo100",
+  "mx_amp10",
+  "mx_amp20",
+  "mx_amp30",
+  "mx_amp_todas",
+  "mx_amp20_todo",
+  "todos_instrumentos"
+ ],
+ "con_datos": [
+  "mx",
+  "cartera_total",
+  "cartera_mx",
+  "multiactivo",
+  "mx_amp10",
+  "mx_amp20",
+  "mx_amp30",
+  "mx_amp_todas",
+  "mx_amp20_todo",
+  "todos_instrumentos"
+ ]
+}

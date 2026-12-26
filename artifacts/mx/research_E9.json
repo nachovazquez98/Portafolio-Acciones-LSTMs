@@ -1,0 +1,46 @@
+{
+  "market": "mx",
+  "experiment": "E9",
+  "benchmark": "^MXX",
+  "rows": [
+    {
+      "horizon": 5,
+      "sharpe_larga": 0.49463317063975076,
+      "ir_frente_universo": -0.06005204410585294,
+      "p_ir_universo": 0.0033222591362126247,
+      "ir_frente_indice": 0.24844751771030388,
+      "activo_anual_universo": -0.010077820764686888,
+      "activo_anual_indice": 0.05291350844379861,
+      "rotacion": 1.342477140482128,
+      "semanas": 401,
+      "desde": "2018-11-29",
+      "hasta": "2026-11-17"
+    },
+    {
+      "horizon": 10,
+      "sharpe_larga": 0.5076956222785681,
+      "ir_frente_universo": -0.1127667982599694,
+      "p_ir_universo": 0.0033222591362126247,
+      "ir_frente_indice": 0.2377437731157488,
+      "activo_anual_universo": -0.014712567416152001,
+      "activo_anual_indice": 0.04147465028301986,
+      "rotacion": 0.7108333333333334,
+      "semanas": 400,
+      "desde": "2018-11-29",
+      "hasta": "2026-11-09"
+    },
+    {
+      "horizon": 21,
+      "sharpe_larga": 0.802412578148586,
+      "ir_frente_universo": 0.33360045454735304,
+      "p_ir_universo": 0.0033222591362126247,
+      "ir_frente_indice": 0.5805419132574635,
+      "activo_anual_universo": 0.03977525724847635,
+      "activo_anual_indice": 0.09666653655409878,
+      "rotacion": 0.3228643216080402,
+      "semanas": 398,
+      "desde": "2018-11-29",
+      "hasta": "2026-10-23"
+    }
+  ]
+}

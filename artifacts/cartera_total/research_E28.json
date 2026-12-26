@@ -1,0 +1,6576 @@
+{
+  "market": "cartera_total",
+  "experiment": "E28",
+  "regla_e27": {
+    "un_vehiculo_por_indice": false,
+    "criterio": "liquidez"
+  },
+  "tau_principal": 0.05,
+  "candidatos": [
+    {
+      "tipo": "fijo",
+      "valor": 1,
+      "etiqueta": "k = 1",
+      "principal": {
+        "1/N": {
+          "rendimiento": 0.07267872283020016,
+          "caida": -0.08192485400303617,
+          "volatilidad": 0.06224075516362436,
+          "completa": 0.0728736847267677,
+          "caida_completa": -0.10091804143004413,
+          "diferencia": -0.00019496189656753593,
+          "ic90": [
+            -0.010625030772080418,
+            0.009992790183913806
+          ],
+          "diferencia_caida": 0.01899318742700795,
+          "seguimiento": 0.027453725271019348,
+          "equivalencia": "puntual"
+        },
+        "tendencia": {
+          "rendimiento": 0.06803009523141168,
+          "caida": -0.053639027727185096,
+          "volatilidad": 0.04848459632062651,
+          "completa": 0.061533739581115965,
+          "caida_completa": -0.06754634846458085,
+          "diferencia": 0.006496355650295715,
+          "ic90": [
+            -0.002646683428538506,
+            0.015747476664540523
+          ],
+          "diferencia_caida": 0.013907320737395756,
+          "seguimiento": 0.02099157393255724,
+          "equivalencia": "demostrada"
+        }
+      },
+      "sensibilidad": {
+        "1/N": {
+          "rendimiento": 0.08297529727859776,
+          "completa": 0.10349440116213282,
+          "diferencia": -0.02051910388353506,
+          "equivalencia": "no"
+        },
+        "tendencia": {
+          "rendimiento": 0.08255702506938523,
+          "completa": 0.09119551074654275,
+          "diferencia": -0.008638485677157526,
+          "equivalencia": "puntual"
+        }
+      },
+      "fases_equivalentes": {
+        "1/N": 8,
+        "tendencia": 18
+      },
+      "instrumentos_medios": 9.783582089552239,
+      "instrumentos_al_final": 10,
+      "k_por_clase": {
+        "Acciones México": {
+          "medio": 1.0,
+          "min": 1,
+          "max": 1,
+          "disponibles": 26.0,
+          "ultimo": 1
+        },
+        "Acciones globales": {
+          "medio": 1.0,
+          "min": 1,
+          "max": 1,
+          "disponibles": 4.909090909090909,
+          "ultimo": 1
+        },
+        "Acciones por país": {
+          "medio": 1.0,
+          "min": 1,
+          "max": 1,
+          "disponibles": 35.72727272727273,
+          "ultimo": 1
+        },
+        "Activos reales": {
+          "medio": 1.0,
+          "min": 1,
+          "max": 1,
+          "disponibles": 4.0,
+          "ultimo": 1
+        },
+        "Bonos M": {
+          "medio": 1.0,
+          "min": 1,
+          "max": 1,
+          "disponibles": 5.0,
+          "ultimo": 1
+        },
+        "Bonos globales": {
+          "medio": 1.0,
+          "min": 1,
+          "max": 1,
+          "disponibles": 5.0,
+          "ultimo": 1
+        },
+        "CETES": {
+          "medio": 1.0,
+          "min": 1,
+          "max": 1,
+          "disponibles": 4.0,
+          "ultimo": 1
+        },
+        "Crédito global": {
+          "medio": 1.0,
+          "min": 1,
+          "max": 1,
+          "disponibles": 4.0,
+          "ultimo": 1
+        },
+        "FIBRAs": {
+          "medio": 1.0,
+          "min": 1,
+          "max": 1,
+          "disponibles": 4.2727272727272725,
+          "ultimo": 1
+        },
+        "Udibonos": {
+          "medio": 1.0,
+          "min": 1,
+          "max": 1,
+          "disponibles": 4.0,
+          "ultimo": 1
+        }
+      },
+      "montos": {
+        "1/N": {
+          "50000": {
+            "BBVA": {
+              "desviacion_total": 0.2626494548808819,
+              "desviacion_maxima": 0.26259999999999994,
+              "fuera_de_banda": [
+                "CETES28",
+                "EWJ",
+                "GLD",
+                "SPY"
+              ],
+              "efectivo": 4.945488088196726,
+              "a_cetes28_por_redondeo": 0.26259999999999994,
+              "instrumentos": 10
+            },
+            "GBM+": {
+              "desviacion_total": 0.010687325599670422,
+              "desviacion_maxima": 0.010599999999999998,
+              "fuera_de_banda": [],
+              "efectivo": 8.732559967043926,
+              "a_cetes28_por_redondeo": 0.010599999999999998,
+              "instrumentos": 10
+            }
+          },
+          "200000": {
+            "BBVA": {
+              "desviacion_total": 0.046660162696608116,
+              "desviacion_maxima": 0.04665,
+              "fuera_de_banda": [
+                "CETES28",
+                "SPY"
+              ],
+              "efectivo": 4.065078643237939,
+              "a_cetes28_por_redondeo": 0.04665,
+              "instrumentos": 10
+            },
+            "GBM+": {
+              "desviacion_total": 0.0018114380996704232,
+              "desviacion_maxima": 0.001799999999999996,
+              "fuera_de_banda": [],
+              "efectivo": 4.575239868165227,
+              "a_cetes28_por_redondeo": 0.001799999999999996,
+              "instrumentos": 10
+            }
+          },
+          "1000000": {
+            "BBVA": {
+              "desviacion_total": 0.019744171089604204,
+              "desviacion_maxima": 0.019739999999999994,
+              "fuera_de_banda": [],
+              "efectivo": 8.342179208411835,
+              "a_cetes28_por_redondeo": 0.019739999999999994,
+              "instrumentos": 10
+            },
+            "GBM+": {
+              "desviacion_total": 0.0007103043515014687,
+              "desviacion_maxima": 0.0007099999999999884,
+              "fuera_de_banda": [],
+              "efectivo": 0.6087030029157177,
+              "a_cetes28_por_redondeo": 0.0007099999999999884,
+              "instrumentos": 10
+            }
+          },
+          "2000000": {
+            "BBVA": {
+              "desviacion_total": 0.010306816402293528,
+              "desviacion_maxima": 0.010304999999999995,
+              "fuera_de_banda": [],
+              "efectivo": 7.26560917403549,
+              "a_cetes28_por_redondeo": 0.010304999999999995,
+              "instrumentos": 10
+            },
+            "GBM+": {
+              "desviacion_total": 0.0002261774760437124,
+              "desviacion_maxima": 0.0002249999999999891,
+              "fuera_de_banda": [],
+              "efectivo": 4.709904174786061,
+              "a_cetes28_por_redondeo": 0.0002249999999999891,
+              "instrumentos": 10
+            }
+          }
+        },
+        "tendencia": {
+          "50000": {
+            "BBVA": {
+              "desviacion_total": 0.1626494593512303,
+              "desviacion_maxima": 0.16259999701976774,
+              "fuera_de_banda": [
+                "CETES28",
+                "EWJ",
+                "SPY"
+              ],
+              "efectivo": 4.945488088196726,
+              "a_cetes28_por_redondeo": 0.16259999701976774,
+              "instrumentos": 9
+            },
+            "GBM+": {
+              "desviacion_total": 0.010687327089786536,
+              "desviacion_maxima": 0.01059999701976777,
+              "fuera_de_banda": [],
+              "efectivo": 8.732261943820049,
+              "a_cetes28_por_redondeo": 0.01059999701976777,
+              "instrumentos": 9
+            }
+          },
+          "200000": {
+            "BBVA": {
+              "desviacion_total": 0.04416355656343534,
+              "desviacion_maxima": 0.04414999701976777,
+              "fuera_de_banda": [
+                "CETES28",
+                "SPY"
+              ],
+              "efectivo": 5.420837234792998,
+              "a_cetes28_por_redondeo": 0.04414999701976777,
+              "instrumentos": 9
+            },
+            "GBM+": {
+              "desviacion_total": 0.001811439589786537,
+              "desviacion_maxima": 0.0017999970197677684,
+              "fuera_de_banda": [],
+              "efectivo": 4.574047775269719,
+              "a_cetes28_por_redondeo": 0.0017999970197677684,
+              "instrumentos": 9
+            }
+          },
+          "1000000": {
+            "BBVA": {
+              "desviacion_total": 0.017252564956431425,
+              "desviacion_maxima": 0.01724999701976776,
+              "fuera_de_banda": [],
+              "efectivo": 5.12097216618713,
+              "a_cetes28_por_redondeo": 0.01724999701976776,
+              "instrumentos": 9
+            },
+            "GBM+": {
+              "desviacion_total": 0.0007103058416175825,
+              "desviacion_maxima": 0.0007099970197677608,
+              "fuera_de_banda": [],
+              "efectivo": 0.6027425384381786,
+              "a_cetes28_por_redondeo": 0.0007099970197677608,
+              "instrumentos": 9
+            }
+          },
+          "2000000": {
+            "BBVA": {
+              "desviacion_total": 0.00781521026912075,
+              "desviacion_maxima": 0.007814997019767761,
+              "fuera_de_banda": [],
+              "efectivo": 0.8231950895860791,
+              "a_cetes28_por_redondeo": 0.007814997019767761,
+              "instrumentos": 9
+            },
+            "GBM+": {
+              "desviacion_total": 0.0002261789661598193,
+              "desviacion_maxima": 0.00022499701976774755,
+              "fuera_de_banda": [],
+              "efectivo": 4.697983245830983,
+              "a_cetes28_por_redondeo": 0.00022499701976774755,
+              "instrumentos": 9
+            }
+          }
+        }
+      },
+      "monto_minimo_bbva": {
+        "1/N": 1000000,
+        "tendencia": 1000000
+      },
+      "vigente": {
+        "1/N": [
+          "BONOM3",
+          "CETES28",
+          "EWJ",
+          "FUNO11.MX",
+          "GLD",
+          "LQD",
+          "NAFTRACISHRS.MX",
+          "SHY",
+          "SPY",
+          "UDIBONO3"
+        ],
+        "tendencia": [
+          "BONOM3",
+          "CETES28",
+          "EWJ",
+          "FUNO11.MX",
+          "LQD",
+          "NAFTRACISHRS.MX",
+          "SHY",
+          "SPY",
+          "UDIBONO3"
+        ]
+      },
+      "a": false,
+      "b": false,
+      "c": false,
+      "cumple": false
+    },
+    {
+      "tipo": "fijo",
+      "valor": 2,
+      "etiqueta": "k = 2",
+      "principal": {
+        "1/N": {
+          "rendimiento": 0.07129966245612773,
+          "caida": -0.09673497197738368,
+          "volatilidad": 0.06336486603364921,
+          "completa": 0.0728736847267677,
+          "caida_completa": -0.10091804143004413,
+          "diferencia": -0.0015740222706399631,
+          "ic90": [
+            -0.010198517188859672,
+            0.00721944872603068
+          ],
+          "diferencia_caida": 0.004183069452660448,
+          "seguimiento": 0.01957442914438261,
+          "equivalencia": "puntual"
+        },
+        "tendencia": {
+          "rendimiento": 0.06343048260418427,
+          "caida": -0.060212341882099674,
+          "volatilidad": 0.04555733136209216,
+          "completa": 0.061533739581115965,
+          "caida_completa": -0.06754634846458085,
+          "diferencia": 0.0018967430230683036,
+          "ic90": [
+            -0.007213450530752937,
+            0.010644737658382704
+          ],
+          "diferencia_caida": 0.007334006582481178,
+          "seguimiento": 0.016187105458969633,
+          "equivalencia": "demostrada"
+        }
+      },
+      "sensibilidad": {
+        "1/N": {
+          "rendimiento": 0.08766228635103368,
+          "completa": 0.10349440116213282,
+          "diferencia": -0.01583211481109914,
+          "equivalencia": "no"
+        },
+        "tendencia": {
+          "rendimiento": 0.08224183818191677,
+          "completa": 0.09119551074654275,
+          "diferencia": -0.00895367256462598,
+          "equivalencia": "puntual"
+        }
+      },
+      "fases_equivalentes": {
+        "1/N": 7,
+        "tendencia": 14
+      },
+      "instrumentos_medios": 19.365671641791046,
+      "instrumentos_al_final": 20,
+      "k_por_clase": {
+        "Acciones México": {
+          "medio": 2.0,
+          "min": 2,
+          "max": 2,
+          "disponibles": 26.0,
+          "ultimo": 2
+        },
+        "Acciones globales": {
+          "medio": 2.0,
+          "min": 2,
+          "max": 2,
+          "disponibles": 4.909090909090909,
+          "ultimo": 2
+        },
+        "Acciones por país": {
+          "medio": 2.0,
+          "min": 2,
+          "max": 2,
+          "disponibles": 35.72727272727273,
+          "ultimo": 2
+        },
+        "Activos reales": {
+          "medio": 2.0,
+          "min": 2,
+          "max": 2,
+          "disponibles": 4.0,
+          "ultimo": 2
+        },
+        "Bonos M": {
+          "medio": 2.0,
+          "min": 2,
+          "max": 2,
+          "disponibles": 5.0,
+          "ultimo": 2
+        },
+        "Bonos globales": {
+          "medio": 2.0,
+          "min": 2,
+          "max": 2,
+          "disponibles": 5.0,
+          "ultimo": 2
+        },
+        "CETES": {
+          "medio": 2.0,
+          "min": 2,
+          "max": 2,
+          "disponibles": 4.0,
+          "ultimo": 2
+        },
+        "Crédito global": {
+          "medio": 2.0,
+          "min": 2,
+          "max": 2,
+          "disponibles": 4.0,
+          "ultimo": 2
+        },
+        "FIBRAs": {
+          "medio": 2.0,
+          "min": 2,
+          "max": 2,
+          "disponibles": 4.2727272727272725,
+          "ultimo": 2
+        },
+        "Udibonos": {
+          "medio": 2.0,
+          "min": 2,
+          "max": 2,
+          "disponibles": 4.0,
+          "ultimo": 2
+        }
+      },
+      "montos": {
+        "1/N": {
+          "50000": {
+            "BBVA": {
+              "desviacion_total": 0.2332591703528928,
+              "desviacion_maxima": 0.23320000000000002,
+              "fuera_de_banda": [
+                "CETES28",
+                "GLD",
+                "HYG",
+                "SPY"
+              ],
+              "efectivo": 5.917035289268824,
+              "a_cetes28_por_redondeo": 0.23320000000000002,
+              "instrumentos": 20
+            },
+            "GBM+": {
+              "desviacion_total": 0.03220010111846924,
+              "desviacion_maxima": 0.03219999999999999,
+              "fuera_de_banda": [
+                "CETES28"
+              ],
+              "efectivo": 0.010111846917425282,
+              "a_cetes28_por_redondeo": 0.03219999999999999,
+              "instrumentos": 20
+            }
+          },
+          "200000": {
+            "BBVA": {
+              "desviacion_total": 0.09295851712839594,
+              "desviacion_maxima": 0.09294999999999999,
+              "fuera_de_banda": [
+                "CETES28",
+                "SPY"
+              ],
+              "efectivo": 3.4068513583624735,
+              "a_cetes28_por_redondeo": 0.09294999999999999,
+              "instrumentos": 20
+            },
+            "GBM+": {
+              "desviacion_total": 0.0022115386360168597,
+              "desviacion_maxima": 0.0022000000000000006,
+              "fuera_de_banda": [],
+              "efectivo": 4.615454406710342,
+              "a_cetes28_por_redondeo": 0.0022000000000000006,
+              "instrumentos": 20
+            }
+          },
+          "1000000": {
+            "BBVA": {
+              "desviacion_total": 0.018041437970840655,
+              "desviacion_maxima": 0.01804,
+              "fuera_de_banda": [],
+              "efectivo": 2.8759416812099516,
+              "a_cetes28_por_redondeo": 0.01804,
+              "instrumentos": 20
+            },
+            "GBM+": {
+              "desviacion_total": 0.0017115936401367361,
+              "desviacion_maxima": 0.0017099999999999962,
+              "fuera_de_banda": [],
+              "efectivo": 3.1872802735306323,
+              "a_cetes28_por_redondeo": 0.0017099999999999962,
+              "instrumentos": 20
+            }
+          },
+          "2000000": {
+            "BBVA": {
+              "desviacion_total": 0.011835389879145626,
+              "desviacion_maxima": 0.011834999999999998,
+              "fuera_de_banda": [],
+              "efectivo": 1.5595165824051946,
+              "a_cetes28_por_redondeo": 0.011834999999999998,
+              "instrumentos": 20
+            },
+            "GBM+": {
+              "desviacion_total": 0.0007553423897552619,
+              "desviacion_maxima": 0.0007549999999999987,
+              "fuera_de_banda": [],
+              "efectivo": 1.3695590212009847,
+              "a_cetes28_por_redondeo": 0.0007549999999999987,
+              "instrumentos": 20
+            }
+          }
+        },
+        "tendencia": {
+          "50000": {
+            "BBVA": {
+              "desviacion_total": 0.17233139546487608,
+              "desviacion_maxima": 0.17225611185133455,
+              "fuera_de_banda": [
+                "CETES28",
+                "EWJ",
+                "HYG",
+                "SHY",
+                "SPY"
+              ],
+              "efectivo": 7.527802560609416,
+              "a_cetes28_por_redondeo": 0.17225611185133455,
+              "instrumentos": 17
+            },
+            "GBM+": {
+              "desviacion_total": 0.016907617558717728,
+              "desviacion_maxima": 0.016856111851334565,
+              "fuera_de_banda": [],
+              "efectivo": 5.150011944773723,
+              "a_cetes28_por_redondeo": 0.016856111851334565,
+              "instrumentos": 17
+            }
+          },
+          "200000": {
+            "BBVA": {
+              "desviacion_total": 0.08016565734087645,
+              "desviacion_maxima": 0.08015611185133459,
+              "fuera_de_banda": [
+                "CETES28",
+                "SPY"
+              ],
+              "efectivo": 3.8159606425615493,
+              "a_cetes28_por_redondeo": 0.08015611185133459,
+              "instrumentos": 17
+            },
+            "GBM+": {
+              "desviacion_total": 0.007122748817110076,
+              "desviacion_maxima": 0.0071061118513345845,
+              "fuera_de_banda": [],
+              "efectivo": 6.652551136008697,
+              "a_cetes28_por_redondeo": 0.0071061118513345845,
+              "instrumentos": 17
+            }
+          },
+          "1000000": {
+            "BBVA": {
+              "desviacion_total": 0.014959404606018283,
+              "desviacion_maxima": 0.01495611185133458,
+              "fuera_de_banda": [],
+              "efectivo": 6.5743334965081885,
+              "a_cetes28_por_redondeo": 0.01495611185133458,
+              "instrumentos": 17
+            },
+            "GBM+": {
+              "desviacion_total": 0.0018299500694751725,
+              "desviacion_maxima": 0.0018261118513345775,
+              "fuera_de_banda": [],
+              "efectivo": 7.665260410285555,
+              "a_cetes28_por_redondeo": 0.0018261118513345775,
+              "instrumentos": 17
+            }
+          },
+          "2000000": {
+            "BBVA": {
+              "desviacion_total": 0.010596844484613867,
+              "desviacion_maxima": 0.010596111851334578,
+              "fuera_de_banda": [],
+              "efectivo": 2.9081813753582537,
+              "a_cetes28_por_redondeo": 0.010596111851334578,
+              "instrumentos": 17
+            },
+            "GBM+": {
+              "desviacion_total": 0.0007783713197040618,
+              "desviacion_maxima": 0.0007761118513345822,
+              "fuera_de_banda": [],
+              "efectivo": 9.01552173611708,
+              "a_cetes28_por_redondeo": 0.0007761118513345822,
+              "instrumentos": 17
+            }
+          }
+        }
+      },
+      "monto_minimo_bbva": {
+        "1/N": 1000000,
+        "tendencia": 1000000
+      },
+      "vigente": {
+        "1/N": [
+          "BONOM3",
+          "BONOM5",
+          "CETES28",
+          "CETES91",
+          "EMB",
+          "EWJ",
+          "EWZ",
+          "FIBRAMQ12.MX",
+          "FUNO11.MX",
+          "GLD",
+          "HYG",
+          "IVVPESOISHRS.MX",
+          "NAFTRACISHRS.MX",
+          "SHY",
+          "SLV",
+          "SPY",
+          "TLT",
+          "UDIBONO10",
+          "UDIBONO3",
+          "WALMEX.MX"
+        ],
+        "tendencia": [
+          "BONOM3",
+          "BONOM5",
+          "CETES28",
+          "CETES91",
+          "EMB",
+          "EWJ",
+          "FIBRAMQ12.MX",
+          "FUNO11.MX",
+          "HYG",
+          "IVVPESOISHRS.MX",
+          "NAFTRACISHRS.MX",
+          "SHY",
+          "SPY",
+          "TLT",
+          "UDIBONO10",
+          "UDIBONO3",
+          "WALMEX.MX"
+        ]
+      },
+      "a": false,
+      "b": false,
+      "c": false,
+      "cumple": false
+    },
+    {
+      "tipo": "fijo",
+      "valor": 3,
+      "etiqueta": "k = 3",
+      "principal": {
+        "1/N": {
+          "rendimiento": 0.07461562925889753,
+          "caida": -0.11013094538439583,
+          "volatilidad": 0.06375486619395206,
+          "completa": 0.0728736847267677,
+          "caida_completa": -0.10091804143004413,
+          "diferencia": 0.0017419445321298355,
+          "ic90": [
+            -0.004506133940787131,
+            0.00815240824595772
+          ],
+          "diferencia_caida": -0.009212903954351703,
+          "seguimiento": 0.015324625013241139,
+          "equivalencia": "demostrada"
+        },
+        "tendencia": {
+          "rendimiento": 0.06415186296544073,
+          "caida": -0.054986936532343544,
+          "volatilidad": 0.04364054527309475,
+          "completa": 0.061533739581115965,
+          "caida_completa": -0.06754634846458085,
+          "diferencia": 0.0026181233843247664,
+          "ic90": [
+            -0.0038324068131986673,
+            0.00889095258069389
+          ],
+          "diferencia_caida": 0.012559411932237308,
+          "seguimiento": 0.01198094268189694,
+          "equivalencia": "demostrada"
+        }
+      },
+      "sensibilidad": {
+        "1/N": {
+          "rendimiento": 0.09499162448229526,
+          "completa": 0.10349440116213282,
+          "diferencia": -0.008502776679837565,
+          "equivalencia": "puntual"
+        },
+        "tendencia": {
+          "rendimiento": 0.08339735307825014,
+          "completa": 0.09119551074654275,
+          "diferencia": -0.007798157668292616,
+          "equivalencia": "puntual"
+        }
+      },
+      "fases_equivalentes": {
+        "1/N": 18,
+        "tendencia": 21
+      },
+      "instrumentos_medios": 29.104477611940297,
+      "instrumentos_al_final": 30,
+      "k_por_clase": {
+        "Acciones México": {
+          "medio": 3.0,
+          "min": 3,
+          "max": 3,
+          "disponibles": 26.0,
+          "ultimo": 3
+        },
+        "Acciones globales": {
+          "medio": 3.0,
+          "min": 3,
+          "max": 3,
+          "disponibles": 4.909090909090909,
+          "ultimo": 3
+        },
+        "Acciones por país": {
+          "medio": 3.0,
+          "min": 3,
+          "max": 3,
+          "disponibles": 35.72727272727273,
+          "ultimo": 3
+        },
+        "Activos reales": {
+          "medio": 3.0,
+          "min": 3,
+          "max": 3,
+          "disponibles": 4.0,
+          "ultimo": 3
+        },
+        "Bonos M": {
+          "medio": 3.0,
+          "min": 3,
+          "max": 3,
+          "disponibles": 5.0,
+          "ultimo": 3
+        },
+        "Bonos globales": {
+          "medio": 3.0,
+          "min": 3,
+          "max": 3,
+          "disponibles": 5.0,
+          "ultimo": 3
+        },
+        "CETES": {
+          "medio": 3.0,
+          "min": 3,
+          "max": 3,
+          "disponibles": 4.0,
+          "ultimo": 3
+        },
+        "Crédito global": {
+          "medio": 3.0,
+          "min": 3,
+          "max": 3,
+          "disponibles": 4.0,
+          "ultimo": 3
+        },
+        "FIBRAs": {
+          "medio": 3.0,
+          "min": 3,
+          "max": 3,
+          "disponibles": 4.2727272727272725,
+          "ultimo": 3
+        },
+        "Udibonos": {
+          "medio": 3.0,
+          "min": 3,
+          "max": 3,
+          "disponibles": 4.0,
+          "ultimo": 3
+        }
+      },
+      "montos": {
+        "1/N": {
+          "50000": {
+            "BBVA": {
+              "desviacion_total": 0.33392850724668255,
+              "desviacion_maxima": 0.3338666666666667,
+              "fuera_de_banda": [
+                "CETES28",
+                "EMB",
+                "EWJ",
+                "GLD",
+                "IEF",
+                "LQD",
+                "SPY",
+                "VNQ"
+              ],
+              "efectivo": 6.184058001585072,
+              "a_cetes28_por_redondeo": 0.3338666666666667,
+              "instrumentos": 29
+            },
+            "GBM+": {
+              "desviacion_total": 0.0543567424387614,
+              "desviacion_maxima": 0.054266666666666664,
+              "fuera_de_banda": [
+                "CETES28"
+              ],
+              "efectivo": 9.007577209478768,
+              "a_cetes28_por_redondeo": 0.054266666666666664,
+              "instrumentos": 29
+            }
+          },
+          "200000": {
+            "BBVA": {
+              "desviacion_total": 0.09991707713251125,
+              "desviacion_maxima": 0.09991666666666668,
+              "fuera_de_banda": [
+                "CETES28",
+                "SPY"
+              ],
+              "efectivo": 0.1641863378463313,
+              "a_cetes28_por_redondeo": 0.09991666666666668,
+              "instrumentos": 29
+            },
+            "GBM+": {
+              "desviacion_total": 0.00803769869715372,
+              "desviacion_maxima": 0.008016666666666665,
+              "fuera_de_banda": [],
+              "efectivo": 8.412812194845174,
+              "a_cetes28_por_redondeo": 0.008016666666666665,
+              "instrumentos": 29
+            }
+          },
+          "1000000": {
+            "BBVA": {
+              "desviacion_total": 0.01794735322668222,
+              "desviacion_maxima": 0.017946666666666666,
+              "fuera_de_banda": [],
+              "efectivo": 1.373120031086728,
+              "a_cetes28_por_redondeo": 0.017946666666666666,
+              "instrumentos": 29
+            },
+            "GBM+": {
+              "desviacion_total": 0.0010309312003580658,
+              "desviacion_maxima": 0.0010266666666666688,
+              "fuera_de_banda": [],
+              "efectivo": 8.529067382682115,
+              "a_cetes28_por_redondeo": 0.0010266666666666688,
+              "instrumentos": 29
+            }
+          },
+          "2000000": {
+            "BBVA": {
+              "desviacion_total": 0.013147131956065719,
+              "desviacion_maxima": 0.013146666666666668,
+              "fuera_de_banda": [],
+              "efectivo": 1.8611575961112976,
+              "a_cetes28_por_redondeo": 0.013146666666666668,
+              "instrumentos": 29
+            },
+            "GBM+": {
+              "desviacion_total": 0.0009526762011973014,
+              "desviacion_maxima": 0.0009516666666666701,
+              "fuera_de_banda": [],
+              "efectivo": 4.038138122297823,
+              "a_cetes28_por_redondeo": 0.0009516666666666701,
+              "instrumentos": 29
+            }
+          }
+        },
+        "tendencia": {
+          "50000": {
+            "BBVA": {
+              "desviacion_total": 0.22804402482546188,
+              "desviacion_maxima": 0.22800830927193166,
+              "fuera_de_banda": [
+                "CETES28",
+                "EMB",
+                "IEF",
+                "LQD",
+                "SPY",
+                "TLT"
+              ],
+              "efectivo": 3.572486675599066,
+              "a_cetes28_por_redondeo": 0.22800830927193166,
+              "instrumentos": 25
+            },
+            "GBM+": {
+              "desviacion_total": 0.024885225573861594,
+              "desviacion_maxima": 0.024808309271931644,
+              "fuera_de_banda": [
+                "CETES28"
+              ],
+              "efectivo": 7.69256151557056,
+              "a_cetes28_por_redondeo": 0.024808309271931644,
+              "instrumentos": 25
+            }
+          },
+          "200000": {
+            "BBVA": {
+              "desviacion_total": 0.0901626737721327,
+              "desviacion_maxima": 0.09015830927193164,
+              "fuera_de_banda": [
+                "CETES28",
+                "SPY"
+              ],
+              "efectivo": 1.749525370716583,
+              "a_cetes28_por_redondeo": 0.09015830927193164,
+              "instrumentos": 25
+            },
+            "GBM+": {
+              "desviacion_total": 0.007319163065087795,
+              "desviacion_maxima": 0.007308309271931657,
+              "fuera_de_banda": [],
+              "efectivo": 4.345242552750278,
+              "a_cetes28_por_redondeo": 0.007308309271931657,
+              "instrumentos": 25
+            }
+          },
+          "1000000": {
+            "BBVA": {
+              "desviacion_total": 0.014951464622559273,
+              "desviacion_maxima": 0.014948309271931637,
+              "fuera_de_banda": [],
+              "efectivo": 6.329327706713229,
+              "a_cetes28_por_redondeo": 0.014948309271931637,
+              "instrumentos": 25
+            },
+            "GBM+": {
+              "desviacion_total": 0.0014586693196654236,
+              "desviacion_maxima": 0.0014583092719316348,
+              "fuera_de_banda": [],
+              "efectivo": 0.7387219190131873,
+              "a_cetes28_por_redondeo": 0.0014583092719316348,
+              "instrumentos": 25
+            }
+          },
+          "2000000": {
+            "BBVA": {
+              "desviacion_total": 0.011574635279370974,
+              "desviacion_maxima": 0.011573309271931648,
+              "fuera_de_banda": [],
+              "efectivo": 5.341282660141587,
+              "a_cetes28_por_redondeo": 0.011573309271931648,
+              "instrumentos": 25
+            },
+            "GBM+": {
+              "desviacion_total": 0.0007295674447798748,
+              "desviacion_maxima": 0.0007283092719316542,
+              "fuera_de_banda": [],
+              "efectivo": 5.06994429579936,
+              "a_cetes28_por_redondeo": 0.0007283092719316542,
+              "instrumentos": 25
+            }
+          }
+        }
+      },
+      "monto_minimo_bbva": {
+        "1/N": 1000000,
+        "tendencia": 1000000
+      },
+      "vigente": {
+        "1/N": [
+          "BONOM10",
+          "BONOM3",
+          "BONOM5",
+          "CETES182",
+          "CETES28",
+          "CETES91",
+          "EMB",
+          "EWJ",
+          "EWZ",
+          "FIBRAMQ12.MX",
+          "FIBRAPL14.MX",
+          "FUNO11.MX",
+          "GFNORTEO.MX",
+          "GLD",
+          "HYG",
+          "IEF",
+          "INDA",
+          "IVVPESOISHRS.MX",
+          "LQD",
+          "NAFTRACISHRS.MX",
+          "SHY",
+          "SLV",
+          "SPY",
+          "TLT",
+          "UDIBONO10",
+          "UDIBONO20",
+          "UDIBONO3",
+          "VNQ",
+          "WALMEX.MX"
+        ],
+        "tendencia": [
+          "BONOM10",
+          "BONOM3",
+          "BONOM5",
+          "CETES182",
+          "CETES28",
+          "CETES91",
+          "EMB",
+          "EWJ",
+          "FIBRAMQ12.MX",
+          "FIBRAPL14.MX",
+          "FUNO11.MX",
+          "GFNORTEO.MX",
+          "HYG",
+          "IEF",
+          "INDA",
+          "IVVPESOISHRS.MX",
+          "LQD",
+          "NAFTRACISHRS.MX",
+          "SHY",
+          "SPY",
+          "TLT",
+          "UDIBONO10",
+          "UDIBONO3",
+          "VNQ",
+          "WALMEX.MX"
+        ]
+      },
+      "a": true,
+      "b": true,
+      "c": true,
+      "cumple": true
+    },
+    {
+      "tipo": "fijo",
+      "valor": 4,
+      "etiqueta": "k = 4",
+      "principal": {
+        "1/N": {
+          "rendimiento": 0.07349787110528916,
+          "caida": -0.11315469643223186,
+          "volatilidad": 0.0636726032742701,
+          "completa": 0.0728736847267677,
+          "caida_completa": -0.10091804143004413,
+          "diferencia": 0.000624186378521463,
+          "ic90": [
+            -0.005467005324337836,
+            0.0068071944381788195
+          ],
+          "diferencia_caida": -0.012236655002187735,
+          "seguimiento": 0.01273365232154773,
+          "equivalencia": "demostrada"
+        },
+        "tendencia": {
+          "rendimiento": 0.06270552121753226,
+          "caida": -0.05973279043957125,
+          "volatilidad": 0.0426597279969182,
+          "completa": 0.061533739581115965,
+          "caida_completa": -0.06754634846458085,
+          "diferencia": 0.0011717816364162914,
+          "ic90": [
+            -0.0034969710631738535,
+            0.0059775078325925626
+          ],
+          "diferencia_caida": 0.007813558025009604,
+          "seguimiento": 0.009292514580285554,
+          "equivalencia": "demostrada"
+        }
+      },
+      "sensibilidad": {
+        "1/N": {
+          "rendimiento": 0.09615200041159944,
+          "completa": 0.10349440116213282,
+          "diferencia": -0.007342400750533384,
+          "equivalencia": "puntual"
+        },
+        "tendencia": {
+          "rendimiento": 0.08624233114635427,
+          "completa": 0.09119551074654275,
+          "diferencia": -0.004953179600188484,
+          "equivalencia": "demostrada"
+        }
+      },
+      "fases_equivalentes": {
+        "1/N": 20,
+        "tendencia": 21
+      },
+      "instrumentos_medios": 38.83582089552239,
+      "instrumentos_al_final": 40,
+      "k_por_clase": {
+        "Acciones México": {
+          "medio": 4.0,
+          "min": 4,
+          "max": 4,
+          "disponibles": 26.0,
+          "ultimo": 4
+        },
+        "Acciones globales": {
+          "medio": 4.0,
+          "min": 4,
+          "max": 4,
+          "disponibles": 4.909090909090909,
+          "ultimo": 4
+        },
+        "Acciones por país": {
+          "medio": 4.0,
+          "min": 4,
+          "max": 4,
+          "disponibles": 35.72727272727273,
+          "ultimo": 4
+        },
+        "Activos reales": {
+          "medio": 4.0,
+          "min": 4,
+          "max": 4,
+          "disponibles": 4.0,
+          "ultimo": 4
+        },
+        "Bonos M": {
+          "medio": 4.0,
+          "min": 4,
+          "max": 4,
+          "disponibles": 5.0,
+          "ultimo": 4
+        },
+        "Bonos globales": {
+          "medio": 4.0,
+          "min": 4,
+          "max": 4,
+          "disponibles": 5.0,
+          "ultimo": 4
+        },
+        "CETES": {
+          "medio": 4.0,
+          "min": 4,
+          "max": 4,
+          "disponibles": 4.0,
+          "ultimo": 4
+        },
+        "Crédito global": {
+          "medio": 4.0,
+          "min": 4,
+          "max": 4,
+          "disponibles": 4.0,
+          "ultimo": 4
+        },
+        "FIBRAs": {
+          "medio": 4.0,
+          "min": 4,
+          "max": 4,
+          "disponibles": 4.2727272727272725,
+          "ultimo": 4
+        },
+        "Udibonos": {
+          "medio": 4.0,
+          "min": 4,
+          "max": 4,
+          "disponibles": 4.0,
+          "ultimo": 4
+        }
+      },
+      "montos": {
+        "1/N": {
+          "50000": {
+            "BBVA": {
+              "desviacion_total": 0.4196752676622465,
+              "desviacion_maxima": 0.4196,
+              "fuera_de_banda": [
+                "CETES28",
+                "EMB",
+                "EWJ",
+                "GLD",
+                "HYG",
+                "IEF",
+                "IWM",
+                "LQD",
+                "MBB",
+                "SHY",
+                "SPY",
+                "TIP",
+                "TLT",
+                "VNQ"
+              ],
+              "efectivo": 7.52676622463332,
+              "a_cetes28_por_redondeo": 0.4196,
+              "instrumentos": 39
+            },
+            "GBM+": {
+              "desviacion_total": 0.03565446746546429,
+              "desviacion_maxima": 0.0356,
+              "fuera_de_banda": [
+                "CETES28"
+              ],
+              "efectivo": 5.446746546433133,
+              "a_cetes28_por_redondeo": 0.0356,
+              "instrumentos": 39
+            }
+          },
+          "200000": {
+            "BBVA": {
+              "desviacion_total": 0.13225683544692607,
+              "desviacion_maxima": 0.13225,
+              "fuera_de_banda": [
+                "CETES28",
+                "GLD",
+                "SPY"
+              ],
+              "efectivo": 2.734178770391736,
+              "a_cetes28_por_redondeo": 0.13225,
+              "instrumentos": 39
+            },
+            "GBM+": {
+              "desviacion_total": 0.01125949246851604,
+              "desviacion_maxima": 0.011249999999999996,
+              "fuera_de_banda": [],
+              "efectivo": 3.796987406356493,
+              "a_cetes28_por_redondeo": 0.011249999999999996,
+              "instrumentos": 39
+            }
+          },
+          "1000000": {
+            "BBVA": {
+              "desviacion_total": 0.023842241746516495,
+              "desviacion_maxima": 0.02384,
+              "fuera_de_banda": [
+                "CETES28"
+              ],
+              "efectivo": 4.483493033098057,
+              "a_cetes28_por_redondeo": 0.02384,
+              "instrumentos": 39
+            },
+            "GBM+": {
+              "desviacion_total": 0.003681937470156363,
+              "desviacion_maxima": 0.0036799999999999992,
+              "fuera_de_banda": [],
+              "efectivo": 3.874940312700346,
+              "a_cetes28_por_redondeo": 0.0036799999999999992,
+              "instrumentos": 39
+            }
+          },
+          "2000000": {
+            "BBVA": {
+              "desviacion_total": 0.01439053820207427,
+              "desviacion_maxima": 0.01439,
+              "fuera_de_banda": [],
+              "efectivo": 2.152808296959847,
+              "a_cetes28_por_redondeo": 0.01439,
+              "instrumentos": 39
+            },
+            "GBM+": {
+              "desviacion_total": 0.0017502799706141329,
+              "desviacion_maxima": 0.001749999999999998,
+              "fuera_de_banda": [],
+              "efectivo": 1.1198824564926326,
+              "a_cetes28_por_redondeo": 0.001749999999999998,
+              "instrumentos": 39
+            }
+          }
+        },
+        "tendencia": {
+          "50000": {
+            "BBVA": {
+              "desviacion_total": 0.36512063671267087,
+              "desviacion_maxima": 0.3650266446277499,
+              "fuera_de_banda": [
+                "CETES28",
+                "EMB",
+                "EWJ",
+                "HYG",
+                "IEF",
+                "IWM",
+                "LQD",
+                "MBB",
+                "SHY",
+                "SPY",
+                "TIP",
+                "VNQ"
+              ],
+              "efectivo": 9.39823060339404,
+              "a_cetes28_por_redondeo": 0.3650266446277499,
+              "instrumentos": 34
+            },
+            "GBM+": {
+              "desviacion_total": 0.01727506608956456,
+              "desviacion_maxima": 0.01722664462774992,
+              "fuera_de_banda": [],
+              "efectivo": 4.841168292761722,
+              "a_cetes28_por_redondeo": 0.01722664462774992,
+              "instrumentos": 34
+            }
+          },
+          "200000": {
+            "BBVA": {
+              "desviacion_total": 0.10669372152307596,
+              "desviacion_maxima": 0.10667664462774992,
+              "fuera_de_banda": [
+                "CETES28",
+                "SPY"
+              ],
+              "efectivo": 6.826846575597301,
+              "a_cetes28_por_redondeo": 0.10667664462774992,
+              "instrumentos": 34
+            },
+            "GBM+": {
+              "desviacion_total": 0.006079522342044107,
+              "desviacion_maxima": 0.006076644627749914,
+              "fuera_de_banda": [],
+              "efectivo": 1.147174162848387,
+              "a_cetes28_por_redondeo": 0.006076644627749914,
+              "instrumentos": 34
+            }
+          },
+          "1000000": {
+            "BBVA": {
+              "desviacion_total": 0.016956864043262805,
+              "desviacion_maxima": 0.01695664462774993,
+              "fuera_de_banda": [],
+              "efectivo": 0.41927325166761875,
+              "a_cetes28_por_redondeo": 0.01695664462774993,
+              "instrumentos": 34
+            },
+            "GBM+": {
+              "desviacion_total": 0.0011678223408234057,
+              "desviacion_maxima": 0.001166644627749916,
+              "fuera_de_banda": [],
+              "efectivo": 2.335868372931145,
+              "a_cetes28_por_redondeo": 0.001166644627749916,
+              "instrumentos": 34
+            }
+          },
+          "2000000": {
+            "BBVA": {
+              "desviacion_total": 0.009743154293697936,
+              "desviacion_maxima": 0.009741644627749915,
+              "fuera_de_banda": [],
+              "efectivo": 5.999548244057223,
+              "a_cetes28_por_redondeo": 0.009741644627749915,
+              "instrumentos": 34
+            },
+            "GBM+": {
+              "desviacion_total": 0.0004478079655563837,
+              "desviacion_maxima": 0.00044664462774991753,
+              "fuera_de_banda": [],
+              "efectivo": 4.614235677756369,
+              "a_cetes28_por_redondeo": 0.00044664462774991753,
+              "instrumentos": 34
+            }
+          }
+        }
+      },
+      "monto_minimo_bbva": {
+        "1/N": 2000000,
+        "tendencia": 1000000
+      },
+      "vigente": {
+        "1/N": [
+          "BONOM10",
+          "BONOM20",
+          "BONOM3",
+          "BONOM5",
+          "CEMEXCPO.MX",
+          "CETES182",
+          "CETES28",
+          "CETES364",
+          "CETES91",
+          "COMT",
+          "DANHOS13.MX",
+          "EMB",
+          "EWG",
+          "EWJ",
+          "EWZ",
+          "FIBRAMQ12.MX",
+          "FIBRAPL14.MX",
+          "FUNO11.MX",
+          "FXI",
+          "GFNORTEO.MX",
+          "GLD",
+          "HYG",
+          "IEF",
+          "IVVPESOISHRS.MX",
+          "IWM",
+          "LQD",
+          "MBB",
+          "NAFTRACISHRS.MX",
+          "SHY",
+          "SLV",
+          "SPY",
+          "TIP",
+          "TLT",
+          "UDIBONO10",
+          "UDIBONO20",
+          "UDIBONO3",
+          "UDIBONO30",
+          "VNQ",
+          "WALMEX.MX"
+        ],
+        "tendencia": [
+          "BONOM10",
+          "BONOM20",
+          "BONOM3",
+          "BONOM5",
+          "CEMEXCPO.MX",
+          "CETES182",
+          "CETES28",
+          "CETES364",
+          "CETES91",
+          "COMT",
+          "DANHOS13.MX",
+          "EMB",
+          "EWG",
+          "EWJ",
+          "FIBRAMQ12.MX",
+          "FIBRAPL14.MX",
+          "FUNO11.MX",
+          "FXI",
+          "GFNORTEO.MX",
+          "HYG",
+          "IEF",
+          "IVVPESOISHRS.MX",
+          "IWM",
+          "LQD",
+          "MBB",
+          "NAFTRACISHRS.MX",
+          "SHY",
+          "SPY",
+          "TIP",
+          "TLT",
+          "UDIBONO10",
+          "UDIBONO3",
+          "VNQ",
+          "WALMEX.MX"
+        ]
+      },
+      "a": true,
+      "b": true,
+      "c": true,
+      "cumple": true
+    },
+    {
+      "tipo": "fijo",
+      "valor": 5,
+      "etiqueta": "k = 5",
+      "principal": {
+        "1/N": {
+          "rendimiento": 0.07206380876291285,
+          "caida": -0.12063337207062486,
+          "volatilidad": 0.06328465913739294,
+          "completa": 0.0728736847267677,
+          "caida_completa": -0.10091804143004413,
+          "diferencia": -0.0008098759638548447,
+          "ic90": [
+            -0.006575181136524967,
+            0.0050185502486121865
+          ],
+          "diferencia_caida": -0.01971533064058073,
+          "seguimiento": 0.010374560177453784,
+          "equivalencia": "demostrada"
+        },
+        "tendencia": {
+          "rendimiento": 0.061616108429710215,
+          "caida": -0.06545950495760877,
+          "volatilidad": 0.042342147825357314,
+          "completa": 0.061533739581115965,
+          "caida_completa": -0.06754634846458085,
+          "diferencia": 8.236884859424976e-05,
+          "ic90": [
+            -0.00379387961068042,
+            0.004050716685445658
+          ],
+          "diferencia_caida": 0.0020868435069720803,
+          "seguimiento": 0.00795714666992529,
+          "equivalencia": "demostrada"
+        }
+      },
+      "sensibilidad": {
+        "1/N": {
+          "rendimiento": 0.09685214862677571,
+          "completa": 0.10349440116213282,
+          "diferencia": -0.006642252535357107,
+          "equivalencia": "puntual"
+        },
+        "tendencia": {
+          "rendimiento": 0.08574852508456043,
+          "completa": 0.09119551074654275,
+          "diferencia": -0.005446985661982318,
+          "equivalencia": "demostrada"
+        }
+      },
+      "fases_equivalentes": {
+        "1/N": 16,
+        "tendencia": 21
+      },
+      "instrumentos_medios": 43.791044776119406,
+      "instrumentos_al_final": 46,
+      "k_por_clase": {
+        "Acciones México": {
+          "medio": 5.0,
+          "min": 5,
+          "max": 5,
+          "disponibles": 26.0,
+          "ultimo": 5
+        },
+        "Acciones globales": {
+          "medio": 5.0,
+          "min": 5,
+          "max": 5,
+          "disponibles": 4.909090909090909,
+          "ultimo": 5
+        },
+        "Acciones por país": {
+          "medio": 5.0,
+          "min": 5,
+          "max": 5,
+          "disponibles": 35.72727272727273,
+          "ultimo": 5
+        },
+        "Activos reales": {
+          "medio": 5.0,
+          "min": 5,
+          "max": 5,
+          "disponibles": 4.0,
+          "ultimo": 5
+        },
+        "Bonos M": {
+          "medio": 5.0,
+          "min": 5,
+          "max": 5,
+          "disponibles": 5.0,
+          "ultimo": 5
+        },
+        "Bonos globales": {
+          "medio": 5.0,
+          "min": 5,
+          "max": 5,
+          "disponibles": 5.0,
+          "ultimo": 5
+        },
+        "CETES": {
+          "medio": 5.0,
+          "min": 5,
+          "max": 5,
+          "disponibles": 4.0,
+          "ultimo": 5
+        },
+        "Crédito global": {
+          "medio": 5.0,
+          "min": 5,
+          "max": 5,
+          "disponibles": 4.0,
+          "ultimo": 5
+        },
+        "FIBRAs": {
+          "medio": 5.0,
+          "min": 5,
+          "max": 5,
+          "disponibles": 4.2727272727272725,
+          "ultimo": 5
+        },
+        "Udibonos": {
+          "medio": 5.0,
+          "min": 5,
+          "max": 5,
+          "disponibles": 4.0,
+          "ultimo": 5
+        }
+      },
+      "montos": {
+        "1/N": {
+          "50000": {
+            "BBVA": {
+              "desviacion_total": 0.399842517334675,
+              "desviacion_maxima": 0.3998,
+              "fuera_de_banda": [
+                "CETES28",
+                "EMB",
+                "GLD",
+                "HYG",
+                "IWM",
+                "LQD",
+                "MBB",
+                "SPY",
+                "VNQ"
+              ],
+              "efectivo": 4.2517334674957965,
+              "a_cetes28_por_redondeo": 0.3998,
+              "instrumentos": 45
+            },
+            "GBM+": {
+              "desviacion_total": 0.03523010027923584,
+              "desviacion_maxima": 0.035199999999999995,
+              "fuera_de_banda": [
+                "CETES28"
+              ],
+              "efectivo": 3.0100279235921334,
+              "a_cetes28_por_redondeo": 0.035199999999999995,
+              "instrumentos": 45
+            }
+          },
+          "200000": {
+            "BBVA": {
+              "desviacion_total": 0.15070183423234199,
+              "desviacion_maxima": 0.1507,
+              "fuera_de_banda": [
+                "CETES28",
+                "GLD",
+                "IWM",
+                "SPY"
+              ],
+              "efectivo": 0.7336929367738776,
+              "a_cetes28_por_redondeo": 0.1507,
+              "instrumentos": 45
+            },
+            "GBM+": {
+              "desviacion_total": 0.011715375273704549,
+              "desviacion_maxima": 0.011700000000000002,
+              "fuera_de_banda": [],
+              "efectivo": 6.150109481764957,
+              "a_cetes28_por_redondeo": 0.011700000000000002,
+              "instrumentos": 45
+            }
+          },
+          "1000000": {
+            "BBVA": {
+              "desviacion_total": 0.03416453432681191,
+              "desviacion_maxima": 0.034159999999999996,
+              "fuera_de_banda": [
+                "CETES28"
+              ],
+              "efectivo": 9.068653623806313,
+              "a_cetes28_por_redondeo": 0.034159999999999996,
+              "instrumentos": 45
+            },
+            "GBM+": {
+              "desviacion_total": 0.0037932402763748256,
+              "desviacion_maxima": 0.0037899999999999982,
+              "fuera_de_banda": [],
+              "efectivo": 6.480552749708295,
+              "a_cetes28_por_redondeo": 0.0037899999999999982,
+              "instrumentos": 45
+            }
+          },
+          "2000000": {
+            "BBVA": {
+              "desviacion_total": 0.013120577889823983,
+              "desviacion_maxima": 0.01312,
+              "fuera_de_banda": [],
+              "efectivo": 2.311559295747429,
+              "a_cetes28_por_redondeo": 0.01312,
+              "instrumentos": 45
+            },
+            "GBM+": {
+              "desviacion_total": 0.0017250802762985365,
+              "desviacion_maxima": 0.0017249999999999974,
+              "fuera_de_banda": [],
+              "efectivo": 0.3211051942780614,
+              "a_cetes28_por_redondeo": 0.0017249999999999974,
+              "instrumentos": 45
+            }
+          }
+        },
+        "tendencia": {
+          "50000": {
+            "BBVA": {
+              "desviacion_total": 0.36635937540097185,
+              "desviacion_maxima": 0.3663160194739699,
+              "fuera_de_banda": [
+                "CETES28",
+                "EMB",
+                "EWJ",
+                "HYG",
+                "IWM",
+                "LQD",
+                "MBB",
+                "SHY",
+                "SPY",
+                "TIP",
+                "VNQ"
+              ],
+              "efectivo": 4.335499567929219,
+              "a_cetes28_por_redondeo": 0.3663160194739699,
+              "instrumentos": 39
+            },
+            "GBM+": {
+              "desviacion_total": 0.027595960583472252,
+              "desviacion_maxima": 0.02751601947396995,
+              "fuera_de_banda": [
+                "CETES28"
+              ],
+              "efectivo": 7.994017817974964,
+              "a_cetes28_por_redondeo": 0.02751601947396995,
+              "instrumentos": 39
+            }
+          },
+          "200000": {
+            "BBVA": {
+              "desviacion_total": 0.11833489983443807,
+              "desviacion_maxima": 0.11831601947396994,
+              "fuera_de_banda": [
+                "CETES28",
+                "IWM",
+                "SPY"
+              ],
+              "efectivo": 7.551771658239886,
+              "a_cetes28_por_redondeo": 0.11831601947396994,
+              "instrumentos": 39
+            },
+            "GBM+": {
+              "desviacion_total": 0.00857596681039333,
+              "desviacion_maxima": 0.008566019473969927,
+              "fuera_de_banda": [],
+              "efectivo": 3.978562040341785,
+              "a_cetes28_por_redondeo": 0.008566019473969927,
+              "instrumentos": 39
+            }
+          },
+          "1000000": {
+            "BBVA": {
+              "desviacion_total": 0.03102993640193862,
+              "desviacion_maxima": 0.031026019473969935,
+              "fuera_de_banda": [
+                "CETES28"
+              ],
+              "efectivo": 7.831993292085826,
+              "a_cetes28_por_redondeo": 0.031026019473969935,
+              "instrumentos": 39
+            },
+            "GBM+": {
+              "desviacion_total": 0.0014785868031454074,
+              "desviacion_maxima": 0.0014760194739699417,
+              "fuera_de_banda": [],
+              "efectivo": 5.132795705809258,
+              "a_cetes28_por_redondeo": 0.0014760194739699417,
+              "instrumentos": 39
+            }
+          },
+          "2000000": {
+            "BBVA": {
+              "desviacion_total": 0.01463814939014496,
+              "desviacion_maxima": 0.014636019473969947,
+              "fuera_de_banda": [],
+              "efectivo": 8.515939409611747,
+              "a_cetes28_por_redondeo": 0.014636019473969947,
+              "instrumentos": 39
+            },
+            "GBM+": {
+              "desviacion_total": 0.0005463349272108097,
+              "desviacion_maxima": 0.0005460194739699414,
+              "fuera_de_banda": [],
+              "efectivo": 1.2580876732245088,
+              "a_cetes28_por_redondeo": 0.0005460194739699414,
+              "instrumentos": 39
+            }
+          }
+        }
+      },
+      "monto_minimo_bbva": {
+        "1/N": 2000000,
+        "tendencia": 2000000
+      },
+      "vigente": {
+        "1/N": [
+          "BONOM10",
+          "BONOM20",
+          "BONOM3",
+          "BONOM30",
+          "BONOM5",
+          "BWX",
+          "CEMEXCPO.MX",
+          "CETES182",
+          "CETES28",
+          "CETES364",
+          "CETES91",
+          "COMT",
+          "DANHOS13.MX",
+          "EEM",
+          "EMB",
+          "EWG",
+          "EWJ",
+          "EWY",
+          "EWZ",
+          "FEMSAUBD.MX",
+          "FIBRAMQ12.MX",
+          "FIBRAPL14.MX",
+          "FMTY14.MX",
+          "FUNO11.MX",
+          "FXI",
+          "GFNORTEO.MX",
+          "GLD",
+          "HYG",
+          "IEF",
+          "IVVPESOISHRS.MX",
+          "IWM",
+          "LQD",
+          "MBB",
+          "NAFTRACISHRS.MX",
+          "SHY",
+          "SLV",
+          "SPY",
+          "TIP",
+          "TLT",
+          "UDIBONO10",
+          "UDIBONO20",
+          "UDIBONO3",
+          "UDIBONO30",
+          "VNQ",
+          "WALMEX.MX"
+        ],
+        "tendencia": [
+          "BONOM10",
+          "BONOM20",
+          "BONOM3",
+          "BONOM5",
+          "BWX",
+          "CEMEXCPO.MX",
+          "CETES182",
+          "CETES28",
+          "CETES364",
+          "CETES91",
+          "COMT",
+          "DANHOS13.MX",
+          "EEM",
+          "EMB",
+          "EWG",
+          "EWJ",
+          "EWY",
+          "FEMSAUBD.MX",
+          "FIBRAMQ12.MX",
+          "FIBRAPL14.MX",
+          "FMTY14.MX",
+          "FUNO11.MX",
+          "FXI",
+          "GFNORTEO.MX",
+          "HYG",
+          "IEF",
+          "IVVPESOISHRS.MX",
+          "IWM",
+          "LQD",
+          "MBB",
+          "NAFTRACISHRS.MX",
+          "SHY",
+          "SPY",
+          "TIP",
+          "TLT",
+          "UDIBONO10",
+          "UDIBONO3",
+          "VNQ",
+          "WALMEX.MX"
+        ]
+      },
+      "a": true,
+      "b": true,
+      "c": true,
+      "cumple": true
+    },
+    {
+      "tipo": "fijo",
+      "valor": 6,
+      "etiqueta": "k = 6",
+      "principal": {
+        "1/N": {
+          "rendimiento": 0.07644260913990975,
+          "caida": -0.11885768014081954,
+          "volatilidad": 0.06455157032900502,
+          "completa": 0.0728736847267677,
+          "caida_completa": -0.10091804143004413,
+          "diferencia": 0.0035689244131420494,
+          "ic90": [
+            -0.002436760470260253,
+            0.009274006870992049
+          ],
+          "diferencia_caida": -0.01793963871077542,
+          "seguimiento": 0.010216624620625114,
+          "equivalencia": "demostrada"
+        },
+        "tendencia": {
+          "rendimiento": 0.06374938147180287,
+          "caida": -0.0664244159938846,
+          "volatilidad": 0.042730303227679074,
+          "completa": 0.061533739581115965,
+          "caida_completa": -0.06754634846458085,
+          "diferencia": 0.0022156418906869035,
+          "ic90": [
+            -0.002179380987468241,
+            0.006798816802023101
+          ],
+          "diferencia_caida": 0.001121932470696252,
+          "seguimiento": 0.00766508861490327,
+          "equivalencia": "demostrada"
+        }
+      },
+      "sensibilidad": {
+        "1/N": {
+          "rendimiento": 0.100164682057438,
+          "completa": 0.10349440116213282,
+          "diferencia": -0.003329719104694817,
+          "equivalencia": "demostrada"
+        },
+        "tendencia": {
+          "rendimiento": 0.08794729601710638,
+          "completa": 0.09119551074654275,
+          "diferencia": -0.0032482147294363717,
+          "equivalencia": "demostrada"
+        }
+      },
+      "fases_equivalentes": {
+        "1/N": 20,
+        "tendencia": 21
+      },
+      "instrumentos_medios": 45.94776119402985,
+      "instrumentos_al_final": 49,
+      "k_por_clase": {
+        "Acciones México": {
+          "medio": 6.0,
+          "min": 6,
+          "max": 6,
+          "disponibles": 26.0,
+          "ultimo": 6
+        },
+        "Acciones globales": {
+          "medio": 6.0,
+          "min": 6,
+          "max": 6,
+          "disponibles": 4.909090909090909,
+          "ultimo": 6
+        },
+        "Acciones por país": {
+          "medio": 6.0,
+          "min": 6,
+          "max": 6,
+          "disponibles": 35.72727272727273,
+          "ultimo": 6
+        },
+        "Activos reales": {
+          "medio": 6.0,
+          "min": 6,
+          "max": 6,
+          "disponibles": 4.0,
+          "ultimo": 6
+        },
+        "Bonos M": {
+          "medio": 6.0,
+          "min": 6,
+          "max": 6,
+          "disponibles": 5.0,
+          "ultimo": 6
+        },
+        "Bonos globales": {
+          "medio": 6.0,
+          "min": 6,
+          "max": 6,
+          "disponibles": 5.0,
+          "ultimo": 6
+        },
+        "CETES": {
+          "medio": 6.0,
+          "min": 6,
+          "max": 6,
+          "disponibles": 4.0,
+          "ultimo": 6
+        },
+        "Crédito global": {
+          "medio": 6.0,
+          "min": 6,
+          "max": 6,
+          "disponibles": 4.0,
+          "ultimo": 6
+        },
+        "FIBRAs": {
+          "medio": 6.0,
+          "min": 6,
+          "max": 6,
+          "disponibles": 4.2727272727272725,
+          "ultimo": 6
+        },
+        "Udibonos": {
+          "medio": 6.0,
+          "min": 6,
+          "max": 6,
+          "disponibles": 4.0,
+          "ultimo": 6
+        }
+      },
+      "montos": {
+        "1/N": {
+          "50000": {
+            "BBVA": {
+              "desviacion_total": 0.4416363291565183,
+              "desviacion_maxima": 0.4416,
+              "fuera_de_banda": [
+                "CETES28",
+                "EMB",
+                "GLD",
+                "HYG",
+                "LQD",
+                "MBB",
+                "VNQ"
+              ],
+              "efectivo": 3.632915651825897,
+              "a_cetes28_por_redondeo": 0.4416,
+              "instrumentos": 48
+            },
+            "GBM+": {
+              "desviacion_total": 0.03580200022735596,
+              "desviacion_maxima": 0.0358,
+              "fuera_de_banda": [
+                "CETES28"
+              ],
+              "efectivo": 0.20002273558930028,
+              "a_cetes28_por_redondeo": 0.0358,
+              "instrumentos": 48
+            }
+          },
+          "200000": {
+            "BBVA": {
+              "desviacion_total": 0.15276442005263305,
+              "desviacion_maxima": 0.15275,
+              "fuera_de_banda": [
+                "CETES28",
+                "GLD"
+              ],
+              "efectivo": 5.76802105322713,
+              "a_cetes28_por_redondeo": 0.15275,
+              "instrumentos": 48
+            },
+            "GBM+": {
+              "desviacion_total": 0.013052375219345108,
+              "desviacion_maxima": 0.013049999999999999,
+              "fuera_de_banda": [],
+              "efectivo": 0.9500877380487509,
+              "a_cetes28_por_redondeo": 0.013049999999999999,
+              "instrumentos": 48
+            }
+          },
+          "1000000": {
+            "BBVA": {
+              "desviacion_total": 0.03245138118639959,
+              "desviacion_maxima": 0.03245,
+              "fuera_de_banda": [
+                "CETES28"
+              ],
+              "efectivo": 2.762372799217701,
+              "a_cetes28_por_redondeo": 0.03245,
+              "instrumentos": 48
+            },
+            "GBM+": {
+              "desviacion_total": 0.0037619352159881676,
+              "desviacion_maxima": 0.0037599999999999995,
+              "fuera_de_banda": [],
+              "efectivo": 3.87043197627645,
+              "a_cetes28_por_redondeo": 0.0037599999999999995,
+              "instrumentos": 48
+            }
+          },
+          "2000000": {
+            "BBVA": {
+              "desviacion_total": 0.0168504535348678,
+              "desviacion_maxima": 0.016849999999999997,
+              "fuera_de_banda": [],
+              "efectivo": 1.8141394711565226,
+              "a_cetes28_por_redondeo": 0.016849999999999997,
+              "instrumentos": 48
+            },
+            "GBM+": {
+              "desviacion_total": 0.0017521177165985228,
+              "desviacion_maxima": 0.001749999999999998,
+              "fuera_de_banda": [],
+              "efectivo": 8.470866393996403,
+              "a_cetes28_por_redondeo": 0.001749999999999998,
+              "instrumentos": 48
+            }
+          }
+        },
+        "tendencia": {
+          "50000": {
+            "BBVA": {
+              "desviacion_total": 0.38156599554605136,
+              "desviacion_maxima": 0.3815270260557533,
+              "fuera_de_banda": [
+                "CETES28",
+                "EFA",
+                "EMB",
+                "EWC",
+                "HYG",
+                "IWM",
+                "LQD",
+                "MBB",
+                "SHY",
+                "SPY",
+                "TIP",
+                "VNQ"
+              ],
+              "efectivo": 3.897368124969944,
+              "a_cetes28_por_redondeo": 0.3815270260557533,
+              "instrumentos": 41
+            },
+            "GBM+": {
+              "desviacion_total": 0.02779473310180902,
+              "desviacion_maxima": 0.027727026055753223,
+              "fuera_de_banda": [
+                "CETES28"
+              ],
+              "efectivo": 6.771123700738826,
+              "a_cetes28_por_redondeo": 0.027727026055753223,
+              "instrumentos": 41
+            }
+          },
+          "200000": {
+            "BBVA": {
+              "desviacion_total": 0.11323992157124825,
+              "desviacion_maxima": 0.11322702605575324,
+              "fuera_de_banda": [
+                "CETES28",
+                "IWM",
+                "SPY"
+              ],
+              "efectivo": 5.159882578649558,
+              "a_cetes28_por_redondeo": 0.11322702605575324,
+              "instrumentos": 41
+            },
+            "GBM+": {
+              "desviacion_total": 0.008384589330065247,
+              "desviacion_maxima": 0.008377026055753217,
+              "fuera_de_banda": [],
+              "efectivo": 3.026986105454853,
+              "a_cetes28_por_redondeo": 0.008377026055753217,
+              "instrumentos": 41
+            }
+          },
+          "1000000": {
+            "BBVA": {
+              "desviacion_total": 0.02299184059338092,
+              "desviacion_maxima": 0.02298702605575323,
+              "fuera_de_banda": [
+                "CETES28"
+              ],
+              "efectivo": 9.63745715864934,
+              "a_cetes28_por_redondeo": 0.02298702605575323,
+              "instrumentos": 41
+            },
+            "GBM+": {
+              "desviacion_total": 0.0014013893231224995,
+              "desviacion_maxima": 0.001397026055753231,
+              "fuera_de_banda": [],
+              "efectivo": 8.734916641726159,
+              "a_cetes28_por_redondeo": 0.001397026055753231,
+              "instrumentos": 41
+            }
+          },
+          "2000000": {
+            "BBVA": {
+              "desviacion_total": 0.013668033727505928,
+              "desviacion_maxima": 0.013667026055753234,
+              "fuera_de_banda": [],
+              "efectivo": 4.047450817190111,
+              "a_cetes28_por_redondeo": 0.013667026055753234,
+              "instrumentos": 41
+            },
+            "GBM+": {
+              "desviacion_total": 0.0005324799478745442,
+              "desviacion_maxima": 0.0005320260557532264,
+              "fuera_de_banda": [],
+              "efectivo": 1.8323322916403413,
+              "a_cetes28_por_redondeo": 0.0005320260557532264,
+              "instrumentos": 41
+            }
+          }
+        }
+      },
+      "monto_minimo_bbva": {
+        "1/N": 2000000,
+        "tendencia": 2000000
+      },
+      "vigente": {
+        "1/N": [
+          "BONOM10",
+          "BONOM20",
+          "BONOM3",
+          "BONOM30",
+          "BONOM5",
+          "BWX",
+          "CEMEXCPO.MX",
+          "CETES182",
+          "CETES28",
+          "CETES364",
+          "CETES91",
+          "COMT",
+          "DANHOS13.MX",
+          "EEM",
+          "EFA",
+          "EMB",
+          "EWC",
+          "EWG",
+          "EWJ",
+          "EWU",
+          "EWY",
+          "EWZ",
+          "FEMSAUBD.MX",
+          "FIBRAMQ12.MX",
+          "FIBRAPL14.MX",
+          "FMTY14.MX",
+          "FUNO11.MX",
+          "GFNORTEO.MX",
+          "GLD",
+          "GMEXICOB.MX",
+          "HYG",
+          "IEF",
+          "IVVPESOISHRS.MX",
+          "IWM",
+          "LQD",
+          "MBB",
+          "NAFTRACISHRS.MX",
+          "SHY",
+          "SLV",
+          "SPY",
+          "TIP",
+          "TLT",
+          "UDIBONO10",
+          "UDIBONO20",
+          "UDIBONO3",
+          "UDIBONO30",
+          "VNQ",
+          "WALMEX.MX"
+        ],
+        "tendencia": [
+          "BONOM10",
+          "BONOM20",
+          "BONOM3",
+          "BONOM5",
+          "BWX",
+          "CEMEXCPO.MX",
+          "CETES182",
+          "CETES28",
+          "CETES364",
+          "CETES91",
+          "COMT",
+          "DANHOS13.MX",
+          "EEM",
+          "EFA",
+          "EMB",
+          "EWC",
+          "EWG",
+          "EWJ",
+          "EWU",
+          "EWY",
+          "FEMSAUBD.MX",
+          "FIBRAMQ12.MX",
+          "FIBRAPL14.MX",
+          "FMTY14.MX",
+          "FUNO11.MX",
+          "GFNORTEO.MX",
+          "HYG",
+          "IEF",
+          "IVVPESOISHRS.MX",
+          "IWM",
+          "LQD",
+          "MBB",
+          "NAFTRACISHRS.MX",
+          "SHY",
+          "SPY",
+          "TIP",
+          "TLT",
+          "UDIBONO10",
+          "UDIBONO3",
+          "VNQ",
+          "WALMEX.MX"
+        ]
+      },
+      "a": true,
+      "b": true,
+      "c": true,
+      "cumple": true
+    },
+    {
+      "tipo": "fijo",
+      "valor": 7,
+      "etiqueta": "k = 7",
+      "principal": {
+        "1/N": {
+          "rendimiento": 0.0740751338968233,
+          "caida": -0.1211962831376947,
+          "volatilidad": 0.06429251416408568,
+          "completa": 0.0728736847267677,
+          "caida_completa": -0.10091804143004413,
+          "diferencia": 0.0012014491700556018,
+          "ic90": [
+            -0.00423249198875163,
+            0.006158938787013546
+          ],
+          "diferencia_caida": -0.02027824170765058,
+          "seguimiento": 0.009545616817346758,
+          "equivalencia": "no"
+        },
+        "tendencia": {
+          "rendimiento": 0.06210181784226587,
+          "caida": -0.06672037924397434,
+          "volatilidad": 0.04271390821099135,
+          "completa": 0.061533739581115965,
+          "caida_completa": -0.06754634846458085,
+          "diferencia": 0.0005680782611499069,
+          "ic90": [
+            -0.0027076980038687228,
+            0.004192872640477056
+          ],
+          "diferencia_caida": 0.000825969220606515,
+          "seguimiento": 0.007000150125361479,
+          "equivalencia": "demostrada"
+        }
+      },
+      "sensibilidad": {
+        "1/N": {
+          "rendimiento": 0.0996798006445061,
+          "completa": 0.10349440116213282,
+          "diferencia": -0.0038146005176267206,
+          "equivalencia": "demostrada"
+        },
+        "tendencia": {
+          "rendimiento": 0.08681663255628691,
+          "completa": 0.09119551074654275,
+          "diferencia": -0.004378878190255842,
+          "equivalencia": "demostrada"
+        }
+      },
+      "fases_equivalentes": {
+        "1/N": 18,
+        "tendencia": 21
+      },
+      "instrumentos_medios": 47.8955223880597,
+      "instrumentos_al_final": 51,
+      "k_por_clase": {
+        "Acciones México": {
+          "medio": 7.0,
+          "min": 7,
+          "max": 7,
+          "disponibles": 26.0,
+          "ultimo": 7
+        },
+        "Acciones globales": {
+          "medio": 7.0,
+          "min": 7,
+          "max": 7,
+          "disponibles": 4.909090909090909,
+          "ultimo": 7
+        },
+        "Acciones por país": {
+          "medio": 7.0,
+          "min": 7,
+          "max": 7,
+          "disponibles": 35.72727272727273,
+          "ultimo": 7
+        },
+        "Activos reales": {
+          "medio": 7.0,
+          "min": 7,
+          "max": 7,
+          "disponibles": 4.0,
+          "ultimo": 7
+        },
+        "Bonos M": {
+          "medio": 7.0,
+          "min": 7,
+          "max": 7,
+          "disponibles": 5.0,
+          "ultimo": 7
+        },
+        "Bonos globales": {
+          "medio": 7.0,
+          "min": 7,
+          "max": 7,
+          "disponibles": 5.0,
+          "ultimo": 7
+        },
+        "CETES": {
+          "medio": 7.0,
+          "min": 7,
+          "max": 7,
+          "disponibles": 4.0,
+          "ultimo": 7
+        },
+        "Crédito global": {
+          "medio": 7.0,
+          "min": 7,
+          "max": 7,
+          "disponibles": 4.0,
+          "ultimo": 7
+        },
+        "FIBRAs": {
+          "medio": 7.0,
+          "min": 7,
+          "max": 7,
+          "disponibles": 4.2727272727272725,
+          "ultimo": 7
+        },
+        "Udibonos": {
+          "medio": 7.0,
+          "min": 7,
+          "max": 7,
+          "disponibles": 4.0,
+          "ultimo": 7
+        }
+      },
+      "montos": {
+        "1/N": {
+          "50000": {
+            "BBVA": {
+              "desviacion_total": 0.45205707251217503,
+              "desviacion_maxima": 0.45199999999999996,
+              "fuera_de_banda": [
+                "CETES28",
+                "EMB",
+                "GLD",
+                "HYG",
+                "LQD",
+                "MBB",
+                "VNQ"
+              ],
+              "efectivo": 5.707251217500016,
+              "a_cetes28_por_redondeo": 0.45199999999999996,
+              "instrumentos": 50
+            },
+            "GBM+": {
+              "desviacion_total": 0.04281810057678223,
+              "desviacion_maxima": 0.0428,
+              "fuera_de_banda": [
+                "CETES28"
+              ],
+              "efectivo": 1.8100576782308053,
+              "a_cetes28_por_redondeo": 0.0428,
+              "instrumentos": 50
+            }
+          },
+          "200000": {
+            "BBVA": {
+              "desviacion_total": 0.16295981822943936,
+              "desviacion_maxima": 0.16295,
+              "fuera_de_banda": [
+                "CETES28",
+                "GLD"
+              ],
+              "efectivo": 3.927291775762569,
+              "a_cetes28_por_redondeo": 0.16295,
+              "instrumentos": 50
+            },
+            "GBM+": {
+              "desviacion_total": 0.013874750578880324,
+              "desviacion_maxima": 0.013850000000000001,
+              "fuera_de_banda": [],
+              "efectivo": 9.900231552135665,
+              "a_cetes28_por_redondeo": 0.013850000000000001,
+              "instrumentos": 50
+            }
+          },
+          "1000000": {
+            "BBVA": {
+              "desviacion_total": 0.03483453670577948,
+              "desviacion_maxima": 0.03483,
+              "fuera_de_banda": [
+                "CETES28"
+              ],
+              "efectivo": 9.073411558987573,
+              "a_cetes28_por_redondeo": 0.03483,
+              "instrumentos": 50
+            },
+            "GBM+": {
+              "desviacion_total": 0.004033585590400705,
+              "desviacion_maxima": 0.004029999999999999,
+              "fuera_de_banda": [],
+              "efectivo": 7.171180801466107,
+              "a_cetes28_por_redondeo": 0.004029999999999999,
+              "instrumentos": 50
+            }
+          },
+          "2000000": {
+            "BBVA": {
+              "desviacion_total": 0.01758681834591818,
+              "desviacion_maxima": 0.017584999999999996,
+              "fuera_de_banda": [],
+              "efectivo": 7.273383672814816,
+              "a_cetes28_por_redondeo": 0.017584999999999996,
+              "instrumentos": 50
+            },
+            "GBM+": {
+              "desviacion_total": 0.0017218480895042562,
+              "desviacion_maxima": 0.0017199999999999993,
+              "fuera_de_banda": [],
+              "efectivo": 7.392358016921207,
+              "a_cetes28_por_redondeo": 0.0017199999999999993,
+              "instrumentos": 50
+            }
+          }
+        },
+        "tendencia": {
+          "50000": {
+            "BBVA": {
+              "desviacion_total": 0.3898299071247691,
+              "desviacion_maxima": 0.3898249582499266,
+              "fuera_de_banda": [
+                "CETES28",
+                "EFA",
+                "EMB",
+                "HYG",
+                "IWM",
+                "LQD",
+                "MBB",
+                "SHY",
+                "SPY",
+                "TIP",
+                "VNQ"
+              ],
+              "efectivo": 0.4949806165168411,
+              "a_cetes28_por_redondeo": 0.3898249582499266,
+              "instrumentos": 43
+            },
+            "GBM+": {
+              "desviacion_total": 0.02867487193071245,
+              "desviacion_maxima": 0.028624958249926558,
+              "fuera_de_banda": [
+                "CETES28"
+              ],
+              "efectivo": 4.991461210847774,
+              "a_cetes28_por_redondeo": 0.028624958249926558,
+              "instrumentos": 43
+            }
+          },
+          "200000": {
+            "BBVA": {
+              "desviacion_total": 0.11679050280871996,
+              "desviacion_maxima": 0.11677495824992656,
+              "fuera_de_banda": [
+                "CETES28",
+                "IWM",
+                "SPY"
+              ],
+              "efectivo": 6.218196046393132,
+              "a_cetes28_por_redondeo": 0.11677495824992656,
+              "instrumentos": 43
+            },
+            "GBM+": {
+              "desviacion_total": 0.008577928194063906,
+              "desviacion_maxima": 0.008574958249926573,
+              "fuera_de_banda": [],
+              "efectivo": 1.1883501839765813,
+              "a_cetes28_por_redondeo": 0.008574958249926573,
+              "instrumentos": 43
+            }
+          },
+          "1000000": {
+            "BBVA": {
+              "desviacion_total": 0.023136597879845115,
+              "desviacion_maxima": 0.023134958249926563,
+              "fuera_de_banda": [
+                "CETES28"
+              ],
+              "efectivo": 3.2811224821489304,
+              "a_cetes28_por_redondeo": 0.023134958249926563,
+              "instrumentos": 43
+            },
+            "GBM+": {
+              "desviacion_total": 0.0014865432057750228,
+              "desviacion_maxima": 0.001484958249926574,
+              "fuera_de_banda": [],
+              "efectivo": 3.171774342074059,
+              "a_cetes28_por_redondeo": 0.001484958249926574,
+              "instrumentos": 43
+            }
+          },
+          "2000000": {
+            "BBVA": {
+              "desviacion_total": 0.014236080876328959,
+              "desviacion_maxima": 0.014234958249926571,
+              "fuera_de_banda": [],
+              "efectivo": 4.494230900192633,
+              "a_cetes28_por_redondeo": 0.014234958249926571,
+              "instrumentos": 43
+            },
+            "GBM+": {
+              "desviacion_total": 0.0006052313298976434,
+              "desviacion_maxima": 0.0006049582499265682,
+              "fuera_de_banda": [],
+              "efectivo": 1.0960451746359468,
+              "a_cetes28_por_redondeo": 0.0006049582499265682,
+              "instrumentos": 43
+            }
+          }
+        }
+      },
+      "monto_minimo_bbva": {
+        "1/N": 2000000,
+        "tendencia": 2000000
+      },
+      "vigente": {
+        "1/N": [
+          "BONOM10",
+          "BONOM20",
+          "BONOM3",
+          "BONOM30",
+          "BONOM5",
+          "BWX",
+          "CEMEXCPO.MX",
+          "CETES182",
+          "CETES28",
+          "CETES364",
+          "CETES91",
+          "COMT",
+          "DANHOS13.MX",
+          "EEM",
+          "EFA",
+          "EMB",
+          "EWC",
+          "EWG",
+          "EWJ",
+          "EWU",
+          "EWY",
+          "EWZ",
+          "FEMSAUBD.MX",
+          "FIBRAMQ12.MX",
+          "FIBRAPL14.MX",
+          "FMTY14.MX",
+          "FUNO11.MX",
+          "FXI",
+          "GFNORTEO.MX",
+          "GLD",
+          "GMEXICOB.MX",
+          "GRUMAB.MX",
+          "HYG",
+          "IEF",
+          "IVVPESOISHRS.MX",
+          "IWM",
+          "LQD",
+          "MBB",
+          "NAFTRACISHRS.MX",
+          "SHY",
+          "SLV",
+          "SPY",
+          "TIP",
+          "TLT",
+          "UDIBONO10",
+          "UDIBONO20",
+          "UDIBONO3",
+          "UDIBONO30",
+          "VNQ",
+          "WALMEX.MX"
+        ],
+        "tendencia": [
+          "BONOM10",
+          "BONOM20",
+          "BONOM3",
+          "BONOM5",
+          "BWX",
+          "CEMEXCPO.MX",
+          "CETES182",
+          "CETES28",
+          "CETES364",
+          "CETES91",
+          "COMT",
+          "DANHOS13.MX",
+          "EEM",
+          "EFA",
+          "EMB",
+          "EWC",
+          "EWG",
+          "EWJ",
+          "EWU",
+          "EWY",
+          "FEMSAUBD.MX",
+          "FIBRAMQ12.MX",
+          "FIBRAPL14.MX",
+          "FMTY14.MX",
+          "FUNO11.MX",
+          "FXI",
+          "GFNORTEO.MX",
+          "GRUMAB.MX",
+          "HYG",
+          "IEF",
+          "IVVPESOISHRS.MX",
+          "IWM",
+          "LQD",
+          "MBB",
+          "NAFTRACISHRS.MX",
+          "SHY",
+          "SPY",
+          "TIP",
+          "TLT",
+          "UDIBONO10",
+          "UDIBONO3",
+          "VNQ",
+          "WALMEX.MX"
+        ]
+      },
+      "a": false,
+      "b": true,
+      "c": true,
+      "cumple": false
+    },
+    {
+      "tipo": "fijo",
+      "valor": 8,
+      "etiqueta": "k = 8",
+      "principal": {
+        "1/N": {
+          "rendimiento": 0.07496359744362424,
+          "caida": -0.12216548213756473,
+          "volatilidad": 0.0642440588998905,
+          "completa": 0.0728736847267677,
+          "caida_completa": -0.10091804143004413,
+          "diferencia": 0.0020899127168565457,
+          "ic90": [
+            -0.0031829020397131282,
+            0.006949827823913734
+          ],
+          "diferencia_caida": -0.021247440707520604,
+          "seguimiento": 0.009231728470629814,
+          "equivalencia": "no"
+        },
+        "tendencia": {
+          "rendimiento": 0.062343904721635424,
+          "caida": -0.06963190735801494,
+          "volatilidad": 0.04283229531365674,
+          "completa": 0.061533739581115965,
+          "caida_completa": -0.06754634846458085,
+          "diferencia": 0.0008101651405194588,
+          "ic90": [
+            -0.0025948278004776907,
+            0.004332943431033637
+          ],
+          "diferencia_caida": -0.002085558893434092,
+          "seguimiento": 0.006853321465770429,
+          "equivalencia": "demostrada"
+        }
+      },
+      "sensibilidad": {
+        "1/N": {
+          "rendimiento": 0.1013611543253623,
+          "completa": 0.10349440116213282,
+          "diferencia": -0.0021332468367705193,
+          "equivalencia": "demostrada"
+        },
+        "tendencia": {
+          "rendimiento": 0.08787270445482065,
+          "completa": 0.09119551074654275,
+          "diferencia": -0.0033228062917221024,
+          "equivalencia": "demostrada"
+        }
+      },
+      "fases_equivalentes": {
+        "1/N": 16,
+        "tendencia": 21
+      },
+      "instrumentos_medios": 49.776119402985074,
+      "instrumentos_al_final": 53,
+      "k_por_clase": {
+        "Acciones México": {
+          "medio": 8.0,
+          "min": 8,
+          "max": 8,
+          "disponibles": 26.0,
+          "ultimo": 8
+        },
+        "Acciones globales": {
+          "medio": 8.0,
+          "min": 8,
+          "max": 8,
+          "disponibles": 4.909090909090909,
+          "ultimo": 8
+        },
+        "Acciones por país": {
+          "medio": 8.0,
+          "min": 8,
+          "max": 8,
+          "disponibles": 35.72727272727273,
+          "ultimo": 8
+        },
+        "Activos reales": {
+          "medio": 8.0,
+          "min": 8,
+          "max": 8,
+          "disponibles": 4.0,
+          "ultimo": 8
+        },
+        "Bonos M": {
+          "medio": 8.0,
+          "min": 8,
+          "max": 8,
+          "disponibles": 5.0,
+          "ultimo": 8
+        },
+        "Bonos globales": {
+          "medio": 8.0,
+          "min": 8,
+          "max": 8,
+          "disponibles": 5.0,
+          "ultimo": 8
+        },
+        "CETES": {
+          "medio": 8.0,
+          "min": 8,
+          "max": 8,
+          "disponibles": 4.0,
+          "ultimo": 8
+        },
+        "Crédito global": {
+          "medio": 8.0,
+          "min": 8,
+          "max": 8,
+          "disponibles": 4.0,
+          "ultimo": 8
+        },
+        "FIBRAs": {
+          "medio": 8.0,
+          "min": 8,
+          "max": 8,
+          "disponibles": 4.2727272727272725,
+          "ultimo": 8
+        },
+        "Udibonos": {
+          "medio": 8.0,
+          "min": 8,
+          "max": 8,
+          "disponibles": 4.0,
+          "ultimo": 8
+        }
+      },
+      "montos": {
+        "1/N": {
+          "50000": {
+            "BBVA": {
+              "desviacion_total": 0.46265025523334447,
+              "desviacion_maxima": 0.46259999999999996,
+              "fuera_de_banda": [
+                "CETES28",
+                "EMB",
+                "GLD",
+                "HYG",
+                "LQD",
+                "MBB",
+                "VNQ"
+              ],
+              "efectivo": 5.02552333443964,
+              "a_cetes28_por_redondeo": 0.46259999999999996,
+              "instrumentos": 52
+            },
+            "GBM+": {
+              "desviacion_total": 0.040499700689697285,
+              "desviacion_maxima": 0.0404,
+              "fuera_de_banda": [
+                "CETES28"
+              ],
+              "efectivo": 9.970068969734712,
+              "a_cetes28_por_redondeo": 0.0404,
+              "instrumentos": 52
+            }
+          },
+          "200000": {
+            "BBVA": {
+              "desviacion_total": 0.1616571535027825,
+              "desviacion_maxima": 0.16165000000000002,
+              "fuera_de_banda": [
+                "CETES28",
+                "GLD"
+              ],
+              "efectivo": 2.8614011129830033,
+              "a_cetes28_por_redondeo": 0.16165000000000002,
+              "instrumentos": 52
+            },
+            "GBM+": {
+              "desviacion_total": 0.014019150693893449,
+              "desviacion_maxima": 0.013999999999999999,
+              "fuera_de_banda": [],
+              "efectivo": 7.660277557355585,
+              "a_cetes28_por_redondeo": 0.013999999999999999,
+              "instrumentos": 52
+            }
+          },
+          "1000000": {
+            "BBVA": {
+              "desviacion_total": 0.03437085151333335,
+              "desviacion_maxima": 0.03437,
+              "fuera_de_banda": [
+                "CETES28"
+              ],
+              "efectivo": 1.7030266667716205,
+              "a_cetes28_por_redondeo": 0.03437,
+              "instrumentos": 52
+            },
+            "GBM+": {
+              "desviacion_total": 0.004001175721206676,
+              "desviacion_maxima": 0.004,
+              "fuera_de_banda": [],
+              "efectivo": 2.351442413404584,
+              "a_cetes28_por_redondeo": 0.004,
+              "instrumentos": 52
+            }
+          },
+          "2000000": {
+            "BBVA": {
+              "desviacion_total": 0.01822676143613276,
+              "desviacion_maxima": 0.018224999999999998,
+              "fuera_de_banda": [],
+              "efectivo": 7.045744531322271,
+              "a_cetes28_por_redondeo": 0.018224999999999998,
+              "instrumentos": 52
+            },
+            "GBM+": {
+              "desviacion_total": 0.0019417582219123982,
+              "desviacion_maxima": 0.0019399999999999973,
+              "fuera_de_banda": [],
+              "efectivo": 7.032887649722397,
+              "a_cetes28_por_redondeo": 0.0019399999999999973,
+              "instrumentos": 52
+            }
+          }
+        },
+        "tendencia": {
+          "50000": {
+            "BBVA": {
+              "desviacion_total": 0.38724979827580996,
+              "desviacion_maxima": 0.3872011450871825,
+              "fuera_de_banda": [
+                "CETES28",
+                "EFA",
+                "EMB",
+                "HYG",
+                "IWM",
+                "LQD",
+                "MBB",
+                "SHY",
+                "SPY",
+                "TIP",
+                "VNQ"
+              ],
+              "efectivo": 4.864992899838398,
+              "a_cetes28_por_redondeo": 0.3872011450871825,
+              "instrumentos": 45
+            },
+            "GBM+": {
+              "desviacion_total": 0.02569770360686779,
+              "desviacion_maxima": 0.02560114508718253,
+              "fuera_de_banda": [
+                "CETES28"
+              ],
+              "efectivo": 9.655526005626598,
+              "a_cetes28_por_redondeo": 0.02560114508718253,
+              "instrumentos": 45
+            }
+          },
+          "200000": {
+            "BBVA": {
+              "desviacion_total": 0.1230035649971884,
+              "desviacion_maxima": 0.12300114508718252,
+              "fuera_de_banda": [
+                "CETES28",
+                "IWM",
+                "SPY"
+              ],
+              "efectivo": 0.9666601507633459,
+              "a_cetes28_por_redondeo": 0.12300114508718252,
+              "instrumentos": 45
+            },
+            "GBM+": {
+              "desviacion_total": 0.008673434845614433,
+              "desviacion_maxima": 0.00865114508718251,
+              "fuera_de_banda": [],
+              "efectivo": 8.914599521172931,
+              "a_cetes28_por_redondeo": 0.00865114508718251,
+              "instrumentos": 45
+            }
+          },
+          "1000000": {
+            "BBVA": {
+              "desviacion_total": 0.024991595399012363,
+              "desviacion_maxima": 0.02499114508718253,
+              "fuera_de_banda": [
+                "CETES28"
+              ],
+              "efectivo": 0.8941044015809894,
+              "a_cetes28_por_redondeo": 0.02499114508718253,
+              "instrumentos": 45
+            },
+            "GBM+": {
+              "desviacion_total": 0.001812249857134819,
+              "desviacion_maxima": 0.0018111450871825252,
+              "fuera_de_banda": [],
+              "efectivo": 2.203020646586083,
+              "a_cetes28_por_redondeo": 0.0018111450871825252,
+              "instrumentos": 45
+            }
+          },
+          "2000000": {
+            "BBVA": {
+              "desviacion_total": 0.014263196450366125,
+              "desviacion_maxima": 0.014261145087182514,
+              "fuera_de_banda": [],
+              "efectivo": 8.19241421832703,
+              "a_cetes28_por_redondeo": 0.014261145087182514,
+              "instrumentos": 45
+            },
+            "GBM+": {
+              "desviacion_total": 0.0007070529886579486,
+              "desviacion_maxima": 0.0007061450871825165,
+              "fuera_de_banda": [],
+              "efectivo": 3.618567385710776,
+              "a_cetes28_por_redondeo": 0.0007061450871825165,
+              "instrumentos": 45
+            }
+          }
+        }
+      },
+      "monto_minimo_bbva": {
+        "1/N": 2000000,
+        "tendencia": 2000000
+      },
+      "vigente": {
+        "1/N": [
+          "BONOM10",
+          "BONOM20",
+          "BONOM3",
+          "BONOM30",
+          "BONOM5",
+          "BWX",
+          "CEMEXCPO.MX",
+          "CETES182",
+          "CETES28",
+          "CETES364",
+          "CETES91",
+          "COMT",
+          "DANHOS13.MX",
+          "EEM",
+          "EFA",
+          "EMB",
+          "EWC",
+          "EWG",
+          "EWJ",
+          "EWT",
+          "EWU",
+          "EWY",
+          "EWZ",
+          "FEMSAUBD.MX",
+          "FIBRAMQ12.MX",
+          "FIBRAPL14.MX",
+          "FMTY14.MX",
+          "FUNO11.MX",
+          "FXI",
+          "GAPB.MX",
+          "GFNORTEO.MX",
+          "GLD",
+          "GMEXICOB.MX",
+          "GRUMAB.MX",
+          "HYG",
+          "IEF",
+          "IVVPESOISHRS.MX",
+          "IWM",
+          "LQD",
+          "MBB",
+          "NAFTRACISHRS.MX",
+          "SHY",
+          "SLV",
+          "SPY",
+          "TIP",
+          "TLT",
+          "UDIBONO10",
+          "UDIBONO20",
+          "UDIBONO3",
+          "UDIBONO30",
+          "VNQ",
+          "WALMEX.MX"
+        ],
+        "tendencia": [
+          "BONOM10",
+          "BONOM20",
+          "BONOM3",
+          "BONOM5",
+          "BWX",
+          "CEMEXCPO.MX",
+          "CETES182",
+          "CETES28",
+          "CETES364",
+          "CETES91",
+          "COMT",
+          "DANHOS13.MX",
+          "EEM",
+          "EFA",
+          "EMB",
+          "EWC",
+          "EWG",
+          "EWJ",
+          "EWT",
+          "EWU",
+          "EWY",
+          "FEMSAUBD.MX",
+          "FIBRAMQ12.MX",
+          "FIBRAPL14.MX",
+          "FMTY14.MX",
+          "FUNO11.MX",
+          "FXI",
+          "GAPB.MX",
+          "GFNORTEO.MX",
+          "GRUMAB.MX",
+          "HYG",
+          "IEF",
+          "IVVPESOISHRS.MX",
+          "IWM",
+          "LQD",
+          "MBB",
+          "NAFTRACISHRS.MX",
+          "SHY",
+          "SPY",
+          "TIP",
+          "TLT",
+          "UDIBONO10",
+          "UDIBONO3",
+          "VNQ",
+          "WALMEX.MX"
+        ]
+      },
+      "a": false,
+      "b": true,
+      "c": true,
+      "cumple": false
+    },
+    {
+      "tipo": "fijo",
+      "valor": 9,
+      "etiqueta": "k = 9",
+      "principal": {
+        "1/N": {
+          "rendimiento": 0.07280987146633477,
+          "caida": -0.12408787819433797,
+          "volatilidad": 0.06414578080841202,
+          "completa": 0.0728736847267677,
+          "caida_completa": -0.10091804143004413,
+          "diferencia": -6.381326043292113e-05,
+          "ic90": [
+            -0.005210139425900071,
+            0.0049626110687858585
+          ],
+          "diferencia_caida": -0.02316983676429385,
+          "seguimiento": 0.008921347646696595,
+          "equivalencia": "no"
+        },
+        "tendencia": {
+          "rendimiento": 0.06304217442839155,
+          "caida": -0.06638025098426703,
+          "volatilidad": 0.04226939441479595,
+          "completa": 0.061533739581115965,
+          "caida_completa": -0.06754634846458085,
+          "diferencia": 0.001508434847275586,
+          "ic90": [
+            -0.0018179937026312249,
+            0.005062871167665427
+          ],
+          "diferencia_caida": 0.0011660974803138213,
+          "seguimiento": 0.006613846615150313,
+          "equivalencia": "demostrada"
+        }
+      },
+      "sensibilidad": {
+        "1/N": {
+          "rendimiento": 0.10114636428828216,
+          "completa": 0.10349440116213282,
+          "diferencia": -0.0023480368738506563,
+          "equivalencia": "demostrada"
+        },
+        "tendencia": {
+          "rendimiento": 0.0874161794941255,
+          "completa": 0.09119551074654275,
+          "diferencia": -0.0037793312524172507,
+          "equivalencia": "demostrada"
+        }
+      },
+      "fases_equivalentes": {
+        "1/N": 12,
+        "tendencia": 21
+      },
+      "instrumentos_medios": 51.76119402985075,
+      "instrumentos_al_final": 55,
+      "k_por_clase": {
+        "Acciones México": {
+          "medio": 9.0,
+          "min": 9,
+          "max": 9,
+          "disponibles": 26.0,
+          "ultimo": 9
+        },
+        "Acciones globales": {
+          "medio": 9.0,
+          "min": 9,
+          "max": 9,
+          "disponibles": 4.909090909090909,
+          "ultimo": 9
+        },
+        "Acciones por país": {
+          "medio": 9.0,
+          "min": 9,
+          "max": 9,
+          "disponibles": 35.72727272727273,
+          "ultimo": 9
+        },
+        "Activos reales": {
+          "medio": 9.0,
+          "min": 9,
+          "max": 9,
+          "disponibles": 4.0,
+          "ultimo": 9
+        },
+        "Bonos M": {
+          "medio": 9.0,
+          "min": 9,
+          "max": 9,
+          "disponibles": 5.0,
+          "ultimo": 9
+        },
+        "Bonos globales": {
+          "medio": 9.0,
+          "min": 9,
+          "max": 9,
+          "disponibles": 5.0,
+          "ultimo": 9
+        },
+        "CETES": {
+          "medio": 9.0,
+          "min": 9,
+          "max": 9,
+          "disponibles": 4.0,
+          "ultimo": 9
+        },
+        "Crédito global": {
+          "medio": 9.0,
+          "min": 9,
+          "max": 9,
+          "disponibles": 4.0,
+          "ultimo": 9
+        },
+        "FIBRAs": {
+          "medio": 9.0,
+          "min": 9,
+          "max": 9,
+          "disponibles": 4.2727272727272725,
+          "ultimo": 9
+        },
+        "Udibonos": {
+          "medio": 9.0,
+          "min": 9,
+          "max": 9,
+          "disponibles": 4.0,
+          "ultimo": 9
+        }
+      },
+      "montos": {
+        "1/N": {
+          "50000": {
+            "BBVA": {
+              "desviacion_total": 0.4824819496074289,
+              "desviacion_maxima": 0.48239999999999994,
+              "fuera_de_banda": [
+                "CETES28",
+                "EMB",
+                "GLD",
+                "HYG",
+                "LQD",
+                "MBB",
+                "VNQ"
+              ],
+              "efectivo": 8.194960742883268,
+              "a_cetes28_por_redondeo": 0.48239999999999994,
+              "instrumentos": 54
+            },
+            "GBM+": {
+              "desviacion_total": 0.047888900614166285,
+              "desviacion_maxima": 0.0478,
+              "fuera_de_banda": [
+                "CETES28"
+              ],
+              "efectivo": 8.890061416634126,
+              "a_cetes28_por_redondeo": 0.0478,
+              "instrumentos": 54
+            }
+          },
+          "200000": {
+            "BBVA": {
+              "desviacion_total": 0.16531993570448655,
+              "desviacion_maxima": 0.1653,
+              "fuera_de_banda": [
+                "CETES28",
+                "GLD"
+              ],
+              "efectivo": 7.974281794595299,
+              "a_cetes28_por_redondeo": 0.1653,
+              "instrumentos": 54
+            },
+            "GBM+": {
+              "desviacion_total": 0.015321350725173967,
+              "desviacion_maxima": 0.015300000000000001,
+              "fuera_de_banda": [],
+              "efectivo": 8.540290069533512,
+              "a_cetes28_por_redondeo": 0.015300000000000001,
+              "instrumentos": 54
+            }
+          },
+          "1000000": {
+            "BBVA": {
+              "desviacion_total": 0.034012505994266196,
+              "desviacion_maxima": 0.03401,
+              "fuera_de_banda": [
+                "CETES28"
+              ],
+              "efectivo": 5.011988532496616,
+              "a_cetes28_por_redondeo": 0.03401,
+              "instrumentos": 54
+            },
+            "GBM+": {
+              "desviacion_total": 0.004323955721893321,
+              "desviacion_maxima": 0.0043199999999999975,
+              "fuera_de_banda": [],
+              "efectivo": 7.9114437866956,
+              "a_cetes28_por_redondeo": 0.0043199999999999975,
+              "instrumentos": 54
+            }
+          },
+          "2000000": {
+            "BBVA": {
+              "desviacion_total": 0.01752649695557143,
+              "desviacion_maxima": 0.017525,
+              "fuera_de_banda": [],
+              "efectivo": 5.987822285853326,
+              "a_cetes28_por_redondeo": 0.017525,
+              "instrumentos": 54
+            },
+            "GBM+": {
+              "desviacion_total": 0.0019451957247734238,
+              "desviacion_maxima": 0.0019449999999999988,
+              "fuera_de_banda": [],
+              "efectivo": 0.7828990938141942,
+              "a_cetes28_por_redondeo": 0.0019449999999999988,
+              "instrumentos": 54
+            }
+          }
+        },
+        "tendencia": {
+          "50000": {
+            "BBVA": {
+              "desviacion_total": 0.41922416898433024,
+              "desviacion_maxima": 0.41919297852143644,
+              "fuera_de_banda": [
+                "CETES28",
+                "EFA",
+                "EMB",
+                "HYG",
+                "IWM",
+                "LQD",
+                "MBB",
+                "SHY",
+                "SPY",
+                "TIP",
+                "VNQ"
+              ],
+              "efectivo": 3.118720326474431,
+              "a_cetes28_por_redondeo": 0.41919297852143644,
+              "instrumentos": 47
+            },
+            "GBM+": {
+              "desviacion_total": 0.040858893962809444,
+              "desviacion_maxima": 0.04079297852143646,
+              "fuera_de_banda": [
+                "CETES28"
+              ],
+              "efectivo": 6.5912181743988185,
+              "a_cetes28_por_redondeo": 0.04079297852143646,
+              "instrumentos": 47
+            }
+          },
+          "200000": {
+            "BBVA": {
+              "desviacion_total": 0.121707184535828,
+              "desviacion_maxima": 0.12169297852143646,
+              "fuera_de_banda": [
+                "CETES28",
+                "IWM",
+                "SPY"
+              ],
+              "efectivo": 5.681101905036485,
+              "a_cetes28_por_redondeo": 0.12169297852143646,
+              "instrumentos": 47
+            },
+            "GBM+": {
+              "desviacion_total": 0.00979592537913025,
+              "desviacion_maxima": 0.009792978521436457,
+              "fuera_de_banda": [],
+              "efectivo": 1.1774392259248998,
+              "a_cetes28_por_redondeo": 0.009792978521436457,
+              "instrumentos": 47
+            }
+          },
+          "1000000": {
+            "BBVA": {
+              "desviacion_total": 0.027557787080387402,
+              "desviacion_maxima": 0.027552978521436455,
+              "fuera_de_banda": [
+                "CETES28"
+              ],
+              "efectivo": 9.61059864377603,
+              "a_cetes28_por_redondeo": 0.027552978521436455,
+              "instrumentos": 47
+            },
+            "GBM+": {
+              "desviacion_total": 0.0015464754179638574,
+              "desviacion_maxima": 0.00154297852143645,
+              "fuera_de_banda": [],
+              "efectivo": 6.9872737968107685,
+              "a_cetes28_por_redondeo": 0.00154297852143645,
+              "instrumentos": 47
+            }
+          },
+          "2000000": {
+            "BBVA": {
+              "desviacion_total": 0.015464780905018863,
+              "desviacion_maxima": 0.015462978521436466,
+              "fuera_de_banda": [],
+              "efectivo": 7.196495813550428,
+              "a_cetes28_por_redondeo": 0.015462978521436466,
+              "instrumentos": 47
+            },
+            "GBM+": {
+              "desviacion_total": 0.0007051685426777612,
+              "desviacion_maxima": 0.0007029785214364564,
+              "fuera_de_banda": [],
+              "efectivo": 8.74704644922167,
+              "a_cetes28_por_redondeo": 0.0007029785214364564,
+              "instrumentos": 47
+            }
+          }
+        }
+      },
+      "monto_minimo_bbva": {
+        "1/N": 2000000,
+        "tendencia": 2000000
+      },
+      "vigente": {
+        "1/N": [
+          "AMXB.MX",
+          "BONOM10",
+          "BONOM20",
+          "BONOM3",
+          "BONOM30",
+          "BONOM5",
+          "BWX",
+          "CEMEXCPO.MX",
+          "CETES182",
+          "CETES28",
+          "CETES364",
+          "CETES91",
+          "COMT",
+          "DANHOS13.MX",
+          "EEM",
+          "EFA",
+          "EMB",
+          "EWC",
+          "EWG",
+          "EWJ",
+          "EWT",
+          "EWU",
+          "EWY",
+          "EWZ",
+          "FEMSAUBD.MX",
+          "FIBRAMQ12.MX",
+          "FIBRAPL14.MX",
+          "FMTY14.MX",
+          "FUNO11.MX",
+          "FXI",
+          "GAPB.MX",
+          "GFNORTEO.MX",
+          "GLD",
+          "GMEXICOB.MX",
+          "GRUMAB.MX",
+          "HYG",
+          "IEF",
+          "INDA",
+          "IVVPESOISHRS.MX",
+          "IWM",
+          "LQD",
+          "MBB",
+          "NAFTRACISHRS.MX",
+          "SHY",
+          "SLV",
+          "SPY",
+          "TIP",
+          "TLT",
+          "UDIBONO10",
+          "UDIBONO20",
+          "UDIBONO3",
+          "UDIBONO30",
+          "VNQ",
+          "WALMEX.MX"
+        ],
+        "tendencia": [
+          "AMXB.MX",
+          "BONOM10",
+          "BONOM20",
+          "BONOM3",
+          "BONOM5",
+          "BWX",
+          "CEMEXCPO.MX",
+          "CETES182",
+          "CETES28",
+          "CETES364",
+          "CETES91",
+          "COMT",
+          "DANHOS13.MX",
+          "EEM",
+          "EFA",
+          "EMB",
+          "EWC",
+          "EWG",
+          "EWJ",
+          "EWT",
+          "EWU",
+          "EWY",
+          "FEMSAUBD.MX",
+          "FIBRAMQ12.MX",
+          "FIBRAPL14.MX",
+          "FMTY14.MX",
+          "FUNO11.MX",
+          "FXI",
+          "GAPB.MX",
+          "GFNORTEO.MX",
+          "GRUMAB.MX",
+          "HYG",
+          "IEF",
+          "INDA",
+          "IVVPESOISHRS.MX",
+          "IWM",
+          "LQD",
+          "MBB",
+          "NAFTRACISHRS.MX",
+          "SHY",
+          "SPY",
+          "TIP",
+          "TLT",
+          "UDIBONO10",
+          "UDIBONO3",
+          "VNQ",
+          "WALMEX.MX"
+        ]
+      },
+      "a": false,
+      "b": false,
+      "c": true,
+      "cumple": false
+    },
+    {
+      "tipo": "fijo",
+      "valor": 10,
+      "etiqueta": "k = 10",
+      "principal": {
+        "1/N": {
+          "rendimiento": 0.07227625508823676,
+          "caida": -0.11762232095988479,
+          "volatilidad": 0.06403250800258431,
+          "completa": 0.0728736847267677,
+          "caida_completa": -0.10091804143004413,
+          "diferencia": -0.000597429638530933,
+          "ic90": [
+            -0.004905288268731023,
+            0.0036781613329129902
+          ],
+          "diferencia_caida": -0.01670427952984066,
+          "seguimiento": 0.008229262918095719,
+          "equivalencia": "demostrada"
+        },
+        "tendencia": {
+          "rendimiento": 0.06177298739618253,
+          "caida": -0.06481085856354951,
+          "volatilidad": 0.04222758605406351,
+          "completa": 0.061533739581115965,
+          "caida_completa": -0.06754634846458085,
+          "diferencia": 0.00023924781506656778,
+          "ic90": [
+            -0.0028025901514395664,
+            0.0033930356604020737
+          ],
+          "diferencia_caida": 0.0027354899010313405,
+          "seguimiento": 0.006404091666466477,
+          "equivalencia": "demostrada"
+        }
+      },
+      "sensibilidad": {
+        "1/N": {
+          "rendimiento": 0.10222711934328976,
+          "completa": 0.10349440116213282,
+          "diferencia": -0.001267281818843058,
+          "equivalencia": "demostrada"
+        },
+        "tendencia": {
+          "rendimiento": 0.08892580206614431,
+          "completa": 0.09119551074654275,
+          "diferencia": -0.002269708680398441,
+          "equivalencia": "demostrada"
+        }
+      },
+      "fases_equivalentes": {
+        "1/N": 19,
+        "tendencia": 21
+      },
+      "instrumentos_medios": 53.73134328358209,
+      "instrumentos_al_final": 57,
+      "k_por_clase": {
+        "Acciones México": {
+          "medio": 10.0,
+          "min": 10,
+          "max": 10,
+          "disponibles": 26.0,
+          "ultimo": 10
+        },
+        "Acciones globales": {
+          "medio": 10.0,
+          "min": 10,
+          "max": 10,
+          "disponibles": 4.909090909090909,
+          "ultimo": 10
+        },
+        "Acciones por país": {
+          "medio": 10.0,
+          "min": 10,
+          "max": 10,
+          "disponibles": 35.72727272727273,
+          "ultimo": 10
+        },
+        "Activos reales": {
+          "medio": 10.0,
+          "min": 10,
+          "max": 10,
+          "disponibles": 4.0,
+          "ultimo": 10
+        },
+        "Bonos M": {
+          "medio": 10.0,
+          "min": 10,
+          "max": 10,
+          "disponibles": 5.0,
+          "ultimo": 10
+        },
+        "Bonos globales": {
+          "medio": 10.0,
+          "min": 10,
+          "max": 10,
+          "disponibles": 5.0,
+          "ultimo": 10
+        },
+        "CETES": {
+          "medio": 10.0,
+          "min": 10,
+          "max": 10,
+          "disponibles": 4.0,
+          "ultimo": 10
+        },
+        "Crédito global": {
+          "medio": 10.0,
+          "min": 10,
+          "max": 10,
+          "disponibles": 4.0,
+          "ultimo": 10
+        },
+        "FIBRAs": {
+          "medio": 10.0,
+          "min": 10,
+          "max": 10,
+          "disponibles": 4.2727272727272725,
+          "ultimo": 10
+        },
+        "Udibonos": {
+          "medio": 10.0,
+          "min": 10,
+          "max": 10,
+          "disponibles": 4.0,
+          "ultimo": 10
+        }
+      },
+      "montos": {
+        "1/N": {
+          "50000": {
+            "BBVA": {
+              "desviacion_total": 0.468045034762916,
+              "desviacion_maxima": 0.46799999999999997,
+              "fuera_de_banda": [
+                "CETES28",
+                "EMB",
+                "GLD",
+                "HYG",
+                "LQD",
+                "MBB",
+                "VNQ"
+              ],
+              "efectivo": 4.5034762915965985,
+              "a_cetes28_por_redondeo": 0.46799999999999997,
+              "instrumentos": 56
+            },
+            "GBM+": {
+              "desviacion_total": 0.042275800733947766,
+              "desviacion_maxima": 0.042199999999999994,
+              "fuera_de_banda": [
+                "CETES28"
+              ],
+              "efectivo": 7.580073394776264,
+              "a_cetes28_por_redondeo": 0.042199999999999994,
+              "instrumentos": 56
+            }
+          },
+          "200000": {
+            "BBVA": {
+              "desviacion_total": 0.16181893177393364,
+              "desviacion_maxima": 0.1618,
+              "fuera_de_banda": [
+                "CETES28",
+                "GLD"
+              ],
+              "efectivo": 7.572709573461907,
+              "a_cetes28_por_redondeo": 0.1618,
+              "instrumentos": 56
+            },
+            "GBM+": {
+              "desviacion_total": 0.015465500824928303,
+              "desviacion_maxima": 0.015449999999999998,
+              "fuera_de_banda": [],
+              "efectivo": 6.200329971325118,
+              "a_cetes28_por_redondeo": 0.015449999999999998,
+              "instrumentos": 56
+            }
+          },
+          "1000000": {
+            "BBVA": {
+              "desviacion_total": 0.03463308085947167,
+              "desviacion_maxima": 0.03463,
+              "fuera_de_banda": [
+                "CETES28"
+              ],
+              "efectivo": 6.161718943272717,
+              "a_cetes28_por_redondeo": 0.03463,
+              "instrumentos": 56
+            },
+            "GBM+": {
+              "desviacion_total": 0.004322700848617561,
+              "desviacion_maxima": 0.0043199999999999975,
+              "fuera_de_banda": [],
+              "efectivo": 5.401697235065512,
+              "a_cetes28_por_redondeo": 0.0043199999999999975,
+              "instrumentos": 56
+            }
+          },
+          "2000000": {
+            "BBVA": {
+              "desviacion_total": 0.018042132561807544,
+              "desviacion_maxima": 0.01804,
+              "fuera_de_banda": [],
+              "efectivo": 8.53024723008275,
+              "a_cetes28_por_redondeo": 0.01804,
+              "instrumentos": 56
+            },
+            "GBM+": {
+              "desviacion_total": 0.0019553383563041824,
+              "desviacion_maxima": 0.0019549999999999984,
+              "fuera_de_banda": [],
+              "efectivo": 1.3534252166282386,
+              "a_cetes28_por_redondeo": 0.0019549999999999984,
+              "instrumentos": 56
+            }
+          }
+        },
+        "tendencia": {
+          "50000": {
+            "BBVA": {
+              "desviacion_total": 0.4089169916722541,
+              "desviacion_maxima": 0.40883941772654653,
+              "fuera_de_banda": [
+                "CETES28",
+                "EFA",
+                "EMB",
+                "HYG",
+                "IWM",
+                "LQD",
+                "MBB",
+                "SHY",
+                "SPY",
+                "TIP",
+                "VNQ"
+              ],
+              "efectivo": 7.757254872376507,
+              "a_cetes28_por_redondeo": 0.40883941772654653,
+              "instrumentos": 49
+            },
+            "GBM+": {
+              "desviacion_total": 0.03872164626614154,
+              "desviacion_maxima": 0.03863941772654653,
+              "fuera_de_banda": [
+                "CETES28"
+              ],
+              "efectivo": 8.22271426111547,
+              "a_cetes28_por_redondeo": 0.03863941772654653,
+              "instrumentos": 49
+            }
+          },
+          "200000": {
+            "BBVA": {
+              "desviacion_total": 0.11254014225954317,
+              "desviacion_maxima": 0.11253941772654652,
+              "fuera_de_banda": [
+                "CETES28",
+                "IWM",
+                "SPY"
+              ],
+              "efectivo": 0.2892544051283039,
+              "a_cetes28_por_redondeo": 0.11253941772654652,
+              "instrumentos": 49
+            },
+            "GBM+": {
+              "desviacion_total": 0.008562302641454349,
+              "desviacion_maxima": 0.008539417726546539,
+              "fuera_de_banda": [],
+              "efectivo": 9.153407169564161,
+              "a_cetes28_por_redondeo": 0.008539417726546539,
+              "instrumentos": 49
+            }
+          },
+          "1000000": {
+            "BBVA": {
+              "desviacion_total": 0.027559524130363035,
+              "desviacion_maxima": 0.02755941772654652,
+              "fuera_de_banda": [
+                "CETES28"
+              ],
+              "efectivo": 0.21001366525888443,
+              "a_cetes28_por_redondeo": 0.02755941772654652,
+              "instrumentos": 49
+            },
+            "GBM+": {
+              "desviacion_total": 0.0018640626479011712,
+              "desviacion_maxima": 0.0018594177265465195,
+              "fuera_de_banda": [],
+              "efectivo": 9.287048741593026,
+              "a_cetes28_por_redondeo": 0.0018594177265465195,
+              "instrumentos": 49
+            }
+          },
+          "2000000": {
+            "BBVA": {
+              "desviacion_total": 0.016471646071712726,
+              "desviacion_maxima": 0.01646941772654653,
+              "fuera_de_banda": [],
+              "efectivo": 8.907792729325593,
+              "a_cetes28_por_redondeo": 0.01646941772654653,
+              "instrumentos": 49
+            },
+            "GBM+": {
+              "desviacion_total": 0.000831785775685909,
+              "desviacion_maxima": 0.0008294177265465302,
+              "fuera_de_banda": [],
+              "efectivo": 9.46660862211138,
+              "a_cetes28_por_redondeo": 0.0008294177265465302,
+              "instrumentos": 49
+            }
+          }
+        }
+      },
+      "monto_minimo_bbva": {
+        "1/N": 2000000,
+        "tendencia": 2000000
+      },
+      "vigente": {
+        "1/N": [
+          "AMXB.MX",
+          "BONOM10",
+          "BONOM20",
+          "BONOM3",
+          "BONOM30",
+          "BONOM5",
+          "BWX",
+          "CEMEXCPO.MX",
+          "CETES182",
+          "CETES28",
+          "CETES364",
+          "CETES91",
+          "COMT",
+          "DANHOS13.MX",
+          "EEM",
+          "EFA",
+          "EMB",
+          "EWC",
+          "EWG",
+          "EWH",
+          "EWJ",
+          "EWT",
+          "EWU",
+          "EWY",
+          "EWZ",
+          "FEMSAUBD.MX",
+          "FIBRAMQ12.MX",
+          "FIBRAPL14.MX",
+          "FMTY14.MX",
+          "FUNO11.MX",
+          "FXI",
+          "GAPB.MX",
+          "GFNORTEO.MX",
+          "GLD",
+          "GMEXICOB.MX",
+          "GRUMAB.MX",
+          "HYG",
+          "IEF",
+          "INDA",
+          "IVVPESOISHRS.MX",
+          "IWM",
+          "LQD",
+          "MBB",
+          "MEXTRAC09.MX",
+          "NAFTRACISHRS.MX",
+          "SHY",
+          "SLV",
+          "SPY",
+          "TIP",
+          "TLT",
+          "UDIBONO10",
+          "UDIBONO20",
+          "UDIBONO3",
+          "UDIBONO30",
+          "VNQ",
+          "WALMEX.MX"
+        ],
+        "tendencia": [
+          "AMXB.MX",
+          "BONOM10",
+          "BONOM20",
+          "BONOM3",
+          "BONOM5",
+          "BWX",
+          "CEMEXCPO.MX",
+          "CETES182",
+          "CETES28",
+          "CETES364",
+          "CETES91",
+          "COMT",
+          "DANHOS13.MX",
+          "EEM",
+          "EFA",
+          "EMB",
+          "EWC",
+          "EWG",
+          "EWH",
+          "EWJ",
+          "EWT",
+          "EWU",
+          "EWY",
+          "FEMSAUBD.MX",
+          "FIBRAMQ12.MX",
+          "FIBRAPL14.MX",
+          "FMTY14.MX",
+          "FUNO11.MX",
+          "FXI",
+          "GAPB.MX",
+          "GFNORTEO.MX",
+          "GRUMAB.MX",
+          "HYG",
+          "IEF",
+          "INDA",
+          "IVVPESOISHRS.MX",
+          "IWM",
+          "LQD",
+          "MBB",
+          "MEXTRAC09.MX",
+          "NAFTRACISHRS.MX",
+          "SHY",
+          "SPY",
+          "TIP",
+          "TLT",
+          "UDIBONO10",
+          "UDIBONO3",
+          "VNQ",
+          "WALMEX.MX"
+        ]
+      },
+      "a": true,
+      "b": true,
+      "c": true,
+      "cumple": true
+    },
+    {
+      "tipo": "fijo",
+      "valor": 15,
+      "etiqueta": "k = 15",
+      "principal": {
+        "1/N": {
+          "rendimiento": 0.07277948421605873,
+          "caida": -0.11138369344021659,
+          "volatilidad": 0.06314626878651247,
+          "completa": 0.0728736847267677,
+          "caida_completa": -0.10091804143004413,
+          "diferencia": -9.420051070896385e-05,
+          "ic90": [
+            -0.0023941434262998583,
+            0.002310509136862365
+          ],
+          "diferencia_caida": -0.010465652010172466,
+          "seguimiento": 0.005632843869058455,
+          "equivalencia": "demostrada"
+        },
+        "tendencia": {
+          "rendimiento": 0.06185758978909628,
+          "caida": -0.06882210296837232,
+          "volatilidad": 0.04187706663519247,
+          "completa": 0.061533739581115965,
+          "caida_completa": -0.06754634846458085,
+          "diferencia": 0.00032385020798031405,
+          "ic90": [
+            -0.0014883846826151204,
+            0.0022861443759371754
+          ],
+          "diferencia_caida": -0.0012757545037914708,
+          "seguimiento": 0.0041456035694162835,
+          "equivalencia": "demostrada"
+        }
+      },
+      "sensibilidad": {
+        "1/N": {
+          "rendimiento": 0.10291624420973,
+          "completa": 0.10349440116213282,
+          "diferencia": -0.0005781569524028196,
+          "equivalencia": "demostrada"
+        },
+        "tendencia": {
+          "rendimiento": 0.0904357560851865,
+          "completa": 0.09119551074654275,
+          "diferencia": -0.0007597546613562489,
+          "equivalencia": "demostrada"
+        }
+      },
+      "fases_equivalentes": {
+        "1/N": 21,
+        "tendencia": 21
+      },
+      "instrumentos_medios": 63.47761194029851,
+      "instrumentos_al_final": 67,
+      "k_por_clase": {
+        "Acciones México": {
+          "medio": 15.0,
+          "min": 15,
+          "max": 15,
+          "disponibles": 26.0,
+          "ultimo": 15
+        },
+        "Acciones globales": {
+          "medio": 15.0,
+          "min": 15,
+          "max": 15,
+          "disponibles": 4.909090909090909,
+          "ultimo": 15
+        },
+        "Acciones por país": {
+          "medio": 15.0,
+          "min": 15,
+          "max": 15,
+          "disponibles": 35.72727272727273,
+          "ultimo": 15
+        },
+        "Activos reales": {
+          "medio": 15.0,
+          "min": 15,
+          "max": 15,
+          "disponibles": 4.0,
+          "ultimo": 15
+        },
+        "Bonos M": {
+          "medio": 15.0,
+          "min": 15,
+          "max": 15,
+          "disponibles": 5.0,
+          "ultimo": 15
+        },
+        "Bonos globales": {
+          "medio": 15.0,
+          "min": 15,
+          "max": 15,
+          "disponibles": 5.0,
+          "ultimo": 15
+        },
+        "CETES": {
+          "medio": 15.0,
+          "min": 15,
+          "max": 15,
+          "disponibles": 4.0,
+          "ultimo": 15
+        },
+        "Crédito global": {
+          "medio": 15.0,
+          "min": 15,
+          "max": 15,
+          "disponibles": 4.0,
+          "ultimo": 15
+        },
+        "FIBRAs": {
+          "medio": 15.0,
+          "min": 15,
+          "max": 15,
+          "disponibles": 4.2727272727272725,
+          "ultimo": 15
+        },
+        "Udibonos": {
+          "medio": 15.0,
+          "min": 15,
+          "max": 15,
+          "disponibles": 4.0,
+          "ultimo": 15
+        }
+      },
+      "montos": {
+        "1/N": {
+          "50000": {
+            "BBVA": {
+              "desviacion_total": 0.48541514948993625,
+              "desviacion_maxima": 0.48539999999999994,
+              "fuera_de_banda": [
+                "CETES28",
+                "EMB",
+                "GLD",
+                "HYG",
+                "LQD",
+                "MBB",
+                "VNQ"
+              ],
+              "efectivo": 1.5149489936229656,
+              "a_cetes28_por_redondeo": 0.48539999999999994,
+              "instrumentos": 66
+            },
+            "GBM+": {
+              "desviacion_total": 0.0508221004966736,
+              "desviacion_maxima": 0.050800000000000005,
+              "fuera_de_banda": [
+                "CETES28"
+              ],
+              "efectivo": 2.2100496673592716,
+              "a_cetes28_por_redondeo": 0.050800000000000005,
+              "instrumentos": 66
+            }
+          },
+          "200000": {
+            "BBVA": {
+              "desviacion_total": 0.17506430472940923,
+              "desviacion_maxima": 0.17505,
+              "fuera_de_banda": [
+                "CETES28",
+                "GLD"
+              ],
+              "efectivo": 5.721891763678286,
+              "a_cetes28_por_redondeo": 0.17505,
+              "instrumentos": 66
+            },
+            "GBM+": {
+              "desviacion_total": 0.015260200527191181,
+              "desviacion_maxima": 0.01525,
+              "fuera_de_banda": [],
+              "efectivo": 4.080210876476485,
+              "a_cetes28_por_redondeo": 0.01525,
+              "instrumentos": 66
+            }
+          },
+          "1000000": {
+            "BBVA": {
+              "desviacion_total": 0.03791295272522796,
+              "desviacion_maxima": 0.03790999999999999,
+              "fuera_de_banda": [
+                "CETES28"
+              ],
+              "efectivo": 5.905450455844402,
+              "a_cetes28_por_redondeo": 0.03790999999999999,
+              "instrumentos": 66
+            },
+            "GBM+": {
+              "desviacion_total": 0.004754185532608044,
+              "desviacion_maxima": 0.004749999999999997,
+              "fuera_de_banda": [],
+              "efectivo": 8.371065216138959,
+              "a_cetes28_por_redondeo": 0.004749999999999997,
+              "instrumentos": 66
+            }
+          },
+          "2000000": {
+            "BBVA": {
+              "desviacion_total": 0.01972230454910053,
+              "desviacion_maxima": 0.01972,
+              "fuera_de_banda": [],
+              "efectivo": 9.218196401838213,
+              "a_cetes28_por_redondeo": 0.01972,
+              "instrumentos": 66
+            },
+            "GBM+": {
+              "desviacion_total": 0.0020820730364799664,
+              "desviacion_maxima": 0.0020799999999999985,
+              "fuera_de_banda": [],
+              "efectivo": 8.29214591998607,
+              "a_cetes28_por_redondeo": 0.0020799999999999985,
+              "instrumentos": 66
+            }
+          }
+        },
+        "tendencia": {
+          "50000": {
+            "BBVA": {
+              "desviacion_total": 0.43096190343983376,
+              "desviacion_maxima": 0.4309577236782759,
+              "fuera_de_banda": [
+                "CETES28",
+                "EFA",
+                "EMB",
+                "HYG",
+                "IWM",
+                "LQD",
+                "MBB",
+                "SHY",
+                "SPY",
+                "TIP",
+                "VNQ"
+              ],
+              "efectivo": 0.4181740618296317,
+              "a_cetes28_por_redondeo": 0.4309577236782759,
+              "instrumentos": 59
+            },
+            "GBM+": {
+              "desviacion_total": 0.03764552802544982,
+              "desviacion_maxima": 0.03755772367827595,
+              "fuera_de_banda": [
+                "CETES28"
+              ],
+              "efectivo": 8.78063262343494,
+              "a_cetes28_por_redondeo": 0.03755772367827595,
+              "instrumentos": 59
+            }
+          },
+          "200000": {
+            "BBVA": {
+              "desviacion_total": 0.12813169795097526,
+              "desviacion_maxima": 0.12810772367827594,
+              "fuera_de_banda": [
+                "CETES28",
+                "IWM",
+                "SPY"
+              ],
+              "efectivo": 9.5905007039255,
+              "a_cetes28_por_redondeo": 0.12810772367827594,
+              "instrumentos": 59
+            },
+            "GBM+": {
+              "desviacion_total": 0.01042635930463225,
+              "desviacion_maxima": 0.010407723678275943,
+              "fuera_de_banda": [],
+              "efectivo": 7.455042166722706,
+              "a_cetes28_por_redondeo": 0.010407723678275943,
+              "instrumentos": 59
+            }
+          },
+          "1000000": {
+            "BBVA": {
+              "desviacion_total": 0.031029378442416166,
+              "desviacion_maxima": 0.031027723678275942,
+              "fuera_de_banda": [
+                "CETES28"
+              ],
+              "efectivo": 3.3134864014573395,
+              "a_cetes28_por_redondeo": 0.031027723678275942,
+              "instrumentos": 59
+            },
+            "GBM+": {
+              "desviacion_total": 0.002548704319700296,
+              "desviacion_maxima": 0.002547723678275937,
+              "fuera_de_banda": [],
+              "efectivo": 1.9652409696718678,
+              "a_cetes28_por_redondeo": 0.002547723678275937,
+              "instrumentos": 59
+            }
+          },
+          "2000000": {
+            "BBVA": {
+              "desviacion_total": 0.017354819017702316,
+              "desviacion_maxima": 0.01735272367827595,
+              "fuera_de_banda": [],
+              "efectivo": 8.389273947570473,
+              "a_cetes28_por_redondeo": 0.01735272367827595,
+              "instrumentos": 59
+            },
+            "GBM+": {
+              "desviacion_total": 0.0009630099503269828,
+              "desviacion_maxima": 0.000962723678275948,
+              "fuera_de_banda": [],
+              "efectivo": 1.153004446066916,
+              "a_cetes28_por_redondeo": 0.000962723678275948,
+              "instrumentos": 59
+            }
+          }
+        }
+      },
+      "monto_minimo_bbva": {
+        "1/N": 2000000,
+        "tendencia": 2000000
+      },
+      "vigente": {
+        "1/N": [
+          "AC.MX",
+          "BIMBOA.MX",
+          "BONOM10",
+          "BONOM20",
+          "BONOM3",
+          "BONOM30",
+          "BONOM5",
+          "BWX",
+          "CEMEXCPO.MX",
+          "CETES182",
+          "CETES28",
+          "CETES364",
+          "CETES91",
+          "COMT",
+          "DANHOS13.MX",
+          "EEM",
+          "EFA",
+          "EMB",
+          "EWA",
+          "EWC",
+          "EWG",
+          "EWH",
+          "EWI",
+          "EWJ",
+          "EWL",
+          "EWP",
+          "EWQ",
+          "EWT",
+          "EWU",
+          "EWW",
+          "EWY",
+          "EWZ",
+          "FEMSAUBD.MX",
+          "FIBRAMQ12.MX",
+          "FIBRAPL14.MX",
+          "FMTY14.MX",
+          "FUNO11.MX",
+          "FXI",
+          "GAPB.MX",
+          "GFINBURO.MX",
+          "GFNORTEO.MX",
+          "GLD",
+          "GMEXICOB.MX",
+          "GRUMAB.MX",
+          "HYG",
+          "IEF",
+          "IVVPESOISHRS.MX",
+          "IWM",
+          "KIMBERA.MX",
+          "LIVEPOLC-1.MX",
+          "LQD",
+          "MBB",
+          "NAFTRACISHRS.MX",
+          "ORBIA.MX",
+          "PINFRA.MX",
+          "SHY",
+          "SLV",
+          "SPY",
+          "TIP",
+          "TLT",
+          "UDIBONO10",
+          "UDIBONO20",
+          "UDIBONO3",
+          "UDIBONO30",
+          "VNQ",
+          "WALMEX.MX"
+        ],
+        "tendencia": [
+          "AC.MX",
+          "BIMBOA.MX",
+          "BONOM10",
+          "BONOM20",
+          "BONOM3",
+          "BONOM5",
+          "BWX",
+          "CEMEXCPO.MX",
+          "CETES182",
+          "CETES28",
+          "CETES364",
+          "CETES91",
+          "COMT",
+          "DANHOS13.MX",
+          "EEM",
+          "EFA",
+          "EMB",
+          "EWA",
+          "EWC",
+          "EWG",
+          "EWH",
+          "EWI",
+          "EWJ",
+          "EWL",
+          "EWP",
+          "EWQ",
+          "EWT",
+          "EWU",
+          "EWW",
+          "EWY",
+          "FEMSAUBD.MX",
+          "FIBRAMQ12.MX",
+          "FIBRAPL14.MX",
+          "FMTY14.MX",
+          "FUNO11.MX",
+          "FXI",
+          "GAPB.MX",
+          "GFINBURO.MX",
+          "GFNORTEO.MX",
+          "GRUMAB.MX",
+          "HYG",
+          "IEF",
+          "IVVPESOISHRS.MX",
+          "IWM",
+          "KIMBERA.MX",
+          "LIVEPOLC-1.MX",
+          "LQD",
+          "MBB",
+          "NAFTRACISHRS.MX",
+          "ORBIA.MX",
+          "PINFRA.MX",
+          "SHY",
+          "SPY",
+          "TIP",
+          "TLT",
+          "UDIBONO10",
+          "UDIBONO3",
+          "VNQ",
+          "WALMEX.MX"
+        ]
+      },
+      "a": true,
+      "b": true,
+      "c": true,
+      "cumple": true
+    },
+    {
+      "tipo": "fijo",
+      "valor": 20,
+      "etiqueta": "k = 20",
+      "principal": {
+        "1/N": {
+          "rendimiento": 0.07270700649206674,
+          "caida": -0.10039581297364497,
+          "volatilidad": 0.06324068693847454,
+          "completa": 0.0728736847267677,
+          "caida_completa": -0.10091804143004413,
+          "diferencia": -0.00016667823470095655,
+          "ic90": [
+            -0.001892912378609838,
+            0.0015289558528185235
+          ],
+          "diferencia_caida": 0.0005222284563991542,
+          "seguimiento": 0.004997395922496033,
+          "equivalencia": "demostrada"
+        },
+        "tendencia": {
+          "rendimiento": 0.06113557077413434,
+          "caida": -0.06993256495813027,
+          "volatilidad": 0.04160863675287366,
+          "completa": 0.061533739581115965,
+          "caida_completa": -0.06754634846458085,
+          "diferencia": -0.0003981688069816247,
+          "ic90": [
+            -0.0020810757451883433,
+            0.0014101739352675516
+          ],
+          "diferencia_caida": -0.00238621649354942,
+          "seguimiento": 0.0035250203362476467,
+          "equivalencia": "demostrada"
+        }
+      },
+      "sensibilidad": {
+        "1/N": {
+          "rendimiento": 0.10290493873777562,
+          "completa": 0.10349440116213282,
+          "diferencia": -0.0005894624243572011,
+          "equivalencia": "demostrada"
+        },
+        "tendencia": {
+          "rendimiento": 0.09080855546156652,
+          "completa": 0.09119551074654275,
+          "diferencia": -0.00038695528497623144,
+          "equivalencia": "demostrada"
+        }
+      },
+      "fases_equivalentes": {
+        "1/N": 21,
+        "tendencia": 21
+      },
+      "instrumentos_medios": 73.21641791044776,
+      "instrumentos_al_final": 77,
+      "k_por_clase": {
+        "Acciones México": {
+          "medio": 20.0,
+          "min": 20,
+          "max": 20,
+          "disponibles": 26.0,
+          "ultimo": 20
+        },
+        "Acciones globales": {
+          "medio": 20.0,
+          "min": 20,
+          "max": 20,
+          "disponibles": 4.909090909090909,
+          "ultimo": 20
+        },
+        "Acciones por país": {
+          "medio": 20.0,
+          "min": 20,
+          "max": 20,
+          "disponibles": 35.72727272727273,
+          "ultimo": 20
+        },
+        "Activos reales": {
+          "medio": 20.0,
+          "min": 20,
+          "max": 20,
+          "disponibles": 4.0,
+          "ultimo": 20
+        },
+        "Bonos M": {
+          "medio": 20.0,
+          "min": 20,
+          "max": 20,
+          "disponibles": 5.0,
+          "ultimo": 20
+        },
+        "Bonos globales": {
+          "medio": 20.0,
+          "min": 20,
+          "max": 20,
+          "disponibles": 5.0,
+          "ultimo": 20
+        },
+        "CETES": {
+          "medio": 20.0,
+          "min": 20,
+          "max": 20,
+          "disponibles": 4.0,
+          "ultimo": 20
+        },
+        "Crédito global": {
+          "medio": 20.0,
+          "min": 20,
+          "max": 20,
+          "disponibles": 4.0,
+          "ultimo": 20
+        },
+        "FIBRAs": {
+          "medio": 20.0,
+          "min": 20,
+          "max": 20,
+          "disponibles": 4.2727272727272725,
+          "ultimo": 20
+        },
+        "Udibonos": {
+          "medio": 20.0,
+          "min": 20,
+          "max": 20,
+          "disponibles": 4.0,
+          "ultimo": 20
+        }
+      },
+      "montos": {
+        "1/N": {
+          "50000": {
+            "BBVA": {
+              "desviacion_total": 0.49582392892567834,
+              "desviacion_maxima": 0.4958,
+              "fuera_de_banda": [
+                "CETES28",
+                "EMB",
+                "GLD",
+                "HYG",
+                "LQD",
+                "MBB",
+                "VNQ"
+              ],
+              "efectivo": 2.392892567822855,
+              "a_cetes28_por_redondeo": 0.4958,
+              "instrumentos": 76
+            },
+            "GBM+": {
+              "desviacion_total": 0.06549560009994507,
+              "desviacion_maxima": 0.06539999999999999,
+              "fuera_de_banda": [
+                "CETES28"
+              ],
+              "efectivo": 9.560009994514985,
+              "a_cetes28_por_redondeo": 0.06539999999999999,
+              "instrumentos": 76
+            }
+          },
+          "200000": {
+            "BBVA": {
+              "desviacion_total": 0.20332435295671936,
+              "desviacion_maxima": 0.2033,
+              "fuera_de_banda": [
+                "CETES28",
+                "GLD"
+              ],
+              "efectivo": 9.741182687721448,
+              "a_cetes28_por_redondeo": 0.2033,
+              "instrumentos": 76
+            },
+            "GBM+": {
+              "desviacion_total": 0.02075392522144319,
+              "desviacion_maxima": 0.020749999999999998,
+              "fuera_de_banda": [
+                "CETES28"
+              ],
+              "efectivo": 1.5700885772530455,
+              "a_cetes28_por_redondeo": 0.020749999999999998,
+              "instrumentos": 76
+            }
+          },
+          "1000000": {
+            "BBVA": {
+              "desviacion_total": 0.040732521905942676,
+              "desviacion_maxima": 0.040729999999999995,
+              "fuera_de_banda": [
+                "CETES28"
+              ],
+              "efectivo": 5.0438118854071945,
+              "a_cetes28_por_redondeo": 0.040729999999999995,
+              "instrumentos": 76
+            },
+            "GBM+": {
+              "desviacion_total": 0.005471575175323496,
+              "desviacion_maxima": 0.005469999999999999,
+              "fuera_de_banda": [],
+              "efectivo": 3.150350647047162,
+              "a_cetes28_por_redondeo": 0.005469999999999999,
+              "instrumentos": 76
+            }
+          },
+          "2000000": {
+            "BBVA": {
+              "desviacion_total": 0.021622218283470558,
+              "desviacion_maxima": 0.02162,
+              "fuera_de_banda": [
+                "CETES28"
+              ],
+              "efectivo": 8.87313388241455,
+              "a_cetes28_por_redondeo": 0.02162,
+              "instrumentos": 76
+            },
+            "GBM+": {
+              "desviacion_total": 0.0027822651741981645,
+              "desviacion_maxima": 0.0027799999999999978,
+              "fuera_de_banda": [],
+              "efectivo": 9.060696792788804,
+              "a_cetes28_por_redondeo": 0.0027799999999999978,
+              "instrumentos": 76
+            }
+          }
+        },
+        "tendencia": {
+          "50000": {
+            "BBVA": {
+              "desviacion_total": 0.4364637494640042,
+              "desviacion_maxima": 0.43638436693809923,
+              "fuera_de_banda": [
+                "CETES28",
+                "EFA",
+                "EMB",
+                "HYG",
+                "IWM",
+                "LQD",
+                "MBB",
+                "SHY",
+                "SPY",
+                "TIP",
+                "VNQ"
+              ],
+              "efectivo": 7.938147816712444,
+              "a_cetes28_por_redondeo": 0.43638436693809923,
+              "instrumentos": 65
+            },
+            "GBM+": {
+              "desviacion_total": 0.04958777898647784,
+              "desviacion_maxima": 0.049584366938099256,
+              "fuera_de_banda": [
+                "CETES28"
+              ],
+              "efectivo": 0.3411000640699058,
+              "a_cetes28_por_redondeo": 0.049584366938099256,
+              "instrumentos": 65
+            }
+          },
+          "200000": {
+            "BBVA": {
+              "desviacion_total": 0.13829698205682425,
+              "desviacion_maxima": 0.13828436693809926,
+              "fuera_de_banda": [
+                "CETES28",
+                "IWM",
+                "SPY"
+              ],
+              "efectivo": 5.0456283948151395,
+              "a_cetes28_por_redondeo": 0.13828436693809926,
+              "instrumentos": 65
+            },
+            "GBM+": {
+              "desviacion_total": 0.01414806034367085,
+              "desviacion_maxima": 0.014134366938099274,
+              "fuera_de_banda": [],
+              "efectivo": 5.476943133457098,
+              "a_cetes28_por_redondeo": 0.014134366938099274,
+              "instrumentos": 65
+            }
+          },
+          "1000000": {
+            "BBVA": {
+              "desviacion_total": 0.03111624845129468,
+              "desviacion_maxima": 0.03111436693809927,
+              "fuera_de_banda": [
+                "CETES28"
+              ],
+              "efectivo": 3.7609309151303023,
+              "a_cetes28_por_redondeo": 0.03111436693809927,
+              "instrumentos": 65
+            },
+            "GBM+": {
+              "desviacion_total": 0.0022265753511857985,
+              "desviacion_maxima": 0.0022243669380992703,
+              "fuera_de_banda": [],
+              "efectivo": 4.414730697288178,
+              "a_cetes28_por_redondeo": 0.0022243669380992703,
+              "instrumentos": 65
+            }
+          },
+          "2000000": {
+            "BBVA": {
+              "desviacion_total": 0.017270775570030282,
+              "desviacion_maxima": 0.017269366938099273,
+              "fuera_de_banda": [],
+              "efectivo": 5.63033677265048,
+              "a_cetes28_por_redondeo": 0.017269366938099273,
+              "instrumentos": 65
+            },
+            "GBM+": {
+              "desviacion_total": 0.0010848734787797945,
+              "desviacion_maxima": 0.0010843669380992682,
+              "fuera_de_banda": [],
+              "efectivo": 2.0219717705622315,
+              "a_cetes28_por_redondeo": 0.0010843669380992682,
+              "instrumentos": 65
+            }
+          }
+        }
+      },
+      "monto_minimo_bbva": {
+        "1/N": 5000000,
+        "tendencia": 2000000
+      },
+      "vigente": {
+        "1/N": [
+          "AC.MX",
+          "ASURB.MX",
+          "BIMBOA.MX",
+          "BONOM10",
+          "BONOM20",
+          "BONOM3",
+          "BONOM30",
+          "BONOM5",
+          "BWX",
+          "CEMEXCPO.MX",
+          "CETES182",
+          "CETES28",
+          "CETES364",
+          "CETES91",
+          "COMT",
+          "DANHOS13.MX",
+          "EEM",
+          "EFA",
+          "EIDO",
+          "EMB",
+          "EPHE",
+          "EWA",
+          "EWC",
+          "EWG",
+          "EWH",
+          "EWI",
+          "EWJ",
+          "EWL",
+          "EWP",
+          "EWQ",
+          "EWT",
+          "EWU",
+          "EWW",
+          "EWY",
+          "EWZ",
+          "EZA",
+          "FEMSAUBD.MX",
+          "FIBRAMQ12.MX",
+          "FIBRAPL14.MX",
+          "FMTY14.MX",
+          "FUNO11.MX",
+          "FXI",
+          "GAPB.MX",
+          "GCARSOA1.MX",
+          "GENTERA.MX",
+          "GFINBURO.MX",
+          "GFNORTEO.MX",
+          "GLD",
+          "GMEXICOB.MX",
+          "GRUMAB.MX",
+          "HYG",
+          "IEF",
+          "INDA",
+          "IVVPESOISHRS.MX",
+          "IWM",
+          "KIMBERA.MX",
+          "LIVEPOLC-1.MX",
+          "LQD",
+          "MBB",
+          "NAFTRACISHRS.MX",
+          "ORBIA.MX",
+          "PE&OLES.MX",
+          "PINFRA.MX",
+          "RA.MX",
+          "SHY",
+          "SLV",
+          "SPY",
+          "TIP",
+          "TLT",
+          "TUR",
+          "UDIBONO10",
+          "UDIBONO20",
+          "UDIBONO3",
+          "UDIBONO30",
+          "VNQ",
+          "WALMEX.MX"
+        ],
+        "tendencia": [
+          "AC.MX",
+          "ASURB.MX",
+          "BIMBOA.MX",
+          "BONOM10",
+          "BONOM20",
+          "BONOM3",
+          "BONOM5",
+          "BWX",
+          "CEMEXCPO.MX",
+          "CETES182",
+          "CETES28",
+          "CETES364",
+          "CETES91",
+          "COMT",
+          "DANHOS13.MX",
+          "EEM",
+          "EFA",
+          "EMB",
+          "EPHE",
+          "EWA",
+          "EWC",
+          "EWG",
+          "EWH",
+          "EWI",
+          "EWJ",
+          "EWL",
+          "EWP",
+          "EWQ",
+          "EWT",
+          "EWU",
+          "EWW",
+          "EWY",
+          "EZA",
+          "FEMSAUBD.MX",
+          "FIBRAMQ12.MX",
+          "FIBRAPL14.MX",
+          "FMTY14.MX",
+          "FUNO11.MX",
+          "FXI",
+          "GAPB.MX",
+          "GCARSOA1.MX",
+          "GFINBURO.MX",
+          "GFNORTEO.MX",
+          "GRUMAB.MX",
+          "HYG",
+          "IEF",
+          "INDA",
+          "IVVPESOISHRS.MX",
+          "IWM",
+          "KIMBERA.MX",
+          "LIVEPOLC-1.MX",
+          "LQD",
+          "MBB",
+          "NAFTRACISHRS.MX",
+          "ORBIA.MX",
+          "PINFRA.MX",
+          "RA.MX",
+          "SHY",
+          "SPY",
+          "TIP",
+          "TLT",
+          "UDIBONO10",
+          "UDIBONO3",
+          "VNQ",
+          "WALMEX.MX"
+        ]
+      },
+      "a": true,
+      "b": true,
+      "c": true,
+      "cumple": true
+    },
+    {
+      "tipo": "fijo",
+      "valor": 30,
+      "etiqueta": "k = 30",
+      "principal": {
+        "1/N": {
+          "rendimiento": 0.07199383588490083,
+          "caida": -0.10102440500613707,
+          "volatilidad": 0.06271076007974175,
+          "completa": 0.0728736847267677,
+          "caida_completa": -0.10091804143004413,
+          "diferencia": -0.0008798488418668704,
+          "ic90": [
+            -0.002289444541037974,
+            0.00040265077626213904
+          ],
+          "diferencia_caida": -0.00010636357609294933,
+          "seguimiento": 0.0039932098754241275,
+          "equivalencia": "demostrada"
+        },
+        "tendencia": {
+          "rendimiento": 0.06157585052595893,
+          "caida": -0.06864429752009915,
+          "volatilidad": 0.04117325545436189,
+          "completa": 0.061533739581115965,
+          "caida_completa": -0.06754634846458085,
+          "diferencia": 4.2110944842965736e-05,
+          "ic90": [
+            -0.0010322208497794097,
+            0.0012978067164584768
+          ],
+          "diferencia_caida": -0.0010979490555182991,
+          "seguimiento": 0.0023585626499338873,
+          "equivalencia": "demostrada"
+        }
+      },
+      "sensibilidad": {
+        "1/N": {
+          "rendimiento": 0.10237053629779602,
+          "completa": 0.10349440116213282,
+          "diferencia": -0.0011238648643367988,
+          "equivalencia": "demostrada"
+        },
+        "tendencia": {
+          "rendimiento": 0.09059339130557498,
+          "completa": 0.09119551074654275,
+          "diferencia": -0.0006021194409677744,
+          "equivalencia": "demostrada"
+        }
+      },
+      "fases_equivalentes": {
+        "1/N": 21,
+        "tendencia": 21
+      },
+      "instrumentos_medios": 88.55970149253731,
+      "instrumentos_al_final": 95,
+      "k_por_clase": {
+        "Acciones México": {
+          "medio": 30.0,
+          "min": 30,
+          "max": 30,
+          "disponibles": 26.0,
+          "ultimo": 30
+        },
+        "Acciones globales": {
+          "medio": 30.0,
+          "min": 30,
+          "max": 30,
+          "disponibles": 4.909090909090909,
+          "ultimo": 30
+        },
+        "Acciones por país": {
+          "medio": 30.0,
+          "min": 30,
+          "max": 30,
+          "disponibles": 35.72727272727273,
+          "ultimo": 30
+        },
+        "Activos reales": {
+          "medio": 30.0,
+          "min": 30,
+          "max": 30,
+          "disponibles": 4.0,
+          "ultimo": 30
+        },
+        "Bonos M": {
+          "medio": 30.0,
+          "min": 30,
+          "max": 30,
+          "disponibles": 5.0,
+          "ultimo": 30
+        },
+        "Bonos globales": {
+          "medio": 30.0,
+          "min": 30,
+          "max": 30,
+          "disponibles": 5.0,
+          "ultimo": 30
+        },
+        "CETES": {
+          "medio": 30.0,
+          "min": 30,
+          "max": 30,
+          "disponibles": 4.0,
+          "ultimo": 30
+        },
+        "Crédito global": {
+          "medio": 30.0,
+          "min": 30,
+          "max": 30,
+          "disponibles": 4.0,
+          "ultimo": 30
+        },
+        "FIBRAs": {
+          "medio": 30.0,
+          "min": 30,
+          "max": 30,
+          "disponibles": 4.2727272727272725,
+          "ultimo": 30
+        },
+        "Udibonos": {
+          "medio": 30.0,
+          "min": 30,
+          "max": 30,
+          "disponibles": 4.0,
+          "ultimo": 30
+        }
+      },
+      "montos": {
+        "1/N": {
+          "50000": {
+            "BBVA": {
+              "desviacion_total": 0.5134580493560403,
+              "desviacion_maxima": 0.5134,
+              "fuera_de_banda": [
+                "CETES28",
+                "EMB",
+                "GLD",
+                "HYG",
+                "LQD",
+                "MBB",
+                "VNQ"
+              ],
+              "efectivo": 5.804935604031925,
+              "a_cetes28_por_redondeo": 0.5134,
+              "instrumentos": 94
+            },
+            "GBM+": {
+              "desviacion_total": 0.07886500036277772,
+              "desviacion_maxima": 0.07880000000000001,
+              "fuera_de_banda": [
+                "CETES28"
+              ],
+              "efectivo": 6.500036277771869,
+              "a_cetes28_por_redondeo": 0.07880000000000001,
+              "instrumentos": 94
+            }
+          },
+          "200000": {
+            "BBVA": {
+              "desviacion_total": 0.2197067428644934,
+              "desviacion_maxima": 0.2197,
+              "fuera_de_banda": [
+                "CETES28",
+                "GLD"
+              ],
+              "efectivo": 2.6971457973122597,
+              "a_cetes28_por_redondeo": 0.2197,
+              "instrumentos": 94
+            },
+            "GBM+": {
+              "desviacion_total": 0.0243527503757477,
+              "desviacion_maxima": 0.024349999999999997,
+              "fuera_de_banda": [
+                "CETES28"
+              ],
+              "efectivo": 1.1001502990256995,
+              "a_cetes28_por_redondeo": 0.024349999999999997,
+              "instrumentos": 94
+            }
+          },
+          "1000000": {
+            "BBVA": {
+              "desviacion_total": 0.046722026868200976,
+              "desviacion_maxima": 0.046720000000000005,
+              "fuera_de_banda": [
+                "CETES28"
+              ],
+              "efectivo": 4.053736401954666,
+              "a_cetes28_por_redondeo": 0.046720000000000005,
+              "instrumentos": 94
+            },
+            "GBM+": {
+              "desviacion_total": 0.006011010374584204,
+              "desviacion_maxima": 0.006009999999999998,
+              "fuera_de_banda": [],
+              "efectivo": 2.020749168470502,
+              "a_cetes28_por_redondeo": 0.006009999999999998,
+              "instrumentos": 94
+            }
+          },
+          "2000000": {
+            "BBVA": {
+              "desviacion_total": 0.023190292998692477,
+              "desviacion_maxima": 0.023189999999999995,
+              "fuera_de_banda": [
+                "CETES28"
+              ],
+              "efectivo": 1.1719947699457407,
+              "a_cetes28_por_redondeo": 0.023189999999999995,
+              "instrumentos": 94
+            },
+            "GBM+": {
+              "desviacion_total": 0.0027058953724384428,
+              "desviacion_maxima": 0.002704999999999999,
+              "fuera_de_banda": [],
+              "efectivo": 3.581489753909409,
+              "a_cetes28_por_redondeo": 0.002704999999999999,
+              "instrumentos": 94
+            }
+          }
+        },
+        "tendencia": {
+          "50000": {
+            "BBVA": {
+              "desviacion_total": 0.4505986051045162,
+              "desviacion_maxima": 0.4505715209491551,
+              "fuera_de_banda": [
+                "CETES28",
+                "EFA",
+                "EMB",
+                "HYG",
+                "IWM",
+                "LQD",
+                "MBB",
+                "SHY",
+                "SPY",
+                "TIP",
+                "VNQ"
+              ],
+              "efectivo": 2.7081768847056082,
+              "a_cetes28_por_redondeo": 0.4505715209491551,
+              "instrumentos": 82
+            },
+            "GBM+": {
+              "desviacion_total": 0.06025360672620087,
+              "desviacion_maxima": 0.060171520949155094,
+              "fuera_de_banda": [
+                "CETES28"
+              ],
+              "efectivo": 8.208339053169766,
+              "a_cetes28_por_redondeo": 0.060171520949155094,
+              "instrumentos": 82
+            }
+          },
+          "200000": {
+            "BBVA": {
+              "desviacion_total": 0.17487351562795195,
+              "desviacion_maxima": 0.1748715209491551,
+              "fuera_de_banda": [
+                "CETES28",
+                "IWM",
+                "SPY"
+              ],
+              "efectivo": 0.7969169131247327,
+              "a_cetes28_por_redondeo": 0.1748715209491551,
+              "instrumentos": 82
+            },
+            "GBM+": {
+              "desviacion_total": 0.013681238027508553,
+              "desviacion_maxima": 0.01367152094915508,
+              "fuera_de_banda": [],
+              "efectivo": 3.8858767357305624,
+              "a_cetes28_por_redondeo": 0.01367152094915508,
+              "instrumentos": 82
+            }
+          },
+          "1000000": {
+            "BBVA": {
+              "desviacion_total": 0.03701339841871071,
+              "desviacion_maxima": 0.03701152094915508,
+              "fuera_de_banda": [
+                "CETES28"
+              ],
+              "efectivo": 3.750166082987562,
+              "a_cetes28_por_redondeo": 0.03701152094915508,
+              "instrumentos": 82
+            },
+            "GBM+": {
+              "desviacion_total": 0.0029261880278137324,
+              "desviacion_maxima": 0.0029215209491550986,
+              "fuera_de_banda": [],
+              "efectivo": 9.329384289099835,
+              "a_cetes28_por_redondeo": 0.0029215209491550986,
+              "instrumentos": 82
+            }
+          },
+          "2000000": {
+            "BBVA": {
+              "desviacion_total": 0.021712181562364836,
+              "desviacion_maxima": 0.0217115209491551,
+              "fuera_de_banda": [
+                "CETES28"
+              ],
+              "efectivo": 2.632906782440841,
+              "a_cetes28_por_redondeo": 0.0217115209491551,
+              "instrumentos": 82
+            },
+            "GBM+": {
+              "desviacion_total": 0.0013774236539772168,
+              "desviacion_maxima": 0.001376520949155094,
+              "fuera_de_banda": [],
+              "efectivo": 3.601273232139647,
+              "a_cetes28_por_redondeo": 0.001376520949155094,
+              "instrumentos": 82
+            }
+          }
+        }
+      },
+      "monto_minimo_bbva": {
+        "1/N": 5000000,
+        "tendencia": 5000000
+      },
+      "vigente": {
+        "1/N": [
+          "AC.MX",
+          "AMXB.MX",
+          "ASURB.MX",
+          "BBAJIOO.MX",
+          "BIMBOA.MX",
+          "BOLSAA.MX",
+          "BONOM10",
+          "BONOM20",
+          "BONOM3",
+          "BONOM30",
+          "BONOM5",
+          "BWX",
+          "CEMEXCPO.MX",
+          "CETES182",
+          "CETES28",
+          "CETES364",
+          "CETES91",
+          "COMT",
+          "CUERVO.MX",
+          "DANHOS13.MX",
+          "ECH",
+          "EEM",
+          "EFA",
+          "EIDO",
+          "EIS",
+          "EMB",
+          "EPHE",
+          "EPOL",
+          "EPU",
+          "EWA",
+          "EWC",
+          "EWD",
+          "EWG",
+          "EWH",
+          "EWI",
+          "EWJ",
+          "EWL",
+          "EWM",
+          "EWN",
+          "EWP",
+          "EWQ",
+          "EWS",
+          "EWT",
+          "EWU",
+          "EWW",
+          "EWY",
+          "EWZ",
+          "EZA",
+          "FEMSAUBD.MX",
+          "FIBRAMQ12.MX",
+          "FIBRAPL14.MX",
+          "FMTY14.MX",
+          "FUNO11.MX",
+          "FXI",
+          "GAPB.MX",
+          "GCARSOA1.MX",
+          "GENTERA.MX",
+          "GFINBURO.MX",
+          "GFNORTEO.MX",
+          "GLD",
+          "GMEXICOB.MX",
+          "GRUMAB.MX",
+          "HYG",
+          "IEF",
+          "INDA",
+          "IVVPESOISHRS.MX",
+          "IWM",
+          "KIMBERA.MX",
+          "KOFUBL.MX",
+          "KSA",
+          "LIVEPOLC-1.MX",
+          "LQD",
+          "MBB",
+          "MEGACPO.MX",
+          "MEXTRAC09.MX",
+          "NAFTRACISHRS.MX",
+          "ORBIA.MX",
+          "PE&OLES.MX",
+          "PINFRA.MX",
+          "RA.MX",
+          "SHY",
+          "SLV",
+          "SPY",
+          "THD",
+          "TIP",
+          "TLT",
+          "TUR",
+          "UDIBONO10",
+          "UDIBONO20",
+          "UDIBONO3",
+          "UDIBONO30",
+          "VESTA.MX",
+          "VNQ",
+          "WALMEX.MX"
+        ],
+        "tendencia": [
+          "AC.MX",
+          "AMXB.MX",
+          "ASURB.MX",
+          "BBAJIOO.MX",
+          "BIMBOA.MX",
+          "BOLSAA.MX",
+          "BONOM10",
+          "BONOM20",
+          "BONOM3",
+          "BONOM5",
+          "BWX",
+          "CEMEXCPO.MX",
+          "CETES182",
+          "CETES28",
+          "CETES364",
+          "CETES91",
+          "COMT",
+          "DANHOS13.MX",
+          "ECH",
+          "EEM",
+          "EFA",
+          "EIS",
+          "EMB",
+          "EPHE",
+          "EPOL",
+          "EPU",
+          "EWA",
+          "EWC",
+          "EWD",
+          "EWG",
+          "EWH",
+          "EWI",
+          "EWJ",
+          "EWL",
+          "EWM",
+          "EWN",
+          "EWP",
+          "EWQ",
+          "EWS",
+          "EWT",
+          "EWU",
+          "EWW",
+          "EWY",
+          "EZA",
+          "FEMSAUBD.MX",
+          "FIBRAMQ12.MX",
+          "FIBRAPL14.MX",
+          "FMTY14.MX",
+          "FUNO11.MX",
+          "FXI",
+          "GAPB.MX",
+          "GCARSOA1.MX",
+          "GFINBURO.MX",
+          "GFNORTEO.MX",
+          "GRUMAB.MX",
+          "HYG",
+          "IEF",
+          "INDA",
+          "IVVPESOISHRS.MX",
+          "IWM",
+          "KIMBERA.MX",
+          "KOFUBL.MX",
+          "KSA",
+          "LIVEPOLC-1.MX",
+          "LQD",
+          "MBB",
+          "MEGACPO.MX",
+          "MEXTRAC09.MX",
+          "NAFTRACISHRS.MX",
+          "ORBIA.MX",
+          "PINFRA.MX",
+          "RA.MX",
+          "SHY",
+          "SPY",
+          "THD",
+          "TIP",
+          "TLT",
+          "UDIBONO10",
+          "UDIBONO3",
+          "VESTA.MX",
+          "VNQ",
+          "WALMEX.MX"
+        ]
+      },
+      "a": true,
+      "b": true,
+      "c": true,
+      "cumple": true
+    },
+    {
+      "tipo": "dinámico",
+      "valor": 0.05,
+      "etiqueta": "dinámico τ = 5.0%",
+      "principal": {
+        "1/N": {
+          "rendimiento": 0.07185892217614209,
+          "caida": -0.1070828138678267,
+          "volatilidad": 0.06349451898251654,
+          "completa": 0.0728736847267677,
+          "caida_completa": -0.10091804143004413,
+          "diferencia": -0.001014762550625603,
+          "ic90": [
+            -0.006165358465544873,
+            0.004294750502203649
+          ],
+          "diferencia_caida": -0.006164772437782573,
+          "seguimiento": 0.014362036442562403,
+          "equivalencia": "demostrada"
+        },
+        "tendencia": {
+          "rendimiento": 0.06471024697884786,
+          "caida": -0.059943412098903526,
+          "volatilidad": 0.045355688210241225,
+          "completa": 0.061533739581115965,
+          "caida_completa": -0.06754634846458085,
+          "diferencia": 0.003176507397731898,
+          "ic90": [
+            -0.0030765994839431305,
+            0.009974873268471672
+          ],
+          "diferencia_caida": 0.007602936365677326,
+          "seguimiento": 0.014692793363858113,
+          "equivalencia": "demostrada"
+        }
+      },
+      "sensibilidad": {
+        "1/N": {
+          "rendimiento": 0.0989088844037247,
+          "completa": 0.10349440116213282,
+          "diferencia": -0.004585516758408126,
+          "equivalencia": "puntual"
+        },
+        "tendencia": {
+          "rendimiento": 0.08968489423536563,
+          "completa": 0.09119551074654275,
+          "diferencia": -0.0015106165111771208,
+          "equivalencia": "demostrada"
+        }
+      },
+      "fases_equivalentes": {
+        "1/N": 20,
+        "tendencia": 20
+      },
+      "instrumentos_medios": 24.888059701492537,
+      "instrumentos_al_final": 22,
+      "k_por_clase": {
+        "Acciones México": {
+          "medio": 5.454545454545454,
+          "min": 1,
+          "max": 16,
+          "disponibles": 26.0,
+          "ultimo": 1
+        },
+        "Acciones globales": {
+          "medio": 1.5454545454545454,
+          "min": 1,
+          "max": 3,
+          "disponibles": 4.909090909090909,
+          "ultimo": 1
+        },
+        "Acciones por país": {
+          "medio": 6.0,
+          "min": 5,
+          "max": 8,
+          "disponibles": 35.72727272727273,
+          "ultimo": 6
+        },
+        "Activos reales": {
+          "medio": 3.1818181818181817,
+          "min": 3,
+          "max": 4,
+          "disponibles": 4.0,
+          "ultimo": 3
+        },
+        "Bonos M": {
+          "medio": 1.6363636363636365,
+          "min": 1,
+          "max": 3,
+          "disponibles": 5.0,
+          "ultimo": 1
+        },
+        "Bonos globales": {
+          "medio": 1.3636363636363635,
+          "min": 1,
+          "max": 2,
+          "disponibles": 5.0,
+          "ultimo": 2
+        },
+        "CETES": {
+          "medio": 1.0,
+          "min": 1,
+          "max": 1,
+          "disponibles": 4.0,
+          "ultimo": 1
+        },
+        "Crédito global": {
+          "medio": 1.0,
+          "min": 1,
+          "max": 1,
+          "disponibles": 4.0,
+          "ultimo": 1
+        },
+        "FIBRAs": {
+          "medio": 3.0,
+          "min": 1,
+          "max": 4,
+          "disponibles": 4.2727272727272725,
+          "ultimo": 4
+        },
+        "Udibonos": {
+          "medio": 1.4545454545454546,
+          "min": 1,
+          "max": 2,
+          "disponibles": 4.0,
+          "ultimo": 2
+        }
+      },
+      "montos": {
+        "1/N": {
+          "50000": {
+            "BBVA": {
+              "desviacion_total": 0.31403021056497366,
+              "desviacion_maxima": 0.31399999999999995,
+              "fuera_de_banda": [
+                "CETES28",
+                "GLD",
+                "SPY",
+                "VNQ"
+              ],
+              "efectivo": 3.021056497374957,
+              "a_cetes28_por_redondeo": 0.31399999999999995,
+              "instrumentos": 22
+            },
+            "GBM+": {
+              "desviacion_total": 0.03007549937286378,
+              "desviacion_maxima": 0.03,
+              "fuera_de_banda": [
+                "CETES28"
+              ],
+              "efectivo": 7.549937286377826,
+              "a_cetes28_por_redondeo": 0.03,
+              "instrumentos": 22
+            }
+          },
+          "200000": {
+            "BBVA": {
+              "desviacion_total": 0.06721098382283469,
+              "desviacion_maxima": 0.06719999999999998,
+              "fuera_de_banda": [
+                "CETES28",
+                "SPY"
+              ],
+              "efectivo": 4.393529133871198,
+              "a_cetes28_por_redondeo": 0.06719999999999998,
+              "instrumentos": 22
+            },
+            "GBM+": {
+              "desviacion_total": 0.001951111885833752,
+              "desviacion_maxima": 0.0019499999999999934,
+              "fuera_de_banda": [],
+              "efectivo": 0.4447543334972579,
+              "a_cetes28_por_redondeo": 0.0019499999999999934,
+              "instrumentos": 22
+            }
+          },
+          "1000000": {
+            "BBVA": {
+              "desviacion_total": 0.02460435327298673,
+              "desviacion_maxima": 0.024599999999999997,
+              "fuera_de_banda": [
+                "CETES28"
+              ],
+              "efectivo": 8.706545973662287,
+              "a_cetes28_por_redondeo": 0.024599999999999997,
+              "instrumentos": 22
+            },
+            "GBM+": {
+              "desviacion_total": 0.0016904968860626327,
+              "desviacion_maxima": 0.001689999999999997,
+              "fuera_de_banda": [],
+              "efectivo": 0.9937721252208576,
+              "a_cetes28_por_redondeo": 0.001689999999999997,
+              "instrumentos": 22
+            }
+          },
+          "2000000": {
+            "BBVA": {
+              "desviacion_total": 0.012156203009587955,
+              "desviacion_maxima": 0.012155,
+              "fuera_de_banda": [],
+              "efectivo": 4.812038351781666,
+              "a_cetes28_por_redondeo": 0.012155,
+              "instrumentos": 22
+            },
+            "GBM+": {
+              "desviacion_total": 0.0007171481358337478,
+              "desviacion_maxima": 0.0007149999999999934,
+              "fuera_de_banda": [],
+              "efectivo": 8.592543334932998,
+              "a_cetes28_por_redondeo": 0.0007149999999999934,
+              "instrumentos": 22
+            }
+          }
+        },
+        "tendencia": {
+          "50000": {
+            "BBVA": {
+              "desviacion_total": 0.22098571667212333,
+              "desviacion_maxima": 0.220915509095788,
+              "fuera_de_banda": [
+                "CETES28",
+                "SHY",
+                "SPY"
+              ],
+              "efectivo": 7.020617935151677,
+              "a_cetes28_por_redondeo": 0.220915509095788,
+              "instrumentos": 19
+            },
+            "GBM+": {
+              "desviacion_total": 0.01198598082470894,
+              "desviacion_maxima": 0.011915509095788007,
+              "fuera_de_banda": [],
+              "efectivo": 7.0470331937103765,
+              "a_cetes28_por_redondeo": 0.011915509095788007,
+              "instrumentos": 19
+            }
+          },
+          "200000": {
+            "BBVA": {
+              "desviacion_total": 0.07863214926536566,
+              "desviacion_maxima": 0.07861550909578799,
+              "fuera_de_banda": [
+                "CETES28",
+                "SPY"
+              ],
+              "efectivo": 6.655509037518641,
+              "a_cetes28_por_redondeo": 0.07861550909578799,
+              "instrumentos": 19
+            },
+            "GBM+": {
+              "desviacion_total": 0.006465812085771556,
+              "desviacion_maxima": 0.006465509095787997,
+              "fuera_de_banda": [],
+              "efectivo": 0.12063719987054355,
+              "a_cetes28_por_redondeo": 0.006465509095787997,
+              "instrumentos": 19
+            }
+          },
+          "1000000": {
+            "BBVA": {
+              "desviacion_total": 0.02153565420754803,
+              "desviacion_maxima": 0.021535509095787997,
+              "fuera_de_banda": [
+                "CETES28"
+              ],
+              "efectivo": 0.2874295524088666,
+              "a_cetes28_por_redondeo": 0.021535509095787997,
+              "instrumentos": 19
+            },
+            "GBM+": {
+              "desviacion_total": 0.001699243337678897,
+              "desviacion_maxima": 0.0016955090957880004,
+              "fuera_de_banda": [],
+              "efectivo": 7.465689814067446,
+              "a_cetes28_por_redondeo": 0.0016955090957880004,
+              "instrumentos": 19
+            }
+          },
+          "2000000": {
+            "BBVA": {
+              "desviacion_total": 0.009841575746590127,
+              "desviacion_maxima": 0.009840509095788014,
+              "fuera_de_banda": [],
+              "efectivo": 4.261015272932127,
+              "a_cetes28_por_redondeo": 0.009840509095788014,
+              "instrumentos": 19
+            },
+            "GBM+": {
+              "desviacion_total": 0.0007308945874500276,
+              "desviacion_maxima": 0.0007305090957880067,
+              "fuera_de_banda": [],
+              "efectivo": 1.536378712626174,
+              "a_cetes28_por_redondeo": 0.0007305090957880067,
+              "instrumentos": 19
+            }
+          }
+        }
+      },
+      "monto_minimo_bbva": {
+        "1/N": 2000000,
+        "tendencia": 2000000
+      },
+      "vigente": {
+        "1/N": [
+          "BONOM3",
+          "CETES28",
+          "EWG",
+          "EWJ",
+          "EWU",
+          "EWY",
+          "EWZ",
+          "FIBRAMQ12.MX",
+          "FIBRAPL14.MX",
+          "FMTY14.MX",
+          "FUNO11.MX",
+          "FXI",
+          "GLD",
+          "LQD",
+          "NAFTRACISHRS.MX",
+          "SHY",
+          "SLV",
+          "SPY",
+          "TLT",
+          "UDIBONO10",
+          "UDIBONO3",
+          "VNQ"
+        ],
+        "tendencia": [
+          "BONOM3",
+          "CETES28",
+          "EWG",
+          "EWJ",
+          "EWU",
+          "EWY",
+          "FIBRAMQ12.MX",
+          "FIBRAPL14.MX",
+          "FMTY14.MX",
+          "FUNO11.MX",
+          "FXI",
+          "LQD",
+          "NAFTRACISHRS.MX",
+          "SHY",
+          "SPY",
+          "TLT",
+          "UDIBONO10",
+          "UDIBONO3",
+          "VNQ"
+        ]
+      },
+      "a": true,
+      "b": true,
+      "c": true,
+      "cumple": true
+    },
+    {
+      "tipo": "dinámico",
+      "valor": 0.025,
+      "etiqueta": "dinámico τ = 2.5%",
+      "principal": {
+        "1/N": {
+          "rendimiento": 0.0722789537714823,
+          "caida": -0.10280953990301667,
+          "volatilidad": 0.06268393437993487,
+          "completa": 0.0728736847267677,
+          "caida_completa": -0.10091804143004413,
+          "diferencia": -0.0005947309552853941,
+          "ic90": [
+            -0.003536686405468434,
+            0.0022759421859632864
+          ],
+          "diferencia_caida": -0.0018914984729725415,
+          "seguimiento": 0.006959234810648858,
+          "equivalencia": "demostrada"
+        },
+        "tendencia": {
+          "rendimiento": 0.062205557106485454,
+          "caida": -0.0728047649616016,
+          "volatilidad": 0.04147984920462611,
+          "completa": 0.061533739581115965,
+          "caida_completa": -0.06754634846458085,
+          "diferencia": 0.0006718175253694891,
+          "ic90": [
+            -0.0020006108781588264,
+            0.0033742156068148335
+          ],
+          "diferencia_caida": -0.005258416497020746,
+          "seguimiento": 0.006117026416566578,
+          "equivalencia": "demostrada"
+        }
+      },
+      "sensibilidad": {
+        "1/N": {
+          "rendimiento": 0.09985523296683785,
+          "completa": 0.10349440116213282,
+          "diferencia": -0.003639168195294973,
+          "equivalencia": "demostrada"
+        },
+        "tendencia": {
+          "rendimiento": 0.08841074590963949,
+          "completa": 0.09119551074654275,
+          "diferencia": -0.002784764836903264,
+          "equivalencia": "demostrada"
+        }
+      },
+      "fases_equivalentes": {
+        "1/N": 21,
+        "tendencia": 21
+      },
+      "instrumentos_medios": 58.43283582089552,
+      "instrumentos_al_final": 61,
+      "k_por_clase": {
+        "Acciones México": {
+          "medio": 20.727272727272727,
+          "min": 17,
+          "max": 25,
+          "disponibles": 26.0,
+          "ultimo": 22
+        },
+        "Acciones globales": {
+          "medio": 3.3636363636363638,
+          "min": 1,
+          "max": 5,
+          "disponibles": 4.909090909090909,
+          "ultimo": 5
+        },
+        "Acciones por país": {
+          "medio": 15.454545454545455,
+          "min": 11,
+          "max": 20,
+          "disponibles": 35.72727272727273,
+          "ultimo": 13
+        },
+        "Activos reales": {
+          "medio": 3.8181818181818183,
+          "min": 3,
+          "max": 4,
+          "disponibles": 4.0,
+          "ultimo": 4
+        },
+        "Bonos M": {
+          "medio": 4.545454545454546,
+          "min": 4,
+          "max": 5,
+          "disponibles": 5.0,
+          "ultimo": 4
+        },
+        "Bonos globales": {
+          "medio": 2.3636363636363638,
+          "min": 2,
+          "max": 4,
+          "disponibles": 5.0,
+          "ultimo": 2
+        },
+        "CETES": {
+          "medio": 1.0,
+          "min": 1,
+          "max": 1,
+          "disponibles": 4.0,
+          "ultimo": 1
+        },
+        "Crédito global": {
+          "medio": 1.9090909090909092,
+          "min": 1,
+          "max": 2,
+          "disponibles": 4.0,
+          "ultimo": 1
+        },
+        "FIBRAs": {
+          "medio": 3.8181818181818183,
+          "min": 1,
+          "max": 5,
+          "disponibles": 4.2727272727272725,
+          "ultimo": 5
+        },
+        "Udibonos": {
+          "medio": 3.0,
+          "min": 1,
+          "max": 4,
+          "disponibles": 4.0,
+          "ultimo": 4
+        }
+      },
+      "montos": {
+        "1/N": {
+          "50000": {
+            "BBVA": {
+              "desviacion_total": 0.3414802874349435,
+              "desviacion_maxima": 0.34140000000000004,
+              "fuera_de_banda": [
+                "CETES28",
+                "GLD",
+                "IWM",
+                "SPY",
+                "VNQ"
+              ],
+              "efectivo": 8.02874349434569,
+              "a_cetes28_por_redondeo": 0.34140000000000004,
+              "instrumentos": 60
+            },
+            "GBM+": {
+              "desviacion_total": 0.0724549002937317,
+              "desviacion_maxima": 0.07239999999999999,
+              "fuera_de_banda": [
+                "CETES28"
+              ],
+              "efectivo": 5.490029373169818,
+              "a_cetes28_por_redondeo": 0.07239999999999999,
+              "instrumentos": 60
+            }
+          },
+          "200000": {
+            "BBVA": {
+              "desviacion_total": 0.16010408555518646,
+              "desviacion_maxima": 0.1601,
+              "fuera_de_banda": [
+                "CETES28",
+                "GLD",
+                "IWM",
+                "SPY"
+              ],
+              "efectivo": 1.6342220745573286,
+              "a_cetes28_por_redondeo": 0.1601,
+              "instrumentos": 60
+            },
+            "GBM+": {
+              "desviacion_total": 0.02150490037250519,
+              "desviacion_maxima": 0.02149999999999999,
+              "fuera_de_banda": [
+                "CETES28"
+              ],
+              "efectivo": 1.9601490020286292,
+              "a_cetes28_por_redondeo": 0.02149999999999999,
+              "instrumentos": 60
+            }
+          },
+          "1000000": {
+            "BBVA": {
+              "desviacion_total": 0.03663230468412248,
+              "desviacion_maxima": 0.036629999999999996,
+              "fuera_de_banda": [
+                "CETES28"
+              ],
+              "efectivo": 4.609368244884536,
+              "a_cetes28_por_redondeo": 0.036629999999999996,
+              "instrumentos": 60
+            },
+            "GBM+": {
+              "desviacion_total": 0.005443330370941174,
+              "desviacion_maxima": 0.00544,
+              "fuera_de_banda": [],
+              "efectivo": 6.660741882398725,
+              "a_cetes28_por_redondeo": 0.00544,
+              "instrumentos": 60
+            }
+          },
+          "2000000": {
+            "BBVA": {
+              "desviacion_total": 0.015265857576721182,
+              "desviacion_maxima": 0.015265,
+              "fuera_de_banda": [],
+              "efectivo": 3.4303068849258125,
+              "a_cetes28_por_redondeo": 0.015265,
+              "instrumentos": 60
+            },
+            "GBM+": {
+              "desviacion_total": 0.0028755728729248156,
+              "desviacion_maxima": 0.0028749999999999887,
+              "fuera_de_banda": [],
+              "efectivo": 2.2914916994050145,
+              "a_cetes28_por_redondeo": 0.0028749999999999887,
+              "instrumentos": 60
+            }
+          }
+        },
+        "tendencia": {
+          "50000": {
+            "BBVA": {
+              "desviacion_total": 0.29297207513561613,
+              "desviacion_maxima": 0.292902449798584,
+              "fuera_de_banda": [
+                "CETES28",
+                "IWM",
+                "SHY",
+                "SPY",
+                "VNQ"
+              ],
+              "efectivo": 6.962231023375352,
+              "a_cetes28_por_redondeo": 0.292902449798584,
+              "instrumentos": 52
+            },
+            "GBM+": {
+              "desviacion_total": 0.05210609512672721,
+              "desviacion_maxima": 0.05210244979858397,
+              "fuera_de_banda": [
+                "CETES28"
+              ],
+              "efectivo": 0.3642301344880252,
+              "a_cetes28_por_redondeo": 0.05210244979858397,
+              "instrumentos": 52
+            }
+          },
+          "200000": {
+            "BBVA": {
+              "desviacion_total": 0.12015370041265999,
+              "desviacion_maxima": 0.12015244979858397,
+              "fuera_de_banda": [
+                "CETES28",
+                "IWM",
+                "SPY"
+              ],
+              "efectivo": 0.4990349110739771,
+              "a_cetes28_por_redondeo": 0.12015244979858397,
+              "instrumentos": 52
+            },
+            "GBM+": {
+              "desviacion_total": 0.014168101509097225,
+              "desviacion_maxima": 0.014152449798583988,
+              "fuera_de_banda": [],
+              "efectivo": 6.259473485959461,
+              "a_cetes28_por_redondeo": 0.014152449798583988,
+              "instrumentos": 52
+            }
+          },
+          "1000000": {
+            "BBVA": {
+              "desviacion_total": 0.03241291581857496,
+              "desviacion_maxima": 0.03241244979858399,
+              "fuera_de_banda": [
+                "CETES28"
+              ],
+              "efectivo": 0.9259863852057606,
+              "a_cetes28_por_redondeo": 0.03241244979858399,
+              "instrumentos": 52
+            },
+            "GBM+": {
+              "desviacion_total": 0.0028540364976149726,
+              "desviacion_maxima": 0.0028524497985839836,
+              "fuera_de_banda": [],
+              "efectivo": 3.167344465269707,
+              "a_cetes28_por_redondeo": 0.0028524497985839836,
+              "instrumentos": 52
+            }
+          },
+          "2000000": {
+            "BBVA": {
+              "desviacion_total": 0.013608385113168224,
+              "desviacion_maxima": 0.013607449798583998,
+              "fuera_de_banda": [],
+              "efectivo": 3.729151143692434,
+              "a_cetes28_por_redondeo": 0.013607449798583998,
+              "instrumentos": 52
+            },
+            "GBM+": {
+              "desviacion_total": 0.0012929396171218119,
+              "desviacion_maxima": 0.0012924497985839778,
+              "fuera_de_banda": [],
+              "efectivo": 1.9471669578924775,
+              "a_cetes28_por_redondeo": 0.0012924497985839778,
+              "instrumentos": 52
+            }
+          }
+        }
+      },
+      "monto_minimo_bbva": {
+        "1/N": 2000000,
+        "tendencia": 2000000
+      },
+      "vigente": {
+        "1/N": [
+          "AC.MX",
+          "ASURB.MX",
+          "BIMBOA.MX",
+          "BONOM10",
+          "BONOM20",
+          "BONOM3",
+          "BONOM5",
+          "CEMEXCPO.MX",
+          "CETES28",
+          "COMT",
+          "DANHOS13.MX",
+          "EEM",
+          "EWC",
+          "EWG",
+          "EWH",
+          "EWJ",
+          "EWL",
+          "EWP",
+          "EWQ",
+          "EWT",
+          "EWU",
+          "EWY",
+          "EWZ",
+          "FEMSAUBD.MX",
+          "FIBRAMQ12.MX",
+          "FIBRAPL14.MX",
+          "FMTY14.MX",
+          "FUNO11.MX",
+          "FXI",
+          "GAPB.MX",
+          "GENTERA.MX",
+          "GFINBURO.MX",
+          "GFNORTEO.MX",
+          "GLD",
+          "GMEXICOB.MX",
+          "GRUMAB.MX",
+          "HYG",
+          "INDA",
+          "IVVPESOISHRS.MX",
+          "IWM",
+          "KIMBERA.MX",
+          "KOFUBL.MX",
+          "LIVEPOLC-1.MX",
+          "MEGACPO.MX",
+          "MEXTRAC09.MX",
+          "NAFTRACISHRS.MX",
+          "ORBIA.MX",
+          "PE&OLES.MX",
+          "PINFRA.MX",
+          "RA.MX",
+          "SHY",
+          "SLV",
+          "SPY",
+          "TLT",
+          "UDIBONO10",
+          "UDIBONO20",
+          "UDIBONO3",
+          "UDIBONO30",
+          "VNQ",
+          "WALMEX.MX"
+        ],
+        "tendencia": [
+          "AC.MX",
+          "ASURB.MX",
+          "BIMBOA.MX",
+          "BONOM10",
+          "BONOM20",
+          "BONOM3",
+          "BONOM5",
+          "CEMEXCPO.MX",
+          "CETES28",
+          "COMT",
+          "DANHOS13.MX",
+          "EEM",
+          "EWC",
+          "EWG",
+          "EWH",
+          "EWJ",
+          "EWL",
+          "EWP",
+          "EWQ",
+          "EWT",
+          "EWU",
+          "EWY",
+          "FEMSAUBD.MX",
+          "FIBRAMQ12.MX",
+          "FIBRAPL14.MX",
+          "FMTY14.MX",
+          "FUNO11.MX",
+          "FXI",
+          "GAPB.MX",
+          "GFINBURO.MX",
+          "GFNORTEO.MX",
+          "GRUMAB.MX",
+          "HYG",
+          "INDA",
+          "IVVPESOISHRS.MX",
+          "IWM",
+          "KIMBERA.MX",
+          "KOFUBL.MX",
+          "LIVEPOLC-1.MX",
+          "MEGACPO.MX",
+          "MEXTRAC09.MX",
+          "NAFTRACISHRS.MX",
+          "ORBIA.MX",
+          "PINFRA.MX",
+          "RA.MX",
+          "SHY",
+          "SPY",
+          "TLT",
+          "UDIBONO10",
+          "UDIBONO3",
+          "VNQ",
+          "WALMEX.MX"
+        ]
+      },
+      "a": true,
+      "b": true,
+      "c": true,
+      "cumple": true
+    },
+    {
+      "tipo": "dinámico",
+      "valor": 0.1,
+      "etiqueta": "dinámico τ = 10.0%",
+      "principal": {
+        "1/N": {
+          "rendimiento": 0.07795663704510258,
+          "caida": -0.08112078999082306,
+          "volatilidad": 0.06129048719409211,
+          "completa": 0.0728736847267677,
+          "caida_completa": -0.10091804143004413,
+          "diferencia": 0.005082952318334888,
+          "ic90": [
+            -0.003500026369484927,
+            0.013306487327571517
+          ],
+          "diferencia_caida": 0.019797251439221064,
+          "seguimiento": 0.022424565407147472,
+          "equivalencia": "demostrada"
+        },
+        "tendencia": {
+          "rendimiento": 0.06796615755869473,
+          "caida": -0.05095609583674665,
+          "volatilidad": 0.04706691610248475,
+          "completa": 0.061533739581115965,
+          "caida_completa": -0.06754634846458085,
+          "diferencia": 0.006432417977578764,
+          "ic90": [
+            -0.001985308305935277,
+            0.01487174315770988
+          ],
+          "diferencia_caida": 0.0165902526278342,
+          "seguimiento": 0.0174441012987526,
+          "equivalencia": "demostrada"
+        }
+      },
+      "sensibilidad": {
+        "1/N": {
+          "rendimiento": 0.08727065601420847,
+          "completa": 0.10349440116213282,
+          "diferencia": -0.01622374514792435,
+          "equivalencia": "no"
+        },
+        "tendencia": {
+          "rendimiento": 0.08319190211605654,
+          "completa": 0.09119551074654275,
+          "diferencia": -0.008003608630486214,
+          "equivalencia": "puntual"
+        }
+      },
+      "fases_equivalentes": {
+        "1/N": 19,
+        "tendencia": 19
+      },
+      "instrumentos_medios": 12.694029850746269,
+      "instrumentos_al_final": 11,
+      "k_por_clase": {
+        "Acciones México": {
+          "medio": 1.2727272727272727,
+          "min": 1,
+          "max": 4,
+          "disponibles": 26.0,
+          "ultimo": 1
+        },
+        "Acciones globales": {
+          "medio": 1.0,
+          "min": 1,
+          "max": 1,
+          "disponibles": 4.909090909090909,
+          "ultimo": 1
+        },
+        "Acciones por país": {
+          "medio": 2.0,
+          "min": 1,
+          "max": 4,
+          "disponibles": 35.72727272727273,
+          "ultimo": 1
+        },
+        "Activos reales": {
+          "medio": 1.7272727272727273,
+          "min": 1,
+          "max": 3,
+          "disponibles": 4.0,
+          "ultimo": 1
+        },
+        "Bonos M": {
+          "medio": 1.0,
+          "min": 1,
+          "max": 1,
+          "disponibles": 5.0,
+          "ultimo": 1
+        },
+        "Bonos globales": {
+          "medio": 1.0,
+          "min": 1,
+          "max": 1,
+          "disponibles": 5.0,
+          "ultimo": 1
+        },
+        "CETES": {
+          "medio": 1.0,
+          "min": 1,
+          "max": 1,
+          "disponibles": 4.0,
+          "ultimo": 1
+        },
+        "Crédito global": {
+          "medio": 1.0,
+          "min": 1,
+          "max": 1,
+          "disponibles": 4.0,
+          "ultimo": 1
+        },
+        "FIBRAs": {
+          "medio": 2.0,
+          "min": 1,
+          "max": 3,
+          "disponibles": 4.2727272727272725,
+          "ultimo": 2
+        },
+        "Udibonos": {
+          "medio": 1.0,
+          "min": 1,
+          "max": 1,
+          "disponibles": 4.0,
+          "ultimo": 1
+        }
+      },
+      "montos": {
+        "1/N": {
+          "50000": {
+            "BBVA": {
+              "desviacion_total": 0.2636145545207745,
+              "desviacion_maxima": 0.26359999999999995,
+              "fuera_de_banda": [
+                "CETES28",
+                "EWJ",
+                "GLD",
+                "SPY"
+              ],
+              "efectivo": 1.455452077454538,
+              "a_cetes28_por_redondeo": 0.26359999999999995,
+              "instrumentos": 11
+            },
+            "GBM+": {
+              "desviacion_total": 0.011652425239562999,
+              "desviacion_maxima": 0.0116,
+              "fuera_de_banda": [],
+              "efectivo": 5.2425239563017385,
+              "a_cetes28_por_redondeo": 0.0116,
+              "instrumentos": 11
+            }
+          },
+          "200000": {
+            "BBVA": {
+              "desviacion_total": 0.04676871234870772,
+              "desviacion_maxima": 0.046749999999999986,
+              "fuera_de_banda": [
+                "CETES28",
+                "SPY"
+              ],
+              "efectivo": 7.484939483081689,
+              "a_cetes28_por_redondeo": 0.046749999999999986,
+              "instrumentos": 11
+            },
+            "GBM+": {
+              "desviacion_total": 0.0019199877517700331,
+              "desviacion_maxima": 0.001899999999999999,
+              "fuera_de_banda": [],
+              "efectivo": 7.995100708008977,
+              "a_cetes28_por_redondeo": 0.001899999999999999,
+              "instrumentos": 11
+            }
+          },
+          "1000000": {
+            "BBVA": {
+              "desviacion_total": 0.01975442074246675,
+              "desviacion_maxima": 0.01974999999999999,
+              "fuera_de_banda": [],
+              "efectivo": 8.841484933393076,
+              "a_cetes28_por_redondeo": 0.01974999999999999,
+              "instrumentos": 11
+            },
+            "GBM+": {
+              "desviacion_total": 0.0007205540043640213,
+              "desviacion_maxima": 0.0007199999999999984,
+              "fuera_de_banda": [],
+              "efectivo": 1.108008728013374,
+              "a_cetes28_por_redondeo": 0.0007199999999999984,
+              "instrumentos": 11
+            }
+          },
+          "2000000": {
+            "BBVA": {
+              "desviacion_total": 0.010317066055156074,
+              "desviacion_maxima": 0.01031499999999999,
+              "fuera_de_banda": [],
+              "efectivo": 8.264220624230802,
+              "a_cetes28_por_redondeo": 0.01031499999999999,
+              "instrumentos": 11
+            },
+            "GBM+": {
+              "desviacion_total": 0.000236427128906265,
+              "desviacion_maxima": 0.0002349999999999991,
+              "fuera_de_banda": [],
+              "efectivo": 5.7085156249813735,
+              "a_cetes28_por_redondeo": 0.0002349999999999991,
+              "instrumentos": 11
+            }
+          }
+        },
+        "tendencia": {
+          "50000": {
+            "BBVA": {
+              "desviacion_total": 0.16401306091480317,
+              "desviacion_maxima": 0.16399999701976775,
+              "fuera_de_banda": [
+                "CETES28",
+                "EWJ",
+                "SPY"
+              ],
+              "efectivo": 1.305458180970163,
+              "a_cetes28_por_redondeo": 0.16399999701976775,
+              "instrumentos": 10
+            },
+            "GBM+": {
+              "desviacion_total": 0.01205092865335941,
+              "desviacion_maxima": 0.011999997019767755,
+              "fuera_de_banda": [],
+              "efectivo": 5.0922320365934866,
+              "a_cetes28_por_redondeo": 0.011999997019767755,
+              "instrumentos": 10
+            }
+          },
+          "200000": {
+            "BBVA": {
+              "desviacion_total": 0.04426733314531877,
+              "desviacion_maxima": 0.044249997019767756,
+              "fuera_de_banda": [
+                "CETES28",
+                "SPY"
+              ],
+              "efectivo": 6.930724930105498,
+              "a_cetes28_por_redondeo": 0.044249997019767756,
+              "instrumentos": 10
+            },
+            "GBM+": {
+              "desviacion_total": 0.0019152161716699638,
+              "desviacion_maxima": 0.0018999970197677574,
+              "fuera_de_banda": [],
+              "efectivo": 6.083935470582219,
+              "a_cetes28_por_redondeo": 0.0018999970197677574,
+              "instrumentos": 10
+            }
+          },
+          "1000000": {
+            "BBVA": {
+              "desviacion_total": 0.017300476538543733,
+              "desviacion_maxima": 0.017299997019767754,
+              "fuera_de_banda": [],
+              "efectivo": 0.9404111005133018,
+              "a_cetes28_por_redondeo": 0.017299997019767754,
+              "instrumentos": 10
+            },
+            "GBM+": {
+              "desviacion_total": 0.0007532174237298989,
+              "desviacion_maxima": 0.000749997019767773,
+              "fuera_de_banda": [],
+              "efectivo": 6.4221814727643505,
+              "a_cetes28_por_redondeo": 0.000749997019767773,
+              "instrumentos": 10
+            }
+          },
+          "2000000": {
+            "BBVA": {
+              "desviacion_total": 0.00782029435184341,
+              "desviacion_maxima": 0.007819997019767766,
+              "fuera_de_banda": [],
+              "efectivo": 1.1520753996446729,
+              "a_cetes28_por_redondeo": 0.007819997019767766,
+              "instrumentos": 10
+            },
+            "GBM+": {
+              "desviacion_total": 0.0002312630488824803,
+              "desviacion_maxima": 0.00022999701976775255,
+              "fuera_de_banda": [],
+              "efectivo": 5.026863555889577,
+              "a_cetes28_por_redondeo": 0.00022999701976775255,
+              "instrumentos": 10
+            }
+          }
+        }
+      },
+      "monto_minimo_bbva": {
+        "1/N": 1000000,
+        "tendencia": 1000000
+      },
+      "vigente": {
+        "1/N": [
+          "BONOM3",
+          "CETES28",
+          "EWJ",
+          "FIBRAMQ12.MX",
+          "FUNO11.MX",
+          "GLD",
+          "LQD",
+          "NAFTRACISHRS.MX",
+          "SHY",
+          "SPY",
+          "UDIBONO3"
+        ],
+        "tendencia": [
+          "BONOM3",
+          "CETES28",
+          "EWJ",
+          "FIBRAMQ12.MX",
+          "FUNO11.MX",
+          "LQD",
+          "NAFTRACISHRS.MX",
+          "SHY",
+          "SPY",
+          "UDIBONO3"
+        ]
+      },
+      "a": true,
+      "b": true,
+      "c": false,
+      "cumple": false
+    }
+  ],
+  "recomendado": {
+    "tipo": "dinámico",
+    "valor": 0.05,
+    "etiqueta": "dinámico τ = 5.0%"
+  },
+  "datos": {
+    "copia": "cartera_total/2026-12-01_173500",
+    "huella": "c867d6d26120a7e09ed999707dd71175ace4551aa85088c80b7c180a41eaf11a",
+    "codigo": {
+      "commit": "232c0e03748f6ac54ce8061d8a4a6a4ff22a13fc",
+      "cambios_sin_registrar": true
+    }
+  }
+}

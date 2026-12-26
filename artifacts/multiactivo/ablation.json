@@ -1,0 +1,231 @@
+{
+  "rows": [
+    {
+      "market": "multiactivo",
+      "horizon": 5,
+      "engine": "lightgbm",
+      "variant": "todas",
+      "n_features": 104,
+      "ic": 0.07762149571423228,
+      "sharpe_long_short": -0.7901513975694986,
+      "delta_ic": 0.0,
+      "delta_sharpe": 0.0
+    },
+    {
+      "market": "multiactivo",
+      "horizon": 5,
+      "engine": "lightgbm",
+      "variant": "sin_bancos_centrales",
+      "n_features": 57,
+      "ic": 0.06861120502774477,
+      "sharpe_long_short": -0.9311853516733214,
+      "delta_ic": -0.00901029068648751,
+      "delta_sharpe": -0.1410339541038228
+    },
+    {
+      "market": "multiactivo",
+      "horizon": 5,
+      "engine": "lightgbm",
+      "variant": "sin_fred",
+      "n_features": 87,
+      "ic": 0.06355197691256544,
+      "sharpe_long_short": -1.1730884016189902,
+      "delta_ic": -0.014069518801666847,
+      "delta_sharpe": -0.3829370040494916
+    },
+    {
+      "market": "multiactivo",
+      "horizon": 5,
+      "engine": "lightgbm",
+      "variant": "sin_liquidez",
+      "n_features": 98,
+      "ic": 0.06733680605930117,
+      "sharpe_long_short": -1.0845843598508502,
+      "delta_ic": -0.010284689654931109,
+      "delta_sharpe": -0.29443296228135163
+    },
+    {
+      "market": "multiactivo",
+      "horizon": 5,
+      "engine": "lightgbm",
+      "variant": "sin_macro",
+      "n_features": 90,
+      "ic": 0.06887720306288053,
+      "sharpe_long_short": -1.0774609301169555,
+      "delta_ic": -0.008744292651351751,
+      "delta_sharpe": -0.28730953254745695
+    },
+    {
+      "market": "multiactivo",
+      "horizon": 5,
+      "engine": "lightgbm",
+      "variant": "solo_tecnicos",
+      "n_features": 20,
+      "ic": 0.04444930589566584,
+      "sharpe_long_short": -1.6767212416491304,
+      "delta_ic": -0.03317218981856644,
+      "delta_sharpe": -0.8865698440796318
+    },
+    {
+      "market": "multiactivo",
+      "horizon": 10,
+      "engine": "lightgbm",
+      "variant": "todas",
+      "n_features": 104,
+      "ic": 0.07760012545428831,
+      "sharpe_long_short": -0.1620714577951768,
+      "delta_ic": 0.0,
+      "delta_sharpe": 0.0
+    },
+    {
+      "market": "multiactivo",
+      "horizon": 10,
+      "engine": "lightgbm",
+      "variant": "sin_bancos_centrales",
+      "n_features": 57,
+      "ic": 0.0850365174425512,
+      "sharpe_long_short": 0.02708341139608082,
+      "delta_ic": 0.007436391988262889,
+      "delta_sharpe": 0.1891548691912576
+    },
+    {
+      "market": "multiactivo",
+      "horizon": 10,
+      "engine": "lightgbm",
+      "variant": "sin_fred",
+      "n_features": 87,
+      "ic": 0.05511362385746394,
+      "sharpe_long_short": -0.34057049154429864,
+      "delta_ic": -0.022486501596824367,
+      "delta_sharpe": -0.17849903374912185
+    },
+    {
+      "market": "multiactivo",
+      "horizon": 10,
+      "engine": "lightgbm",
+      "variant": "sin_liquidez",
+      "n_features": 98,
+      "ic": 0.06913772959602689,
+      "sharpe_long_short": -0.20100476530597206,
+      "delta_ic": -0.008462395858261418,
+      "delta_sharpe": -0.03893330751079527
+    },
+    {
+      "market": "multiactivo",
+      "horizon": 10,
+      "engine": "lightgbm",
+      "variant": "sin_macro",
+      "n_features": 90,
+      "ic": 0.06743118592316173,
+      "sharpe_long_short": -0.40762407446191135,
+      "delta_ic": -0.010168939531126575,
+      "delta_sharpe": -0.24555261666673456
+    },
+    {
+      "market": "multiactivo",
+      "horizon": 10,
+      "engine": "lightgbm",
+      "variant": "solo_tecnicos",
+      "n_features": 20,
+      "ic": 0.05474706987724605,
+      "sharpe_long_short": -0.9448344316139863,
+      "delta_ic": -0.02285305557704226,
+      "delta_sharpe": -0.7827629738188095
+    },
+    {
+      "market": "multiactivo",
+      "horizon": 21,
+      "engine": "lightgbm",
+      "variant": "todas",
+      "n_features": 104,
+      "ic": 0.059110902706693835,
+      "sharpe_long_short": -0.2812065251866851,
+      "delta_ic": 0.0,
+      "delta_sharpe": 0.0
+    },
+    {
+      "market": "multiactivo",
+      "horizon": 21,
+      "engine": "lightgbm",
+      "variant": "sin_bancos_centrales",
+      "n_features": 57,
+      "ic": 0.08364496219190742,
+      "sharpe_long_short": -0.20142908511077473,
+      "delta_ic": 0.02453405948521359,
+      "delta_sharpe": 0.07977744007591037
+    },
+    {
+      "market": "multiactivo",
+      "horizon": 21,
+      "engine": "lightgbm",
+      "variant": "sin_fred",
+      "n_features": 87,
+      "ic": 0.03825621559133475,
+      "sharpe_long_short": -0.5536361969651008,
+      "delta_ic": -0.020854687115359087,
+      "delta_sharpe": -0.2724296717784157
+    },
+    {
+      "market": "multiactivo",
+      "horizon": 21,
+      "engine": "lightgbm",
+      "variant": "sin_liquidez",
+      "n_features": 98,
+      "ic": 0.049157141880186925,
+      "sharpe_long_short": -0.37445151413390515,
+      "delta_ic": -0.00995376082650691,
+      "delta_sharpe": -0.09324498894722005
+    },
+    {
+      "market": "multiactivo",
+      "horizon": 21,
+      "engine": "lightgbm",
+      "variant": "sin_macro",
+      "n_features": 90,
+      "ic": 0.038337577162146946,
+      "sharpe_long_short": -0.22515013022032984,
+      "delta_ic": -0.02077332554454689,
+      "delta_sharpe": 0.056056394966355255
+    },
+    {
+      "market": "multiactivo",
+      "horizon": 21,
+      "engine": "lightgbm",
+      "variant": "solo_tecnicos",
+      "n_features": 20,
+      "ic": 0.04779769112987238,
+      "sharpe_long_short": -0.5720795596002346,
+      "delta_ic": -0.011313211576821455,
+      "delta_sharpe": -0.2908730344135495
+    }
+  ],
+  "groups_present": [
+    "bancos_centrales",
+    "fred",
+    "liquidez",
+    "macro",
+    "tecnicos"
+  ],
+  "contribution": [
+    {
+      "grupo": "bancos_centrales",
+      "aporte_ic": -0.0076533869289963224,
+      "aporte_sharpe": -0.04263278505444839
+    },
+    {
+      "grupo": "fred",
+      "aporte_ic": 0.019136902504616766,
+      "aporte_sharpe": 0.2779552365256764
+    },
+    {
+      "grupo": "liquidez",
+      "aporte_ic": 0.009566948779899812,
+      "aporte_sharpe": 0.14220375291312232
+    },
+    {
+      "grupo": "macro",
+      "aporte_ic": 0.013228852575675071,
+      "aporte_sharpe": 0.15893525141594542
+    }
+  ]
+}

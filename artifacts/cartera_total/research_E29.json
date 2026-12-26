@@ -1,0 +1,2728 @@
+{
+  "market": "cartera_total",
+  "experiment": "E29",
+  "udi": 8.951775,
+  "minimo_por_compra": 100.0,
+  "montos": {
+    "1000": {
+      "tope_por_clase": {
+        "Acciones México": 1,
+        "Acciones globales": 1,
+        "Acciones por país": 1,
+        "Activos reales": 1,
+        "Bonos M": 1,
+        "Bonos globales": 1,
+        "CETES": 1,
+        "Crédito global": 1,
+        "FIBRAs": 1,
+        "Udibonos": 0
+      },
+      "candidatos": [
+        {
+          "tipo": "dinámico",
+          "valor": 0.05,
+          "etiqueta": "dinámico τ = 5%",
+          "principal": {
+            "1/N": {
+              "rendimiento": 0.0705375686550529,
+              "caida": -0.09358634521164944,
+              "diferencia": -0.0023361160717148,
+              "ic90": [
+                -0.013097222982231612,
+                0.009068235673236238
+              ],
+              "diferencia_caida": 0.00733169621839469,
+              "seguimiento": 0.030578572484320925,
+              "equivalencia": "puntual"
+            },
+            "tendencia": {
+              "rendimiento": 0.06606198369485217,
+              "caida": -0.07437602800829701,
+              "diferencia": 0.004528244113736202,
+              "ic90": [
+                -0.005039974953364724,
+                0.014739955667793058
+              ],
+              "diferencia_caida": -0.006829679543716161,
+              "seguimiento": 0.02480701100249492,
+              "equivalencia": "demostrada"
+            }
+          },
+          "sensibilidad": {
+            "1/N": {
+              "diferencia": -0.0212319986920817,
+              "equivalencia": "no"
+            },
+            "tendencia": {
+              "diferencia": -0.006188507127696141,
+              "equivalencia": "puntual"
+            }
+          },
+          "fases_equivalentes": {
+            "1/N": 9,
+            "tendencia": 18
+          },
+          "instrumentos_medios": 8.783582089552239,
+          "cumple": {
+            "1/N": false,
+            "tendencia": true
+          },
+          "compra": {
+            "1/N": {
+              "desviacion_total": 0.010000000000000002,
+              "desviacion_maxima": 0.0111111111111111,
+              "fuera_de_banda": [],
+              "efectivo": 2.2222222222222854,
+              "a_cetes28_por_redondeo": 0.00888888888888889,
+              "instrumentos": 9
+            },
+            "tendencia": {
+              "desviacion_total": 0.009444444030523302,
+              "desviacion_maxima": 0.011111111938953394,
+              "fuera_de_banda": [],
+              "efectivo": 3.333328366279602,
+              "a_cetes28_por_redondeo": 0.007777776122093211,
+              "instrumentos": 8
+            }
+          },
+          "vigente": {
+            "1/N": [
+              "BONOM3",
+              "CETES28",
+              "EWJ",
+              "FUNO11.MX",
+              "GLD",
+              "LQD",
+              "NAFTRACISHRS.MX",
+              "SHY",
+              "SPY"
+            ],
+            "tendencia": [
+              "BONOM3",
+              "CETES28",
+              "EWJ",
+              "FUNO11.MX",
+              "LQD",
+              "NAFTRACISHRS.MX",
+              "SHY",
+              "SPY"
+            ]
+          }
+        },
+        {
+          "tipo": "fijo",
+          "valor": 1,
+          "etiqueta": "k = 1",
+          "principal": {
+            "1/N": {
+              "rendimiento": 0.0705375686550529,
+              "caida": -0.09358634521164944,
+              "diferencia": -0.0023361160717148,
+              "ic90": [
+                -0.012783217912859786,
+                0.00947716704357333
+              ],
+              "diferencia_caida": 0.00733169621839469,
+              "seguimiento": 0.030578572484320925,
+              "equivalencia": "puntual"
+            },
+            "tendencia": {
+              "rendimiento": 0.06606198369485217,
+              "caida": -0.07437602800829701,
+              "diferencia": 0.004528244113736202,
+              "ic90": [
+                -0.005152712650881409,
+                0.014698268631137804
+              ],
+              "diferencia_caida": -0.006829679543716161,
+              "seguimiento": 0.02480701100249492,
+              "equivalencia": "demostrada"
+            }
+          },
+          "sensibilidad": {
+            "1/N": {
+              "diferencia": -0.0212319986920817,
+              "equivalencia": "no"
+            },
+            "tendencia": {
+              "diferencia": -0.006188507127696141,
+              "equivalencia": "puntual"
+            }
+          },
+          "fases_equivalentes": {
+            "1/N": 9,
+            "tendencia": 18
+          },
+          "instrumentos_medios": 8.783582089552239,
+          "cumple": {
+            "1/N": false,
+            "tendencia": true
+          },
+          "compra": {
+            "1/N": {
+              "desviacion_total": 0.010000000000000002,
+              "desviacion_maxima": 0.0111111111111111,
+              "fuera_de_banda": [],
+              "efectivo": 2.2222222222222854,
+              "a_cetes28_por_redondeo": 0.00888888888888889,
+              "instrumentos": 9
+            },
+            "tendencia": {
+              "desviacion_total": 0.009444444030523302,
+              "desviacion_maxima": 0.011111111938953394,
+              "fuera_de_banda": [],
+              "efectivo": 3.333328366279602,
+              "a_cetes28_por_redondeo": 0.007777776122093211,
+              "instrumentos": 8
+            }
+          },
+          "vigente": {
+            "1/N": [
+              "BONOM3",
+              "CETES28",
+              "EWJ",
+              "FUNO11.MX",
+              "GLD",
+              "LQD",
+              "NAFTRACISHRS.MX",
+              "SHY",
+              "SPY"
+            ],
+            "tendencia": [
+              "BONOM3",
+              "CETES28",
+              "EWJ",
+              "FUNO11.MX",
+              "LQD",
+              "NAFTRACISHRS.MX",
+              "SHY",
+              "SPY"
+            ]
+          }
+        },
+        {
+          "tipo": "fijo",
+          "valor": 2,
+          "etiqueta": "k = 2",
+          "principal": {
+            "1/N": {
+              "rendimiento": 0.0705375686550529,
+              "caida": -0.09358634521164944,
+              "diferencia": -0.0023361160717148,
+              "ic90": [
+                -0.01297113388862504,
+                0.009270315449378126
+              ],
+              "diferencia_caida": 0.00733169621839469,
+              "seguimiento": 0.030578572484320925,
+              "equivalencia": "puntual"
+            },
+            "tendencia": {
+              "rendimiento": 0.06606198369485217,
+              "caida": -0.07437602800829701,
+              "diferencia": 0.004528244113736202,
+              "ic90": [
+                -0.005071469111432617,
+                0.014545555637201009
+              ],
+              "diferencia_caida": -0.006829679543716161,
+              "seguimiento": 0.02480701100249492,
+              "equivalencia": "demostrada"
+            }
+          },
+          "sensibilidad": {
+            "1/N": {
+              "diferencia": -0.0212319986920817,
+              "equivalencia": "no"
+            },
+            "tendencia": {
+              "diferencia": -0.006188507127696141,
+              "equivalencia": "puntual"
+            }
+          },
+          "fases_equivalentes": {
+            "1/N": 9,
+            "tendencia": 18
+          },
+          "instrumentos_medios": 8.783582089552239,
+          "cumple": {
+            "1/N": false,
+            "tendencia": true
+          },
+          "compra": {
+            "1/N": {
+              "desviacion_total": 0.010000000000000002,
+              "desviacion_maxima": 0.0111111111111111,
+              "fuera_de_banda": [],
+              "efectivo": 2.2222222222222854,
+              "a_cetes28_por_redondeo": 0.00888888888888889,
+              "instrumentos": 9
+            },
+            "tendencia": {
+              "desviacion_total": 0.009444444030523302,
+              "desviacion_maxima": 0.011111111938953394,
+              "fuera_de_banda": [],
+              "efectivo": 3.333328366279602,
+              "a_cetes28_por_redondeo": 0.007777776122093211,
+              "instrumentos": 8
+            }
+          },
+          "vigente": {
+            "1/N": [
+              "BONOM3",
+              "CETES28",
+              "EWJ",
+              "FUNO11.MX",
+              "GLD",
+              "LQD",
+              "NAFTRACISHRS.MX",
+              "SHY",
+              "SPY"
+            ],
+            "tendencia": [
+              "BONOM3",
+              "CETES28",
+              "EWJ",
+              "FUNO11.MX",
+              "LQD",
+              "NAFTRACISHRS.MX",
+              "SHY",
+              "SPY"
+            ]
+          }
+        },
+        {
+          "tipo": "fijo",
+          "valor": 3,
+          "etiqueta": "k = 3",
+          "principal": {
+            "1/N": {
+              "rendimiento": 0.0705375686550529,
+              "caida": -0.09358634521164944,
+              "diferencia": -0.0023361160717148,
+              "ic90": [
+                -0.013223318985731279,
+                0.009529702455959707
+              ],
+              "diferencia_caida": 0.00733169621839469,
+              "seguimiento": 0.030578572484320925,
+              "equivalencia": "puntual"
+            },
+            "tendencia": {
+              "rendimiento": 0.06606198369485217,
+              "caida": -0.07437602800829701,
+              "diferencia": 0.004528244113736202,
+              "ic90": [
+                -0.004944082745466564,
+                0.015205313945870689
+              ],
+              "diferencia_caida": -0.006829679543716161,
+              "seguimiento": 0.02480701100249492,
+              "equivalencia": "demostrada"
+            }
+          },
+          "sensibilidad": {
+            "1/N": {
+              "diferencia": -0.0212319986920817,
+              "equivalencia": "no"
+            },
+            "tendencia": {
+              "diferencia": -0.006188507127696141,
+              "equivalencia": "puntual"
+            }
+          },
+          "fases_equivalentes": {
+            "1/N": 9,
+            "tendencia": 18
+          },
+          "instrumentos_medios": 8.783582089552239,
+          "cumple": {
+            "1/N": false,
+            "tendencia": true
+          },
+          "compra": {
+            "1/N": {
+              "desviacion_total": 0.010000000000000002,
+              "desviacion_maxima": 0.0111111111111111,
+              "fuera_de_banda": [],
+              "efectivo": 2.2222222222222854,
+              "a_cetes28_por_redondeo": 0.00888888888888889,
+              "instrumentos": 9
+            },
+            "tendencia": {
+              "desviacion_total": 0.009444444030523302,
+              "desviacion_maxima": 0.011111111938953394,
+              "fuera_de_banda": [],
+              "efectivo": 3.333328366279602,
+              "a_cetes28_por_redondeo": 0.007777776122093211,
+              "instrumentos": 8
+            }
+          },
+          "vigente": {
+            "1/N": [
+              "BONOM3",
+              "CETES28",
+              "EWJ",
+              "FUNO11.MX",
+              "GLD",
+              "LQD",
+              "NAFTRACISHRS.MX",
+              "SHY",
+              "SPY"
+            ],
+            "tendencia": [
+              "BONOM3",
+              "CETES28",
+              "EWJ",
+              "FUNO11.MX",
+              "LQD",
+              "NAFTRACISHRS.MX",
+              "SHY",
+              "SPY"
+            ]
+          }
+        }
+      ],
+      "recomendado": {
+        "1/N": null,
+        "tendencia": "dinámico τ = 5%"
+      }
+    },
+    "2000": {
+      "tope_por_clase": {
+        "Acciones México": 2,
+        "Acciones globales": 2,
+        "Acciones por país": 2,
+        "Activos reales": 2,
+        "Bonos M": 2,
+        "Bonos globales": 2,
+        "CETES": 2,
+        "Crédito global": 2,
+        "FIBRAs": 2,
+        "Udibonos": 0
+      },
+      "candidatos": [
+        {
+          "tipo": "dinámico",
+          "valor": 0.05,
+          "etiqueta": "dinámico τ = 5%",
+          "principal": {
+            "1/N": {
+              "rendimiento": 0.07429319509379972,
+              "caida": -0.08883068648391468,
+              "diferencia": 0.0014195103670320286,
+              "ic90": [
+                -0.006767869471655489,
+                0.010250178844070042
+              ],
+              "diferencia_caida": 0.012087354946129447,
+              "seguimiento": 0.022911624256374295,
+              "equivalencia": "demostrada"
+            },
+            "tendencia": {
+              "rendimiento": 0.0640477740958556,
+              "caida": -0.07114091049622762,
+              "diferencia": 0.002514034514739638,
+              "ic90": [
+                -0.006546872481851122,
+                0.012526033428100648
+              ],
+              "diferencia_caida": -0.003594562031646764,
+              "seguimiento": 0.021380068008316086,
+              "equivalencia": "demostrada"
+            }
+          },
+          "sensibilidad": {
+            "1/N": {
+              "diferencia": -0.013168261826763894,
+              "equivalencia": "no"
+            },
+            "tendencia": {
+              "diferencia": -0.0058178424139780915,
+              "equivalencia": "puntual"
+            }
+          },
+          "fases_equivalentes": {
+            "1/N": 18,
+            "tendencia": 16
+          },
+          "instrumentos_medios": 12.917910447761194,
+          "cumple": {
+            "1/N": false,
+            "tendencia": true
+          },
+          "compra": {
+            "1/N": {
+              "desviacion_total": 0.010000000000000002,
+              "desviacion_maxima": 0.0111111111111111,
+              "fuera_de_banda": [],
+              "efectivo": 4.444444444444571,
+              "a_cetes28_por_redondeo": 0.00888888888888889,
+              "instrumentos": 13
+            },
+            "tendencia": {
+              "desviacion_total": 0.0995528870820999,
+              "desviacion_maxima": 0.09838646605610846,
+              "fuera_de_banda": [
+                "CETES28",
+                "FIBRAMQ12.MX",
+                "TLT"
+              ],
+              "efectivo": 4.665669202804565,
+              "a_cetes28_por_redondeo": 0.09838646605610846,
+              "instrumentos": 10
+            }
+          },
+          "vigente": {
+            "1/N": [
+              "BONOM3",
+              "CETES28",
+              "EWJ",
+              "EWZ",
+              "FIBRAMQ12.MX",
+              "FUNO11.MX",
+              "GLD",
+              "LQD",
+              "NAFTRACISHRS.MX",
+              "SHY",
+              "SLV",
+              "SPY",
+              "TLT"
+            ],
+            "tendencia": [
+              "BONOM3",
+              "CETES28",
+              "EWJ",
+              "FIBRAMQ12.MX",
+              "FUNO11.MX",
+              "LQD",
+              "NAFTRACISHRS.MX",
+              "SHY",
+              "SPY",
+              "TLT"
+            ]
+          }
+        },
+        {
+          "tipo": "fijo",
+          "valor": 1,
+          "etiqueta": "k = 1",
+          "principal": {
+            "1/N": {
+              "rendimiento": 0.0705375686550529,
+              "caida": -0.09358634521164944,
+              "diferencia": -0.0023361160717148,
+              "ic90": [
+                -0.012817281045303226,
+                0.009045668755853602
+              ],
+              "diferencia_caida": 0.00733169621839469,
+              "seguimiento": 0.030578572484320925,
+              "equivalencia": "puntual"
+            },
+            "tendencia": {
+              "rendimiento": 0.06606198369485217,
+              "caida": -0.07437602800829701,
+              "diferencia": 0.004528244113736202,
+              "ic90": [
+                -0.0054695032685624385,
+                0.014592803494059224
+              ],
+              "diferencia_caida": -0.006829679543716161,
+              "seguimiento": 0.02480701100249492,
+              "equivalencia": "demostrada"
+            }
+          },
+          "sensibilidad": {
+            "1/N": {
+              "diferencia": -0.0212319986920817,
+              "equivalencia": "no"
+            },
+            "tendencia": {
+              "diferencia": -0.006188507127696141,
+              "equivalencia": "puntual"
+            }
+          },
+          "fases_equivalentes": {
+            "1/N": 9,
+            "tendencia": 18
+          },
+          "instrumentos_medios": 8.783582089552239,
+          "cumple": {
+            "1/N": false,
+            "tendencia": true
+          },
+          "compra": {
+            "1/N": {
+              "desviacion_total": 0.010000000000000002,
+              "desviacion_maxima": 0.0111111111111111,
+              "fuera_de_banda": [],
+              "efectivo": 4.444444444444571,
+              "a_cetes28_por_redondeo": 0.00888888888888889,
+              "instrumentos": 9
+            },
+            "tendencia": {
+              "desviacion_total": 0.009444444030523302,
+              "desviacion_maxima": 0.011111111938953394,
+              "fuera_de_banda": [],
+              "efectivo": 6.666656732559204,
+              "a_cetes28_por_redondeo": 0.007777776122093211,
+              "instrumentos": 8
+            }
+          },
+          "vigente": {
+            "1/N": [
+              "BONOM3",
+              "CETES28",
+              "EWJ",
+              "FUNO11.MX",
+              "GLD",
+              "LQD",
+              "NAFTRACISHRS.MX",
+              "SHY",
+              "SPY"
+            ],
+            "tendencia": [
+              "BONOM3",
+              "CETES28",
+              "EWJ",
+              "FUNO11.MX",
+              "LQD",
+              "NAFTRACISHRS.MX",
+              "SHY",
+              "SPY"
+            ]
+          }
+        },
+        {
+          "tipo": "fijo",
+          "valor": 2,
+          "etiqueta": "k = 2",
+          "principal": {
+            "1/N": {
+              "rendimiento": 0.07008402211180975,
+              "caida": -0.1067964970341444,
+              "diferencia": -0.002789662614957944,
+              "ic90": [
+                -0.012231267630087425,
+                0.00822116707941737
+              ],
+              "diferencia_caida": -0.0058784556041002745,
+              "seguimiento": 0.022127920181159146,
+              "equivalencia": "puntual"
+            },
+            "tendencia": {
+              "rendimiento": 0.06266910511664192,
+              "caida": -0.07485781542286474,
+              "diferencia": 0.0011353655355259562,
+              "ic90": [
+                -0.008573854098972709,
+                0.01104809147156856
+              ],
+              "diferencia_caida": -0.007311466958283885,
+              "seguimiento": 0.01939262639941751,
+              "equivalencia": "demostrada"
+            }
+          },
+          "sensibilidad": {
+            "1/N": {
+              "diferencia": -0.016028438769198017,
+              "equivalencia": "no"
+            },
+            "tendencia": {
+              "diferencia": -0.008421551969612473,
+              "equivalencia": "no"
+            }
+          },
+          "fases_equivalentes": {
+            "1/N": 6,
+            "tendencia": 16
+          },
+          "instrumentos_medios": 17.365671641791046,
+          "cumple": {
+            "1/N": false,
+            "tendencia": true
+          },
+          "compra": {
+            "1/N": {
+              "desviacion_total": 0.010555555555555561,
+              "desviacion_maxima": 0.00944444444444445,
+              "fuera_de_banda": [],
+              "efectivo": 4.444444444444571,
+              "a_cetes28_por_redondeo": 0.00944444444444445,
+              "instrumentos": 18
+            },
+            "tendencia": {
+              "desviacion_total": 0.24178976453840734,
+              "desviacion_maxima": 0.24072900488972665,
+              "fuera_de_banda": [
+                "BONOM3",
+                "BONOM5",
+                "CETES28",
+                "CETES91",
+                "FIBRAMQ12.MX",
+                "TLT",
+                "WALMEX.MX"
+              ],
+              "efectivo": 4.243038594722748,
+              "a_cetes28_por_redondeo": 0.24072900488972665,
+              "instrumentos": 15
+            }
+          },
+          "vigente": {
+            "1/N": [
+              "BONOM3",
+              "BONOM5",
+              "CETES28",
+              "CETES91",
+              "EMB",
+              "EWJ",
+              "EWZ",
+              "FIBRAMQ12.MX",
+              "FUNO11.MX",
+              "GLD",
+              "HYG",
+              "IVVPESOISHRS.MX",
+              "NAFTRACISHRS.MX",
+              "SHY",
+              "SLV",
+              "SPY",
+              "TLT",
+              "WALMEX.MX"
+            ],
+            "tendencia": [
+              "BONOM3",
+              "BONOM5",
+              "CETES28",
+              "CETES91",
+              "EMB",
+              "EWJ",
+              "FIBRAMQ12.MX",
+              "FUNO11.MX",
+              "HYG",
+              "IVVPESOISHRS.MX",
+              "NAFTRACISHRS.MX",
+              "SHY",
+              "SPY",
+              "TLT",
+              "WALMEX.MX"
+            ]
+          }
+        },
+        {
+          "tipo": "fijo",
+          "valor": 3,
+          "etiqueta": "k = 3",
+          "principal": {
+            "1/N": {
+              "rendimiento": 0.07008402211180975,
+              "caida": -0.1067964970341444,
+              "diferencia": -0.002789662614957944,
+              "ic90": [
+                -0.012192478564312442,
+                0.007891782211332209
+              ],
+              "diferencia_caida": -0.0058784556041002745,
+              "seguimiento": 0.022127920181159146,
+              "equivalencia": "puntual"
+            },
+            "tendencia": {
+              "rendimiento": 0.06266910511664192,
+              "caida": -0.07485781542286474,
+              "diferencia": 0.0011353655355259562,
+              "ic90": [
+                -0.008196546967129974,
+                0.011253379075716668
+              ],
+              "diferencia_caida": -0.007311466958283885,
+              "seguimiento": 0.01939262639941751,
+              "equivalencia": "demostrada"
+            }
+          },
+          "sensibilidad": {
+            "1/N": {
+              "diferencia": -0.016028438769198017,
+              "equivalencia": "no"
+            },
+            "tendencia": {
+              "diferencia": -0.008421551969612473,
+              "equivalencia": "no"
+            }
+          },
+          "fases_equivalentes": {
+            "1/N": 6,
+            "tendencia": 14
+          },
+          "instrumentos_medios": 17.365671641791046,
+          "cumple": {
+            "1/N": false,
+            "tendencia": true
+          },
+          "compra": {
+            "1/N": {
+              "desviacion_total": 0.010555555555555561,
+              "desviacion_maxima": 0.00944444444444445,
+              "fuera_de_banda": [],
+              "efectivo": 4.444444444444571,
+              "a_cetes28_por_redondeo": 0.00944444444444445,
+              "instrumentos": 18
+            },
+            "tendencia": {
+              "desviacion_total": 0.24178976453840734,
+              "desviacion_maxima": 0.24072900488972665,
+              "fuera_de_banda": [
+                "BONOM3",
+                "BONOM5",
+                "CETES28",
+                "CETES91",
+                "FIBRAMQ12.MX",
+                "TLT",
+                "WALMEX.MX"
+              ],
+              "efectivo": 4.243038594722748,
+              "a_cetes28_por_redondeo": 0.24072900488972665,
+              "instrumentos": 15
+            }
+          },
+          "vigente": {
+            "1/N": [
+              "BONOM3",
+              "BONOM5",
+              "CETES28",
+              "CETES91",
+              "EMB",
+              "EWJ",
+              "EWZ",
+              "FIBRAMQ12.MX",
+              "FUNO11.MX",
+              "GLD",
+              "HYG",
+              "IVVPESOISHRS.MX",
+              "NAFTRACISHRS.MX",
+              "SHY",
+              "SLV",
+              "SPY",
+              "TLT",
+              "WALMEX.MX"
+            ],
+            "tendencia": [
+              "BONOM3",
+              "BONOM5",
+              "CETES28",
+              "CETES91",
+              "EMB",
+              "EWJ",
+              "FIBRAMQ12.MX",
+              "FUNO11.MX",
+              "HYG",
+              "IVVPESOISHRS.MX",
+              "NAFTRACISHRS.MX",
+              "SHY",
+              "SPY",
+              "TLT",
+              "WALMEX.MX"
+            ]
+          }
+        }
+      ],
+      "recomendado": {
+        "1/N": null,
+        "tendencia": "k = 1"
+      }
+    },
+    "5000": {
+      "tope_por_clase": {
+        "Acciones México": 5,
+        "Acciones globales": 5,
+        "Acciones por país": 5,
+        "Activos reales": 5,
+        "Bonos M": 5,
+        "Bonos globales": 5,
+        "CETES": 5,
+        "Crédito global": 5,
+        "FIBRAs": 5,
+        "Udibonos": 0
+      },
+      "candidatos": [
+        {
+          "tipo": "dinámico",
+          "valor": 0.05,
+          "etiqueta": "dinámico τ = 5%",
+          "principal": {
+            "1/N": {
+              "rendimiento": 0.0706501957097212,
+              "caida": -0.12060745053167632,
+              "diferencia": -0.0022234890170464983,
+              "ic90": [
+                -0.008218811696893752,
+                0.004918850656236609
+              ],
+              "diferencia_caida": -0.019689409101632194,
+              "seguimiento": 0.017404427961873383,
+              "equivalencia": "demostrada"
+            },
+            "tendencia": {
+              "rendimiento": 0.06354148479023203,
+              "caida": -0.07778309708504816,
+              "diferencia": 0.002007745209116063,
+              "ic90": [
+                -0.004722866056216676,
+                0.009390465633632565
+              ],
+              "diferencia_caida": -0.010236748620467306,
+              "seguimiento": 0.017890203144593903,
+              "equivalencia": "demostrada"
+            }
+          },
+          "sensibilidad": {
+            "1/N": {
+              "diferencia": -0.00487474182758052,
+              "equivalencia": "puntual"
+            },
+            "tendencia": {
+              "diferencia": -0.0002354501035299883,
+              "equivalencia": "demostrada"
+            }
+          },
+          "fases_equivalentes": {
+            "1/N": 17,
+            "tendencia": 14
+          },
+          "instrumentos_medios": 19.597014925373134,
+          "cumple": {
+            "1/N": true,
+            "tendencia": true
+          },
+          "compra": {
+            "1/N": {
+              "desviacion_total": 0.010999999999999996,
+              "desviacion_maxima": 0.0111111111111111,
+              "fuera_de_banda": [],
+              "efectivo": 1.1111111111113132,
+              "a_cetes28_por_redondeo": 0.010888888888888892,
+              "instrumentos": 19
+            },
+            "tendencia": {
+              "desviacion_total": 0.02141209491342306,
+              "desviacion_maxima": 0.020733988933265196,
+              "fuera_de_banda": [
+                "CETES28"
+              ],
+              "efectivo": 6.781069114804268,
+              "a_cetes28_por_redondeo": 0.020733988933265196,
+              "instrumentos": 16
+            }
+          },
+          "vigente": {
+            "1/N": [
+              "BONOM3",
+              "CETES28",
+              "EWG",
+              "EWJ",
+              "EWY",
+              "EWZ",
+              "FIBRAMQ12.MX",
+              "FIBRAPL14.MX",
+              "FMTY14.MX",
+              "FUNO11.MX",
+              "FXI",
+              "GLD",
+              "LQD",
+              "NAFTRACISHRS.MX",
+              "SHY",
+              "SLV",
+              "SPY",
+              "TLT",
+              "VNQ"
+            ],
+            "tendencia": [
+              "BONOM3",
+              "CETES28",
+              "EWG",
+              "EWJ",
+              "EWY",
+              "FIBRAMQ12.MX",
+              "FIBRAPL14.MX",
+              "FMTY14.MX",
+              "FUNO11.MX",
+              "FXI",
+              "LQD",
+              "NAFTRACISHRS.MX",
+              "SHY",
+              "SPY",
+              "TLT",
+              "VNQ"
+            ]
+          }
+        },
+        {
+          "tipo": "fijo",
+          "valor": 1,
+          "etiqueta": "k = 1",
+          "principal": {
+            "1/N": {
+              "rendimiento": 0.0705375686550529,
+              "caida": -0.09358634521164944,
+              "diferencia": -0.0023361160717148,
+              "ic90": [
+                -0.012427194572283825,
+                0.009300451789034435
+              ],
+              "diferencia_caida": 0.00733169621839469,
+              "seguimiento": 0.030578572484320925,
+              "equivalencia": "puntual"
+            },
+            "tendencia": {
+              "rendimiento": 0.06606198369485217,
+              "caida": -0.07437602800829701,
+              "diferencia": 0.004528244113736202,
+              "ic90": [
+                -0.005409402923764059,
+                0.01482754701933715
+              ],
+              "diferencia_caida": -0.006829679543716161,
+              "seguimiento": 0.02480701100249492,
+              "equivalencia": "demostrada"
+            }
+          },
+          "sensibilidad": {
+            "1/N": {
+              "diferencia": -0.0212319986920817,
+              "equivalencia": "no"
+            },
+            "tendencia": {
+              "diferencia": -0.006188507127696141,
+              "equivalencia": "puntual"
+            }
+          },
+          "fases_equivalentes": {
+            "1/N": 9,
+            "tendencia": 18
+          },
+          "instrumentos_medios": 8.783582089552239,
+          "cumple": {
+            "1/N": false,
+            "tendencia": true
+          },
+          "compra": {
+            "1/N": {
+              "desviacion_total": 0.010999999999999996,
+              "desviacion_maxima": 0.0111111111111111,
+              "fuera_de_banda": [],
+              "efectivo": 1.1111111111104037,
+              "a_cetes28_por_redondeo": 0.010888888888888892,
+              "instrumentos": 9
+            },
+            "tendencia": {
+              "desviacion_total": 0.010444444030523303,
+              "desviacion_maxima": 0.011111111938953394,
+              "fuera_de_banda": [],
+              "efectivo": 6.66664183139801,
+              "a_cetes28_por_redondeo": 0.009777776122093212,
+              "instrumentos": 8
+            }
+          },
+          "vigente": {
+            "1/N": [
+              "BONOM3",
+              "CETES28",
+              "EWJ",
+              "FUNO11.MX",
+              "GLD",
+              "LQD",
+              "NAFTRACISHRS.MX",
+              "SHY",
+              "SPY"
+            ],
+            "tendencia": [
+              "BONOM3",
+              "CETES28",
+              "EWJ",
+              "FUNO11.MX",
+              "LQD",
+              "NAFTRACISHRS.MX",
+              "SHY",
+              "SPY"
+            ]
+          }
+        },
+        {
+          "tipo": "fijo",
+          "valor": 2,
+          "etiqueta": "k = 2",
+          "principal": {
+            "1/N": {
+              "rendimiento": 0.07008402211180975,
+              "caida": -0.1067964970341444,
+              "diferencia": -0.002789662614957944,
+              "ic90": [
+                -0.012586304860391534,
+                0.008135155930553683
+              ],
+              "diferencia_caida": -0.0058784556041002745,
+              "seguimiento": 0.022127920181159146,
+              "equivalencia": "puntual"
+            },
+            "tendencia": {
+              "rendimiento": 0.06266910511664192,
+              "caida": -0.07485781542286474,
+              "diferencia": 0.0011353655355259562,
+              "ic90": [
+                -0.008544080130270887,
+                0.011222054404372843
+              ],
+              "diferencia_caida": -0.007311466958283885,
+              "seguimiento": 0.01939262639941751,
+              "equivalencia": "demostrada"
+            }
+          },
+          "sensibilidad": {
+            "1/N": {
+              "diferencia": -0.016028438769198017,
+              "equivalencia": "no"
+            },
+            "tendencia": {
+              "diferencia": -0.008421551969612473,
+              "equivalencia": "no"
+            }
+          },
+          "fases_equivalentes": {
+            "1/N": 5,
+            "tendencia": 14
+          },
+          "instrumentos_medios": 17.365671641791046,
+          "cumple": {
+            "1/N": false,
+            "tendencia": true
+          },
+          "compra": {
+            "1/N": {
+              "desviacion_total": 0.032555555555555546,
+              "desviacion_maxima": 0.03244444444444444,
+              "fuera_de_banda": [
+                "CETES28"
+              ],
+              "efectivo": 1.1111111111113132,
+              "a_cetes28_por_redondeo": 0.03244444444444444,
+              "instrumentos": 18
+            },
+            "tendencia": {
+              "desviacion_total": 0.011591329693794257,
+              "desviacion_maxima": 0.01072900488972664,
+              "fuera_de_banda": [],
+              "efectivo": 8.623248040676117,
+              "a_cetes28_por_redondeo": 0.01072900488972664,
+              "instrumentos": 15
+            }
+          },
+          "vigente": {
+            "1/N": [
+              "BONOM3",
+              "BONOM5",
+              "CETES28",
+              "CETES91",
+              "EMB",
+              "EWJ",
+              "EWZ",
+              "FIBRAMQ12.MX",
+              "FUNO11.MX",
+              "GLD",
+              "HYG",
+              "IVVPESOISHRS.MX",
+              "NAFTRACISHRS.MX",
+              "SHY",
+              "SLV",
+              "SPY",
+              "TLT",
+              "WALMEX.MX"
+            ],
+            "tendencia": [
+              "BONOM3",
+              "BONOM5",
+              "CETES28",
+              "CETES91",
+              "EMB",
+              "EWJ",
+              "FIBRAMQ12.MX",
+              "FUNO11.MX",
+              "HYG",
+              "IVVPESOISHRS.MX",
+              "NAFTRACISHRS.MX",
+              "SHY",
+              "SPY",
+              "TLT",
+              "WALMEX.MX"
+            ]
+          }
+        },
+        {
+          "tipo": "fijo",
+          "valor": 3,
+          "etiqueta": "k = 3",
+          "principal": {
+            "1/N": {
+              "rendimiento": 0.07394876509126935,
+              "caida": -0.1191981487420799,
+              "diferencia": 0.0010750803645016571,
+              "ic90": [
+                -0.006191562815365502,
+                0.008880573062938608
+              ],
+              "diferencia_caida": -0.018280107312035776,
+              "seguimiento": 0.01749586514462752,
+              "equivalencia": "demostrada"
+            },
+            "tendencia": {
+              "rendimiento": 0.06264150471751506,
+              "caida": -0.07353458166325988,
+              "diferencia": 0.001107765136399097,
+              "ic90": [
+                -0.005689910020099978,
+                0.008342380312632815
+              ],
+              "diferencia_caida": -0.005988233198679027,
+              "seguimiento": 0.014826990346899735,
+              "equivalencia": "demostrada"
+            }
+          },
+          "sensibilidad": {
+            "1/N": {
+              "diferencia": -0.007305623922374993,
+              "equivalencia": "puntual"
+            },
+            "tendencia": {
+              "diferencia": -0.006598015391672707,
+              "equivalencia": "puntual"
+            }
+          },
+          "fases_equivalentes": {
+            "1/N": 12,
+            "tendencia": 19
+          },
+          "instrumentos_medios": 26.104477611940297,
+          "cumple": {
+            "1/N": false,
+            "tendencia": true
+          },
+          "compra": {
+            "1/N": {
+              "desviacion_total": 0.053074074074074065,
+              "desviacion_maxima": 0.05296296296296296,
+              "fuera_de_banda": [
+                "CETES28"
+              ],
+              "efectivo": 1.1111111111113132,
+              "a_cetes28_por_redondeo": 0.05296296296296296,
+              "instrumentos": 26
+            },
+            "tendencia": {
+              "desviacion_total": 0.012715825915336624,
+              "desviacion_maxima": 0.012141898006200802,
+              "fuera_de_banda": [],
+              "efectivo": 5.739334970712662,
+              "a_cetes28_por_redondeo": 0.012141898006200802,
+              "instrumentos": 23
+            }
+          },
+          "vigente": {
+            "1/N": [
+              "BONOM10",
+              "BONOM3",
+              "BONOM5",
+              "CETES182",
+              "CETES28",
+              "CETES91",
+              "EMB",
+              "EWJ",
+              "EWZ",
+              "FIBRAMQ12.MX",
+              "FIBRAPL14.MX",
+              "FUNO11.MX",
+              "GFNORTEO.MX",
+              "GLD",
+              "HYG",
+              "IEF",
+              "INDA",
+              "IVVPESOISHRS.MX",
+              "LQD",
+              "NAFTRACISHRS.MX",
+              "SHY",
+              "SLV",
+              "SPY",
+              "TLT",
+              "VNQ",
+              "WALMEX.MX"
+            ],
+            "tendencia": [
+              "BONOM10",
+              "BONOM3",
+              "BONOM5",
+              "CETES182",
+              "CETES28",
+              "CETES91",
+              "EMB",
+              "EWJ",
+              "FIBRAMQ12.MX",
+              "FIBRAPL14.MX",
+              "FUNO11.MX",
+              "GFNORTEO.MX",
+              "HYG",
+              "IEF",
+              "INDA",
+              "IVVPESOISHRS.MX",
+              "LQD",
+              "NAFTRACISHRS.MX",
+              "SHY",
+              "SPY",
+              "TLT",
+              "VNQ",
+              "WALMEX.MX"
+            ]
+          }
+        }
+      ],
+      "recomendado": {
+        "1/N": "dinámico τ = 5%",
+        "tendencia": "k = 1"
+      }
+    },
+    "10000": {
+      "tope_por_clase": {
+        "Acciones México": 10,
+        "Acciones globales": 10,
+        "Acciones por país": 10,
+        "Activos reales": 10,
+        "Bonos M": 10,
+        "Bonos globales": 10,
+        "CETES": 10,
+        "Crédito global": 10,
+        "FIBRAs": 10,
+        "Udibonos": 1
+      },
+      "candidatos": [
+        {
+          "tipo": "dinámico",
+          "valor": 0.05,
+          "etiqueta": "dinámico τ = 5%",
+          "principal": {
+            "1/N": {
+              "rendimiento": 0.07323333458952974,
+              "caida": -0.10708281386782659,
+              "diferencia": 0.0003596498627620459,
+              "ic90": [
+                -0.0052625463626156214,
+                0.005817097478918848
+              ],
+              "diferencia_caida": -0.006164772437782462,
+              "seguimiento": 0.014470458932417038,
+              "equivalencia": "demostrada"
+            },
+            "tendencia": {
+              "rendimiento": 0.06564166159374474,
+              "caida": -0.059943412098903526,
+              "diferencia": 0.004107922012628773,
+              "ic90": [
+                -0.002180406010244563,
+                0.010855489822291415
+              ],
+              "diferencia_caida": 0.007602936365677326,
+              "seguimiento": 0.014794499915962173,
+              "equivalencia": "demostrada"
+            }
+          },
+          "sensibilidad": {
+            "1/N": {
+              "diferencia": -0.004445768304631725,
+              "equivalencia": "puntual"
+            },
+            "tendencia": {
+              "diferencia": -0.0024410753583714584,
+              "equivalencia": "demostrada"
+            }
+          },
+          "fases_equivalentes": {
+            "1/N": 21,
+            "tendencia": 20
+          },
+          "instrumentos_medios": 23.21641791044776,
+          "cumple": {
+            "1/N": true,
+            "tendencia": true
+          },
+          "compra": {
+            "1/N": {
+              "desviacion_total": 0.010241125,
+              "desviacion_maxima": 0.010482249999999999,
+              "fuera_de_banda": [],
+              "efectivo": 4.822499999998399,
+              "a_cetes28_por_redondeo": 0.009999999999999995,
+              "instrumentos": 21
+            },
+            "tendencia": {
+              "desviacion_total": 0.01774880232039093,
+              "desviacion_maxima": 0.017315509095787995,
+              "fuera_de_banda": [],
+              "efectivo": 8.665817925930241,
+              "a_cetes28_por_redondeo": 0.017315509095787995,
+              "instrumentos": 18
+            }
+          },
+          "vigente": {
+            "1/N": [
+              "BONOM3",
+              "CETES28",
+              "EWG",
+              "EWJ",
+              "EWU",
+              "EWY",
+              "EWZ",
+              "FIBRAMQ12.MX",
+              "FIBRAPL14.MX",
+              "FMTY14.MX",
+              "FUNO11.MX",
+              "FXI",
+              "GLD",
+              "LQD",
+              "NAFTRACISHRS.MX",
+              "SHY",
+              "SLV",
+              "SPY",
+              "TLT",
+              "UDIBONO3",
+              "VNQ"
+            ],
+            "tendencia": [
+              "BONOM3",
+              "CETES28",
+              "EWG",
+              "EWJ",
+              "EWU",
+              "EWY",
+              "FIBRAMQ12.MX",
+              "FIBRAPL14.MX",
+              "FMTY14.MX",
+              "FUNO11.MX",
+              "FXI",
+              "LQD",
+              "NAFTRACISHRS.MX",
+              "SHY",
+              "SPY",
+              "TLT",
+              "UDIBONO3",
+              "VNQ"
+            ]
+          }
+        },
+        {
+          "tipo": "fijo",
+          "valor": 1,
+          "etiqueta": "k = 1",
+          "principal": {
+            "1/N": {
+              "rendimiento": 0.07267872283020016,
+              "caida": -0.08192485400303617,
+              "diferencia": -0.00019496189656753593,
+              "ic90": [
+                -0.01031405090227093,
+                0.010148481657643652
+              ],
+              "diferencia_caida": 0.01899318742700795,
+              "seguimiento": 0.027453725271019348,
+              "equivalencia": "puntual"
+            },
+            "tendencia": {
+              "rendimiento": 0.06803009523141168,
+              "caida": -0.053639027727185096,
+              "diferencia": 0.006496355650295715,
+              "ic90": [
+                -0.002934616660630862,
+                0.015478754137859716
+              ],
+              "diferencia_caida": 0.013907320737395756,
+              "seguimiento": 0.02099157393255724,
+              "equivalencia": "demostrada"
+            }
+          },
+          "sensibilidad": {
+            "1/N": {
+              "diferencia": -0.02051910388353506,
+              "equivalencia": "no"
+            },
+            "tendencia": {
+              "diferencia": -0.008638485677157526,
+              "equivalencia": "puntual"
+            }
+          },
+          "fases_equivalentes": {
+            "1/N": 8,
+            "tendencia": 19
+          },
+          "instrumentos_medios": 9.783582089552239,
+          "cumple": {
+            "1/N": false,
+            "tendencia": true
+          },
+          "compra": {
+            "1/N": {
+              "desviacion_total": 0.01024112500000001,
+              "desviacion_maxima": 0.010482249999999999,
+              "fuera_de_banda": [],
+              "efectivo": 4.822500000000218,
+              "a_cetes28_por_redondeo": 0.009999999999999995,
+              "instrumentos": 10
+            },
+            "tendencia": {
+              "desviacion_total": 0.010241125000000004,
+              "desviacion_maxima": 0.010482251490116112,
+              "fuera_de_banda": [],
+              "efectivo": 4.822410593033055,
+              "a_cetes28_por_redondeo": 0.009999997019767753,
+              "instrumentos": 9
+            }
+          },
+          "vigente": {
+            "1/N": [
+              "BONOM3",
+              "CETES28",
+              "EWJ",
+              "FUNO11.MX",
+              "GLD",
+              "LQD",
+              "NAFTRACISHRS.MX",
+              "SHY",
+              "SPY",
+              "UDIBONO3"
+            ],
+            "tendencia": [
+              "BONOM3",
+              "CETES28",
+              "EWJ",
+              "FUNO11.MX",
+              "LQD",
+              "NAFTRACISHRS.MX",
+              "SHY",
+              "SPY",
+              "UDIBONO3"
+            ]
+          }
+        },
+        {
+          "tipo": "fijo",
+          "valor": 2,
+          "etiqueta": "k = 2",
+          "principal": {
+            "1/N": {
+              "rendimiento": 0.07205704676880686,
+              "caida": -0.09395248082922292,
+              "diferencia": -0.0008166379579608307,
+              "ic90": [
+                -0.009067903726398489,
+                0.007548083580454327
+              ],
+              "diferencia_caida": 0.006965560600821208,
+              "seguimiento": 0.019700560956679273,
+              "equivalencia": "demostrada"
+            },
+            "tendencia": {
+              "rendimiento": 0.06484352468633903,
+              "caida": -0.05812374521927999,
+              "diferencia": 0.003309785105223062,
+              "ic90": [
+                -0.005454690744681058,
+                0.011801946957440168
+              ],
+              "diferencia_caida": 0.009422603245300865,
+              "seguimiento": 0.016577557620573783,
+              "equivalencia": "demostrada"
+            }
+          },
+          "sensibilidad": {
+            "1/N": {
+              "diferencia": -0.016027667082043617,
+              "equivalencia": "no"
+            },
+            "tendencia": {
+              "diferencia": -0.01030620348932687,
+              "equivalencia": "no"
+            }
+          },
+          "fases_equivalentes": {
+            "1/N": 10,
+            "tendencia": 16
+          },
+          "instrumentos_medios": 18.365671641791046,
+          "cumple": {
+            "1/N": false,
+            "tendencia": false
+          },
+          "compra": {
+            "1/N": {
+              "desviacion_total": 0.010241125000000004,
+              "desviacion_maxima": 0.010482249999999999,
+              "fuera_de_banda": [],
+              "efectivo": 4.822500000000218,
+              "a_cetes28_por_redondeo": 0.009999999999999995,
+              "instrumentos": 19
+            },
+            "tendencia": {
+              "desviacion_total": 0.020873327871143807,
+              "desviacion_maxima": 0.020656111851334563,
+              "fuera_de_banda": [
+                "CETES28"
+              ],
+              "efectivo": 4.344190011024693,
+              "a_cetes28_por_redondeo": 0.020656111851334563,
+              "instrumentos": 16
+            }
+          },
+          "vigente": {
+            "1/N": [
+              "BONOM3",
+              "BONOM5",
+              "CETES28",
+              "CETES91",
+              "EMB",
+              "EWJ",
+              "EWZ",
+              "FIBRAMQ12.MX",
+              "FUNO11.MX",
+              "GLD",
+              "HYG",
+              "IVVPESOISHRS.MX",
+              "NAFTRACISHRS.MX",
+              "SHY",
+              "SLV",
+              "SPY",
+              "TLT",
+              "UDIBONO3",
+              "WALMEX.MX"
+            ],
+            "tendencia": [
+              "BONOM3",
+              "BONOM5",
+              "CETES28",
+              "CETES91",
+              "EMB",
+              "EWJ",
+              "FIBRAMQ12.MX",
+              "FUNO11.MX",
+              "HYG",
+              "IVVPESOISHRS.MX",
+              "NAFTRACISHRS.MX",
+              "SHY",
+              "SPY",
+              "TLT",
+              "UDIBONO3",
+              "WALMEX.MX"
+            ]
+          }
+        },
+        {
+          "tipo": "fijo",
+          "valor": 3,
+          "etiqueta": "k = 3",
+          "principal": {
+            "1/N": {
+              "rendimiento": 0.07557854510850093,
+              "caida": -0.10527324736259014,
+              "diferencia": 0.0027048603817332317,
+              "ic90": [
+                -0.0035680575428817616,
+                0.008802789266411449
+              ],
+              "diferencia_caida": -0.0043552059325460135,
+              "seguimiento": 0.015176042263849526,
+              "equivalencia": "demostrada"
+            },
+            "tendencia": {
+              "rendimiento": 0.06494182819555694,
+              "caida": -0.05673714468284763,
+              "diferencia": 0.003408088614440974,
+              "ic90": [
+                -0.003164442641275365,
+                0.009564866255371887
+              ],
+              "diferencia_caida": 0.010809203781733223,
+              "seguimiento": 0.012429597344507234,
+              "equivalencia": "demostrada"
+            }
+          },
+          "sensibilidad": {
+            "1/N": {
+              "diferencia": -0.008567021731864521,
+              "equivalencia": "puntual"
+            },
+            "tendencia": {
+              "diferencia": -0.008961284597130748,
+              "equivalencia": "puntual"
+            }
+          },
+          "fases_equivalentes": {
+            "1/N": 20,
+            "tendencia": 21
+          },
+          "instrumentos_medios": 27.104477611940297,
+          "cumple": {
+            "1/N": true,
+            "tendencia": true
+          },
+          "compra": {
+            "1/N": {
+              "desviacion_total": 0.02090779166666667,
+              "desviacion_maxima": 0.020666666666666667,
+              "fuera_de_banda": [
+                "CETES28"
+              ],
+              "efectivo": 4.822500000000218,
+              "a_cetes28_por_redondeo": 0.020666666666666667,
+              "instrumentos": 27
+            },
+            "tendencia": {
+              "desviacion_total": 0.030985368696331967,
+              "desviacion_maxima": 0.03072770932316779,
+              "fuera_de_banda": [
+                "CETES28"
+              ],
+              "efectivo": 5.153280595541219,
+              "a_cetes28_por_redondeo": 0.03072770932316779,
+              "instrumentos": 24
+            }
+          },
+          "vigente": {
+            "1/N": [
+              "BONOM10",
+              "BONOM3",
+              "BONOM5",
+              "CETES182",
+              "CETES28",
+              "CETES91",
+              "EMB",
+              "EWJ",
+              "EWZ",
+              "FIBRAMQ12.MX",
+              "FIBRAPL14.MX",
+              "FUNO11.MX",
+              "GFNORTEO.MX",
+              "GLD",
+              "HYG",
+              "IEF",
+              "INDA",
+              "IVVPESOISHRS.MX",
+              "LQD",
+              "NAFTRACISHRS.MX",
+              "SHY",
+              "SLV",
+              "SPY",
+              "TLT",
+              "UDIBONO3",
+              "VNQ",
+              "WALMEX.MX"
+            ],
+            "tendencia": [
+              "BONOM10",
+              "BONOM3",
+              "BONOM5",
+              "CETES182",
+              "CETES28",
+              "CETES91",
+              "EMB",
+              "EWJ",
+              "FIBRAMQ12.MX",
+              "FIBRAPL14.MX",
+              "FUNO11.MX",
+              "GFNORTEO.MX",
+              "HYG",
+              "IEF",
+              "INDA",
+              "IVVPESOISHRS.MX",
+              "LQD",
+              "NAFTRACISHRS.MX",
+              "SHY",
+              "SPY",
+              "TLT",
+              "UDIBONO3",
+              "VNQ",
+              "WALMEX.MX"
+            ]
+          }
+        }
+      ],
+      "recomendado": {
+        "1/N": "dinámico τ = 5%",
+        "tendencia": "k = 1"
+      }
+    },
+    "25000": {
+      "tope_por_clase": {
+        "Acciones México": 25,
+        "Acciones globales": 25,
+        "Acciones por país": 25,
+        "Activos reales": 25,
+        "Bonos M": 25,
+        "Bonos globales": 25,
+        "CETES": 25,
+        "Crédito global": 25,
+        "FIBRAs": 25,
+        "Udibonos": 2
+      },
+      "candidatos": [
+        {
+          "tipo": "dinámico",
+          "valor": 0.05,
+          "etiqueta": "dinámico τ = 5%",
+          "principal": {
+            "1/N": {
+              "rendimiento": 0.07185892217614209,
+              "caida": -0.1070828138678267,
+              "diferencia": -0.001014762550625603,
+              "ic90": [
+                -0.006157000188062746,
+                0.004475514489626073
+              ],
+              "diferencia_caida": -0.006164772437782573,
+              "seguimiento": 0.014362036442562403,
+              "equivalencia": "demostrada"
+            },
+            "tendencia": {
+              "rendimiento": 0.06471024697884786,
+              "caida": -0.059943412098903526,
+              "diferencia": 0.003176507397731898,
+              "ic90": [
+                -0.0030828461791508398,
+                0.009695309084979092
+              ],
+              "diferencia_caida": 0.007602936365677326,
+              "seguimiento": 0.014692793363858113,
+              "equivalencia": "demostrada"
+            }
+          },
+          "sensibilidad": {
+            "1/N": {
+              "diferencia": -0.004553837749017298,
+              "equivalencia": "puntual"
+            },
+            "tendencia": {
+              "diferencia": -0.0015088068255995069,
+              "equivalencia": "demostrada"
+            }
+          },
+          "fases_equivalentes": {
+            "1/N": 20,
+            "tendencia": 20
+          },
+          "instrumentos_medios": 24.888059701492537,
+          "cumple": {
+            "1/N": true,
+            "tendencia": true
+          },
+          "compra": {
+            "1/N": {
+              "desviacion_total": 0.02819290000000001,
+              "desviacion_maxima": 0.027999999999999997,
+              "fuera_de_banda": [
+                "CETES28"
+              ],
+              "efectivo": 9.644999999996799,
+              "a_cetes28_por_redondeo": 0.027999999999999997,
+              "instrumentos": 22
+            },
+            "tendencia": {
+              "desviacion_total": 0.028250655106687547,
+              "desviacion_maxima": 0.028115509095788,
+              "fuera_de_banda": [
+                "CETES28",
+                "UDIBONO10"
+              ],
+              "efectivo": 6.7572306957845285,
+              "a_cetes28_por_redondeo": 0.028115509095788,
+              "instrumentos": 19
+            }
+          },
+          "vigente": {
+            "1/N": [
+              "BONOM3",
+              "CETES28",
+              "EWG",
+              "EWJ",
+              "EWU",
+              "EWY",
+              "EWZ",
+              "FIBRAMQ12.MX",
+              "FIBRAPL14.MX",
+              "FMTY14.MX",
+              "FUNO11.MX",
+              "FXI",
+              "GLD",
+              "LQD",
+              "NAFTRACISHRS.MX",
+              "SHY",
+              "SLV",
+              "SPY",
+              "TLT",
+              "UDIBONO10",
+              "UDIBONO3",
+              "VNQ"
+            ],
+            "tendencia": [
+              "BONOM3",
+              "CETES28",
+              "EWG",
+              "EWJ",
+              "EWU",
+              "EWY",
+              "FIBRAMQ12.MX",
+              "FIBRAPL14.MX",
+              "FMTY14.MX",
+              "FUNO11.MX",
+              "FXI",
+              "LQD",
+              "NAFTRACISHRS.MX",
+              "SHY",
+              "SPY",
+              "TLT",
+              "UDIBONO10",
+              "UDIBONO3",
+              "VNQ"
+            ]
+          }
+        },
+        {
+          "tipo": "fijo",
+          "valor": 1,
+          "etiqueta": "k = 1",
+          "principal": {
+            "1/N": {
+              "rendimiento": 0.07267872283020016,
+              "caida": -0.08192485400303617,
+              "diferencia": -0.00019496189656753593,
+              "ic90": [
+                -0.010179600033172424,
+                0.00981670209185574
+              ],
+              "diferencia_caida": 0.01899318742700795,
+              "seguimiento": 0.027453725271019348,
+              "equivalencia": "puntual"
+            },
+            "tendencia": {
+              "rendimiento": 0.06803009523141168,
+              "caida": -0.053639027727185096,
+              "diferencia": 0.006496355650295715,
+              "ic90": [
+                -0.002664461596971267,
+                0.015457660707847837
+              ],
+              "diferencia_caida": 0.013907320737395756,
+              "seguimiento": 0.02099157393255724,
+              "equivalencia": "demostrada"
+            }
+          },
+          "sensibilidad": {
+            "1/N": {
+              "diferencia": -0.02051910388353506,
+              "equivalencia": "no"
+            },
+            "tendencia": {
+              "diferencia": -0.008638485677157526,
+              "equivalencia": "puntual"
+            }
+          },
+          "fases_equivalentes": {
+            "1/N": 8,
+            "tendencia": 19
+          },
+          "instrumentos_medios": 9.783582089552239,
+          "cumple": {
+            "1/N": false,
+            "tendencia": true
+          },
+          "compra": {
+            "1/N": {
+              "desviacion_total": 0.028192900000000007,
+              "desviacion_maxima": 0.028385800000000003,
+              "fuera_de_banda": [
+                "CETES28",
+                "UDIBONO3"
+              ],
+              "efectivo": 9.645000000000437,
+              "a_cetes28_por_redondeo": 0.027999999999999997,
+              "instrumentos": 10
+            },
+            "tendencia": {
+              "desviacion_total": 0.0281929,
+              "desviacion_maxima": 0.028385801490116117,
+              "fuera_de_banda": [
+                "CETES28",
+                "UDIBONO3"
+              ],
+              "efectivo": 9.644776482582529,
+              "a_cetes28_por_redondeo": 0.02799999701976777,
+              "instrumentos": 9
+            }
+          },
+          "vigente": {
+            "1/N": [
+              "BONOM3",
+              "CETES28",
+              "EWJ",
+              "FUNO11.MX",
+              "GLD",
+              "LQD",
+              "NAFTRACISHRS.MX",
+              "SHY",
+              "SPY",
+              "UDIBONO3"
+            ],
+            "tendencia": [
+              "BONOM3",
+              "CETES28",
+              "EWJ",
+              "FUNO11.MX",
+              "LQD",
+              "NAFTRACISHRS.MX",
+              "SHY",
+              "SPY",
+              "UDIBONO3"
+            ]
+          }
+        },
+        {
+          "tipo": "fijo",
+          "valor": 2,
+          "etiqueta": "k = 2",
+          "principal": {
+            "1/N": {
+              "rendimiento": 0.07129966245612773,
+              "caida": -0.09673497197738368,
+              "diferencia": -0.0015740222706399631,
+              "ic90": [
+                -0.010121736519665695,
+                0.007166498411087826
+              ],
+              "diferencia_caida": 0.004183069452660448,
+              "seguimiento": 0.01957442914438261,
+              "equivalencia": "puntual"
+            },
+            "tendencia": {
+              "rendimiento": 0.06343048260418427,
+              "caida": -0.060212341882099674,
+              "diferencia": 0.0018967430230683036,
+              "ic90": [
+                -0.0068668201360618875,
+                0.010645882237654763
+              ],
+              "diferencia_caida": 0.007334006582481178,
+              "seguimiento": 0.016187105458969633,
+              "equivalencia": "demostrada"
+            }
+          },
+          "sensibilidad": {
+            "1/N": {
+              "diferencia": -0.01583211481109914,
+              "equivalencia": "no"
+            },
+            "tendencia": {
+              "diferencia": -0.00895367256462598,
+              "equivalencia": "puntual"
+            }
+          },
+          "fases_equivalentes": {
+            "1/N": 6,
+            "tendencia": 14
+          },
+          "instrumentos_medios": 19.365671641791046,
+          "cumple": {
+            "1/N": false,
+            "tendencia": true
+          },
+          "compra": {
+            "1/N": {
+              "desviacion_total": 0.03219290000000001,
+              "desviacion_maxima": 0.032,
+              "fuera_de_banda": [
+                "CETES28"
+              ],
+              "efectivo": 9.644999999996799,
+              "a_cetes28_por_redondeo": 0.032,
+              "instrumentos": 20
+            },
+            "tendencia": {
+              "desviacion_total": 0.03252510193982125,
+              "desviacion_maxima": 0.03245611185133457,
+              "fuera_de_banda": [
+                "CETES28",
+                "UDIBONO10"
+              ],
+              "efectivo": 3.4492250275616243,
+              "a_cetes28_por_redondeo": 0.03245611185133457,
+              "instrumentos": 17
+            }
+          },
+          "vigente": {
+            "1/N": [
+              "BONOM3",
+              "BONOM5",
+              "CETES28",
+              "CETES91",
+              "EMB",
+              "EWJ",
+              "EWZ",
+              "FIBRAMQ12.MX",
+              "FUNO11.MX",
+              "GLD",
+              "HYG",
+              "IVVPESOISHRS.MX",
+              "NAFTRACISHRS.MX",
+              "SHY",
+              "SLV",
+              "SPY",
+              "TLT",
+              "UDIBONO10",
+              "UDIBONO3",
+              "WALMEX.MX"
+            ],
+            "tendencia": [
+              "BONOM3",
+              "BONOM5",
+              "CETES28",
+              "CETES91",
+              "EMB",
+              "EWJ",
+              "FIBRAMQ12.MX",
+              "FUNO11.MX",
+              "HYG",
+              "IVVPESOISHRS.MX",
+              "NAFTRACISHRS.MX",
+              "SHY",
+              "SPY",
+              "TLT",
+              "UDIBONO10",
+              "UDIBONO3",
+              "WALMEX.MX"
+            ]
+          }
+        },
+        {
+          "tipo": "fijo",
+          "valor": 3,
+          "etiqueta": "k = 3",
+          "principal": {
+            "1/N": {
+              "rendimiento": 0.07481173208320224,
+              "caida": -0.10802572278486944,
+              "diferencia": 0.0019380473564345468,
+              "ic90": [
+                -0.004575551591964084,
+                0.008163496281720002
+              ],
+              "diferencia_caida": -0.007107681354825313,
+              "seguimiento": 0.015450773679328532,
+              "equivalencia": "demostrada"
+            },
+            "tendencia": {
+              "rendimiento": 0.06353169855069063,
+              "caida": -0.05882940171851958,
+              "diferencia": 0.0019979589695746647,
+              "ic90": [
+                -0.004386951875398405,
+                0.008116224842051524
+              ],
+              "diferencia_caida": 0.008716946746061272,
+              "seguimiento": 0.012156742015628667,
+              "equivalencia": "demostrada"
+            }
+          },
+          "sensibilidad": {
+            "1/N": {
+              "diferencia": -0.008371979264518936,
+              "equivalencia": "puntual"
+            },
+            "tendencia": {
+              "diferencia": -0.007606826156716817,
+              "equivalencia": "puntual"
+            }
+          },
+          "fases_equivalentes": {
+            "1/N": 18,
+            "tendencia": 21
+          },
+          "instrumentos_medios": 28.104477611940297,
+          "cumple": {
+            "1/N": true,
+            "tendencia": true
+          },
+          "compra": {
+            "1/N": {
+              "desviacion_total": 0.032459566666666675,
+              "desviacion_maxima": 0.03226666666666667,
+              "fuera_de_banda": [
+                "CETES28"
+              ],
+              "efectivo": 9.644999999996799,
+              "a_cetes28_por_redondeo": 0.03226666666666667,
+              "instrumentos": 28
+            },
+            "tendencia": {
+              "desviacion_total": 0.036437142765009416,
+              "desviacion_maxima": 0.03632770932316781,
+              "fuera_de_banda": [
+                "CETES28",
+                "UDIBONO10"
+              ],
+              "efectivo": 5.4719514888529375,
+              "a_cetes28_por_redondeo": 0.03632770932316781,
+              "instrumentos": 25
+            }
+          },
+          "vigente": {
+            "1/N": [
+              "BONOM10",
+              "BONOM3",
+              "BONOM5",
+              "CETES182",
+              "CETES28",
+              "CETES91",
+              "EMB",
+              "EWJ",
+              "EWZ",
+              "FIBRAMQ12.MX",
+              "FIBRAPL14.MX",
+              "FUNO11.MX",
+              "GFNORTEO.MX",
+              "GLD",
+              "HYG",
+              "IEF",
+              "INDA",
+              "IVVPESOISHRS.MX",
+              "LQD",
+              "NAFTRACISHRS.MX",
+              "SHY",
+              "SLV",
+              "SPY",
+              "TLT",
+              "UDIBONO10",
+              "UDIBONO3",
+              "VNQ",
+              "WALMEX.MX"
+            ],
+            "tendencia": [
+              "BONOM10",
+              "BONOM3",
+              "BONOM5",
+              "CETES182",
+              "CETES28",
+              "CETES91",
+              "EMB",
+              "EWJ",
+              "FIBRAMQ12.MX",
+              "FIBRAPL14.MX",
+              "FUNO11.MX",
+              "GFNORTEO.MX",
+              "HYG",
+              "IEF",
+              "INDA",
+              "IVVPESOISHRS.MX",
+              "LQD",
+              "NAFTRACISHRS.MX",
+              "SHY",
+              "SPY",
+              "TLT",
+              "UDIBONO10",
+              "UDIBONO3",
+              "VNQ",
+              "WALMEX.MX"
+            ]
+          }
+        }
+      ],
+      "recomendado": {
+        "1/N": "dinámico τ = 5%",
+        "tendencia": "k = 1"
+      }
+    },
+    "50000": {
+      "tope_por_clase": {
+        "Acciones México": 50,
+        "Acciones globales": 50,
+        "Acciones por país": 50,
+        "Activos reales": 50,
+        "Bonos M": 50,
+        "Bonos globales": 50,
+        "CETES": 50,
+        "Crédito global": 50,
+        "FIBRAs": 50,
+        "Udibonos": 5
+      },
+      "candidatos": [
+        {
+          "tipo": "dinámico",
+          "valor": 0.05,
+          "etiqueta": "dinámico τ = 5%",
+          "principal": {
+            "1/N": {
+              "rendimiento": 0.07185892217614209,
+              "caida": -0.1070828138678267,
+              "diferencia": -0.001014762550625603,
+              "ic90": [
+                -0.006331721551911098,
+                0.00451244148054902
+              ],
+              "diferencia_caida": -0.006164772437782573,
+              "seguimiento": 0.014362036442562403,
+              "equivalencia": "demostrada"
+            },
+            "tendencia": {
+              "rendimiento": 0.06471024697884786,
+              "caida": -0.059943412098903526,
+              "diferencia": 0.003176507397731898,
+              "ic90": [
+                -0.0029480557719031653,
+                0.009647695646988868
+              ],
+              "diferencia_caida": 0.007602936365677326,
+              "seguimiento": 0.014692793363858113,
+              "equivalencia": "demostrada"
+            }
+          },
+          "sensibilidad": {
+            "1/N": {
+              "diferencia": -0.004585516758408126,
+              "equivalencia": "puntual"
+            },
+            "tendencia": {
+              "diferencia": -0.0015106165111771208,
+              "equivalencia": "demostrada"
+            }
+          },
+          "fases_equivalentes": {
+            "1/N": 20,
+            "tendencia": 20
+          },
+          "instrumentos_medios": 24.888059701492537,
+          "cumple": {
+            "1/N": true,
+            "tendencia": true
+          },
+          "compra": {
+            "1/N": {
+              "desviacion_total": 0.028292900000000013,
+              "desviacion_maxima": 0.028200000000000003,
+              "fuera_de_banda": [
+                "CETES28"
+              ],
+              "efectivo": 9.289999999993597,
+              "a_cetes28_por_redondeo": 0.028200000000000003,
+              "instrumentos": 22
+            },
+            "tendencia": {
+              "desviacion_total": 0.01039888010668754,
+              "desviacion_maxima": 0.01031550909578799,
+              "fuera_de_banda": [],
+              "efectivo": 8.336961391571094,
+              "a_cetes28_por_redondeo": 0.01031550909578799,
+              "instrumentos": 19
+            }
+          },
+          "vigente": {
+            "1/N": [
+              "BONOM3",
+              "CETES28",
+              "EWG",
+              "EWJ",
+              "EWU",
+              "EWY",
+              "EWZ",
+              "FIBRAMQ12.MX",
+              "FIBRAPL14.MX",
+              "FMTY14.MX",
+              "FUNO11.MX",
+              "FXI",
+              "GLD",
+              "LQD",
+              "NAFTRACISHRS.MX",
+              "SHY",
+              "SLV",
+              "SPY",
+              "TLT",
+              "UDIBONO10",
+              "UDIBONO3",
+              "VNQ"
+            ],
+            "tendencia": [
+              "BONOM3",
+              "CETES28",
+              "EWG",
+              "EWJ",
+              "EWU",
+              "EWY",
+              "FIBRAMQ12.MX",
+              "FIBRAPL14.MX",
+              "FMTY14.MX",
+              "FUNO11.MX",
+              "FXI",
+              "LQD",
+              "NAFTRACISHRS.MX",
+              "SHY",
+              "SPY",
+              "TLT",
+              "UDIBONO10",
+              "UDIBONO3",
+              "VNQ"
+            ]
+          }
+        },
+        {
+          "tipo": "fijo",
+          "valor": 1,
+          "etiqueta": "k = 1",
+          "principal": {
+            "1/N": {
+              "rendimiento": 0.07267872283020016,
+              "caida": -0.08192485400303617,
+              "diferencia": -0.00019496189656753593,
+              "ic90": [
+                -0.010033805261929485,
+                0.010173994311047116
+              ],
+              "diferencia_caida": 0.01899318742700795,
+              "seguimiento": 0.027453725271019348,
+              "equivalencia": "puntual"
+            },
+            "tendencia": {
+              "rendimiento": 0.06803009523141168,
+              "caida": -0.053639027727185096,
+              "diferencia": 0.006496355650295715,
+              "ic90": [
+                -0.002737458111147779,
+                0.015428453502085502
+              ],
+              "diferencia_caida": 0.013907320737395756,
+              "seguimiento": 0.02099157393255724,
+              "equivalencia": "demostrada"
+            }
+          },
+          "sensibilidad": {
+            "1/N": {
+              "diferencia": -0.02051910388353506,
+              "equivalencia": "no"
+            },
+            "tendencia": {
+              "diferencia": -0.008638485677157526,
+              "equivalencia": "puntual"
+            }
+          },
+          "fases_equivalentes": {
+            "1/N": 9,
+            "tendencia": 19
+          },
+          "instrumentos_medios": 9.783582089552239,
+          "cumple": {
+            "1/N": false,
+            "tendencia": true
+          },
+          "compra": {
+            "1/N": {
+              "desviacion_total": 0.01044112500000001,
+              "desviacion_maxima": 0.010482250000000012,
+              "fuera_de_banda": [],
+              "efectivo": 4.11250000000291,
+              "a_cetes28_por_redondeo": 0.010399999999999993,
+              "instrumentos": 10
+            },
+            "tendencia": {
+              "desviacion_total": 0.010441125000000002,
+              "desviacion_maxima": 0.010482251490116126,
+              "fuera_de_banda": [],
+              "efectivo": 4.112052965167095,
+              "a_cetes28_por_redondeo": 0.010399997019767765,
+              "instrumentos": 9
+            }
+          },
+          "vigente": {
+            "1/N": [
+              "BONOM3",
+              "CETES28",
+              "EWJ",
+              "FUNO11.MX",
+              "GLD",
+              "LQD",
+              "NAFTRACISHRS.MX",
+              "SHY",
+              "SPY",
+              "UDIBONO3"
+            ],
+            "tendencia": [
+              "BONOM3",
+              "CETES28",
+              "EWJ",
+              "FUNO11.MX",
+              "LQD",
+              "NAFTRACISHRS.MX",
+              "SHY",
+              "SPY",
+              "UDIBONO3"
+            ]
+          }
+        },
+        {
+          "tipo": "fijo",
+          "valor": 2,
+          "etiqueta": "k = 2",
+          "principal": {
+            "1/N": {
+              "rendimiento": 0.07129966245612773,
+              "caida": -0.09673497197738368,
+              "diferencia": -0.0015740222706399631,
+              "ic90": [
+                -0.01021935908631,
+                0.007423763358371245
+              ],
+              "diferencia_caida": 0.004183069452660448,
+              "seguimiento": 0.01957442914438261,
+              "equivalencia": "puntual"
+            },
+            "tendencia": {
+              "rendimiento": 0.06343048260418427,
+              "caida": -0.060212341882099674,
+              "diferencia": 0.0018967430230683036,
+              "ic90": [
+                -0.006903795057370601,
+                0.010858761092612568
+              ],
+              "diferencia_caida": 0.007334006582481178,
+              "seguimiento": 0.016187105458969633,
+              "equivalencia": "demostrada"
+            }
+          },
+          "sensibilidad": {
+            "1/N": {
+              "diferencia": -0.01583211481109914,
+              "equivalencia": "no"
+            },
+            "tendencia": {
+              "diferencia": -0.00895367256462598,
+              "equivalencia": "puntual"
+            }
+          },
+          "fases_equivalentes": {
+            "1/N": 7,
+            "tendencia": 14
+          },
+          "instrumentos_medios": 19.365671641791046,
+          "cumple": {
+            "1/N": false,
+            "tendencia": true
+          },
+          "compra": {
+            "1/N": {
+              "desviacion_total": 0.028292900000000006,
+              "desviacion_maxima": 0.028200000000000003,
+              "fuera_de_banda": [
+                "CETES28"
+              ],
+              "efectivo": 9.289999999993597,
+              "a_cetes28_por_redondeo": 0.028200000000000003,
+              "instrumentos": 20
+            },
+            "tendencia": {
+              "desviacion_total": 0.012473326939821262,
+              "desviacion_maxima": 0.012456111851334578,
+              "fuera_de_banda": [],
+              "efectivo": 1.7209500551252859,
+              "a_cetes28_por_redondeo": 0.012456111851334578,
+              "instrumentos": 17
+            }
+          },
+          "vigente": {
+            "1/N": [
+              "BONOM3",
+              "BONOM5",
+              "CETES28",
+              "CETES91",
+              "EMB",
+              "EWJ",
+              "EWZ",
+              "FIBRAMQ12.MX",
+              "FUNO11.MX",
+              "GLD",
+              "HYG",
+              "IVVPESOISHRS.MX",
+              "NAFTRACISHRS.MX",
+              "SHY",
+              "SLV",
+              "SPY",
+              "TLT",
+              "UDIBONO10",
+              "UDIBONO3",
+              "WALMEX.MX"
+            ],
+            "tendencia": [
+              "BONOM3",
+              "BONOM5",
+              "CETES28",
+              "CETES91",
+              "EMB",
+              "EWJ",
+              "FIBRAMQ12.MX",
+              "FUNO11.MX",
+              "HYG",
+              "IVVPESOISHRS.MX",
+              "NAFTRACISHRS.MX",
+              "SHY",
+              "SPY",
+              "TLT",
+              "UDIBONO10",
+              "UDIBONO3",
+              "WALMEX.MX"
+            ]
+          }
+        },
+        {
+          "tipo": "fijo",
+          "valor": 3,
+          "etiqueta": "k = 3",
+          "principal": {
+            "1/N": {
+              "rendimiento": 0.07461562925889753,
+              "caida": -0.11013094538439583,
+              "diferencia": 0.0017419445321298355,
+              "ic90": [
+                -0.004840872492739995,
+                0.008092465638848585
+              ],
+              "diferencia_caida": -0.009212903954351703,
+              "seguimiento": 0.015324625013241139,
+              "equivalencia": "demostrada"
+            },
+            "tendencia": {
+              "rendimiento": 0.06415186296544073,
+              "caida": -0.054986936532343544,
+              "diferencia": 0.0026181233843247664,
+              "ic90": [
+                -0.003755691563790923,
+                0.00904852995164237
+              ],
+              "diferencia_caida": 0.012559411932237308,
+              "seguimiento": 0.01198094268189694,
+              "equivalencia": "demostrada"
+            }
+          },
+          "sensibilidad": {
+            "1/N": {
+              "diferencia": -0.008502776679837565,
+              "equivalencia": "puntual"
+            },
+            "tendencia": {
+              "diferencia": -0.007798157668292616,
+              "equivalencia": "puntual"
+            }
+          },
+          "fases_equivalentes": {
+            "1/N": 18,
+            "tendencia": 21
+          },
+          "instrumentos_medios": 29.104477611940297,
+          "cumple": {
+            "1/N": true,
+            "tendencia": true
+          },
+          "compra": {
+            "1/N": {
+              "desviacion_total": 0.050511341666666675,
+              "desviacion_maxima": 0.05046666666666667,
+              "fuera_de_banda": [
+                "CETES28"
+              ],
+              "efectivo": 4.467500000006112,
+              "a_cetes28_por_redondeo": 0.05046666666666667,
+              "instrumentos": 29
+            },
+            "tendencia": {
+              "desviacion_total": 0.018617738988482964,
+              "desviacion_maxima": 0.01860830927193166,
+              "fuera_de_banda": [],
+              "efectivo": 0.943902977705875,
+              "a_cetes28_por_redondeo": 0.01860830927193166,
+              "instrumentos": 25
+            }
+          },
+          "vigente": {
+            "1/N": [
+              "BONOM10",
+              "BONOM3",
+              "BONOM5",
+              "CETES182",
+              "CETES28",
+              "CETES91",
+              "EMB",
+              "EWJ",
+              "EWZ",
+              "FIBRAMQ12.MX",
+              "FIBRAPL14.MX",
+              "FUNO11.MX",
+              "GFNORTEO.MX",
+              "GLD",
+              "HYG",
+              "IEF",
+              "INDA",
+              "IVVPESOISHRS.MX",
+              "LQD",
+              "NAFTRACISHRS.MX",
+              "SHY",
+              "SLV",
+              "SPY",
+              "TLT",
+              "UDIBONO10",
+              "UDIBONO20",
+              "UDIBONO3",
+              "VNQ",
+              "WALMEX.MX"
+            ],
+            "tendencia": [
+              "BONOM10",
+              "BONOM3",
+              "BONOM5",
+              "CETES182",
+              "CETES28",
+              "CETES91",
+              "EMB",
+              "EWJ",
+              "FIBRAMQ12.MX",
+              "FIBRAPL14.MX",
+              "FUNO11.MX",
+              "GFNORTEO.MX",
+              "HYG",
+              "IEF",
+              "INDA",
+              "IVVPESOISHRS.MX",
+              "LQD",
+              "NAFTRACISHRS.MX",
+              "SHY",
+              "SPY",
+              "TLT",
+              "UDIBONO10",
+              "UDIBONO3",
+              "VNQ",
+              "WALMEX.MX"
+            ]
+          }
+        }
+      ],
+      "recomendado": {
+        "1/N": "dinámico τ = 5%",
+        "tendencia": "k = 1"
+      }
+    }
+  },
+  "monto_minimo_equivalente": {
+    "1/N": 5000,
+    "tendencia": 1000
+  },
+  "datos": {
+    "copia": "cartera_total/2026-12-01_173500",
+    "huella": "c867d6d26120a7e09ed999707dd71175ace4551aa85088c80b7c180a41eaf11a",
+    "codigo": {
+      "commit": "232c0e03748f6ac54ce8061d8a4a6a4ff22a13fc",
+      "cambios_sin_registrar": true
+    }
+  }
+}

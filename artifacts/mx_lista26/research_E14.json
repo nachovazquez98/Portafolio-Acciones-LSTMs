@@ -1,0 +1,34 @@
+{
+  "market": "mx_lista26",
+  "experiment": "E14",
+  "banda": 3,
+  "rows": [
+    {
+      "horizon": 5,
+      "sharpe_rebalanceo_completo": -0.615462254294291,
+      "rotacion_completo": 1.5004156275976723,
+      "sharpe_banda": -0.4403297431161442,
+      "rotacion_banda": 1.1770573566084788,
+      "p_sharpe_banda": 0.0033222591362126247,
+      "semanas": 401
+    },
+    {
+      "horizon": 10,
+      "sharpe_rebalanceo_completo": -0.16149418571526522,
+      "rotacion_completo": 1.3283333333333331,
+      "sharpe_banda": 0.1502684436250859,
+      "rotacion_banda": 0.9783333333333332,
+      "p_sharpe_banda": 0.0033222591362126247,
+      "semanas": 400
+    },
+    {
+      "horizon": 21,
+      "sharpe_rebalanceo_completo": -0.035438768582391325,
+      "rotacion_completo": 1.0996649916247905,
+      "sharpe_banda": 0.15562482240558576,
+      "rotacion_banda": 0.6984924623115578,
+      "p_sharpe_banda": 0.0033222591362126247,
+      "semanas": 398
+    }
+  ]
+}

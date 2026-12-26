@@ -1,0 +1,204 @@
+{
+  "market": "us",
+  "status": "pausa",
+  "gate": {
+    "evaluated": true,
+    "active": true,
+    "horizons": {
+      "5": {
+        "engine": "lightgbm",
+        "validated": false,
+        "evidence": "ninguna",
+        "method": "nested",
+        "ic": 0.013813325234367617,
+        "p_value_ic": 0.06976744186046512,
+        "sharpe_long_short": -0.055005135788896965,
+        "p_value_sharpe": 0.4152823920265781,
+        "dsr": 0.00018287609591623687,
+        "n_trials": 117,
+        "construccion": "long-short",
+        "ir_long_only": null,
+        "p_value_ir_long_only": null
+      },
+      "10": {
+        "engine": "lightgbm",
+        "validated": false,
+        "evidence": "ninguna",
+        "method": "nested",
+        "ic": 0.025117861459742492,
+        "p_value_ic": 0.0033222591362126247,
+        "sharpe_long_short": -0.04853974554934332,
+        "p_value_sharpe": 0.4684385382059801,
+        "dsr": 0.0001939498225551638,
+        "n_trials": 117,
+        "construccion": "long-short",
+        "ir_long_only": null,
+        "p_value_ir_long_only": null
+      },
+      "21": {
+        "engine": "lightgbm",
+        "validated": false,
+        "evidence": "ninguna",
+        "method": "nested",
+        "ic": 0.0009431289005421533,
+        "p_value_ic": 0.4883720930232558,
+        "sharpe_long_short": 0.14808133031391826,
+        "p_value_sharpe": 0.2956810631229236,
+        "dsr": 0.0009516178694616577,
+        "n_trials": 117,
+        "construccion": "long-short",
+        "ir_long_only": null,
+        "p_value_ir_long_only": null
+      }
+    }
+  },
+  "run_at": "2026-12-26T10:09:08",
+  "metrics": {
+    "5": {
+      "engine": "lightgbm",
+      "lightgbm": {
+        "n": 20377,
+        "mae": 0.03580472218026099,
+        "mae_naive": 0.03575426712632179,
+        "skill_vs_naive": -0.0014111617436021184,
+        "hit_rate": 0.5280981595092025,
+        "hit_always_up": 0.5429693251533743,
+        "ic": 0.026342445748811553,
+        "ic_ir": 0.06811837960589746,
+        "coverage": 0.7328851155714776,
+        "brier": 0.25006047641035023,
+        "brier_base": 0.2481582141302493,
+        "n_confident_up": 765,
+        "up_rate_when_confident_up": 0.6039215686274509,
+        "n_confident_down": 11,
+        "up_rate_when_confident_down": 0.6363636363636364,
+        "coverage_target": 0.8
+      },
+      "naive": {
+        "n": 20377,
+        "mae": 0.035754266383531616,
+        "mae_naive": 0.03575426712632179,
+        "skill_vs_naive": 2.077486793705674e-08,
+        "hit_rate": NaN,
+        "hit_always_up": 0.5429693251533743,
+        "ic": NaN,
+        "ic_ir": NaN,
+        "coverage": 0.8145458114540904,
+        "brier": 0.25,
+        "brier_base": 0.2481582141302493,
+        "n_confident_up": 0,
+        "up_rate_when_confident_up": NaN,
+        "n_confident_down": 0,
+        "up_rate_when_confident_down": NaN,
+        "coverage_target": 0.8
+      },
+      "conformal_k": 1.2
+    },
+    "backtest": {
+      "estrategia": {
+        "retorno_total": 3.1516828536987305,
+        "cagr": 0.23416686058044434,
+        "sharpe": 0.8325032059909538,
+        "max_drawdown": -0.39051634073257446
+      },
+      "long_short": {
+        "retorno_total": 0.6622461080551147,
+        "cagr": 0.07800030708312988,
+        "sharpe": 0.5797653746718129,
+        "max_drawdown": -0.19700974225997925
+      },
+      "equiponderado": {
+        "retorno_total": 2.3731846809387207,
+        "cagr": 0.19686353206634521,
+        "sharpe": 0.948693541691421,
+        "max_drawdown": -0.32267892360687256
+      },
+      "benchmark": {
+        "retorno_total": 1.107208726854315,
+        "cagr": 0.11646256734871052,
+        "sharpe": 0.6755085759682334,
+        "max_drawdown": -0.28573210053015363
+      }
+    },
+    "10": {
+      "engine": "lightgbm",
+      "lightgbm": {
+        "n": 20320,
+        "mae": 0.05070516778174008,
+        "mae_naive": 0.05062048137187958,
+        "skill_vs_naive": -0.0016729672963471387,
+        "hit_rate": 0.5307870256435497,
+        "hit_always_up": 0.5592361076930649,
+        "ic": 0.05666263034706021,
+        "ic_ir": 0.14568463283924513,
+        "coverage": 0.7081692913385826,
+        "brier": 0.2505304684135337,
+        "brier_base": 0.2465008583142166,
+        "n_confident_up": 1365,
+        "up_rate_when_confident_up": 0.6241758241758242,
+        "n_confident_down": 96,
+        "up_rate_when_confident_down": 0.625,
+        "coverage_target": 0.8
+      },
+      "naive": {
+        "n": 20320,
+        "mae": 0.05062048436404302,
+        "mae_naive": 0.05062048137187958,
+        "skill_vs_naive": -5.910973888134663e-08,
+        "hit_rate": NaN,
+        "hit_always_up": 0.5592361076930649,
+        "ic": NaN,
+        "ic_ir": NaN,
+        "coverage": 0.8083169291338582,
+        "brier": 0.25,
+        "brier_base": 0.2465008583142166,
+        "n_confident_up": 0,
+        "up_rate_when_confident_up": NaN,
+        "n_confident_down": 0,
+        "up_rate_when_confident_down": NaN,
+        "coverage_target": 0.8
+      },
+      "conformal_k": 1.25
+    },
+    "21": {
+      "engine": "lightgbm",
+      "lightgbm": {
+        "n": 20192,
+        "mae": 0.07202555225988136,
+        "mae_naive": 0.07249189168214798,
+        "skill_vs_naive": 0.0064329873513490066,
+        "hit_rate": 0.5683506686478454,
+        "hit_always_up": 0.5806339772164438,
+        "ic": 0.029701646009326125,
+        "ic_ir": 0.08238729076503555,
+        "coverage": 0.6671454041204438,
+        "brier": 0.24801712787336738,
+        "brier_base": 0.24350743313869888,
+        "n_confident_up": 3421,
+        "up_rate_when_confident_up": 0.5907629348143818,
+        "n_confident_down": 295,
+        "up_rate_when_confident_down": 0.4271186440677966,
+        "coverage_target": 0.8
+      },
+      "naive": {
+        "n": 20192,
+        "mae": 0.07249190170524963,
+        "mae_naive": 0.07249189168214798,
+        "skill_vs_naive": -1.3826514133619128e-07,
+        "hit_rate": NaN,
+        "hit_always_up": 0.5806339772164438,
+        "ic": NaN,
+        "ic_ir": NaN,
+        "coverage": 0.8180467511885895,
+        "brier": 0.25,
+        "brier_base": 0.24350743313869888,
+        "n_confident_up": 0,
+        "up_rate_when_confident_up": NaN,
+        "n_confident_down": 0,
+        "up_rate_when_confident_down": NaN,
+        "coverage_target": 0.8
+      },
+      "conformal_k": 1.4
+    }
+  }
+}
