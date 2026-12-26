@@ -136,3 +136,4 @@ Estado al 22 de diciembre de 2026. Marcado: hecho o confirmado. Sin marcar: falt
   nuevo) la exclusión del corpus de los apartados del PREREGISTRO sobre el propio asistente (§20, §47–§56).
 - [ ] **Asistente general: «qué acciones me recomiendas comprar»** se declara sin respaldo en lugar de informar el orden
   del modelo con la aclaración de que no es una recomendación (§56).
+

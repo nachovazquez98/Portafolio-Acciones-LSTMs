@@ -18,6 +18,22 @@ import importlib  # noqa: E402
 import explain as X  # noqa: E402
 
 X = importlib.reload(X)  # Streamlit no recarga módulos importados al editarlos; así los textos siempre están al día
+
+
+def _fresh_stockcast() -> None:
+    """Streamlit conserva los módulos importados entre actualizaciones del código publicado: si algún archivo de
+    src/stockcast cambió desde la última carga, los módulos se descargan para importarlos de nuevo."""
+    src = Path(__file__).resolve().parents[1] / "src" / "stockcast"
+    stamp = max(f.stat().st_mtime for f in src.rglob("*.py"))
+    pkg = sys.modules.get("stockcast")
+    if pkg is not None and getattr(pkg, "_panel_stamp", None) != stamp:
+        for name in [n for n in sys.modules if n == "stockcast" or n.startswith("stockcast.")]:
+            del sys.modules[name]
+    import stockcast
+    stockcast._panel_stamp = stamp
+
+
+_fresh_stockcast()
 from stockcast import config, evaluation, experiments, glossary, pipeline, tracking  # noqa: E402
 from stockcast.ablation import GROUPS as FAMILIES  # noqa: E402
 from stockcast.data import central_banks, fred, fundamentals, market, news  # noqa: E402
