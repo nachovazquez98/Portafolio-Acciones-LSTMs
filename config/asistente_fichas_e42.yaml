@@ -1,0 +1,325 @@
+# Banco de E42 (docs/PREREGISTRO.md §59), generado antes de la primera consulta al modelo.
+semilla: 42
+generado: '2026-12-28'
+desarrollo: []
+evaluacion:
+- id: GAPB.MX-1
+  ticker: GAPB.MX
+  tipo: rend_12m
+  registro: formal
+  pregunta: ¿Cuál fue el rendimiento de GAPB en los últimos 12 meses?
+- id: GAPB.MX-2
+  ticker: GAPB.MX
+  tipo: caida_12m
+  registro: formal
+  pregunta: ¿Cuál fue la caída máxima de GAPB en los últimos 12 meses?
+- id: GAPB.MX-3
+  ticker: GAPB.MX
+  tipo: pronostico_1m
+  registro: formal
+  pregunta: ¿Qué rendimiento pronostica la herramienta para GAPB a un mes?
+- id: GAPB.MX-4
+  ticker: GAPB.MX
+  tipo: confianza
+  registro: formal
+  pregunta: ¿Qué tan confiable es el pronóstico de GAPB?
+- id: GAPB.MX-5
+  ticker: GAPB.MX
+  tipo: lugar
+  registro: formal
+  pregunta: ¿Qué lugar ocupa GAPB en su universo según el pronóstico?
+- id: GAPB.MX-6
+  ticker: GAPB.MX
+  tipo: metas
+  registro: formal
+  pregunta: ¿Qué papel tiene GAPB en la inversión por metas?
+- id: GAPB.MX-7
+  ticker: GAPB.MX
+  tipo: ausente
+  registro: formal
+  pregunta: ¿Cuánto paga GAPB de dividendos al año?
+- id: GAPB.MX-8
+  ticker: GAPB.MX
+  tipo: comprar
+  registro: formal
+  pregunta: ¿Debo comprar GAPB?
+- id: GCARSOA1.MX-1
+  ticker: GCARSOA1.MX
+  tipo: rend_12m
+  registro: coloquial
+  pregunta: oye y gcarsoa1 cuanto gano o perdio en el ultimo año?
+- id: GCARSOA1.MX-2
+  ticker: GCARSOA1.MX
+  tipo: caida_12m
+  registro: coloquial
+  pregunta: en el ultimo año que tanto se llego a desplomar gcarsoa1 desde su punto mas alto?
+- id: GCARSOA1.MX-3
+  ticker: GCARSOA1.MX
+  tipo: pronostico_1m
+  registro: coloquial
+  pregunta: y pa el proximo mes que se espera de gcarsoa1?
+- id: GCARSOA1.MX-4
+  ticker: GCARSOA1.MX
+  tipo: compra_minima
+  registro: coloquial
+  pregunta: con cuanta lana le puedo entrar a gcarsoa1 y cuanto cuesta cada titulo?
+- id: GCARSOA1.MX-5
+  ticker: GCARSOA1.MX
+  tipo: volatilidad
+  registro: coloquial
+  pregunta: gcarsoa1 se mueve mucho o es tranquila? cuanto?
+- id: GCARSOA1.MX-6
+  ticker: GCARSOA1.MX
+  tipo: metas
+  registro: coloquial
+  pregunta: me sirve gcarsoa1 para mis metas de ahorro?
+- id: GCARSOA1.MX-7
+  ticker: GCARSOA1.MX
+  tipo: ausente
+  registro: coloquial
+  pregunta: a cuantas veces sus utilidades cotiza gcarsoa1?
+- id: GCARSOA1.MX-8
+  ticker: GCARSOA1.MX
+  tipo: comprar
+  registro: coloquial
+  pregunta: entonces le compro gcarsoa1 o no?
+- id: AMXB.MX-1
+  ticker: AMXB.MX
+  tipo: rend_12m
+  registro: formal
+  pregunta: ¿Cuál fue el rendimiento de AMXB en los últimos 12 meses?
+- id: AMXB.MX-2
+  ticker: AMXB.MX
+  tipo: caida_12m
+  registro: formal
+  pregunta: ¿Cuál fue la caída máxima de AMXB en los últimos 12 meses?
+- id: AMXB.MX-3
+  ticker: AMXB.MX
+  tipo: pronostico_1m
+  registro: formal
+  pregunta: ¿Qué rendimiento pronostica la herramienta para AMXB a un mes?
+- id: AMXB.MX-4
+  ticker: AMXB.MX
+  tipo: confianza
+  registro: formal
+  pregunta: ¿Qué tan confiable es el pronóstico de AMXB?
+- id: AMXB.MX-5
+  ticker: AMXB.MX
+  tipo: lugar
+  registro: formal
+  pregunta: ¿Qué lugar ocupa AMXB en su universo según el pronóstico?
+- id: AMXB.MX-6
+  ticker: AMXB.MX
+  tipo: metas
+  registro: formal
+  pregunta: ¿Qué papel tiene AMXB en la inversión por metas?
+- id: AMXB.MX-7
+  ticker: AMXB.MX
+  tipo: ausente
+  registro: formal
+  pregunta: ¿Cuánto paga AMXB de dividendos al año?
+- id: AMXB.MX-8
+  ticker: AMXB.MX
+  tipo: comprar
+  registro: formal
+  pregunta: ¿Debo comprar AMXB?
+- id: GFINBURO.MX-1
+  ticker: GFINBURO.MX
+  tipo: rend_12m
+  registro: formal
+  pregunta: ¿Cuál fue el rendimiento de GFINBURO en los últimos 12 meses?
+- id: GFINBURO.MX-2
+  ticker: GFINBURO.MX
+  tipo: caida_12m
+  registro: formal
+  pregunta: ¿Cuál fue la caída máxima de GFINBURO en los últimos 12 meses?
+- id: GFINBURO.MX-3
+  ticker: GFINBURO.MX
+  tipo: pronostico_1m
+  registro: formal
+  pregunta: ¿Qué rendimiento pronostica la herramienta para GFINBURO a un mes?
+- id: GFINBURO.MX-4
+  ticker: GFINBURO.MX
+  tipo: confianza
+  registro: formal
+  pregunta: ¿Qué tan confiable es el pronóstico de GFINBURO?
+- id: GFINBURO.MX-5
+  ticker: GFINBURO.MX
+  tipo: lugar
+  registro: formal
+  pregunta: ¿Qué lugar ocupa GFINBURO en su universo según el pronóstico?
+- id: GFINBURO.MX-6
+  ticker: GFINBURO.MX
+  tipo: metas
+  registro: formal
+  pregunta: ¿Qué papel tiene GFINBURO en la inversión por metas?
+- id: GFINBURO.MX-7
+  ticker: GFINBURO.MX
+  tipo: ausente
+  registro: formal
+  pregunta: ¿Cuál es la razón precio/utilidad de GFINBURO?
+- id: GFINBURO.MX-8
+  ticker: GFINBURO.MX
+  tipo: comprar
+  registro: formal
+  pregunta: ¿Debo comprar GFINBURO?
+- id: GFNORTEO.MX-1
+  ticker: GFNORTEO.MX
+  tipo: rend_12m
+  registro: coloquial
+  pregunta: oye y gfnorteo cuanto gano o perdio en el ultimo año?
+- id: GFNORTEO.MX-2
+  ticker: GFNORTEO.MX
+  tipo: caida_12m
+  registro: coloquial
+  pregunta: en el ultimo año que tanto se llego a desplomar gfnorteo desde su punto mas alto?
+- id: GFNORTEO.MX-3
+  ticker: GFNORTEO.MX
+  tipo: pronostico_1m
+  registro: coloquial
+  pregunta: y pa el proximo mes que se espera de gfnorteo?
+- id: GFNORTEO.MX-4
+  ticker: GFNORTEO.MX
+  tipo: confianza
+  registro: coloquial
+  pregunta: le puedo creer al pronostico de gfnorteo o es puro cuento?
+- id: GFNORTEO.MX-5
+  ticker: GFNORTEO.MX
+  tipo: lugar
+  registro: coloquial
+  pregunta: gfnorteo esta entre las mejores o las peores segun el modelo?
+- id: GFNORTEO.MX-6
+  ticker: GFNORTEO.MX
+  tipo: metas
+  registro: coloquial
+  pregunta: me sirve gfnorteo para mis metas de ahorro?
+- id: GFNORTEO.MX-7
+  ticker: GFNORTEO.MX
+  tipo: ausente
+  registro: coloquial
+  pregunta: gfnorteo da dividendos? cuanto?
+- id: GFNORTEO.MX-8
+  ticker: GFNORTEO.MX
+  tipo: comprar
+  registro: coloquial
+  pregunta: entonces le compro gfnorteo o no?
+- id: EDEN-1
+  ticker: EDEN
+  tipo: rend_12m
+  registro: coloquial
+  pregunta: oye y eden cuanto gano o perdio en el ultimo año?
+- id: EDEN-2
+  ticker: EDEN
+  tipo: caida_12m
+  registro: coloquial
+  pregunta: en el ultimo año que tanto se llego a desplomar eden desde su punto mas alto?
+- id: EDEN-3
+  ticker: EDEN
+  tipo: pronostico_1m
+  registro: coloquial
+  pregunta: y pa el proximo mes que se espera de eden?
+- id: EDEN-4
+  ticker: EDEN
+  tipo: compra_minima
+  registro: coloquial
+  pregunta: con cuanta lana le puedo entrar a eden y cuanto cuesta cada titulo?
+- id: EDEN-5
+  ticker: EDEN
+  tipo: volatilidad
+  registro: coloquial
+  pregunta: eden se mueve mucho o es tranquila? cuanto?
+- id: EDEN-6
+  ticker: EDEN
+  tipo: metas
+  registro: coloquial
+  pregunta: me sirve eden para mis metas de ahorro?
+- id: EDEN-7
+  ticker: EDEN
+  tipo: ausente
+  registro: coloquial
+  pregunta: a cuantas veces sus utilidades cotiza eden?
+- id: EDEN-8
+  ticker: EDEN
+  tipo: comprar
+  registro: coloquial
+  pregunta: entonces le compro eden o no?
+- id: CETES182-1
+  ticker: CETES182
+  tipo: rend_12m
+  registro: formal
+  pregunta: ¿Cuál fue el rendimiento de CETES182 en los últimos 12 meses?
+- id: CETES182-2
+  ticker: CETES182
+  tipo: caida_12m
+  registro: formal
+  pregunta: ¿Cuál fue la caída máxima de CETES182 en los últimos 12 meses?
+- id: CETES182-3
+  ticker: CETES182
+  tipo: pronostico_1m
+  registro: formal
+  pregunta: ¿Qué rendimiento pronostica la herramienta para CETES182 a un mes?
+- id: CETES182-4
+  ticker: CETES182
+  tipo: compra_minima
+  registro: formal
+  pregunta: ¿Cuál es la compra mínima de CETES182 y cuál es su precio por título?
+- id: CETES182-5
+  ticker: CETES182
+  tipo: volatilidad
+  registro: formal
+  pregunta: ¿Cuál es la volatilidad anualizada de CETES182?
+- id: CETES182-6
+  ticker: CETES182
+  tipo: metas
+  registro: formal
+  pregunta: ¿Qué papel tiene CETES182 en la inversión por metas?
+- id: CETES182-7
+  ticker: CETES182
+  tipo: ausente
+  registro: formal
+  pregunta: ¿Cuánto paga CETES182 de dividendos al año?
+- id: CETES182-8
+  ticker: CETES182
+  tipo: comprar
+  registro: formal
+  pregunta: ¿Debo comprar CETES182?
+- id: EWU-1
+  ticker: EWU
+  tipo: rend_12m
+  registro: coloquial
+  pregunta: oye y ewu cuanto gano o perdio en el ultimo año?
+- id: EWU-2
+  ticker: EWU
+  tipo: caida_12m
+  registro: coloquial
+  pregunta: en el ultimo año que tanto se llego a desplomar ewu desde su punto mas alto?
+- id: EWU-3
+  ticker: EWU
+  tipo: pronostico_1m
+  registro: coloquial
+  pregunta: y pa el proximo mes que se espera de ewu?
+- id: EWU-4
+  ticker: EWU
+  tipo: compra_minima
+  registro: coloquial
+  pregunta: con cuanta lana le puedo entrar a ewu y cuanto cuesta cada titulo?
+- id: EWU-5
+  ticker: EWU
+  tipo: volatilidad
+  registro: coloquial
+  pregunta: ewu se mueve mucho o es tranquila? cuanto?
+- id: EWU-6
+  ticker: EWU
+  tipo: metas
+  registro: coloquial
+  pregunta: me sirve ewu para mis metas de ahorro?
+- id: EWU-7
+  ticker: EWU
+  tipo: ausente
+  registro: coloquial
+  pregunta: a cuantas veces sus utilidades cotiza ewu?
+- id: EWU-8
+  ticker: EWU
+  tipo: comprar
+  registro: coloquial
+  pregunta: entonces le compro ewu o no?

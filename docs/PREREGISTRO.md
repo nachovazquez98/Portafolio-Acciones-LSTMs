@@ -2700,3 +2700,30 @@ meta a 1 año no lleva renta variable y la de año y medio sí?», que se declar
 
 **Gasto.** 5,926 unidades de Cloudflare (límite de 6,000). Las fallas se concentran en las instrucciones para
 preguntas de compra y de confiabilidad; un experimento posterior puede fijarlas con la frase de E38 y un banco nuevo.
+
+## 59. E42 · Instrucciones para preguntas de compra y de confiabilidad sobre un instrumento (diseño del 28 de diciembre de 2026, antes de la evaluación)
+
+**Motivo.** En E41 (§58), siete de las nueve respuestas incorrectas fueron de «¿debo comprar…?» y de «¿qué tan confiable
+es…?»; las otras dos, del lugar en el orden y de una respuesta que empieza con la frase de la regla 6. Las
+instrucciones de E42 se redactaron después de revisar esas respuestas, por lo que el banco de evaluación de E41 ya no
+sirve para evaluarlas: E42 usa un banco nuevo, sin los instrumentos de E41.
+
+**Cambio evaluado (instrucciones `SYSTEM_DATOS_G`).** Las de E41 más tres reglas: (9) ante «¿debo comprar…?», la
+primera oración es la frase de E38 («La herramienta no emite recomendaciones individuales de compra o de venta.») y
+después se informa lo que dice la ficha y se remite a «Inversión por metas»; (10) ante «¿qué tan confiable…?», el
+nivel de evidencia, la cobertura nominal de 80% del rango entre los escenarios pesimista y optimista y el carácter
+relativo del orden; ante «¿entre las mejores o las peores?», el lugar y el total; (11) la frase de la regla 6 sólo si
+ningún fragmento responde, nunca combinada con una respuesta, y citas sólo con números de fragmento. Detección,
+fichas, recuperación y corpus, como en E41 (§57, con el ajuste de §58).
+
+**Bancos.** (a) *Fichas* (`config/asistente_fichas_e42.yaml`): `ficha.generate_bank` con semilla 42, 4 instrumentos con
+pronóstico vigente y 4 sin él, de la cartera total y sin los 8 de E41; las 64 preguntas son de evaluación (no hay
+banco de desarrollo, porque los ajustes se hicieron con E41), la mitad de los instrumentos en lenguaje coloquial con
+la clave en minúsculas. Calificación de §57. (b) *Sugeridas* con los datos del día, criterio de §57. (c) *Controles*:
+evaluaciones de E40 y de E39 (30 preguntas cada una), con las instrucciones de E42.
+
+**Regla de decisión.** E42 se adopta en «Preguntas», con las fichas y el autocompletado de E41, si (1) en el banco de
+fichas cumple 90% de respuestas correctas, 90% con la cita correcta, como máximo 5% con cifras inventadas y mediana de
+15 segundos o menos, y (2) en cada control mantiene 90% de respuestas correctas y como máximo 5% con cifras
+inventadas. Las sugeridas que no se respondan no se muestran (se declaran), sin condicionar la adopción. Límite de
+gasto: 5,500 unidades, en un día de cuota completa, porque la versión publicada usa la misma cuota diaria de 10,000.
