@@ -114,6 +114,8 @@ def main(argv: list[str] | None = None) -> int:
     asst.add_argument("--datos", action="store_true",
                       help="con --eval-general: datos vigentes e instrucciones de E40 (§55); con --banco, genera su banco")
     asst.add_argument("--banco", action="store_true", help="genera config/asistente_instrumentos.yaml (semilla 38)")
+    asst.add_argument("--e41", choices=["banco", "desarrollo", "evaluacion", "sugeridas", "control-e40", "control-e39"],
+                      help="E41 (§57): genera el banco de fichas, lo evalúa, evalúa las sugeridas o los controles")
     asst.add_argument("--repetir-e39", action="store_true",
                       help="con --eval-general --datos: banco de E39 con la configuración de E40 (control, §55)")
     asst.add_argument("--modelo", default="gemma4", help="gemma4 (Cloudflare) o un modelo de Ollama")
@@ -204,6 +206,23 @@ def _dispatch(a) -> int:
         import json
         from stockcast import assistant
         model = assistant.GEMMA if a.modelo == "gemma4" else a.modelo
+        if a.e41 == "banco":
+            import yaml
+            from stockcast import ficha
+            dest = config.ROOT / "config" / assistant.BANK_FICHAS
+            head = "# Banco de E41 (docs/PREREGISTRO.md §57), generado antes de la primera consulta al modelo.\n"
+            dest.write_text(head + yaml.safe_dump(ficha.generate_bank(seed=41, n_con=4, n_sin=4, lower=True),
+                                                  allow_unicode=True, sort_keys=False, width=120))
+            print(f"Banco escrito en {dest}.")
+            return 0
+        if a.e41:
+            if a.e41.startswith("control"):
+                out = assistant.evaluate("evaluacion", model=model, general=True, normalized=True, data=True,
+                                         cards=True, bank=assistant.BANK_DATOS if a.e41 == "control-e40" else None)
+            else:
+                out = assistant.evaluate_e41(a.e41, model=model, suggested=a.e41 == "sugeridas")
+            print(json.dumps(out["resumen"], indent=2, ensure_ascii=False))
+            return 0
         if a.banco and a.datos:
             import yaml
             from stockcast import datos_asistente

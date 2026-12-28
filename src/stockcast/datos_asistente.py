@@ -87,6 +87,41 @@ def goals() -> dict:
     return {"inicio": S["inicio"], "fin": S["fin"], "plazos": rows}
 
 
+def suggested() -> dict[str, list[str]]:
+    """E41 (§57): preguntas redactadas con los datos del día, para elegir sin escribir. Plantillas fijas (S1–S10); los
+    valores (acción que encabeza el pronóstico, mercado suspendido, plazos y porcentajes) salen de cada publicación."""
+    from stockcast import ficha
+    hoy, leer = [], []
+    for f in forecasts().values():
+        hs = sorted(f["plazos"])
+        h = next((x for x in hs if f["plazos"][x]["evidencia"] != "ninguna"), hs[0])
+        p = f["plazos"][h]
+        top = p["orden"][0]
+        hoy += [f"¿Qué {f['items']} podrían subir más que el promedio en {ficha.HL.get(h, f'{h} sesiones')}, "
+                "según el modelo?",                                                                       # S1
+                f"¿Qué tan confiable es el pronóstico de {top['clave']}?",                                # S2
+                f"¿Cuál fue el rendimiento de {top['clave']} en los últimos 12 meses?"]                  # S3
+        leer += [f"¿Qué significa que {top['clave']} tenga {ficha.pts(top['relativo'])} puntos porcentuales "
+                 "frente al promedio?",                                                                   # S8
+                 f"¿Qué quiere decir que la evidencia del pronóstico sea «{p['evidencia']}»?"]           # S9
+    off = [m for m in markets() if m["estado"] == "suspendido"]
+    if off:
+        hoy.append(f"¿Por qué {off[0]['nombre'].split(':')[0]} no tiene pronóstico vigente?")            # S4
+    G = goals()["plazos"]
+    hs = sorted(G)
+    jump = next((a for a, b in zip(hs, hs[1:]) if G[a]["acciones"] == 0 and G[b]["acciones"] > 0), None)
+    if jump is not None:
+        nxt = hs[hs.index(jump) + 1]
+        hoy.append(f"¿Por qué la meta a {plazo(jump)} no lleva renta variable y la meta a {plazo(nxt)} sí?")  # S5
+    else:
+        hoy.append(f"¿Qué proporción en renta variable resulta para una meta a {plazo(hs[-1])}?")
+    hoy += [f"¿Cuál es el escenario desfavorable de una meta a {plazo(hs[-1])}?",                       # S6
+            "¿Cuántos ETF del SIC se pueden comprar?"]                                                    # S7
+    leer.append(f"¿Qué significa que la meta a {plazo(hs[-1])} supere a la inflación en "
+                f"{G[hs[-1]]['inflacion']:.0%} de los periodos?")                                         # S10
+    return {"Con los datos de hoy": list(dict.fromkeys(hoy)), "Cómo leer los datos de hoy": list(dict.fromkeys(leer))}
+
+
 def fragments() -> list[dict]:
     """Fragmentos «DATOS · …» del corpus del asistente general; cada fuente que falte se omite."""
     from stockcast import ficha, plazos
@@ -179,7 +214,7 @@ def _share(e: float) -> list[str]:
 
 def generate_bank() -> dict:
     """Banco de E40: 8 preguntas de desarrollo y 30 de evaluación, formales y coloquiales por mitades."""
-    from stockcast import ficha, plazos
+    from stockcast import ficha
     F = next(iter(forecasts().values()))
     rank = {"fuerte": 2, "moderada": 1}
     h = max(F["plazos"], key=lambda k: (rank.get(F["plazos"][k]["evidencia"], 0), k))

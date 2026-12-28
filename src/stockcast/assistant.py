@@ -137,8 +137,18 @@ def corpus() -> list[dict]:
         p = config.ROOT / rel
         if p.exists():
             docs += _split_markdown(label, p.read_text())
+    nums = {_section(f) for f in docs if f["fuente"].startswith("PREREGISTRO") and ASSISTANT_RE.search(f["encabezado"])}
+    for f in docs:   # E41 (§57): la configuración de E41 no busca en las secciones sobre el propio asistente
+        f["asistente"] = f["fuente"].startswith("PREREGISTRO") and _section(f) in nums - {""}
     from stockcast import datos_asistente
     return docs + _glossary() + _slides() + datos_asistente.fragments()   # E40: datos vigentes (§55)
+
+
+ASSISTANT_RE = re.compile(r"\b(A1|E38|E39[bc]?|E4[01])\b")   # experimentos del asistente (§20, §47 en adelante)
+
+
+def _section(f: dict) -> str:
+    return (re.match(r"^(\d+)\.", f["encabezado"]) or [None, ""])[1]
 
 
 # E39b (§51): equivalencias coloquiales generales del dinero y la inversión, fijadas antes del banco
@@ -226,7 +236,56 @@ def index(refresh: bool = False) -> Index:
     global _INDEX, _INDEX_AT
     if _INDEX is None or refresh or time.time() - _INDEX_AT > INDEX_TTL:
         _INDEX, _INDEX_AT = Index(corpus()), time.time()
+        _CARDS.clear()
+        _KEYS.clear()
     return _INDEX
+
+
+# E41 (§57): ficha del instrumento mencionado en la pregunta
+_CARDS: dict[str, dict] = {}
+_KEYS: dict[str, str] = {}
+
+
+def _instrument_keys() -> dict[str, str]:
+    """Clave sin «.MX», sin acentos ni signos → instrumento con ficha."""
+    if not _KEYS:
+        from stockcast import ficha
+        _KEYS.update({re.sub(r"[^a-z0-9]", "", _fold(t.removesuffix(".MX"))): t for t in ficha.instruments()})
+    return _KEYS
+
+
+def mentioned(question: str, limit: int = 2) -> list[str]:
+    """Instrumentos mencionados: una palabra de 3 letras o más, fuera de las palabras vacías y de los términos del
+    glosario, igual a la clave o, con 4 letras o más, inicio de la clave de un solo instrumento («cemex» → CEMEXCPO)."""
+    keys = _instrument_keys()
+    skip = STOP | {w for f in _glossary() for w in re.findall(r"[a-z0-9]+", _fold(f["encabezado"]))}
+    out = []
+    for w in re.findall(r"[a-z0-9&-]+", _fold(question)):
+        w = re.sub(r"[^a-z0-9]", "", w)
+        if len(w) < 3 or w in skip:
+            continue
+        t = keys.get(w)
+        if t is None and len(w) >= 4:
+            m = [v for k, v in keys.items() if k.startswith(w)]
+            t = m[0] if len(m) == 1 else None
+        if t and t not in out:
+            out.append(t)
+    return out[:limit]
+
+
+def card_fragment(ticker: str) -> dict | None:
+    """Fragmento «DATOS · Ficha de {clave}»: la ficha de E38 sin los números de sección."""
+    if ticker not in _CARDS:
+        from stockcast import ficha
+        try:
+            txt = re.sub(r"(?m)^\[\d+\] ", "", ficha.text(ficha.card(ticker)))
+        except Exception as e:   # datos incompletos de un instrumento: se responde sin su ficha
+            log.warning("Sin ficha de %s: %s", ticker, e)
+            return None
+        key = ticker.removesuffix(".MX")
+        _CARDS[ticker] = {"fuente": f"{DATA_PREFIX} · Ficha de {key}", "encabezado": f"Ficha de {key}", "texto": txt,
+                          "asistente": False, "puntaje": 1e9}
+    return _CARDS[ticker]
 
 
 def available(model: str = MODEL) -> tuple[bool, str]:
@@ -257,12 +316,17 @@ def answer(question: str, history: list[dict] | None = None, model: str = MODEL,
         query = normalize(query)
         if reading and normalize(question) != " ".join(re.findall(r"[a-z0-9]+", _fold(question))):
             shown = f"{question}\nLectura de la búsqueda: {normalize(question)}"
-    if system == SYSTEM_DATOS:      # E40: 2 fragmentos de datos vigentes, 3 de la guía y el glosario, el resto libres
+    if system in (SYSTEM_DATOS, SYSTEM_DATOS_F):   # E40: 2 de datos vigentes, 3 de la guía y el glosario, resto libres
         k = TOP_K_DATOS
         ranked = index().search(query, 200)
+        cards = []
+        if system == SYSTEM_DATOS_F:                # E41: sin las secciones sobre el asistente; fichas mencionadas
+            ranked = [f for f in ranked if not f.get("asistente")]
+            names = mentioned(question) or (mentioned(history[-1]["pregunta"]) if history else [])
+            cards = [c for c in map(card_fragment, names) if c]
         data = [f for f in ranked if f["fuente"].startswith(DATA_PREFIX)][:2]
         user = [f for f in ranked if f["fuente"].startswith(USER_DOCS)][:3]
-        fixed = data + user
+        fixed = cards + data + user
         frags = sorted(fixed + [f for f in ranked if f not in fixed][:k - len(fixed)], key=lambda f: -f["puntaje"])
     elif system in (SYSTEM_GENERAL, SYSTEM_GENERAL_C):   # E39: la mitad de los fragmentos, de la guía y del glosario
         ranked = index().search(query, 200)
@@ -319,7 +383,7 @@ def score(item: dict, res: dict) -> dict:
 
 
 def evaluate(split: str = "evaluacion", model: str = MODEL, general: bool = False, bank: str | None = None,
-             normalized: bool = False, reading: bool = False, data: bool = False) -> dict:
+             normalized: bool = False, reading: bool = False, data: bool = False, cards: bool = False) -> dict:
     """A1 (§20) o, con `general`, E39 (§49): banco config/asistente_general.yaml, instrucciones SYSTEM_GENERAL y,
     además, verificación de cifras contra los fragmentos recuperados."""
     import statistics
@@ -332,7 +396,7 @@ def evaluate(split: str = "evaluacion", model: str = MODEL, general: bool = Fals
     rows = []
     for item in bank:
         res = answer(item["pregunta"], model=model, normalized=normalized, reading=reading,
-                     system=SYSTEM_DATOS if data else (SYSTEM_GENERAL_C if reading else SYSTEM_GENERAL) if general
+                     system=SYSTEM_DATOS_F if cards else SYSTEM_DATOS if data else (SYSTEM_GENERAL_C if reading else SYSTEM_GENERAL) if general
                      else None)
         sc = score(item, res)
         if general:
@@ -363,7 +427,7 @@ def evaluate(split: str = "evaluacion", model: str = MODEL, general: bool = Fals
             if sub:
                 summary[f"correctas_{reg}"] = sum(r["correcta"] for r in sub) / len(sub)
     out = {"resumen": summary, "metas": targets, "detalle": rows}
-    tag = ("gemma4" if model == GEMMA else model.replace(":", "_")) + ("_normalizada" if normalized else "") + ("_lectura" if reading else "") + ("_datos" if data else "")
+    tag = ("gemma4" if model == GEMMA else model.replace(":", "_")) + ("_normalizada" if normalized else "") + ("_lectura" if reading else "") + ("_datos" if data else "") + ("_fichas" if cards else "")
     if bank_path != BANK_GENERAL and general:
         split = f"{bank_path.stem.removeprefix('asistente_')}_{split}"
     dest = config.ROOT / "artifacts" / (f"asistente_general_{split}_{tag}.json" if general else f"asistente_{split}.json")
@@ -430,6 +494,17 @@ meta, remite a «Inversión por metas».
 8. Redacta en español, de forma impersonal. La herramienta no ejecuta órdenes: sólo propone operaciones, que el \
 usuario registra en su plataforma."""
 
+# E41 (§57): cantidad en la primera oración, uso de la ficha y pronóstico ante «qué comprar»
+SYSTEM_DATOS_F = (SYSTEM_DATOS
+                  .replace("sin listas ni encabezados.", "sin listas ni encabezados. Si la pregunta pide una cantidad, "
+                           "la primera oración da el número.")
+                  .replace("usa los «DATOS».", "usa los «DATOS». Si hay un fragmento «DATOS · Ficha de …», úsalo para "
+                           "las preguntas sobre ese instrumento.")
+                  .replace("Si se pregunta qué comprar o qué podría subir, informa lo que indica el pronóstico vigente "
+                           "de los «DATOS»", "Si se pregunta qué comprar, qué se recomienda o qué podría subir, no "
+                           "respondas que no hay respaldo cuando los «DATOS» o una ficha contienen un pronóstico "
+                           "vigente: informa lo que indica ese pronóstico"))
+
 
 GENERAL_SUGGESTED = (
     "¿Qué es un ETF?", "¿Qué son los CETES?", "¿Qué es una FIBRA?", "¿Qué diferencia hay entre un Bono M y un Udibono?",
@@ -451,10 +526,27 @@ GENERAL_SUGGESTED = (
     "¿Por qué un mercado no tiene señales?", "¿Cómo se decide la proporción de renta variable de cada meta?")
 
 
+_SUGG: tuple[float, list[str]] = (0.0, [])
+INSTRUMENT_KINDS = ("rend_12m", "caida_12m", "volatilidad", "pronostico_1m")   # E41 (§57): autocompletado
+
+
 def suggestions() -> list[str]:
-    """Sugerencias del autocompletado: preguntas frecuentes y «¿Qué significa…?» para cada término del glosario."""
+    """Sugerencias del autocompletado: preguntas frecuentes, «¿Qué significa…?» para cada término del glosario y
+    (E41) las preguntas con los datos del día y las de cada instrumento con ficha. Se renuevan cada hora."""
+    global _SUGG
+    if _SUGG[1] and time.time() - _SUGG[0] < INDEX_TTL:
+        return _SUGG[1]
     terms = [f["encabezado"] for f in _glossary()]
-    return list(dict.fromkeys(list(GENERAL_SUGGESTED) + [f"¿Qué significa «{t}»?" for t in terms]))
+    out = list(GENERAL_SUGGESTED) + [f"¿Qué significa «{t}»?" for t in terms]
+    try:
+        from stockcast import datos_asistente, ficha
+        out += [q for g in datos_asistente.suggested().values() for q in g]
+        out += [ficha.PHRASES[k][0].format(t=t.removesuffix(".MX")) for t in ficha.instruments()
+                for k in INSTRUMENT_KINDS]
+    except Exception as e:   # sin datos del día: sólo las preguntas fijas
+        log.warning("Sugerencias sin datos del día: %s", e)
+    _SUGG = (time.time(), list(dict.fromkeys(out)))
+    return _SUGG[1]
 
 
 def related(question: str, n: int = 3) -> list[str]:
@@ -576,5 +668,79 @@ def evaluate_cards(split: str = "evaluacion", model: str = GEMMA, budget: float 
            "fichas": {t: ficha.text(c) for t, c in cards.items()}}
     tag = "gemma4" if model == GEMMA else model.replace(":", "_")
     (config.ROOT / "artifacts" / f"asistente_instrumentos_{split}_{tag}.json").write_text(
+        json.dumps(out, indent=2, ensure_ascii=False, default=str))
+    return out
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# E41 (§57): banco de fichas y preguntas sugeridas con los datos del día
+BANK_FICHAS = "asistente_fichas.yaml"
+
+
+def score_card_answer(item: dict, res: dict) -> dict:
+    """Calificación de E38 (`ficha.key`) sobre la respuesta del asistente general: en «dato ausente» también cuenta la
+    frase de la regla 6, y la cita correcta es la del fragmento de la ficha (opcional: no citar o citar la ficha)."""
+    from stockcast import ficha
+    k = ficha.key(ficha.card(item["ticker"]), item["tipo"])
+    if item["tipo"] == "ausente":
+        k["clave"][0].append(r"no hay respaldo")
+    ok = ficha.satisfies(k, res["respuesta"]) and not res["cifras_inventadas"]
+    src = f"{DATA_PREFIX} · Ficha de {item['ticker'].removesuffix('.MX')}"
+    cited = [f["fuente"] for f in res["fuentes"]]
+    cite = (not cited or src in cited) if k["cita_opcional"] else src in cited
+    return {"correcta": bool(ok), "cita_correcta": bool(cite)}
+
+
+def evaluate_e41(split: str = "evaluacion", model: str = GEMMA, suggested: bool = False,
+                 budget: float = 6000.0) -> dict:
+    """Banco de fichas (config/asistente_fichas.yaml) o, con `suggested`, las preguntas sugeridas del día: respondidas
+    si no se declaran sin respaldo, no contienen cifras inventadas y citan un fragmento «DATOS» o una ficha."""
+    import statistics
+
+    import yaml
+
+    from stockcast import datos_asistente
+    index(refresh=True)
+    if suggested:
+        items = [{"pregunta": q, "grupo": g, "registro": "formal"} for g, qs in datos_asistente.suggested().items()
+                 for q in qs]
+    else:
+        items = yaml.safe_load((config.ROOT / "config" / BANK_FICHAS).read_text())[split]
+    rows, spent = [], 0.0
+    for it in items:
+        res = answer(it["pregunta"], model=model, system=SYSTEM_DATOS_F, normalized=True)
+        if suggested:
+            cites = any(f["fuente"].startswith(DATA_PREFIX) for f in res["fuentes"])
+            sc = {"correcta": _norm(NO_SUPPORT)[:30] not in _norm(res["respuesta"]) and not res["cifras_inventadas"]
+                  and cites, "cita_correcta": cites}
+        else:
+            sc = score_card_answer(it, res)
+        spent += res["unidades"]
+        rows.append({**it, **sc, "cifras_inventadas": res["cifras_inventadas"], "segundos": res["segundos"],
+                     "unidades": res["unidades"], "respuesta": res["respuesta"],
+                     "fuentes": [f["fuente"] for f in res["fuentes"]], "recuperados": res["fragmentos"]})
+        log.info("%s %s %.1f s · %s", "✓" if sc["correcta"] else "✗", "✓" if sc["cita_correcta"] else "✗",
+                 res["segundos"], it["pregunta"])
+        if spent > budget:
+            log.warning("Gasto de %.0f unidades por encima del tope de %.0f; se detiene.", spent, budget)
+            break
+    n = len(rows)
+    s = {"modelo": model, "conjunto": "sugeridas" if suggested else split, "preguntas": n,
+         "completa": n == len(items), "correctas": sum(r["correcta"] for r in rows) / n,
+         "cita_correcta": sum(r["cita_correcta"] for r in rows) / n,
+         "cifra_inventada": sum(bool(r["cifras_inventadas"]) for r in rows) / n,
+         "segundos_mediana": statistics.median(r["segundos"] for r in rows), "unidades_total": spent}
+    for reg in ("formal", "coloquial"):
+        sub = [r for r in rows if r["registro"] == reg]
+        if sub:
+            s[f"correctas_{reg}"] = sum(r["correcta"] for r in sub) / len(sub)
+    s["cumple"] = {"correctas": s["correctas"] >= TARGETS_FICHA["correctas"],
+                   "cita_correcta": s["cita_correcta"] >= TARGETS_FICHA["cita_correcta"],
+                   "cifra_inventada": s["cifra_inventada"] <= TARGETS_FICHA["cifra_inventada"],
+                   "segundos_mediana": s["segundos_mediana"] <= TARGETS_FICHA["segundos_mediana"]}
+    out = {"resumen": s, "metas": TARGETS_FICHA, "detalle": rows}
+    tag = "gemma4" if model == GEMMA else model.replace(":", "_")
+    name = "sugeridas" if suggested else f"fichas_{split}"
+    (config.ROOT / "artifacts" / f"asistente_e41_{name}_{tag}.json").write_text(
         json.dumps(out, indent=2, ensure_ascii=False, default=str))
     return out

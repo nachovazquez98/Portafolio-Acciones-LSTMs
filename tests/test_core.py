@@ -1186,3 +1186,25 @@ def test_assistant_data_formats():
     assert D._signed(-0.035) == ["−3.5%"] and D._signed(0.089) == ["8.9%"] and D._share(0.5) == ["50%"]
     assert "100% en cetes" in D._share(0.0)
     assert "DATOS" in assistant.SYSTEM_DATOS and assistant.normalize("portafolio") == "cartera"
+
+
+def test_e41_instrument_detection(monkeypatch):
+    """E41 (§57): clave exacta o inicio único de 4 letras o más; fuera las palabras vacías y los términos del glosario."""
+    from stockcast import assistant as A
+    monkeypatch.setattr(A, "_KEYS", {"cemexcpo": "CEMEXCPO.MX", "bolsaa": "BOLSAA.MX", "danhos13": "DANHOS13.MX",
+                                     "spy": "SPY", "gapb": "GAPB.MX", "peoles": "PE&OLES.MX"})
+    monkeypatch.setattr(A, "_glossary", lambda: [{"encabezado": "Bolsa de valores"}])
+    assert A.mentioned("¿Cuánto ha subido cemex?") == ["CEMEXCPO.MX"]
+    assert A.mentioned("y spy? y PE&OLES?") == ["SPY", "PE&OLES.MX"]
+    assert A.mentioned("¿Qué es la bolsa?") == []
+    assert A.mentioned("¿Cuánto dan los cetes?") == []
+    assert A.mentioned("¿y gap?") == []
+
+
+def test_e41_instructions_and_sections():
+    from stockcast import assistant as A
+    assert A.SYSTEM_DATOS_F != A.SYSTEM_DATOS
+    for part in ("la primera oración da el número", "«DATOS · Ficha de …»", "no respondas que no hay respaldo"):
+        assert part in A.SYSTEM_DATOS_F and part not in A.SYSTEM_DATOS
+    assert A.ASSISTANT_RE.search("55. E40 · Asistente general") and A.ASSISTANT_RE.search("21. Resultados de A1 · X")
+    assert not A.ASSISTANT_RE.search("45. E37 · Variables")

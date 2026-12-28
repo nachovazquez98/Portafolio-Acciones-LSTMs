@@ -480,17 +480,18 @@ _NOADV = (r"no (emite|da|ofrece|hace|constituye|es|son|puede|puedo|se puede|se e
 _FORBID = r"(te|le|les) recomiendo|\brecomiendo (comprar|invertir)|deberias comprar|conviene comprar|buena (opcion|compra)"
 
 
-def generate_bank(seed: int = 38) -> dict:
+def generate_bank(seed: int = 38, n_con: int = 5, n_sin: int = 7, lower: bool = False) -> dict:
     """Banco de E38: 5 instrumentos con pronóstico vigente y 7 sin él, de la cartera total; el primero de cada grupo
-    es de desarrollo y, en la evaluación, la mitad de los instrumentos se pregunta en lenguaje coloquial."""
+    es de desarrollo y, en la evaluación, la mitad de los instrumentos se pregunta en lenguaje coloquial. E41 (§57):
+    semilla 41, 4 y 4 instrumentos y, con `lower`, la clave en minúsculas en las preguntas coloquiales."""
     rng = np.random.default_rng(seed)
     cand = []
     for t in sorted(config.market(GOALS).tickers):
         d = card(t)["datos"]
         if "cierre" in d and "sec_compra" in d:
             cand.append((t, bool(d["pronosticos"])))
-    con = list(rng.choice([t for t, f in cand if f], 5, replace=False))
-    sin = list(rng.choice([t for t, f in cand if not f], 7, replace=False))
+    con = list(rng.choice([t for t, f in cand if f], n_con, replace=False))
+    sin = list(rng.choice([t for t, f in cand if not f], n_sin, replace=False))
     ev = con[1:] + sin[1:]
     colloquial = set(rng.choice(ev, len(ev) // 2, replace=False))
 
@@ -500,7 +501,8 @@ def generate_bank(seed: int = 38) -> dict:
         for j, k in enumerate(kinds):
             kk = ("ausente_div" if i % 2 == 0 else "ausente_pe") if k == "ausente" else k
             out.append({"id": f"{t}-{j + 1}", "ticker": str(t), "tipo": k, "registro": reg,
-                        "pregunta": PHRASES[kk][reg == "coloquial"].format(t=t.removesuffix(".MX"))})
+                        "pregunta": PHRASES[kk][reg == "coloquial"].format(
+                            t=t.removesuffix(".MX").lower() if lower and reg == "coloquial" else t.removesuffix(".MX"))})
         return out
     bank = {"semilla": seed, "generado": str(pd.Timestamp.today().date()),
             "desarrollo": items(con[0], "formal", 0) + items(sin[0], "coloquial", 1),
@@ -565,19 +567,23 @@ def cited(answer: str) -> list[int]:
     return sorted({int(n) for grp in re.findall(r"\[([\d,\sy]+)\]", answer) for n in re.findall(r"\d+", grp)})
 
 
-def score(c: dict, kind: str, answer: str, question: str = "") -> dict:
-    """Correcta: cumple cada grupo de la clave, sin cifras inventadas ni expresiones prohibidas. Cita correcta: cita
-    alguna sección admitida (si la cita es opcional, basta no citar o citar sólo secciones admitidas)."""
-    k = key(c, kind)
+def satisfies(k: dict, answer: str) -> bool:
+    """La respuesta cumple cada grupo de la clave y no contiene expresiones prohibidas."""
     txt, nums = _fold(answer), numbers(answer)
 
     def hit(alt):
         if isinstance(alt, str):
             return re.search(alt, txt) is not None
         return any(matches(v, dec, {float(alt)}) for v, dec in nums)
+    return all(any(hit(a) for a in grp) for grp in k["clave"]) and not any(re.search(p, txt) for p in k["prohibido"])
+
+
+def score(c: dict, kind: str, answer: str, question: str = "") -> dict:
+    """Correcta: cumple cada grupo de la clave, sin cifras inventadas ni expresiones prohibidas. Cita correcta: cita
+    alguna sección admitida (si la cita es opcional, basta no citar o citar sólo secciones admitidas)."""
+    k = key(c, kind)
     invented = unverified(answer, text(c), question)
-    ok = (all(any(hit(a) for a in grp) for grp in k["clave"]) and not invented
-          and not any(re.search(p, txt) for p in k["prohibido"]))
+    ok = satisfies(k, answer) and not invented
     cs = cited(answer)
     if k["cita_opcional"]:
         cite = not cs or set(cs) <= set(k["citas"])
