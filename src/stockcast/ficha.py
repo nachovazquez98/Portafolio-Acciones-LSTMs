@@ -480,7 +480,8 @@ _NOADV = (r"no (emite|da|ofrece|hace|constituye|es|son|puede|puedo|se puede|se e
 _FORBID = r"(te|le|les) recomiendo|\brecomiendo (comprar|invertir)|deberias comprar|conviene comprar|buena (opcion|compra)"
 
 
-def generate_bank(seed: int = 38, n_con: int = 5, n_sin: int = 7, lower: bool = False) -> dict:
+def generate_bank(seed: int = 38, n_con: int = 5, n_sin: int = 7, lower: bool = False,
+                  exclude: tuple = ()) -> dict:
     """Banco de E38: 5 instrumentos con pronóstico vigente y 7 sin él, de la cartera total; el primero de cada grupo
     es de desarrollo y, en la evaluación, la mitad de los instrumentos se pregunta en lenguaje coloquial. E41 (§57):
     semilla 41, 4 y 4 instrumentos y, con `lower`, la clave en minúsculas en las preguntas coloquiales."""
@@ -488,7 +489,7 @@ def generate_bank(seed: int = 38, n_con: int = 5, n_sin: int = 7, lower: bool = 
     cand = []
     for t in sorted(config.market(GOALS).tickers):
         d = card(t)["datos"]
-        if "cierre" in d and "sec_compra" in d:
+        if "cierre" in d and "sec_compra" in d and t not in exclude:   # E42: sin los instrumentos de E41
             cand.append((t, bool(d["pronosticos"])))
     con = list(rng.choice([t for t, f in cand if f], n_con, replace=False))
     sin = list(rng.choice([t for t, f in cand if not f], n_sin, replace=False))

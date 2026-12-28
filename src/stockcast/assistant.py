@@ -317,11 +317,11 @@ def answer(question: str, history: list[dict] | None = None, model: str = MODEL,
         query = normalize(query)
         if reading and normalize(question) != " ".join(re.findall(r"[a-z0-9]+", _fold(question))):
             shown = f"{question}\nLectura de la búsqueda: {normalize(question)}"
-    if system in (SYSTEM_DATOS, SYSTEM_DATOS_F):   # E40: 2 de datos vigentes, 3 de la guía y el glosario, resto libres
+    if system in (SYSTEM_DATOS, SYSTEM_DATOS_F, SYSTEM_DATOS_G):   # E40: 2 de datos vigentes, 3 de la guía y el glosario, resto libres
         k = TOP_K_DATOS
         ranked = index().search(query, 200)
         cards = []
-        if system == SYSTEM_DATOS_F:                # E41: sin las secciones sobre el asistente; fichas mencionadas
+        if system in (SYSTEM_DATOS_F, SYSTEM_DATOS_G):   # E41: sin las secciones sobre el asistente; fichas mencionadas
             ranked = [f for f in ranked if not f.get("asistente")]
             names = mentioned(question) or (mentioned(history[-1]["pregunta"]) if history else [])
             cards = [c for c in map(card_fragment, names) if c]
@@ -384,7 +384,8 @@ def score(item: dict, res: dict) -> dict:
 
 
 def evaluate(split: str = "evaluacion", model: str = MODEL, general: bool = False, bank: str | None = None,
-             normalized: bool = False, reading: bool = False, data: bool = False, cards: bool = False) -> dict:
+             normalized: bool = False, reading: bool = False, data: bool = False, cards: bool = False,
+             system: str | None = None) -> dict:
     """A1 (§20) o, con `general`, E39 (§49): banco config/asistente_general.yaml, instrucciones SYSTEM_GENERAL y,
     además, verificación de cifras contra los fragmentos recuperados."""
     import statistics
@@ -397,7 +398,7 @@ def evaluate(split: str = "evaluacion", model: str = MODEL, general: bool = Fals
     rows = []
     for item in bank:
         res = answer(item["pregunta"], model=model, normalized=normalized, reading=reading,
-                     system=SYSTEM_DATOS_F if cards else SYSTEM_DATOS if data else (SYSTEM_GENERAL_C if reading else SYSTEM_GENERAL) if general
+                     system=system or SYSTEM_DATOS_F if cards else SYSTEM_DATOS if data else (SYSTEM_GENERAL_C if reading else SYSTEM_GENERAL) if general
                      else None)
         sc = score(item, res)
         if general:
@@ -428,7 +429,7 @@ def evaluate(split: str = "evaluacion", model: str = MODEL, general: bool = Fals
             if sub:
                 summary[f"correctas_{reg}"] = sum(r["correcta"] for r in sub) / len(sub)
     out = {"resumen": summary, "metas": targets, "detalle": rows}
-    tag = ("gemma4" if model == GEMMA else model.replace(":", "_")) + ("_normalizada" if normalized else "") + ("_lectura" if reading else "") + ("_datos" if data else "") + ("_fichas" if cards else "")
+    tag = ("gemma4" if model == GEMMA else model.replace(":", "_")) + ("_normalizada" if normalized else "") + ("_lectura" if reading else "") + ("_datos" if data else "") + ("_fichas" if cards else "") + ("_e42" if system == SYSTEM_DATOS_G else "")
     if bank_path != BANK_GENERAL and general:
         split = f"{bank_path.stem.removeprefix('asistente_')}_{split}"
     dest = config.ROOT / "artifacts" / (f"asistente_general_{split}_{tag}.json" if general else f"asistente_{split}.json")
@@ -505,6 +506,14 @@ SYSTEM_DATOS_F = (SYSTEM_DATOS
                            "de los «DATOS»", "Si se pregunta qué comprar, qué se recomienda o qué podría subir, no "
                            "respondas que no hay respaldo cuando los «DATOS» o una ficha contienen un pronóstico "
                            "vigente: informa lo que indica ese pronóstico"))
+
+# E42 (§59): respuestas a «¿debo comprar…?», «¿qué tan confiable…?» y «¿entre las mejores o las peores?», y la frase
+# de la regla 6 sólo si ningún fragmento responde
+SYSTEM_DATOS_G = SYSTEM_DATOS_F + """
+9. Si se pregunta si conviene comprar un instrumento («¿debo comprar…?», «¿le compro…?»), la primera oración es exactamente: «La herramienta no emite recomendaciones individuales de compra o de venta.» Después, informa lo que dice su ficha (señal, lugar en el orden, plazo y nivel de evidencia, o que no tiene pronóstico vigente) y remite a «Inversión por metas».
+10. Si se pregunta qué tan confiable es un pronóstico, informa su nivel de evidencia, explica que el rango entre el escenario pesimista y el optimista tiene una cobertura nominal de 80% y que el modelo ordena las acciones entre sí; si se pregunta si está entre las mejores o las peores, da su lugar y el total («lugar 3 de 20»).
+11. Usa la frase de la regla 6 sólo si ningún fragmento responde; nunca la combines con una respuesta. Cita sólo números de fragmentos, por ejemplo [1]; nunca cites reglas."""
+BANK_FICHAS_E42 = "asistente_fichas_e42.yaml"
 
 
 GENERAL_SUGGESTED = (
@@ -698,7 +707,7 @@ def score_card_answer(item: dict, res: dict) -> dict:
 
 
 def evaluate_e41(split: str = "evaluacion", model: str = GEMMA, suggested: bool = False,
-                 budget: float = 6000.0) -> dict:
+                 budget: float = 6000.0, e42: bool = False) -> dict:
     """Banco de fichas (config/asistente_fichas.yaml) o, con `suggested`, las preguntas sugeridas del día: respondidas
     si no se declaran sin respaldo, no contienen cifras inventadas y citan un fragmento «DATOS» o una ficha."""
     import statistics
@@ -711,10 +720,10 @@ def evaluate_e41(split: str = "evaluacion", model: str = GEMMA, suggested: bool 
         items = [{"pregunta": q, "grupo": g, "registro": "formal"} for g, qs in datos_asistente.suggested().items()
                  for q in qs]
     else:
-        items = yaml.safe_load((config.ROOT / "config" / BANK_FICHAS).read_text())[split]
+        items = yaml.safe_load((config.ROOT / "config" / (BANK_FICHAS_E42 if e42 else BANK_FICHAS)).read_text())[split]
     rows, spent = [], 0.0
     for it in items:
-        res = answer(it["pregunta"], model=model, system=SYSTEM_DATOS_F, normalized=True)
+        res = answer(it["pregunta"], model=model, system=SYSTEM_DATOS_G if e42 else SYSTEM_DATOS_F, normalized=True)
         if suggested:
             cites = any(f["fuente"].startswith(DATA_PREFIX) for f in res["fuentes"])
             sc = {"correcta": _norm(NO_SUPPORT)[:30] not in _norm(res["respuesta"]) and not res["cifras_inventadas"]
@@ -747,6 +756,6 @@ def evaluate_e41(split: str = "evaluacion", model: str = GEMMA, suggested: bool 
     out = {"resumen": s, "metas": TARGETS_FICHA, "detalle": rows}
     tag = "gemma4" if model == GEMMA else model.replace(":", "_")
     name = "sugeridas" if suggested else f"fichas_{split}"
-    (config.ROOT / "artifacts" / f"asistente_e41_{name}_{tag}.json").write_text(
+    (config.ROOT / "artifacts" / f"asistente_{'e42' if e42 else 'e41'}_{name}_{tag}.json").write_text(
         json.dumps(out, indent=2, ensure_ascii=False, default=str))
     return out

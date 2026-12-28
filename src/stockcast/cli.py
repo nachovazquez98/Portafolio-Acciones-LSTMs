@@ -116,6 +116,8 @@ def main(argv: list[str] | None = None) -> int:
     asst.add_argument("--banco", action="store_true", help="genera config/asistente_instrumentos.yaml (semilla 38)")
     asst.add_argument("--e41", choices=["banco", "desarrollo", "evaluacion", "sugeridas", "control-e40", "control-e39"],
                       help="E41 (§57): genera el banco de fichas, lo evalúa, evalúa las sugeridas o los controles")
+    asst.add_argument("--e42", choices=["banco", "evaluacion", "sugeridas", "control-e40", "control-e39"],
+                      help="E42 (§59): genera el banco de fichas sin los instrumentos de E41, lo evalúa o los controles")
     asst.add_argument("--repetir-e39", action="store_true",
                       help="con --eval-general --datos: banco de E39 con la configuración de E40 (control, §55)")
     asst.add_argument("--modelo", default="gemma4", help="gemma4 (Cloudflare) o un modelo de Ollama")
@@ -206,6 +208,28 @@ def _dispatch(a) -> int:
         import json
         from stockcast import assistant
         model = assistant.GEMMA if a.modelo == "gemma4" else a.modelo
+        if a.e42 == "banco":
+            import yaml
+            from stockcast import ficha
+            prev = yaml.safe_load((config.ROOT / "config" / assistant.BANK_FICHAS).read_text())
+            used = tuple({it["ticker"] for sp in ("desarrollo", "evaluacion") for it in prev[sp]})
+            dest = config.ROOT / "config" / assistant.BANK_FICHAS_E42
+            head = "# Banco de E42 (docs/PREREGISTRO.md §59), generado antes de la primera consulta al modelo.\n"
+            bank = ficha.generate_bank(seed=42, n_con=4, n_sin=4, lower=True, exclude=used)
+            bank["evaluacion"] = bank["desarrollo"] + bank["evaluacion"]   # sin banco de desarrollo (§59)
+            bank["desarrollo"] = []
+            dest.write_text(head + yaml.safe_dump(bank, allow_unicode=True, sort_keys=False, width=120))
+            print(f"Banco escrito en {dest}.")
+            return 0
+        if a.e42:
+            if a.e42.startswith("control"):
+                out = assistant.evaluate("evaluacion", model=model, general=True, normalized=True, data=True,
+                                         cards=True, system=assistant.SYSTEM_DATOS_G,
+                                         bank=assistant.BANK_DATOS if a.e42 == "control-e40" else None)
+            else:
+                out = assistant.evaluate_e41(a.e42, model=model, suggested=a.e42 == "sugeridas", e42=True)
+            print(json.dumps(out["resumen"], indent=2, ensure_ascii=False))
+            return 0
         if a.e41 == "banco":
             import yaml
             from stockcast import ficha
