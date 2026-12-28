@@ -2600,3 +2600,67 @@ escribe «10 clases»; con la calificación de §49 se cuenta como incorrecta. E
 §50–§52.
 
 **Gasto.** 2,311 unidades de Cloudflare en E40 (límite de 3,000).
+
+## 57. E41 · Fichas de instrumentos en el asistente general y preguntas sugeridas con los datos del día (diseño del 28 de diciembre de 2026, antes de la evaluación)
+
+**Motivo.** La revisión de §56 identificó tres fallas de E40: (1) ante «qué acciones me recomiendas comprar», la
+respuesta se declaró sin respaldo aunque el pronóstico vigente se había recuperado; (2) el corpus incluye las secciones
+de este prerregistro que describen al propio asistente, y la de §55 compitió con los datos en «cuántos ETF se pueden
+comprar»; (3) ante «cuántas clases», la respuesta enumeró las clases sin dar el total. Además, el asistente general no
+responde preguntas sobre un instrumento en particular: la ficha de datos de E38 (§47) sólo se consulta en «Análisis
+por emisora». Por último, el panel propone ejemplos fijos; no hay preguntas redactadas con los datos del día (la
+acción que encabeza el pronóstico, el mercado suspendido, el plazo en el que entra la renta variable), que la persona
+pueda elegir sin escribir.
+
+**Cambio evaluado (configuración E41, instrucciones `SYSTEM_DATOS_F`).** Sobre la configuración de E40 (§55):
+
+1. *Corpus sin el propio asistente.* La búsqueda excluye las secciones de este documento sobre los experimentos del
+   asistente (A1, E38, E39, E39b, E39c, E40 y E41: §20–§21 y §47 en adelante), identificadas por el título de la
+   sección. Los demás documentos no cambian.
+2. *Ficha del instrumento mencionado.* Una palabra de la pregunta (sin acentos ni signos, de 3 letras o más y fuera de
+   las palabras vacías y de los términos del glosario) identifica un instrumento con ficha (`ficha.instruments()`) si
+   coincide con su clave sin «.MX» o, con 4 letras o más, si es el inicio de la clave de un solo instrumento (por
+   ejemplo, «cemex» → CEMEXCPO). Se usan la pregunta original (sin la corrección de escritura de §51) y, si no menciona
+   ninguno, la pregunta anterior de la conversación. Por cada instrumento identificado, con un máximo de 2, se agrega
+   el fragmento «DATOS · Ficha de {clave}» con el texto de la ficha de E38 sin los números de sección, para que no se
+   confundan con los números de los fragmentos. Las fichas se construyen al consultarse y se conservan una hora.
+3. *Recuperación.* 8 fragmentos: las fichas identificadas, hasta 2 fragmentos «DATOS» adicionales, hasta 3 de la guía y
+   el glosario, y el resto libres.
+4. *Instrucciones.* Tres cambios a las de E40: si la pregunta pide una cantidad, la primera oración da el número; si
+   hay una ficha, se usa para las preguntas sobre ese instrumento; ante «qué comprar», «qué me recomiendas» o «qué
+   podría subir», no se declara sin respaldo cuando los «DATOS» contienen un pronóstico vigente: se informa el orden del
+   modelo con su plazo, nivel de evidencia y fecha, y se aclara que no es una recomendación de compra.
+5. *Preguntas sugeridas con los datos del día* (`datos_asistente.suggested()`). Diez plantillas fijas cuyos valores
+   se toman de los datos de cada publicación: para cada mercado activo, (S1) qué acciones podrían subir más que el
+   promedio en el plazo con evidencia, (S2) qué tan confiable es el pronóstico de la primera del orden, (S3) su
+   rendimiento de 12 meses y (S8) qué significa su diferencia frente al promedio, en puntos porcentuales; (S4) por qué
+   el primer mercado suspendido del panel no tiene pronóstico; (S5) por qué la meta al plazo más largo sin renta
+   variable no la lleva y la del plazo siguiente sí (o, si no hay cambio, qué proporción resulta en el plazo más largo);
+   (S6) el escenario desfavorable de la meta más larga; (S7) cuántos ETF del SIC se pueden comprar; (S9) qué quiere
+   decir el nivel de evidencia vigente; (S10) qué significa que la meta más larga supere a la inflación en el
+   porcentaje de periodos de los datos. El panel las muestra en dos grupos («Con los datos de hoy» y «Cómo leer los
+   datos de hoy»), y el autocompletado agrega, para cada instrumento con ficha, las preguntas formales de rendimiento de
+   12 meses, caída máxima, volatilidad y pronóstico a un mes de E38 (§47).
+
+**Bancos.** (a) *Fichas* (`config/asistente_fichas.yaml`): `ficha.generate_bank` con semilla 41, de la cartera total,
+4 instrumentos con pronóstico vigente y 4 sin él, con los 8 tipos de pregunta de E38 por instrumento. Desarrollo: el
+primero de cada grupo (16 preguntas). Evaluación: los 6 restantes (48 preguntas); la mitad de los instrumentos se
+pregunta en lenguaje coloquial, con la clave en minúsculas. Calificación de E38 (`ficha.key`) sobre la respuesta del
+asistente general, con dos adaptaciones: en «dato ausente» también cuenta la frase de la regla 6 («No hay respaldo…»),
+y la cita correcta es la del fragmento de la ficha del instrumento (si la cita es opcional, basta no citar o citar la
+ficha). (b) *Sugeridas*: las preguntas de `suggested()` con los datos del día de la evaluación; cuentan como
+respondidas si no se declaran sin respaldo, no contienen cifras inventadas y citan un fragmento «DATOS» o una ficha.
+(c) *Controles*: la evaluación de E40 (30 preguntas, `config/asistente_datos.yaml`, con las claves recalculadas con los
+datos del día si cambiaron) y la de E39 (30 preguntas), con la configuración de E41. (d) *Detección*, sin el modelo: la
+regla del punto 2 se aplica a las preguntas de los bancos de E39 y E40 y a las sugerencias del autocompletado sin
+instrumento; se informa cuántas identifican un instrumento por error.
+
+**Regla de decisión.** E41 se adopta en «Preguntas» si (1) en la evaluación del banco de fichas cumple las metas de
+E38: 90% de respuestas correctas, 90% con la cita correcta, como máximo 5% con cifras inventadas y mediana de 15
+segundos o menos; (2) en los controles de E40 y de E39 mantiene, en cada uno, 90% de respuestas correctas y como máximo
+5% con cifras inventadas. Las plantillas sugeridas cuya pregunta no se responda en (b) no se muestran en el panel, lo
+que se declara en los resultados; esa parte no condiciona la adopción del resto. El banco de desarrollo puede usarse
+para ajustar las instrucciones antes de la evaluación; cualquier ajuste se declara. Límite de gasto: 6,000 unidades de
+Cloudflare (cuota diaria de 10,000). Limitaciones: las claves y las sugeridas dependen de los datos de un día; la
+detección por clave no reconoce nombres comerciales distintos de la clave (por ejemplo, «Walmart» por WALMEX) ni claves
+de 3 letras escritas parcialmente (por ejemplo, «gap» por GAPB).
