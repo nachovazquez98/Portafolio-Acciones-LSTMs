@@ -256,10 +256,11 @@ def _instrument_keys() -> dict[str, str]:
 
 def mentioned(question: str, limit: int = 2) -> list[str]:
     """Instrumentos mencionados: una palabra de 3 letras o más, fuera de las palabras vacías y de los términos del
-    glosario, igual a la clave o, con 4 letras o más, inicio de la clave de un solo instrumento («cemex» → CEMEXCPO)."""
+    glosario, igual a la clave o, con 4 letras o más, inicio de la clave de un solo instrumento («cemex» → CEMEXCPO).
+    Ajuste del banco de desarrollo (§58): una clave de 2 letras cuenta si está escrita en mayúsculas («RA», «AC»)."""
     keys = _instrument_keys()
     skip = STOP | {w for f in _glossary() for w in re.findall(r"[a-z0-9]+", _fold(f["encabezado"]))}
-    out = []
+    out = [keys[w.lower()] for w in re.findall(r"\b[A-Z]{2}\b", question) if w.lower() in keys]   # «RA», «AC»
     for w in re.findall(r"[a-z0-9&-]+", _fold(question)):
         w = re.sub(r"[^a-z0-9]", "", w)
         if len(w) < 3 or w in skip:

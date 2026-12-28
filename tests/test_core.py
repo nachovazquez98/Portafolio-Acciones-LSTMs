@@ -1192,13 +1192,14 @@ def test_e41_instrument_detection(monkeypatch):
     """E41 (§57): clave exacta o inicio único de 4 letras o más; fuera las palabras vacías y los términos del glosario."""
     from stockcast import assistant as A
     monkeypatch.setattr(A, "_KEYS", {"cemexcpo": "CEMEXCPO.MX", "bolsaa": "BOLSAA.MX", "danhos13": "DANHOS13.MX",
-                                     "spy": "SPY", "gapb": "GAPB.MX", "peoles": "PE&OLES.MX"})
+                                     "spy": "SPY", "gapb": "GAPB.MX", "peoles": "PE&OLES.MX", "ra": "RA.MX"})
     monkeypatch.setattr(A, "_glossary", lambda: [{"encabezado": "Bolsa de valores"}])
     assert A.mentioned("¿Cuánto ha subido cemex?") == ["CEMEXCPO.MX"]
     assert A.mentioned("y spy? y PE&OLES?") == ["SPY", "PE&OLES.MX"]
     assert A.mentioned("¿Qué es la bolsa?") == []
     assert A.mentioned("¿Cuánto dan los cetes?") == []
     assert A.mentioned("¿y gap?") == []
+    assert A.mentioned("¿Debo comprar RA?") == ["RA.MX"] and A.mentioned("ra ra") == []
 
 
 def test_e41_instructions_and_sections():
