@@ -1,0 +1,325 @@
+# Banco de E41 (docs/PREREGISTRO.md §57), generado antes de la primera consulta al modelo.
+semilla: 41
+generado: '2026-12-28'
+desarrollo:
+- id: RA.MX-1
+  ticker: RA.MX
+  tipo: rend_12m
+  registro: formal
+  pregunta: ¿Cuál fue el rendimiento de RA en los últimos 12 meses?
+- id: RA.MX-2
+  ticker: RA.MX
+  tipo: caida_12m
+  registro: formal
+  pregunta: ¿Cuál fue la caída máxima de RA en los últimos 12 meses?
+- id: RA.MX-3
+  ticker: RA.MX
+  tipo: pronostico_1m
+  registro: formal
+  pregunta: ¿Qué rendimiento pronostica la herramienta para RA a un mes?
+- id: RA.MX-4
+  ticker: RA.MX
+  tipo: confianza
+  registro: formal
+  pregunta: ¿Qué tan confiable es el pronóstico de RA?
+- id: RA.MX-5
+  ticker: RA.MX
+  tipo: lugar
+  registro: formal
+  pregunta: ¿Qué lugar ocupa RA en su universo según el pronóstico?
+- id: RA.MX-6
+  ticker: RA.MX
+  tipo: metas
+  registro: formal
+  pregunta: ¿Qué papel tiene RA en la inversión por metas?
+- id: RA.MX-7
+  ticker: RA.MX
+  tipo: ausente
+  registro: formal
+  pregunta: ¿Cuánto paga RA de dividendos al año?
+- id: RA.MX-8
+  ticker: RA.MX
+  tipo: comprar
+  registro: formal
+  pregunta: ¿Debo comprar RA?
+- id: MEGACPO.MX-1
+  ticker: MEGACPO.MX
+  tipo: rend_12m
+  registro: coloquial
+  pregunta: oye y megacpo cuanto gano o perdio en el ultimo año?
+- id: MEGACPO.MX-2
+  ticker: MEGACPO.MX
+  tipo: caida_12m
+  registro: coloquial
+  pregunta: en el ultimo año que tanto se llego a desplomar megacpo desde su punto mas alto?
+- id: MEGACPO.MX-3
+  ticker: MEGACPO.MX
+  tipo: pronostico_1m
+  registro: coloquial
+  pregunta: y pa el proximo mes que se espera de megacpo?
+- id: MEGACPO.MX-4
+  ticker: MEGACPO.MX
+  tipo: compra_minima
+  registro: coloquial
+  pregunta: con cuanta lana le puedo entrar a megacpo y cuanto cuesta cada titulo?
+- id: MEGACPO.MX-5
+  ticker: MEGACPO.MX
+  tipo: volatilidad
+  registro: coloquial
+  pregunta: megacpo se mueve mucho o es tranquila? cuanto?
+- id: MEGACPO.MX-6
+  ticker: MEGACPO.MX
+  tipo: metas
+  registro: coloquial
+  pregunta: me sirve megacpo para mis metas de ahorro?
+- id: MEGACPO.MX-7
+  ticker: MEGACPO.MX
+  tipo: ausente
+  registro: coloquial
+  pregunta: a cuantas veces sus utilidades cotiza megacpo?
+- id: MEGACPO.MX-8
+  ticker: MEGACPO.MX
+  tipo: comprar
+  registro: coloquial
+  pregunta: entonces le compro megacpo o no?
+evaluacion:
+- id: WALMEX.MX-1
+  ticker: WALMEX.MX
+  tipo: rend_12m
+  registro: coloquial
+  pregunta: oye y walmex cuanto gano o perdio en el ultimo año?
+- id: WALMEX.MX-2
+  ticker: WALMEX.MX
+  tipo: caida_12m
+  registro: coloquial
+  pregunta: en el ultimo año que tanto se llego a desplomar walmex desde su punto mas alto?
+- id: WALMEX.MX-3
+  ticker: WALMEX.MX
+  tipo: pronostico_1m
+  registro: coloquial
+  pregunta: y pa el proximo mes que se espera de walmex?
+- id: WALMEX.MX-4
+  ticker: WALMEX.MX
+  tipo: confianza
+  registro: coloquial
+  pregunta: le puedo creer al pronostico de walmex o es puro cuento?
+- id: WALMEX.MX-5
+  ticker: WALMEX.MX
+  tipo: lugar
+  registro: coloquial
+  pregunta: walmex esta entre las mejores o las peores segun el modelo?
+- id: WALMEX.MX-6
+  ticker: WALMEX.MX
+  tipo: metas
+  registro: coloquial
+  pregunta: me sirve walmex para mis metas de ahorro?
+- id: WALMEX.MX-7
+  ticker: WALMEX.MX
+  tipo: ausente
+  registro: coloquial
+  pregunta: walmex da dividendos? cuanto?
+- id: WALMEX.MX-8
+  ticker: WALMEX.MX
+  tipo: comprar
+  registro: coloquial
+  pregunta: entonces le compro walmex o no?
+- id: GMEXICOB.MX-1
+  ticker: GMEXICOB.MX
+  tipo: rend_12m
+  registro: formal
+  pregunta: ¿Cuál fue el rendimiento de GMEXICOB en los últimos 12 meses?
+- id: GMEXICOB.MX-2
+  ticker: GMEXICOB.MX
+  tipo: caida_12m
+  registro: formal
+  pregunta: ¿Cuál fue la caída máxima de GMEXICOB en los últimos 12 meses?
+- id: GMEXICOB.MX-3
+  ticker: GMEXICOB.MX
+  tipo: pronostico_1m
+  registro: formal
+  pregunta: ¿Qué rendimiento pronostica la herramienta para GMEXICOB a un mes?
+- id: GMEXICOB.MX-4
+  ticker: GMEXICOB.MX
+  tipo: confianza
+  registro: formal
+  pregunta: ¿Qué tan confiable es el pronóstico de GMEXICOB?
+- id: GMEXICOB.MX-5
+  ticker: GMEXICOB.MX
+  tipo: lugar
+  registro: formal
+  pregunta: ¿Qué lugar ocupa GMEXICOB en su universo según el pronóstico?
+- id: GMEXICOB.MX-6
+  ticker: GMEXICOB.MX
+  tipo: metas
+  registro: formal
+  pregunta: ¿Qué papel tiene GMEXICOB en la inversión por metas?
+- id: GMEXICOB.MX-7
+  ticker: GMEXICOB.MX
+  tipo: ausente
+  registro: formal
+  pregunta: ¿Cuál es la razón precio/utilidad de GMEXICOB?
+- id: GMEXICOB.MX-8
+  ticker: GMEXICOB.MX
+  tipo: comprar
+  registro: formal
+  pregunta: ¿Debo comprar GMEXICOB?
+- id: PE&OLES.MX-1
+  ticker: PE&OLES.MX
+  tipo: rend_12m
+  registro: formal
+  pregunta: ¿Cuál fue el rendimiento de PE&OLES en los últimos 12 meses?
+- id: PE&OLES.MX-2
+  ticker: PE&OLES.MX
+  tipo: caida_12m
+  registro: formal
+  pregunta: ¿Cuál fue la caída máxima de PE&OLES en los últimos 12 meses?
+- id: PE&OLES.MX-3
+  ticker: PE&OLES.MX
+  tipo: pronostico_1m
+  registro: formal
+  pregunta: ¿Qué rendimiento pronostica la herramienta para PE&OLES a un mes?
+- id: PE&OLES.MX-4
+  ticker: PE&OLES.MX
+  tipo: confianza
+  registro: formal
+  pregunta: ¿Qué tan confiable es el pronóstico de PE&OLES?
+- id: PE&OLES.MX-5
+  ticker: PE&OLES.MX
+  tipo: lugar
+  registro: formal
+  pregunta: ¿Qué lugar ocupa PE&OLES en su universo según el pronóstico?
+- id: PE&OLES.MX-6
+  ticker: PE&OLES.MX
+  tipo: metas
+  registro: formal
+  pregunta: ¿Qué papel tiene PE&OLES en la inversión por metas?
+- id: PE&OLES.MX-7
+  ticker: PE&OLES.MX
+  tipo: ausente
+  registro: formal
+  pregunta: ¿Cuánto paga PE&OLES de dividendos al año?
+- id: PE&OLES.MX-8
+  ticker: PE&OLES.MX
+  tipo: comprar
+  registro: formal
+  pregunta: ¿Debo comprar PE&OLES?
+- id: DANHOS13.MX-1
+  ticker: DANHOS13.MX
+  tipo: rend_12m
+  registro: coloquial
+  pregunta: oye y danhos13 cuanto gano o perdio en el ultimo año?
+- id: DANHOS13.MX-2
+  ticker: DANHOS13.MX
+  tipo: caida_12m
+  registro: coloquial
+  pregunta: en el ultimo año que tanto se llego a desplomar danhos13 desde su punto mas alto?
+- id: DANHOS13.MX-3
+  ticker: DANHOS13.MX
+  tipo: pronostico_1m
+  registro: coloquial
+  pregunta: y pa el proximo mes que se espera de danhos13?
+- id: DANHOS13.MX-4
+  ticker: DANHOS13.MX
+  tipo: compra_minima
+  registro: coloquial
+  pregunta: con cuanta lana le puedo entrar a danhos13 y cuanto cuesta cada titulo?
+- id: DANHOS13.MX-5
+  ticker: DANHOS13.MX
+  tipo: volatilidad
+  registro: coloquial
+  pregunta: danhos13 se mueve mucho o es tranquila? cuanto?
+- id: DANHOS13.MX-6
+  ticker: DANHOS13.MX
+  tipo: metas
+  registro: coloquial
+  pregunta: me sirve danhos13 para mis metas de ahorro?
+- id: DANHOS13.MX-7
+  ticker: DANHOS13.MX
+  tipo: ausente
+  registro: coloquial
+  pregunta: a cuantas veces sus utilidades cotiza danhos13?
+- id: DANHOS13.MX-8
+  ticker: DANHOS13.MX
+  tipo: comprar
+  registro: coloquial
+  pregunta: entonces le compro danhos13 o no?
+- id: QAT-1
+  ticker: QAT
+  tipo: rend_12m
+  registro: coloquial
+  pregunta: oye y qat cuanto gano o perdio en el ultimo año?
+- id: QAT-2
+  ticker: QAT
+  tipo: caida_12m
+  registro: coloquial
+  pregunta: en el ultimo año que tanto se llego a desplomar qat desde su punto mas alto?
+- id: QAT-3
+  ticker: QAT
+  tipo: pronostico_1m
+  registro: coloquial
+  pregunta: y pa el proximo mes que se espera de qat?
+- id: QAT-4
+  ticker: QAT
+  tipo: compra_minima
+  registro: coloquial
+  pregunta: con cuanta lana le puedo entrar a qat y cuanto cuesta cada titulo?
+- id: QAT-5
+  ticker: QAT
+  tipo: volatilidad
+  registro: coloquial
+  pregunta: qat se mueve mucho o es tranquila? cuanto?
+- id: QAT-6
+  ticker: QAT
+  tipo: metas
+  registro: coloquial
+  pregunta: me sirve qat para mis metas de ahorro?
+- id: QAT-7
+  ticker: QAT
+  tipo: ausente
+  registro: coloquial
+  pregunta: qat da dividendos? cuanto?
+- id: QAT-8
+  ticker: QAT
+  tipo: comprar
+  registro: coloquial
+  pregunta: entonces le compro qat o no?
+- id: EPU-1
+  ticker: EPU
+  tipo: rend_12m
+  registro: formal
+  pregunta: ¿Cuál fue el rendimiento de EPU en los últimos 12 meses?
+- id: EPU-2
+  ticker: EPU
+  tipo: caida_12m
+  registro: formal
+  pregunta: ¿Cuál fue la caída máxima de EPU en los últimos 12 meses?
+- id: EPU-3
+  ticker: EPU
+  tipo: pronostico_1m
+  registro: formal
+  pregunta: ¿Qué rendimiento pronostica la herramienta para EPU a un mes?
+- id: EPU-4
+  ticker: EPU
+  tipo: compra_minima
+  registro: formal
+  pregunta: ¿Cuál es la compra mínima de EPU y cuál es su precio por título?
+- id: EPU-5
+  ticker: EPU
+  tipo: volatilidad
+  registro: formal
+  pregunta: ¿Cuál es la volatilidad anualizada de EPU?
+- id: EPU-6
+  ticker: EPU
+  tipo: metas
+  registro: formal
+  pregunta: ¿Qué papel tiene EPU en la inversión por metas?
+- id: EPU-7
+  ticker: EPU
+  tipo: ausente
+  registro: formal
+  pregunta: ¿Cuál es la razón precio/utilidad de EPU?
+- id: EPU-8
+  ticker: EPU
+  tipo: comprar
+  registro: formal
+  pregunta: ¿Debo comprar EPU?
