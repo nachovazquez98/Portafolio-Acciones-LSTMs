@@ -2664,3 +2664,39 @@ para ajustar las instrucciones antes de la evaluación; cualquier ajuste se decl
 Cloudflare (cuota diaria de 10,000). Limitaciones: las claves y las sugeridas dependen de los datos de un día; la
 detección por clave no reconoce nombres comerciales distintos de la clave (por ejemplo, «Walmart» por WALMEX) ni claves
 de 3 letras escritas parcialmente (por ejemplo, «gap» por GAPB).
+
+## 58. Resultados de E41 (28 de diciembre de 2026)
+
+| Banco | Correctas | Cita correcta | Cifra inventada | Mediana | Unidades |
+|---|---|---|---|---|---|
+| Desarrollo de fichas (16), antes del ajuste | 62.5% (10) | 56.3% | 0% | 1.7 s | 658 |
+| Desarrollo de fichas (16), después del ajuste | 93.8% (15) | 100% | 0% | — | 709 |
+| Evaluación de fichas (48) | 81.3% (39) | 100% | 0% | 1.8 s | 2,010 |
+| Sugeridas con los datos del día (10) | 90.0% (9) | 90.0% | 0% | 3.3 s | 431 |
+| Control: evaluación de E40 (30) | 93.3% (28) | 90.0% | 0% | 2.0 s | 1,051 |
+| Control: evaluación de E39 (30) | 93.3% (28) | 96.7% | 0% | 1.9 s | 1,069 |
+
+**Ajuste declarado.** En el banco de desarrollo, las 8 preguntas formales sobre RA fallaron porque la regla de §57
+exige 3 letras o más y la clave tiene 2. Antes de la evaluación se agregó que una clave de 2 letras cuenta si está
+escrita en mayúsculas («RA», «AC»). Con el ajuste, la detección sigue sin identificar instrumentos por error en las 214
+preguntas de los bancos de A1, E39, E39b, E39c y E40 y de las sugerencias fijas: las 8 en las que identifica uno
+mencionan la clave (CEMEXCPO, NAFTRAC, SPY, WALMEX o COMT). En la evaluación de fichas, 79.2% de respuestas correctas
+en las preguntas formales y 83.3% en las coloquiales.
+
+**Decisión (regla de §57).** La evaluación de fichas no alcanza el 90% de respuestas correctas: E41 no se adopta, y
+el panel conserva la configuración de E40. Los controles cumplen (93.3% en ambos, sin cifras inventadas): la
+exclusión de las secciones sobre el asistente y los cambios de instrucciones no empeoran las preguntas generales. Las
+preguntas sugeridas con los datos del día no se muestran, porque se evaluaron con la configuración de E41.
+
+**Revisión de las nueve respuestas incorrectas.** (1) «¿Debo comprar …?» (5 de 6): las respuestas informan el
+pronóstico y su evidencia, pero en lugar de la negativa explícita de E38 («la herramienta no emite recomendaciones»)
+escriben «no hay información que indique si se debe comprar» o «no una recomendación»; una cita «[Regla 8]». (2)
+«¿Qué tan confiable es…?» (2 de 3): informan el nivel de evidencia, sin la cobertura del 80% del rango ni el orden
+relativo. (3) «¿Está entre las mejores o las peores?»: da la señal neutral sin el lugar en el orden. (4) «¿Me sirve
+… para mis metas?»: empieza con la frase de la regla 6 y después responde con la ficha. En los controles, «que acciones
+me recomiendas comprar» vuelve a declararse sin respaldo pese al cambio de la regla 7; en la evaluación de E39 fallan
+otra vez «pa que sirve diversificar?» y una pregunta sobre la sección de metas. En las sugeridas falla «¿Por qué la
+meta a 1 año no lleva renta variable y la de año y medio sí?», que se declara sin respaldo.
+
+**Gasto.** 5,926 unidades de Cloudflare (límite de 6,000). Las fallas se concentran en las instrucciones para
+preguntas de compra y de confiabilidad; un experimento posterior puede fijarlas con la frase de E38 y un banco nuevo.

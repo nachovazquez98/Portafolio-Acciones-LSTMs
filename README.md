@@ -96,7 +96,7 @@ Validación fuera de muestra con selección anidada, ejecución al cierre de la 
 las plataformas (GBM+, BBVA Trader) y banda de no operación; evaluación del 28 de noviembre de 2026 (multiactivo y
 carteras en pesos, recalculados el 1 de diciembre con COMT en lugar de GCC, no listado en el SIC). En los mercados
 operados desde México la cartera evaluada es sólo de compra, porque la venta en corto no está documentada para
-personas físicas. Registro completo de experimentos (E1–E40), diagnósticos (D1–D8) y decisiones en
+personas físicas. Registro completo de experimentos (E1–E41), diagnósticos (D1–D8) y decisiones en
 [`docs/PREREGISTRO.md`](docs/PREREGISTRO.md); tabla por especificación en [`docs/RESULTS.md`](docs/RESULTS.md).
 
 | Especificación | Orden (IC): 1 sem · 2 sem · 1 mes | Cartera operable: 1 sem · 2 sem · 1 mes | Estado |
@@ -347,7 +347,7 @@ Los datos (`data/`), modelos y resultados (`artifacts/`) y bitácoras (`logs/`) 
 |---|---|
 | [`docs/GUIA_USUARIO.md`](docs/GUIA_USUARIO.md) | Guía de uso del panel: inversión quincenal por metas, datos requeridos, archivo de la cartera y términos |
 | [`docs/GLOSARIO.md`](docs/GLOSARIO.md) | Definición y fuente de 27 instrumentos, medidas y conceptos; fuente del asistente de preguntas |
-| [`docs/PREREGISTRO.md`](docs/PREREGISTRO.md) | Registro de experimentos (E1–E40), diagnósticos (D1–D8), restricciones operativas y decisiones; plataforma configurable (§38) |
+| [`docs/PREREGISTRO.md`](docs/PREREGISTRO.md) | Registro de experimentos (E1–E41), diagnósticos (D1–D8), restricciones operativas y decisiones; plataforma configurable (§38) |
 | [`docs/RESULTS.md`](docs/RESULTS.md) | Resultados por mercado, horizonte y especificación |
 | [`docs/presentacion/`](docs/presentacion/README.md) | Fuente de la presentación del proyecto |
 | [`docs/VARIABLES.md`](docs/VARIABLES.md) | Diccionario de variables |
