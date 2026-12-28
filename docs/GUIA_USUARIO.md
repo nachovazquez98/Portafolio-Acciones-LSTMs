@@ -126,4 +126,4 @@ El [glosario](GLOSARIO.md) define, con su fuente, 27 instrumentos, medidas y con
   (§11). Los fondos de inversión de
   las plataformas no se evalúan por carecer de series públicas de precios.
 - La descripción metodológica completa se encuentra en la sección «Metodología y alcance» y en
-  [`PREREGISTRO.md`](PREREGISTRO.md) (§28–§56).
+  [`PREREGISTRO.md`](PREREGISTRO.md) (§28–§58).

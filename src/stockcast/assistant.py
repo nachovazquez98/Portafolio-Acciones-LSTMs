@@ -529,6 +529,7 @@ GENERAL_SUGGESTED = (
 
 _SUGG: tuple[float, list[str]] = (0.0, [])
 INSTRUMENT_KINDS = ("rend_12m", "caida_12m", "volatilidad", "pronostico_1m")   # E41 (§57): autocompletado
+CARDS_ADOPTED = False   # E41 no se adoptó (§58): sin preguntas del día ni de instrumentos en el autocompletado
 
 
 def suggestions() -> list[str]:
@@ -540,10 +541,14 @@ def suggestions() -> list[str]:
     terms = [f["encabezado"] for f in _glossary()]
     out = list(GENERAL_SUGGESTED) + [f"¿Qué significa «{t}»?" for t in terms]
     try:
+        if not CARDS_ADOPTED:
+            raise LookupError("configuración de E41 no adoptada")
         from stockcast import datos_asistente, ficha
         out += [q for g in datos_asistente.suggested().values() for q in g]
         out += [ficha.PHRASES[k][0].format(t=t.removesuffix(".MX")) for t in ficha.instruments()
                 for k in INSTRUMENT_KINDS]
+    except LookupError:
+        pass
     except Exception as e:   # sin datos del día: sólo las preguntas fijas
         log.warning("Sugerencias sin datos del día: %s", e)
     _SUGG = (time.time(), list(dict.fromkeys(out)))
