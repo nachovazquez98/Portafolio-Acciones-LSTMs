@@ -14,11 +14,11 @@ from functools import lru_cache
 import numpy as np
 import pandas as pd
 
-from stockcast import config, experiments
+from stockcast import config, experiments, plazos
 
 log = logging.getLogger(__name__)
 GOALS = "cartera_total"                                  # universo de la inversión por metas
-REFERENCE_EQUITY = ("NAFTRACISHRS.MX", "IVVPESOISHRS.MX")  # renta variable de E32d, por mitades
+REFERENCE_EQUITY = tuple(plazos.SOURCE[b] for b in plazos.TRADER)  # renta variable de E32d, por mitades
 MESES = ("enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre",
          "noviembre", "diciembre")
 HL = {5: "1 semana", 10: "2 semanas", 21: "1 mes"}
@@ -147,7 +147,7 @@ def _evidence(ticker: str) -> list[dict]:
 
 
 def _goals(ticker: str) -> dict:
-    from stockcast import plazos, simplified
+    from stockcast import simplified
     arts = _arts(GOALS)
     e32d = _json(arts / "research_E32d.json")
     horizons = sorted(int(h) for h in e32d.get("montos", {})) or [1, 3, 6, 9, 12, 18, 24, 36, 48, 60]
