@@ -1388,6 +1388,66 @@ def market_view(mk: str) -> None:
                            height=420, margin=dict(l=10, r=10, t=40, b=10), hovermode="x unified")
         st.plotly_chart(fig2, width="stretch")
     st.caption("Datos históricos: lo que pasó no garantiza lo que pasará. No constituye una recomendación de inversión.")
+    instrument_view(mk, wide, list(tb["Clave"]), m, cur, items)
+
+
+def instrument_view(mk: str, wide: pd.DataFrame, keys: list[str], m, cur: str, items: str) -> None:
+    """Análisis de un instrumento sin pronóstico: precio con historia larga, caídas desde el máximo, datos clave y,
+    si tiene ficha, sus preguntas guiadas. Sirve para observar cualquier instrumento, aunque el modelo no lo ordene."""
+    from stockcast import ficha
+    from stockcast.ficha import fecha
+    st.divider()
+    st.subheader(f"Análisis de un {items[:-1]}")
+    st.caption("Para observar un instrumento por su cuenta: su precio en el periodo elegido, cuánto ha llegado a caer "
+               "desde un máximo y sus datos clave. Es información histórica, no un pronóstico ni una recomendación.")
+    secs = sorted({(m.sectors or {}).get(t, "—") for t in keys})
+    c1, c2, c3 = st.columns([1, 2, 1])
+    sec = c1.selectbox("Sector o clase", ["Todos"] + secs, key=f"iv_sec_{mk}")
+    opts = [t for t in keys if sec == "Todos" or (m.sectors or {}).get(t, "—") == sec]
+    tick = c2.selectbox(items[:-1].capitalize(), opts, key=f"iv_t_{mk}")
+    span = c3.segmented_control("Periodo", ["1 año", "3 años", "5 años", "Todo"], default="3 años",
+                                key=f"iv_p_{mk}") or "3 años"
+    if not tick:
+        return
+    s = wide[tick].dropna()
+    if s.empty:
+        st.info("No hay precios de este instrumento en esta copia.")
+        return
+    last = s.index.max()
+    yrs = {"1 año": 1, "3 años": 3, "5 años": 5}.get(span)
+    w = s.loc[s.index >= last - pd.DateOffset(years=yrs)] if yrs else s
+    rets = np.log(s).diff()
+    k = st.columns(5)
+    k[0].metric("Último cierre", f"{s.iloc[-1]:,.2f} {cur}", help=f"Precio al {fecha(last)}.")
+    k[1].metric(f"Rendimiento ({span.lower()})", f"{w.iloc[-1] / w.iloc[0] - 1:+.1%}",
+                help=f"Cambio del precio desde el {fecha(w.index[0])}.")
+    k[2].metric("Rendimiento 12 meses", f"{s.iloc[-1] / s.loc[s.index >= last - pd.DateOffset(years=1)].iloc[0] - 1:+.1%}")
+    k[3].metric("Volatilidad anual", f"{rets.tail(252).std() * np.sqrt(252):.1%}",
+                help="Cuánto suele variar el precio en un año (último año). A mayor volatilidad, mayor riesgo.")
+    k[4].metric(f"Caída máxima ({span.lower()})", f"{(w / w.cummax() - 1).min():.1%}",
+                help="Mayor baja desde un máximo previo dentro del periodo elegido.")
+    dd = w / w.cummax() - 1
+    fig = make_subplots(rows=2, cols=1, shared_xaxes=True, row_heights=[0.72, 0.28], vertical_spacing=0.04)
+    fig.add_trace(go.Scatter(x=w.index, y=w, name="Precio", line=dict(color=BLUE, width=1.6)), row=1, col=1)
+    for n, col in ((50, "#f0a202"), (200, "#7d4cdb")):
+        fig.add_trace(go.Scatter(x=w.index, y=s.rolling(n).mean().loc[w.index], name=f"Media de {n} días",
+                                 line=dict(width=1.1, color=col)), row=1, col=1)
+    fig.add_trace(go.Scatter(x=dd.index, y=dd, name="Caída desde el máximo", fill="tozeroy",
+                             line=dict(color=RED, width=1), fillcolor="rgba(208,69,58,0.2)"), row=2, col=1)
+    fig.update_yaxes(title_text=cur, row=1, col=1)
+    fig.update_yaxes(tickformat=".0%", row=2, col=1)
+    fig.update_layout(title=f"{tick}: precio y caídas desde el máximo ({span.lower()})", hovermode="x unified")
+    st.plotly_chart(compact(fig, 560), width="stretch")
+    st.caption("Las medias de 50 y 200 días suavizan el precio: si el precio está por encima de ellas, la tendencia "
+               "reciente ha sido de subida. La franja roja muestra cuánto estaba el precio por debajo de su máximo "
+               "anterior en cada fecha.")
+    try:
+        has_card = tick in ficha.instruments()
+    except Exception:
+        has_card = False
+    if has_card:
+        st.markdown(f"**Preguntas sobre {tick}**")
+        instrument_chat(tick)
 
 
 def entorno_tab():
