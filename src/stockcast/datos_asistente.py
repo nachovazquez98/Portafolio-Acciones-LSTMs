@@ -102,8 +102,8 @@ def suggested() -> dict[str, list[str]]:
                 f"¿Qué tan confiable es el pronóstico de {top['clave']}?",                                # S2
                 f"¿Cuál fue el rendimiento de {top['clave']} en los últimos 12 meses?"]                  # S3
         leer += [f"¿Qué significa que {top['clave']} tenga {ficha.pts(top['relativo'])} puntos porcentuales "
-                 "frente al promedio?",                                                                   # S8
-                 f"¿Qué quiere decir que la evidencia del pronóstico sea «{p['evidencia']}»?"]           # S9
+                 "frente al promedio?"]                                                                   # S8
+        # S9 («¿qué quiere decir que la evidencia sea …?») no se respondió en E42 y no se muestra (§60)
     off = [m for m in markets() if m["estado"] == "suspendido"]
     if off:
         hoy.append(f"¿Por qué {off[0]['nombre'].split(':')[0]} no tiene pronóstico vigente?")            # S4

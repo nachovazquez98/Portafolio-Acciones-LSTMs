@@ -538,7 +538,7 @@ GENERAL_SUGGESTED = (
 
 _SUGG: tuple[float, list[str]] = (0.0, [])
 INSTRUMENT_KINDS = ("rend_12m", "caida_12m", "volatilidad", "pronostico_1m")   # E41 (§57): autocompletado
-CARDS_ADOPTED = False   # E41 no se adoptó (§58): sin preguntas del día ni de instrumentos en el autocompletado
+CARDS_ADOPTED = True    # E42 adoptado (§60): preguntas del día y de cada instrumento en el autocompletado
 
 
 def suggestions() -> list[str]:

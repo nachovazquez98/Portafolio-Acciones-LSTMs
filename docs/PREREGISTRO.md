@@ -2727,3 +2727,38 @@ fichas cumple 90% de respuestas correctas, 90% con la cita correcta, como máxim
 15 segundos o menos, y (2) en cada control mantiene 90% de respuestas correctas y como máximo 5% con cifras
 inventadas. Las sugeridas que no se respondan no se muestran (se declaran), sin condicionar la adopción. Límite de
 gasto: 5,500 unidades, en un día de cuota completa, porque la versión publicada usa la misma cuota diaria de 10,000.
+
+## 60. Resultados de E42 (28 de diciembre de 2026)
+
+| Banco | Correctas | Cita correcta | Cifra inventada | Mediana | Unidades |
+|---|---|---|---|---|---|
+| Fichas, evaluación (64) | 92.2% (59) | 100% | 0% | 2.2 s | 3,008 |
+| Sugeridas con los datos del día (10) | 90.0% (9) | 90.0% | 0% | 3.0 s | 461 |
+| Control: evaluación de E40 (30), claves del 28 de diciembre | 93.3% (28) | 96.7% | 0% | 2.5 s | 1,151 |
+| Control: evaluación de E39 (30) | 96.7% (29) | 93.3% | 0% | 1.9 s | 1,155 |
+
+En el banco de fichas, 90.6% de respuestas correctas en las preguntas formales y 93.8% en las coloquiales.
+
+**Desviación declarada: claves del control de E40.** Los datos locales se actualizaron el 28 de diciembre (pronóstico
+calculado al 28; la acción que encabeza el orden pasó de CEMEXCPO a GAPB). El protocolo de §57, que §59 conserva,
+pide recalcular las claves del control de E40 con los datos del día si cambiaron; la corrida se calificó por error con
+las del 24 de diciembre y dio 86.7% (26 de 30): dos respuestas correctas con los datos del 28 (la fecha del pronóstico
+y el +0.7 de CEMEXCPO) se contaron como incorrectas. Las mismas respuestas, sin nuevas consultas al modelo, se
+recalificaron con las claves recalculadas: 28 de las 30 preguntas conservan su texto y toman la clave de
+`datos_asistente.generate_bank` con los datos del 28; en las dos que nombran a CEMEXCPO se conserva la pregunta y se
+recalcula su valor (+0.7 puntos porcentuales; la clave de la pregunta fuera de alcance no depende de los datos). Con
+esas claves, 93.3%. Ambas cifras se informan; la decisión usa la del protocolo.
+
+**Decisión (regla de §59).** Se cumplen las metas en el banco de fichas y los dos controles: E42 se adopta en
+«Preguntas», con las fichas de los instrumentos mencionados, las preguntas sugeridas con los datos del día y las
+preguntas de cada instrumento en el autocompletado (`CARDS_ADOPTED`). La plantilla S9 («¿Qué quiere decir que la
+evidencia del pronóstico sea …?») se declaró sin respaldo y no se muestra.
+
+**Revisión de las respuestas incorrectas.** Fichas: «¿Qué tan confiable es…?» (3 de 4) informa la evidencia, la
+cobertura de 80% y el orden relativo, pero escribe «moderado» en lugar de «moderada», que la clave de E38 exige; «¿Me
+sirve … para mis metas?» (2, instrumentos fuera de la combinación de referencia) responde con la frase de la regla 9 y
+sin decir que el instrumento no forma parte de la combinación. Control de E40: «que acciones me recomiendas comprar»
+responde con la frase de E38 pero sin el orden del modelo, y «¿Cuántas clases…?» sigue sin escribir el total. Control
+de E39: «pa que sirve diversificar?», como en §50–§58.
+
+**Gasto.** 5,775 unidades de Cloudflare, 275 por encima del límite de 5,500 de §59; el exceso no cambia la decisión.
