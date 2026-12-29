@@ -12,20 +12,25 @@
     "correctas_coloquial": 0.95
   },
   "general": {
-    "experimento": "E40",
-    "seccion": "§56",
+    "experimento": "E42",
+    "seccion": "§60",
     "preguntas": 30,
-    "correctas": 0.9,
+    "correctas": 0.9333,
     "cita_correcta": 0.9667,
-    "segundos_mediana": 1.8562,
     "cifra_inventada": 0.0,
-    "correctas_formal": 0.9333,
-    "correctas_coloquial": 0.8667,
-    "control_e39_correctas": 0.9333,
+    "control_e39_correctas": 0.9667,
     "coloquial_con_errores": [
       0.75,
       0.8
     ],
-    "coloquial_seccion": "§52–§54"
+    "coloquial_seccion": "§52–§54",
+    "fichas": {
+      "seccion": "§60",
+      "preguntas": 64,
+      "correctas": 0.9219,
+      "cita_correcta": 1.0,
+      "cifra_inventada": 0.0,
+      "segundos_mediana": 2.205
+    }
   }
 }

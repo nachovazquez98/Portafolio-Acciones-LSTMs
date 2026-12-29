@@ -739,9 +739,17 @@ def instrument_chat(tick: str) -> None:
         st.text(ficha.text(c))
 
 
-GENERAL_EXAMPLES = ("¿Qué es un ETF?", "¿Qué son los CETES?", "¿Qué acciones tienen el mayor rendimiento esperado?",
-                    "¿Cuántos ETF del SIC se pueden comprar?", "¿Cómo se guarda la cartera para la siguiente quincena?",
-                    "¿Qué proporción en renta variable resulta para una meta a 5 años?")
+GENERAL_EXAMPLES = ("¿Qué es un ETF?", "¿Qué son los CETES?", "¿Cómo se guarda la cartera para la siguiente quincena?")
+
+
+@st.cache_data(ttl=3600, show_spinner=False)
+def data_suggestions() -> dict:
+    """Preguntas redactadas con los datos del día (E41, docs/PREREGISTRO.md §57), por grupo."""
+    from stockcast import datos_asistente
+    try:
+        return datos_asistente.suggested()
+    except Exception:   # sin datos del día: sólo las preguntas frecuentes
+        return {}
 
 
 @st.cache_data(ttl=3600, show_spinner=False)
@@ -752,8 +760,8 @@ def assistant_results() -> dict:
 
 
 def preguntas_section() -> None:
-    """Asistente general (E40, docs/PREREGISTRO.md §55–§56): uso de la herramienta, conceptos básicos, ahorro por metas,
-    origen de los datos, resultados y datos vigentes (pronósticos, instrumentos e inversión por metas)."""
+    """Asistente general (E40–E42, docs/PREREGISTRO.md §55–§60): uso de la herramienta, conceptos básicos, ahorro por
+    metas, origen de los datos, resultados, datos vigentes y la ficha de cada instrumento mencionado."""
     from stockcast import assistant
     model = assistant.GEMMA if assistant.llm_config() else None
     if model is None and not PUBLIC and assistant.available(assistant.MODEL)[0] and assistant.LOCAL_GENERAL:
@@ -763,10 +771,13 @@ def preguntas_section() -> None:
                 "- **Ahorro por metas**, el origen de los datos y cómo leer los resultados.\n"
                 "- **Datos vigentes de la herramienta:** el pronóstico de cada mercado activo, los instrumentos que se "
                 "pueden comprar y los resultados de la inversión por metas con los valores de ejemplo. Se actualizan "
-                "con cada publicación diaria.\n\n"
+                "con cada publicación diaria.\n"
+                "- **Un instrumento en particular:** basta escribir su clave, como aparece en las tablas del panel; "
+                "la respuesta usa su ficha de datos (precio, riesgo, compra mínima, pronóstico e inversión por metas)."
+                "\n\n"
                 "Cada respuesta usa sólo esos datos, la guía de usuario, el glosario y la documentación, y cita su "
-                "fuente entre corchetes. Para un instrumento en particular, su ficha está en «Análisis de mercados», "
-                "pestaña «Análisis por emisora».")
+                "fuente entre corchetes. Las preguntas de abajo ya están redactadas con los datos de hoy: al elegir "
+                "una, se responde.")
     if model is None:
         st.info("El asistente requiere la conexión con el modelo de lenguaje, no configurada en esta copia. El glosario "
                 "y la guía de usuario se consultan en «Inicio» y en «Metodología y alcance».")
@@ -776,13 +787,18 @@ def preguntas_section() -> None:
                 if model == assistant.GEMMA else "Modelo local: qwen2.5 de 7 mil millones (Ollama). ")
                + (f"En la prueba con {R['preguntas']} preguntas fijadas de antemano: {R['correctas']:.0%} de respuestas "
                   f"correctas, {R['cita_correcta']:.0%} con la fuente correcta y {R['cifra_inventada']:.0%} con cifras "
-                  f"inventadas ({R['seccion']}). Con preguntas coloquiales y errores de escritura, entre "
+                  f"inventadas ({R['seccion']})."
+                  + (f" Con preguntas sobre un instrumento: {R['fichas']['correctas']:.0%} de respuestas correctas en "
+                     f"{R['fichas']['preguntas']} preguntas ({R['fichas']['seccion']})." if R.get("fichas") else "")
+                  + " Con preguntas coloquiales y errores de escritura, entre "
                   f"{min(R['coloquial_con_errores']):.0%} y {max(R['coloquial_con_errores']):.0%} de respuestas "
                   f"correctas ({R['coloquial_seccion']}); por eso conviene elegir la pregunta entre las sugerencias. "
                   if R else "")
                + "El pronóstico del modelo no es una recomendación de compra ni asesoría de inversión.")
     hist = st.session_state.setdefault("asistente_general", [])
-    pick = st.pills("Ejemplos", GENERAL_EXAMPLES, key=f"gen_pill_{len(hist)}")
+    groups = {**data_suggestions(), "Preguntas frecuentes": list(GENERAL_EXAMPLES)}
+    picks = [st.pills(g, qs, key=f"gen_pill{i}_{len(hist)}") for i, (g, qs) in enumerate(groups.items())]
+    pick = next((x for x in picks if x), None)
     # autocompletado: al escribir unas letras se proponen preguntas y términos del glosario; también se acepta una
     # pregunta propia, sin necesidad de escribir con exactitud el nombre de cada instrumento o concepto
     typed = st.selectbox("Pregunta", assistant.suggestions(), index=None, accept_new_options=True,
@@ -794,7 +810,7 @@ def preguntas_section() -> None:
     if q:
         with st.spinner("Buscando en los datos y en la documentación, y redactando la respuesta…"):
             try:
-                res = assistant.answer(q, history=hist, model=model, system=assistant.SYSTEM_DATOS, normalized=True)
+                res = assistant.answer(q, history=hist, model=model, system=assistant.SYSTEM_DATOS_G, normalized=True)
                 if res.get("cifras_inventadas"):
                     res["respuesta"] = ("La respuesta generada contenía una cifra que no figura en las fuentes "
                                         "recuperadas, por lo que no se presenta. Fuentes relacionadas: "
