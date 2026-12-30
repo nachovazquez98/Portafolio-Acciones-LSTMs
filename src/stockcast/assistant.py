@@ -307,10 +307,31 @@ def _prompt(question: str, frags: list[dict]) -> str:
 
 
 def answer(question: str, history: list[dict] | None = None, model: str = MODEL, k: int = TOP_K,
-           timeout: float = 120, system: str | None = None, normalized: bool = False, reading: bool = False) -> dict:
+           timeout: float = 120, system: str | None = None, normalized: bool = False, reading: bool = False,
+           cache: bool = False) -> dict:
     """Respuesta con fuentes: {"respuesta", "fuentes" (citadas), "fragmentos", "segundos"}. `history`: turnos previos
-    [{"pregunta", "respuesta"}]; la búsqueda incorpora la pregunta anterior para resolver referencias («y eso por qué»)."""
+    [{"pregunta", "respuesta"}]; la búsqueda incorpora la pregunta anterior para resolver referencias («y eso por qué»).
+    `cache`: reutiliza la respuesta ya generada con el mismo texto para el modelo (`saved_chat`)."""
     history = history or []
+    msgs, frags = messages(question, history, k, system, normalized, reading)
+    t0 = time.perf_counter()
+    if not frags:
+        return {"respuesta": NO_SUPPORT, "fuentes": [], "fragmentos": [], "segundos": 0.0}
+    res = saved_chat(msgs, model=model, timeout=timeout) if cache else chat(msgs, model=model, timeout=timeout)
+    text = res["texto"]
+    from stockcast import ficha
+    invented = ficha.unverified(text, "\n".join(f["texto"] for f in frags), question)
+    nums = [int(n) for grp in re.findall(r"\[([\d,\s]+)\]", text) for n in re.findall(r"\d+", grp)]
+    cited = sorted({n for n in nums if 1 <= n <= len(frags)})
+    return {"respuesta": text, "fuentes": [{"n": n, "fuente": frags[n - 1]["fuente"], "texto": frags[n - 1]["texto"]}
+                                           for n in cited],
+            "fragmentos": [f["fuente"] for f in frags], "segundos": time.perf_counter() - t0,
+            "unidades": res["unidades"], "cifras_inventadas": invented, "guardada": res.get("guardada", False)}
+
+
+def messages(question: str, history: list[dict], k: int = TOP_K, system: str | None = None,
+             normalized: bool = False, reading: bool = False) -> tuple[list[dict], list[dict]]:
+    """Mensajes para el modelo y fragmentos recuperados (sin fragmentos, sin mensajes)."""
     query = question + (" " + history[-1]["pregunta"] if history and len(tokens(question)) < 6 else "")
     shown = question
     if normalized or reading:
@@ -335,23 +356,110 @@ def answer(question: str, history: list[dict] | None = None, model: str = MODEL,
         frags = sorted(user + [f for f in ranked if f not in user][:k - len(user)], key=lambda f: -f["puntaje"])
     else:
         frags = index().search(query, k)
-    t0 = time.perf_counter()
     if not frags:
-        return {"respuesta": NO_SUPPORT, "fuentes": [], "fragmentos": [], "segundos": 0.0}
+        return [], []
     msgs = [{"role": "system", "content": system or SYSTEM}]
     for h in history[-2:]:
         msgs += [{"role": "user", "content": h["pregunta"]}, {"role": "assistant", "content": h["respuesta"]}]
     msgs.append({"role": "user", "content": _prompt(shown, frags)})
+    return msgs, frags
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Respuestas guardadas: con temperatura 0, el mismo texto para el modelo (instrucciones, conversación previa, pregunta y
+# fragmentos, que incluyen los datos del día) produce la misma respuesta; se reutiliza sin una nueva consulta. Con datos
+# nuevos cambian los fragmentos y, con ellos, la clave. Dos niveles: la memoria del proceso del panel (compartida entre
+# usuarios mientras el servicio está activo; nunca se escribe en disco) y el archivo de la copia publicada con las
+# respuestas de las preguntas ya redactadas, generadas en la publicación diaria (`precompute`).
+SAVED_FILE = "asistente_respuestas.json"
+MEMO_MAX = 2000
+_MEMO: dict[str, str] = {}
+_SAVED: tuple[float | None, dict] = (None, {})
+
+
+def answer_key(msgs: list[dict], model: str) -> str:
+    import hashlib
+    blob = json.dumps({"modelo": model, "mensajes": msgs}, ensure_ascii=False, sort_keys=True)
+    return hashlib.sha256(blob.encode()).hexdigest()[:32]
+
+
+def saved_answers() -> dict:
+    """Respuestas de la copia publicada ({clave: {"pregunta", "texto"}}); se releen si cambia el archivo."""
+    global _SAVED
+    f = config.path("artifacts") / SAVED_FILE
+    try:
+        mtime = f.stat().st_mtime
+    except OSError:
+        return {}
+    if _SAVED[0] != mtime:
+        try:
+            _SAVED = (mtime, json.loads(f.read_text()).get("respuestas", {}))
+        except (OSError, ValueError):
+            _SAVED = (mtime, {})
+    return _SAVED[1]
+
+
+def saved_chat(msgs: list[dict], model: str | None = None, timeout: float = 90) -> dict:
+    """`chat` con las respuestas guardadas; sólo se guardan respuestas no vacías (un error no se guarda)."""
+    model = model or GEMMA
+    key = answer_key(msgs, model)
+    hit = _MEMO.get(key) or saved_answers().get(key, {}).get("texto")
+    if hit:
+        return {"texto": hit, "segundos": 0.0, "entrada": 0, "salida": 0, "unidades": 0.0, "guardada": True}
     res = chat(msgs, model=model, timeout=timeout)
-    text = res["texto"]
-    from stockcast import ficha
-    invented = ficha.unverified(text, "\n".join(f["texto"] for f in frags), question)
-    nums = [int(n) for grp in re.findall(r"\[([\d,\s]+)\]", text) for n in re.findall(r"\d+", grp)]
-    cited = sorted({n for n in nums if 1 <= n <= len(frags)})
-    return {"respuesta": text, "fuentes": [{"n": n, "fuente": frags[n - 1]["fuente"], "texto": frags[n - 1]["texto"]}
-                                           for n in cited],
-            "fragmentos": [f["fuente"] for f in frags], "segundos": time.perf_counter() - t0,
-            "unidades": res["unidades"], "cifras_inventadas": invented}
+    if res["texto"]:
+        try:
+            while len(_MEMO) >= MEMO_MAX:
+                _MEMO.pop(next(iter(_MEMO)))
+        except (StopIteration, KeyError):   # otro usuario la vació al mismo tiempo
+            pass
+        _MEMO[key] = res["texto"]
+    return {**res, "guardada": False}
+
+
+def precomputed_questions() -> list[str]:
+    """Preguntas ya redactadas del panel, en orden de prioridad: frecuentes, con los datos del día y sugeridas fijas."""
+    try:
+        from stockcast import datos_asistente
+        data_q = [q for g in datos_asistente.suggested().values() for q in g]
+    except Exception as e:   # sin datos del día
+        log.warning("Preguntas sin datos del día: %s", e)
+        data_q = []
+    return list(dict.fromkeys([*FREQUENT, *data_q, *GENERAL_SUGGESTED]))
+
+
+def precompute(budget: float = 1200.0, model: str | None = None) -> dict:
+    """Respuestas de las preguntas ya redactadas con la configuración del panel (E42, sin conversación previa), en
+    artifacts/asistente_respuestas.json. Reutiliza las del archivo anterior cuya clave no cambió y se detiene al agotar
+    `budget` (unidades calculadas, `CF_PRICE`) o ante el primer error del servicio (p. ej., cuota agotada)."""
+    model = model or GEMMA
+    prev, out = saved_answers(), {}
+    spent, new, kept, pending, error = 0.0, 0, 0, 0, ""
+    for q in precomputed_questions():
+        msgs, frags = messages(q, [], system=SYSTEM_DATOS_G, normalized=True)
+        if not frags:
+            continue
+        key = answer_key(msgs, model)
+        if key in prev:
+            out[key], kept = prev[key], kept + 1
+            continue
+        if error or spent >= budget:
+            pending += 1
+            continue
+        try:
+            res = chat(msgs, model=model)
+        except Exception as e:   # sin credenciales, cuota agotada o servicio caído: no se insiste
+            error, pending = f"{type(e).__name__}", pending + 1
+            continue
+        spent += res["unidades"]
+        if res["texto"]:
+            out[key], new = {"pregunta": q, "texto": res["texto"]}, new + 1
+    import datetime as dt
+    f = config.path("artifacts") / SAVED_FILE
+    f.write_text(json.dumps({"creado": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), "modelo": model,
+                             "respuestas": out}, ensure_ascii=False, indent=1))
+    return {"respuestas": len(out), "nuevas": new, "reutilizadas": kept, "pendientes": pending,
+            "unidades": round(spent, 1), "error": error}
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -516,6 +624,8 @@ SYSTEM_DATOS_G = SYSTEM_DATOS_F + """
 BANK_FICHAS_E42 = "asistente_fichas_e42.yaml"
 
 
+# preguntas frecuentes del panel (pestaña «Preguntas»)
+FREQUENT = ("¿Qué es un ETF?", "¿Qué son los CETES?", "¿Cómo se guarda la cartera para la siguiente quincena?")
 GENERAL_SUGGESTED = (
     "¿Qué es un ETF?", "¿Qué son los CETES?", "¿Qué es una FIBRA?", "¿Qué diferencia hay entre un Bono M y un Udibono?",
     "¿Qué es el SIC?", "¿Qué es Cetesdirecto y desde cuánto se puede invertir?", "¿Para qué sirve diversificar?",
@@ -619,16 +729,17 @@ def chat(messages: list[dict], model: str = GEMMA, timeout: float = 90) -> dict:
             "unidades": units}
 
 
-def ask_card(ticker: str, question: str, model: str = GEMMA, card: dict | None = None) -> dict:
+def ask_card(ticker: str, question: str, model: str = GEMMA, card: dict | None = None, cache: bool = False) -> dict:
     """Respuesta sobre un instrumento. `respuesta` es la del modelo; `presentada` es la que muestra el panel: la del
-    modelo si todas sus cifras están en la ficha y, si no, o si el servicio falla, la respuesta guiada."""
+    modelo si todas sus cifras están en la ficha y, si no, o si el servicio falla, la respuesta guiada. `cache`: reutiliza
+    la respuesta ya generada con la misma ficha y la misma pregunta (`saved_chat`)."""
     from stockcast import ficha
     c = card or ficha.card(ticker)
     ft = ficha.text(c)
     msgs = [{"role": "system", "content": SYSTEM_FICHA},
             {"role": "user", "content": f"{ft}\n\nPregunta: {question}"}]
     try:
-        res = chat(msgs, model=model)
+        res = saved_chat(msgs, model=model) if cache else chat(msgs, model=model)
     except (requests.RequestException, RuntimeError, KeyError, ValueError) as e:
         log.warning("Sin respuesta del modelo %s: %s", model, e)
         g = ficha.guided(c, ficha.route(question))

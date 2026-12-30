@@ -193,3 +193,45 @@ def join_prices(data: Path) -> None:
                                                                                       index=False)
         for f in parts:
             f.unlink()
+
+
+def precompute_answers(copy: Path, budget: float = 1200.0, timeout: float = 1200) -> dict:
+    """Respuestas guardadas del asistente para la copia publicada `copy` (stockcast.assistant.precompute). Se generan en
+    una réplica de la versión publicada (archivos del repositorio más la copia, como la descarga el panel), de modo que
+    los fragmentos, y con ellos las claves, coincidan con los del panel; se parte del archivo de la publicación anterior
+    para no repetir consultas cuyas claves no cambiaron. Escribe `copy`/artifacts/asistente_respuestas.json."""
+    import subprocess
+    import sys
+    import tempfile
+    from stockcast import assistant
+    copy = Path(copy)
+    paths = config.load()["paths"]
+    with tempfile.TemporaryDirectory() as tmp:
+        sim = Path(tmp) / "panel"
+        files = subprocess.run(["git", "-C", str(config.ROOT), "ls-files", "-z"], check=True,
+                               capture_output=True).stdout.decode().split("\0")
+        for rel in filter(None, files):
+            src = config.ROOT / rel
+            if src.is_file():
+                (sim / rel).parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(src, sim / rel)
+        shutil.copytree(copy / "data", sim / paths["data"])
+        shutil.copytree(copy / "artifacts", sim / paths["artifacts"])
+        shutil.copy2(copy / STAMP, sim / STAMP)
+        join_prices(sim / paths["data"])
+        saved = sim / paths["artifacts"] / assistant.SAVED_FILE
+        try:
+            saved.write_bytes(_get(f"https://raw.githubusercontent.com/{REPO}/{BRANCH}/{paths['artifacts']}/"
+                                   f"{assistant.SAVED_FILE}", 30))
+        except Exception as e:   # primera publicación o sin red: todas las preguntas se consultan
+            log.warning("Sin respuestas guardadas anteriores: %s", e)
+        env = {k: v for k, v in os.environ.items() if k not in ("STOCKCAST_CONFIG", "STOCKCAST_DATA_DIR")}
+        env.update(STOCKCAST_ROOT=str(sim), STOCKCAST_OFFLINE="1")
+        code = ("import json, sys; from stockcast import assistant; "
+                "print(json.dumps(assistant.precompute(float(sys.argv[1]))))")
+        run = subprocess.run([sys.executable, "-c", code, str(budget)], cwd=sim, env=env, capture_output=True,
+                             text=True, timeout=timeout)
+        if run.returncode != 0:
+            raise RuntimeError(f"precompute: {run.stderr.strip()[-500:]}")
+        shutil.copy2(saved, copy / "artifacts" / assistant.SAVED_FILE)
+        return json.loads(run.stdout.strip().splitlines()[-1])

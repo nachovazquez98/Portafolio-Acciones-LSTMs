@@ -3,7 +3,8 @@
 # además, la evaluación por etapas), recalcula la combinación por plazo de «Mi cartera» (E32d) y publica la copia
 # que lee el panel en la rama `datos-publicados` (stockcast.publication).
 # El estado (data/ y artifacts/) se conserva entre ejecuciones en la caché de Actions; la primera ejecución parte de
-# la publicación `semilla-datos`. Credenciales: secretos BANXICO_TOKEN y SEC_USER_AGENT del repositorio.
+# la publicación `semilla-datos`. Credenciales: secretos BANXICO_TOKEN, SEC_USER_AGENT, FRED_API_KEY y, para las
+# respuestas guardadas del asistente, STOCKCAST_LLM_BASE_URL y STOCKCAST_LLM_API_KEY del repositorio.
 name: Versión publicada del panel
 
 on:
@@ -33,6 +34,10 @@ jobs:
       BANXICO_TOKEN: ${{ secrets.BANXICO_TOKEN }}
       SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
       FRED_API_KEY: ${{ secrets.FRED_API_KEY }}   # API oficial de FRED; el punto CSV público no responde desde GitHub
+      # asistente (Gemma 4 en Cloudflare): respuestas guardadas de las preguntas ya redactadas; sin estos secretos se
+      # conservan sólo las respuestas anteriores que siguen vigentes
+      STOCKCAST_LLM_BASE_URL: ${{ secrets.STOCKCAST_LLM_BASE_URL }}
+      STOCKCAST_LLM_API_KEY: ${{ secrets.STOCKCAST_LLM_API_KEY }}
       GH_TOKEN: ${{ github.token }}
       STOCKCAST_ROOT: ${{ github.workspace }}
       MERCADOS: "mx us cartera_total cartera_mx multiactivo paises mx_lista26 us_lista12"
@@ -116,6 +121,10 @@ jobs:
       - name: Publicar la copia que lee el panel
         run: |
           python -c "import sys; from stockcast import publication; print(publication.build(sys.argv[1]))" "$RUNNER_TEMP/copia"
+          # respuestas del asistente a las preguntas ya redactadas, con los datos de la copia (≤ 1200 unidades por día
+          # de la cuota gratuita de Cloudflare); si no concluyen, el panel genera cada respuesta al consultarla
+          timeout 1500 stockcast assistant --precalcular "$RUNNER_TEMP/copia" \
+            || echo "::warning::respuestas guardadas del asistente sin actualizar"
           cd "$RUNNER_TEMP/copia"
           git init -q -b datos-publicados
           git add -A
