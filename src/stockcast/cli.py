@@ -121,6 +121,10 @@ def main(argv: list[str] | None = None) -> int:
     asst.add_argument("--repetir-e39", action="store_true",
                       help="con --eval-general --datos: banco de E39 con la configuración de E40 (control, §55)")
     asst.add_argument("--modelo", default="gemma4", help="gemma4 (Cloudflare) o un modelo de Ollama")
+    asst.add_argument("--precalcular", metavar="COPIA",
+                      help="respuestas guardadas de las preguntas ya redactadas para la copia publicada COPIA")
+    asst.add_argument("--presupuesto", type=float, default=1200.0,
+                      help="con --precalcular: unidades calculadas máximas de Cloudflare (1200 por omisión)")
     sub.add_parser("data", help="actualiza precios, tasas de política monetaria y series de FRED")
     sub.add_parser("app", help="abre el panel de Streamlit")
 
@@ -208,6 +212,10 @@ def _dispatch(a) -> int:
         import json
         from stockcast import assistant
         model = assistant.GEMMA if a.modelo == "gemma4" else a.modelo
+        if a.precalcular:
+            from stockcast import publication
+            print(json.dumps(publication.precompute_answers(a.precalcular, a.presupuesto), ensure_ascii=False))
+            return 0
         if a.e42 == "banco":
             import yaml
             from stockcast import ficha

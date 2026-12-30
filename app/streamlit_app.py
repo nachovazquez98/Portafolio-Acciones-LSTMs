@@ -719,7 +719,7 @@ def instrument_chat(tick: str) -> None:
     if q:
         if online:
             with st.spinner("Redactando la respuesta con la ficha…"):
-                res = assistant.ask_card(tick, q, card=c)
+                res = assistant.ask_card(tick, q, card=c, cache=True)
             hist.append({"pregunta": q, "respuesta": res["presentada"],
                          "origen": "modelo" if res["origen"] == assistant.GEMMA else "plantilla",
                          "motivo": res.get("motivo", "")})
@@ -737,9 +737,6 @@ def instrument_chat(tick: str) -> None:
                                           if h["origen"] == "plantilla" else "redactada por Gemma 4"]))
     with st.expander("Ficha completa del instrumento"):
         st.text(ficha.text(c))
-
-
-GENERAL_EXAMPLES = ("¿Qué es un ETF?", "¿Qué son los CETES?", "¿Cómo se guarda la cartera para la siguiente quincena?")
 
 
 @st.cache_data(ttl=3600, show_spinner=False)
@@ -796,7 +793,7 @@ def preguntas_section() -> None:
                   if R else "")
                + "El pronóstico del modelo no es una recomendación de compra ni asesoría de inversión.")
     hist = st.session_state.setdefault("asistente_general", [])
-    groups = {**data_suggestions(), "Preguntas frecuentes": list(GENERAL_EXAMPLES)}
+    groups = {**data_suggestions(), "Preguntas frecuentes": list(assistant.FREQUENT)}
     picks = [st.pills(g, qs, key=f"gen_pill{i}_{len(hist)}") for i, (g, qs) in enumerate(groups.items())]
     pick = next((x for x in picks if x), None)
     # autocompletado: al escribir unas letras se proponen preguntas y términos del glosario; también se acepta una
@@ -808,9 +805,13 @@ def preguntas_section() -> None:
     rel = st.session_state.get(f"gen_rel_{len(hist)}")   # pregunta relacionada elegida bajo la última respuesta
     q = pick or rel or (typed or "").strip()
     if q:
+        sugg = assistant.suggestions()
         with st.spinner("Buscando en los datos y en la documentación, y redactando la respuesta…"):
             try:
-                res = assistant.answer(q, history=hist, model=model, system=assistant.SYSTEM_DATOS_G, normalized=True)
+                # las preguntas ya redactadas no dependen de la conversación: sin ella, su respuesta se reutiliza
+                # (generada en la publicación diaria o por otro usuario con los mismos datos) sin consultar el modelo
+                res = assistant.answer(q, history=[] if q in sugg else hist, model=model,
+                                       system=assistant.SYSTEM_DATOS_G, normalized=True, cache=True)
                 if res.get("cifras_inventadas"):
                     res["respuesta"] = ("La respuesta generada contenía una cifra que no figura en las fuentes "
                                         "recuperadas, por lo que no se presenta. Fuentes relacionadas: "
@@ -819,7 +820,6 @@ def preguntas_section() -> None:
             except Exception as e:   # el panel no debe fallar si el servicio no responde
                 res = {"respuesta": f"El servicio del modelo no respondió ({type(e).__name__}); se sugiere intentar "
                                     "más tarde.", "fuentes": [], "segundos": 0.0}
-        sugg = assistant.suggestions()
         hist.append({"pregunta": q, **res, "relacionadas": [] if q in sugg else assistant.related(q)})
         st.rerun()
     for i, h in enumerate(reversed(hist[-8:])):

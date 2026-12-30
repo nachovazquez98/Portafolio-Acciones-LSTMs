@@ -1209,3 +1209,23 @@ def test_e41_instructions_and_sections():
         assert part in A.SYSTEM_DATOS_F and part not in A.SYSTEM_DATOS
     assert A.ASSISTANT_RE.search("55. E40 · Asistente general") and A.ASSISTANT_RE.search("21. Resultados de A1 · X")
     assert not A.ASSISTANT_RE.search("45. E37 · Variables")
+
+
+def test_saved_answers_reuse(monkeypatch, tmp_path):
+    """La misma consulta al modelo se responde una vez; con otra conversación o datos distintos se consulta de nuevo."""
+    from stockcast import assistant
+    calls = []
+    monkeypatch.setattr(assistant, "chat", lambda msgs, model=None, timeout=90: calls.append(1) or
+                        {"texto": f"respuesta {len(calls)}", "segundos": 1.0, "entrada": 1, "salida": 1,
+                         "unidades": 5.0})
+    monkeypatch.setattr(assistant, "_MEMO", {})
+    monkeypatch.setattr(assistant, "saved_answers", lambda: {})
+    m1 = [{"role": "user", "content": "Fragmentos: precio 10\n\nPregunta: ¿qué es un ETF?"}]
+    m2 = [{"role": "user", "content": "Fragmentos: precio 11\n\nPregunta: ¿qué es un ETF?"}]
+    a, b, c = (assistant.saved_chat(m, model="x") for m in (m1, m1, m2))
+    assert (a["guardada"], b["guardada"], c["guardada"]) == (False, True, False)
+    assert b["texto"] == a["texto"] and b["unidades"] == 0.0 and len(calls) == 2
+    key = assistant.answer_key(m2, "x")
+    monkeypatch.setattr(assistant, "_MEMO", {})
+    monkeypatch.setattr(assistant, "saved_answers", lambda: {key: {"pregunta": "q", "texto": "publicada"}})
+    assert assistant.saved_chat(m2, model="x")["texto"] == "publicada" and len(calls) == 2
