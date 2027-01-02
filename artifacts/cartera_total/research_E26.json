@@ -1,0 +1,799 @@
+{
+  "market": "cartera_total",
+  "experiment": "E26",
+  "clase": "Acciones México",
+  "principal": [
+    {
+      "k": 1,
+      "cartera": "1/N",
+      "volatilidad_clase": {
+        "E25": 0.16057166565434813,
+        "estricta": 0.16057166565434813
+      },
+      "h5a": false,
+      "equivalencia": {
+        "E25": "puntual",
+        "estricta": "puntual"
+      },
+      "h5b": false,
+      "rendimiento": {
+        "E25": 0.07267872283020016,
+        "estricta": 0.07267872283020016
+      },
+      "caida": {
+        "E25": -0.08192485400303617,
+        "estricta": -0.08192485400303617
+      },
+      "ic90_frente_completa": {
+        "E25": [
+          -0.010625030772080418,
+          0.009992790183913806
+        ],
+        "estricta": [
+          -0.010211423570574472,
+          0.009828255525468645
+        ]
+      },
+      "seguimiento": {
+        "E25": 0.027453725271019348,
+        "estricta": 0.027453725271019348
+      },
+      "dif_seguimiento_ic90": [
+        0.0,
+        0.0
+      ],
+      "completa": 0.0728736847267677,
+      "instrumentos_clase": {
+        "E25": [
+          "NAFTRACISHRS.MX"
+        ],
+        "estricta": [
+          "NAFTRACISHRS.MX"
+        ]
+      },
+      "clase_al_final": {
+        "E25": [
+          "NAFTRACISHRS.MX"
+        ],
+        "estricta": [
+          "NAFTRACISHRS.MX"
+        ]
+      }
+    },
+    {
+      "k": 1,
+      "cartera": "tendencia",
+      "volatilidad_clase": {
+        "E25": 0.16057166565434813,
+        "estricta": 0.16057166565434813
+      },
+      "h5a": false,
+      "equivalencia": {
+        "E25": "demostrada",
+        "estricta": "demostrada"
+      },
+      "h5b": true,
+      "rendimiento": {
+        "E25": 0.06803009523141168,
+        "estricta": 0.06803009523141168
+      },
+      "caida": {
+        "E25": -0.053639027727185096,
+        "estricta": -0.053639027727185096
+      },
+      "ic90_frente_completa": {
+        "E25": [
+          -0.002814010750488404,
+          0.015660631880705565
+        ],
+        "estricta": [
+          -0.002685483552381948,
+          0.015609957969596137
+        ]
+      },
+      "seguimiento": {
+        "E25": 0.02099157393255724,
+        "estricta": 0.02099157393255724
+      },
+      "dif_seguimiento_ic90": [
+        0.0,
+        0.0
+      ],
+      "completa": 0.061533739581115965,
+      "instrumentos_clase": {
+        "E25": [
+          "NAFTRACISHRS.MX"
+        ],
+        "estricta": [
+          "NAFTRACISHRS.MX"
+        ]
+      },
+      "clase_al_final": {
+        "E25": [
+          "NAFTRACISHRS.MX"
+        ],
+        "estricta": [
+          "NAFTRACISHRS.MX"
+        ]
+      }
+    },
+    {
+      "k": 2,
+      "cartera": "1/N",
+      "volatilidad_clase": {
+        "E25": 0.18509502619514512,
+        "estricta": 0.17739377687098978
+      },
+      "h5a": true,
+      "equivalencia": {
+        "E25": "puntual",
+        "estricta": "demostrada"
+      },
+      "h5b": true,
+      "rendimiento": {
+        "E25": 0.07129966245612773,
+        "estricta": 0.07438905910214544
+      },
+      "caida": {
+        "E25": -0.09673497197738368,
+        "estricta": -0.09673497197738357
+      },
+      "ic90_frente_completa": {
+        "E25": [
+          -0.010068289475485891,
+          0.007219698068354479
+        ],
+        "estricta": [
+          -0.0067300055615254935,
+          0.009750690668882329
+        ]
+      },
+      "seguimiento": {
+        "E25": 0.01957442914438261,
+        "estricta": 0.01933610426428795
+      },
+      "dif_seguimiento_ic90": [
+        -0.0008311281674005824,
+        0.0002724158172154393
+      ],
+      "completa": 0.0728736847267677,
+      "instrumentos_clase": {
+        "E25": [
+          "CEMEXCPO.MX",
+          "MEXTRAC09.MX",
+          "NAFTRACISHRS.MX",
+          "WALMEX.MX"
+        ],
+        "estricta": [
+          "CEMEXCPO.MX",
+          "MEXTRAC09.MX",
+          "NAFTRACISHRS.MX",
+          "WALMEX.MX"
+        ]
+      },
+      "clase_al_final": {
+        "E25": [
+          "NAFTRACISHRS.MX",
+          "WALMEX.MX"
+        ],
+        "estricta": [
+          "MEXTRAC09.MX",
+          "NAFTRACISHRS.MX"
+        ]
+      }
+    },
+    {
+      "k": 2,
+      "cartera": "tendencia",
+      "volatilidad_clase": {
+        "E25": 0.18509502619514512,
+        "estricta": 0.17739377687098978
+      },
+      "h5a": true,
+      "equivalencia": {
+        "E25": "demostrada",
+        "estricta": "demostrada"
+      },
+      "h5b": true,
+      "rendimiento": {
+        "E25": 0.06343048260418427,
+        "estricta": 0.06376526156681428
+      },
+      "caida": {
+        "E25": -0.060212341882099674,
+        "estricta": -0.06613989019133726
+      },
+      "ic90_frente_completa": {
+        "E25": [
+          -0.006708926920727064,
+          0.010795948901386567
+        ],
+        "estricta": [
+          -0.006377692094861735,
+          0.010902950563905984
+        ]
+      },
+      "seguimiento": {
+        "E25": 0.016187105458969633,
+        "estricta": 0.01597988115813503
+      },
+      "dif_seguimiento_ic90": [
+        -0.0007740293835929368,
+        0.0003197718442071941
+      ],
+      "completa": 0.061533739581115965,
+      "instrumentos_clase": {
+        "E25": [
+          "CEMEXCPO.MX",
+          "MEXTRAC09.MX",
+          "NAFTRACISHRS.MX",
+          "WALMEX.MX"
+        ],
+        "estricta": [
+          "CEMEXCPO.MX",
+          "MEXTRAC09.MX",
+          "NAFTRACISHRS.MX",
+          "WALMEX.MX"
+        ]
+      },
+      "clase_al_final": {
+        "E25": [
+          "NAFTRACISHRS.MX",
+          "WALMEX.MX"
+        ],
+        "estricta": [
+          "MEXTRAC09.MX",
+          "NAFTRACISHRS.MX"
+        ]
+      }
+    },
+    {
+      "k": 3,
+      "cartera": "1/N",
+      "volatilidad_clase": {
+        "E25": 0.16318138775676802,
+        "estricta": 0.21192980320587004
+      },
+      "h5a": false,
+      "equivalencia": {
+        "E25": "demostrada",
+        "estricta": "no"
+      },
+      "h5b": false,
+      "rendimiento": {
+        "E25": 0.07461562925889753,
+        "estricta": 0.072622846752193
+      },
+      "caida": {
+        "E25": -0.11013094538439583,
+        "estricta": -0.1298197116207339
+      },
+      "ic90_frente_completa": {
+        "E25": [
+          -0.004623560787492332,
+          0.00805078736376526
+        ],
+        "estricta": [
+          -0.007954215925728947,
+          0.008124741951630253
+        ]
+      },
+      "seguimiento": {
+        "E25": 0.015324625013241139,
+        "estricta": 0.017327136184802878
+      },
+      "dif_seguimiento_ic90": [
+        0.0005093817834848503,
+        0.003576782597090689
+      ],
+      "completa": 0.0728736847267677,
+      "instrumentos_clase": {
+        "E25": [
+          "CEMEXCPO.MX",
+          "GFNORTEO.MX",
+          "MEXTRAC09.MX",
+          "NAFTRACISHRS.MX",
+          "WALMEX.MX"
+        ],
+        "estricta": [
+          "CEMEXCPO.MX",
+          "MEXTRAC09.MX",
+          "NAFTRACISHRS.MX",
+          "WALMEX.MX"
+        ]
+      },
+      "clase_al_final": {
+        "E25": [
+          "GFNORTEO.MX",
+          "NAFTRACISHRS.MX",
+          "WALMEX.MX"
+        ],
+        "estricta": [
+          "CEMEXCPO.MX",
+          "MEXTRAC09.MX",
+          "NAFTRACISHRS.MX"
+        ]
+      }
+    },
+    {
+      "k": 3,
+      "cartera": "tendencia",
+      "volatilidad_clase": {
+        "E25": 0.16318138775676802,
+        "estricta": 0.21192980320587004
+      },
+      "h5a": false,
+      "equivalencia": {
+        "E25": "demostrada",
+        "estricta": "demostrada"
+      },
+      "h5b": true,
+      "rendimiento": {
+        "E25": 0.06415186296544073,
+        "estricta": 0.06452531886578838
+      },
+      "caida": {
+        "E25": -0.054986936532343544,
+        "estricta": -0.0681736477447411
+      },
+      "ic90_frente_completa": {
+        "E25": [
+          -0.0038526516338746614,
+          0.008888475151810819
+        ],
+        "estricta": [
+          -0.003503853651434175,
+          0.009178302684105187
+        ]
+      },
+      "seguimiento": {
+        "E25": 0.01198094268189694,
+        "estricta": 0.01232038451692667
+      },
+      "dif_seguimiento_ic90": [
+        -0.0005074379084166221,
+        0.0011363859125961598
+      ],
+      "completa": 0.061533739581115965,
+      "instrumentos_clase": {
+        "E25": [
+          "CEMEXCPO.MX",
+          "GFNORTEO.MX",
+          "MEXTRAC09.MX",
+          "NAFTRACISHRS.MX",
+          "WALMEX.MX"
+        ],
+        "estricta": [
+          "CEMEXCPO.MX",
+          "MEXTRAC09.MX",
+          "NAFTRACISHRS.MX",
+          "WALMEX.MX"
+        ]
+      },
+      "clase_al_final": {
+        "E25": [
+          "GFNORTEO.MX",
+          "NAFTRACISHRS.MX",
+          "WALMEX.MX"
+        ],
+        "estricta": [
+          "CEMEXCPO.MX",
+          "MEXTRAC09.MX",
+          "NAFTRACISHRS.MX"
+        ]
+      }
+    }
+  ],
+  "sensibilidad": [
+    {
+      "k": 1,
+      "cartera": "1/N",
+      "volatilidad_clase": {
+        "E25": 0.28931774880059064,
+        "estricta": 0.19757595207764617
+      },
+      "h5a": true,
+      "equivalencia": {
+        "E25": "no",
+        "estricta": "puntual"
+      },
+      "h5b": false,
+      "rendimiento": {
+        "E25": 0.08297529727859776,
+        "estricta": 0.09401954002610302
+      },
+      "caida": {
+        "E25": -0.18370277166357485,
+        "estricta": -0.10042797105838763
+      },
+      "ic90_frente_completa": {
+        "E25": [
+          -0.029130075800629665,
+          -0.006576165135373684
+        ],
+        "estricta": [
+          -0.017908494900241607,
+          0.002067508667090736
+        ]
+      },
+      "seguimiento": {
+        "E25": 0.035753219104597264,
+        "estricta": 0.03323432942150102
+      },
+      "dif_seguimiento_ic90": [
+        -0.004494653189900295,
+        -0.0006443758035246425
+      ],
+      "completa": 0.10349440116213282,
+      "instrumentos_clase": {
+        "E25": [
+          "CEMEXCPO.MX",
+          "MEXTRAC09.MX",
+          "NAFTRACISHRS.MX"
+        ],
+        "estricta": [
+          "CEMEXCPO.MX",
+          "MEXTRAC09.MX",
+          "NAFTRACISHRS.MX"
+        ]
+      },
+      "clase_al_final": {
+        "E25": [
+          "NAFTRACISHRS.MX"
+        ],
+        "estricta": [
+          "NAFTRACISHRS.MX"
+        ]
+      }
+    },
+    {
+      "k": 1,
+      "cartera": "tendencia",
+      "volatilidad_clase": {
+        "E25": 0.28931774880059064,
+        "estricta": 0.19757595207764617
+      },
+      "h5a": true,
+      "equivalencia": {
+        "E25": "puntual",
+        "estricta": "puntual"
+      },
+      "h5b": false,
+      "rendimiento": {
+        "E25": 0.08255702506938523,
+        "estricta": 0.08707396753755914
+      },
+      "caida": {
+        "E25": -0.07664083821954237,
+        "estricta": -0.07664083821954237
+      },
+      "ic90_frente_completa": {
+        "E25": [
+          -0.017257647901835437,
+          0.002801284629733695
+        ],
+        "estricta": [
+          -0.011113239781267069,
+          0.005525011587079633
+        ]
+      },
+      "seguimiento": {
+        "E25": 0.029350105745849363,
+        "estricta": 0.026398737077594384
+      },
+      "dif_seguimiento_ic90": [
+        -0.004707197777815836,
+        -0.0013338126345975487
+      ],
+      "completa": 0.09119551074654275,
+      "instrumentos_clase": {
+        "E25": [
+          "CEMEXCPO.MX",
+          "MEXTRAC09.MX",
+          "NAFTRACISHRS.MX"
+        ],
+        "estricta": [
+          "CEMEXCPO.MX",
+          "MEXTRAC09.MX",
+          "NAFTRACISHRS.MX"
+        ]
+      },
+      "clase_al_final": {
+        "E25": [
+          "NAFTRACISHRS.MX"
+        ],
+        "estricta": [
+          "NAFTRACISHRS.MX"
+        ]
+      }
+    },
+    {
+      "k": 2,
+      "cartera": "1/N",
+      "volatilidad_clase": {
+        "E25": 0.2400917093617397,
+        "estricta": 0.23774725618193374
+      },
+      "h5a": true,
+      "equivalencia": {
+        "E25": "no",
+        "estricta": "no"
+      },
+      "h5b": false,
+      "rendimiento": {
+        "E25": 0.08766228635103368,
+        "estricta": 0.08895427608291206
+      },
+      "caida": {
+        "E25": -0.15455610092353111,
+        "estricta": -0.15455610092353111
+      },
+      "ic90_frente_completa": {
+        "E25": [
+          -0.02186064302321053,
+          -0.005968561893635909
+        ],
+        "estricta": [
+          -0.020827969664474737,
+          -0.004449737357452538
+        ]
+      },
+      "seguimiento": {
+        "E25": 0.02542643661643056,
+        "estricta": 0.025630001703671492
+      },
+      "dif_seguimiento_ic90": [
+        -5.5588984708399155e-05,
+        0.0004947776190735025
+      ],
+      "completa": 0.10349440116213282,
+      "instrumentos_clase": {
+        "E25": [
+          "CEMEXCPO.MX",
+          "FEMSAUBD.MX",
+          "MEXTRAC09.MX",
+          "NAFTRACISHRS.MX",
+          "WALMEX.MX"
+        ],
+        "estricta": [
+          "CEMEXCPO.MX",
+          "FEMSAUBD.MX",
+          "MEXTRAC09.MX",
+          "NAFTRACISHRS.MX",
+          "WALMEX.MX"
+        ]
+      },
+      "clase_al_final": {
+        "E25": [
+          "NAFTRACISHRS.MX",
+          "WALMEX.MX"
+        ],
+        "estricta": [
+          "MEXTRAC09.MX",
+          "NAFTRACISHRS.MX"
+        ]
+      }
+    },
+    {
+      "k": 2,
+      "cartera": "tendencia",
+      "volatilidad_clase": {
+        "E25": 0.2400917093617397,
+        "estricta": 0.23774725618193374
+      },
+      "h5a": true,
+      "equivalencia": {
+        "E25": "puntual",
+        "estricta": "puntual"
+      },
+      "h5b": false,
+      "rendimiento": {
+        "E25": 0.08224183818191677,
+        "estricta": 0.08237970849440868
+      },
+      "caida": {
+        "E25": -0.06890007721886637,
+        "estricta": -0.06890007721886637
+      },
+      "ic90_frente_completa": {
+        "E25": [
+          -0.01416790423375082,
+          -0.0013654638846315255
+        ],
+        "estricta": [
+          -0.013973262263618462,
+          -0.0012901541369810805
+        ]
+      },
+      "seguimiento": {
+        "E25": 0.018512950784354432,
+        "estricta": 0.01856359175359001
+      },
+      "dif_seguimiento_ic90": [
+        -0.00028913514253082903,
+        0.000394854670494562
+      ],
+      "completa": 0.09119551074654275,
+      "instrumentos_clase": {
+        "E25": [
+          "CEMEXCPO.MX",
+          "FEMSAUBD.MX",
+          "MEXTRAC09.MX",
+          "NAFTRACISHRS.MX",
+          "WALMEX.MX"
+        ],
+        "estricta": [
+          "CEMEXCPO.MX",
+          "FEMSAUBD.MX",
+          "MEXTRAC09.MX",
+          "NAFTRACISHRS.MX",
+          "WALMEX.MX"
+        ]
+      },
+      "clase_al_final": {
+        "E25": [
+          "NAFTRACISHRS.MX",
+          "WALMEX.MX"
+        ],
+        "estricta": [
+          "MEXTRAC09.MX",
+          "NAFTRACISHRS.MX"
+        ]
+      }
+    },
+    {
+      "k": 3,
+      "cartera": "1/N",
+      "volatilidad_clase": {
+        "E25": 0.20411846533361205,
+        "estricta": 0.2238127021555904
+      },
+      "h5a": false,
+      "equivalencia": {
+        "E25": "puntual",
+        "estricta": "no"
+      },
+      "h5b": false,
+      "rendimiento": {
+        "E25": 0.09499162448229526,
+        "estricta": 0.09289365149753781
+      },
+      "caida": {
+        "E25": -0.13893452159343478,
+        "estricta": -0.14613233882451182
+      },
+      "ic90_frente_completa": {
+        "E25": [
+          -0.012697749413302088,
+          -0.001979806462796202
+        ],
+        "estricta": [
+          -0.014565881840242533,
+          -0.003437949955231653
+        ]
+      },
+      "seguimiento": {
+        "E25": 0.01940039748580267,
+        "estricta": 0.01970031031541665
+      },
+      "dif_seguimiento_ic90": [
+        -0.0003338007156268107,
+        0.0009580359504662827
+      ],
+      "completa": 0.10349440116213282,
+      "instrumentos_clase": {
+        "E25": [
+          "BIMBOA.MX",
+          "CEMEXCPO.MX",
+          "FEMSAUBD.MX",
+          "GFNORTEO.MX",
+          "MEXTRAC09.MX",
+          "NAFTRACISHRS.MX",
+          "WALMEX.MX"
+        ],
+        "estricta": [
+          "BIMBOA.MX",
+          "CEMEXCPO.MX",
+          "FEMSAUBD.MX",
+          "MEXTRAC09.MX",
+          "NAFTRACISHRS.MX",
+          "WALMEX.MX"
+        ]
+      },
+      "clase_al_final": {
+        "E25": [
+          "GFNORTEO.MX",
+          "NAFTRACISHRS.MX",
+          "WALMEX.MX"
+        ],
+        "estricta": [
+          "CEMEXCPO.MX",
+          "MEXTRAC09.MX",
+          "NAFTRACISHRS.MX"
+        ]
+      }
+    },
+    {
+      "k": 3,
+      "cartera": "tendencia",
+      "volatilidad_clase": {
+        "E25": 0.20411846533361205,
+        "estricta": 0.2238127021555904
+      },
+      "h5a": false,
+      "equivalencia": {
+        "E25": "puntual",
+        "estricta": "puntual"
+      },
+      "h5b": false,
+      "rendimiento": {
+        "E25": 0.08339735307825014,
+        "estricta": 0.08371730601904703
+      },
+      "caida": {
+        "E25": -0.07028399727781054,
+        "estricta": -0.07319878547876346
+      },
+      "ic90_frente_completa": {
+        "E25": [
+          -0.011819688381121223,
+          -0.0014535530620887814
+        ],
+        "estricta": [
+          -0.011095157184060437,
+          -0.001451329204627272
+        ]
+      },
+      "seguimiento": {
+        "E25": 0.015532699995545175,
+        "estricta": 0.014737955305243257
+      },
+      "dif_seguimiento_ic90": [
+        -0.0014355031844434148,
+        -0.00018091546266624903
+      ],
+      "completa": 0.09119551074654275,
+      "instrumentos_clase": {
+        "E25": [
+          "BIMBOA.MX",
+          "CEMEXCPO.MX",
+          "FEMSAUBD.MX",
+          "GFNORTEO.MX",
+          "MEXTRAC09.MX",
+          "NAFTRACISHRS.MX",
+          "WALMEX.MX"
+        ],
+        "estricta": [
+          "BIMBOA.MX",
+          "CEMEXCPO.MX",
+          "FEMSAUBD.MX",
+          "MEXTRAC09.MX",
+          "NAFTRACISHRS.MX",
+          "WALMEX.MX"
+        ]
+      },
+      "clase_al_final": {
+        "E25": [
+          "GFNORTEO.MX",
+          "NAFTRACISHRS.MX",
+          "WALMEX.MX"
+        ],
+        "estricta": [
+          "CEMEXCPO.MX",
+          "MEXTRAC09.MX",
+          "NAFTRACISHRS.MX"
+        ]
+      }
+    }
+  ],
+  "adoptada": false,
+  "decision": "se conserva la regla de E25",
+  "datos": {
+    "copia": "cartera_total/2026-12-01",
+    "huella": "7a5daf5a23f877fbda29448edbe807187cd341918adc7588028f4ceafa48e960",
+    "codigo": {
+      "commit": "232c0e03748f6ac54ce8061d8a4a6a4ff22a13fc",
+      "cambios_sin_registrar": true
+    }
+  }
+}

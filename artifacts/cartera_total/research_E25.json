@@ -1,0 +1,1602 @@
+{
+  "market": "cartera_total",
+  "experiment": "E25",
+  "universo": 104,
+  "desde": "2016-01-14",
+  "hasta": "2026-10-05",
+  "meses": 133,
+  "completa": {
+    "1/N": {
+      "rendimiento_anual": 0.0728736847267677,
+      "volatilidad": 0.06264345272642294,
+      "sharpe": -0.04015875163492288,
+      "caida_maxima": -0.10091804143004413
+    },
+    "tendencia": {
+      "rendimiento_anual": 0.061533739581115965,
+      "volatilidad": 0.04082940635749422,
+      "sharpe": -0.3275850091289652,
+      "caida_maxima": -0.06754634846458085
+    },
+    "perfil moderado (BBVA)": {
+      "rendimiento_anual": 0.056349291756006226,
+      "volatilidad": 0.05176736176329343,
+      "sharpe": -0.3614700264141898,
+      "caida_maxima": -0.10528866368058609
+    }
+  },
+  "h1": [
+    {
+      "k": 1,
+      "cartera": "1/N",
+      "simplificada": {
+        "rendimiento_anual": 0.07267872283020016,
+        "volatilidad": 0.06224075516362436,
+        "sharpe": -0.05843007154848889,
+        "caida_maxima": -0.08192485400303617
+      },
+      "completa": {
+        "rendimiento_anual": 0.0728736847267677,
+        "volatilidad": 0.06264345272642294,
+        "sharpe": -0.04015875163492288,
+        "caida_maxima": -0.10091804143004413
+      },
+      "diferencia_rendimiento": -0.00019496189656753593,
+      "diferencia_media_anual": -0.00021084124929878238,
+      "ic90": [
+        -0.010625030772080418,
+        0.009992790183913806
+      ],
+      "diferencia_caida": 0.01899318742700795,
+      "p_diferencia": 0.9748,
+      "seguimiento": 0.027453725271019348,
+      "equivalencia": "puntual",
+      "instrumentos_medios": 9.783582089552239,
+      "p_holm": 1.0
+    },
+    {
+      "k": 1,
+      "cartera": "tendencia",
+      "simplificada": {
+        "rendimiento_anual": 0.06803009523141168,
+        "volatilidad": 0.04848459632062651,
+        "sharpe": -0.14999976245991287,
+        "caida_maxima": -0.053639027727185096
+      },
+      "completa": {
+        "rendimiento_anual": 0.061533739581115965,
+        "volatilidad": 0.04082940635749422,
+        "sharpe": -0.3275850091289652,
+        "caida_maxima": -0.06754634846458085
+      },
+      "diferencia_rendimiento": 0.006496355650295715,
+      "diferencia_media_anual": 0.0064706440290411655,
+      "ic90": [
+        -0.002646683428538506,
+        0.015747476664540523
+      ],
+      "diferencia_caida": 0.013907320737395756,
+      "p_diferencia": 0.248,
+      "seguimiento": 0.02099157393255724,
+      "equivalencia": "demostrada",
+      "instrumentos_medios": 9.783582089552239,
+      "p_holm": 1.0
+    },
+    {
+      "k": 1,
+      "cartera": "perfil moderado (BBVA)",
+      "simplificada": {
+        "rendimiento_anual": 0.06241321547759693,
+        "volatilidad": 0.051912412231996864,
+        "sharpe": -0.25876980184159604,
+        "caida_maxima": -0.06573722200535481
+      },
+      "completa": {
+        "rendimiento_anual": 0.056349291756006226,
+        "volatilidad": 0.05176736176329343,
+        "sharpe": -0.3614700264141898,
+        "caida_maxima": -0.10528866368058609
+      },
+      "diferencia_rendimiento": 0.006063923721590703,
+      "diferencia_media_anual": 0.005755381274722039,
+      "ic90": [
+        -0.00216882732597611,
+        0.013839370314964631
+      ],
+      "diferencia_caida": 0.03955144167523128,
+      "p_diferencia": 0.2318,
+      "seguimiento": 0.019711203007445544,
+      "instrumentos_medios": 9.783582089552239
+    },
+    {
+      "k": 2,
+      "cartera": "1/N",
+      "simplificada": {
+        "rendimiento_anual": 0.07129966245612773,
+        "volatilidad": 0.06336486603364921,
+        "sharpe": -0.03405077617186437,
+        "caida_maxima": -0.09673497197738368
+      },
+      "completa": {
+        "rendimiento_anual": 0.0728736847267677,
+        "volatilidad": 0.06264345272642294,
+        "sharpe": -0.04015875163492288,
+        "caida_maxima": -0.10091804143004413
+      },
+      "diferencia_rendimiento": -0.0015740222706399631,
+      "diferencia_media_anual": -0.001429704857187645,
+      "ic90": [
+        -0.01006088073227897,
+        0.00735756788406393
+      ],
+      "diferencia_caida": 0.004183069452660448,
+      "p_diferencia": 0.7802,
+      "seguimiento": 0.01957442914438261,
+      "equivalencia": "puntual",
+      "instrumentos_medios": 19.365671641791046,
+      "p_holm": 1.0
+    },
+    {
+      "k": 2,
+      "cartera": "tendencia",
+      "simplificada": {
+        "rendimiento_anual": 0.06343048260418427,
+        "volatilidad": 0.04555733136209216,
+        "sharpe": -0.21315837305307953,
+        "caida_maxima": -0.060212341882099674
+      },
+      "completa": {
+        "rendimiento_anual": 0.061533739581115965,
+        "volatilidad": 0.04082940635749422,
+        "sharpe": -0.3275850091289652,
+        "caida_maxima": -0.06754634846458085
+      },
+      "diferencia_rendimiento": 0.0018967430230683036,
+      "diferencia_media_anual": 0.001996284677952381,
+      "ic90": [
+        -0.0069377338450672755,
+        0.01078174215964765
+      ],
+      "diferencia_caida": 0.007334006582481178,
+      "p_diferencia": 0.7104,
+      "seguimiento": 0.016187105458969633,
+      "equivalencia": "demostrada",
+      "instrumentos_medios": 19.365671641791046,
+      "p_holm": 1.0
+    },
+    {
+      "k": 2,
+      "cartera": "perfil moderado (BBVA)",
+      "simplificada": {
+        "rendimiento_anual": 0.060138459630939556,
+        "volatilidad": 0.05209193931839065,
+        "sharpe": -0.26403601578158403,
+        "caida_maxima": -0.08636642664658101
+      },
+      "completa": {
+        "rendimiento_anual": 0.056349291756006226,
+        "volatilidad": 0.05176736176329343,
+        "sharpe": -0.3614700264141898,
+        "caida_maxima": -0.10528866368058609
+      },
+      "diferencia_rendimiento": 0.00378916787493333,
+      "diferencia_media_anual": 0.0036131399892531725,
+      "ic90": [
+        -0.003287427639574606,
+        0.010116072781315738
+      ],
+      "diferencia_caida": 0.018922237034005085,
+      "p_diferencia": 0.3694,
+      "seguimiento": 0.013736539920205914,
+      "instrumentos_medios": 19.365671641791046
+    },
+    {
+      "k": 3,
+      "cartera": "1/N",
+      "simplificada": {
+        "rendimiento_anual": 0.07461562925889753,
+        "volatilidad": 0.06375486619395206,
+        "sharpe": -0.005515169148205993,
+        "caida_maxima": -0.11013094538439583
+      },
+      "completa": {
+        "rendimiento_anual": 0.0728736847267677,
+        "volatilidad": 0.06264345272642294,
+        "sharpe": -0.04015875163492288,
+        "caida_maxima": -0.10091804143004413
+      },
+      "diferencia_rendimiento": 0.0017419445321298355,
+      "diferencia_media_anual": 0.001703320436967658,
+      "ic90": [
+        -0.004564405982359947,
+        0.007977457052711828
+      ],
+      "diferencia_caida": -0.009212903954351703,
+      "p_diferencia": 0.6682,
+      "seguimiento": 0.015324625013241139,
+      "equivalencia": "demostrada",
+      "instrumentos_medios": 29.104477611940297,
+      "p_holm": 1.0
+    },
+    {
+      "k": 3,
+      "cartera": "tendencia",
+      "simplificada": {
+        "rendimiento_anual": 0.06415186296544073,
+        "volatilidad": 0.04364054527309475,
+        "sharpe": -0.23123095004120478,
+        "caida_maxima": -0.054986936532343544
+      },
+      "completa": {
+        "rendimiento_anual": 0.061533739581115965,
+        "volatilidad": 0.04082940635749422,
+        "sharpe": -0.3275850091289652,
+        "caida_maxima": -0.06754634846458085
+      },
+      "diferencia_rendimiento": 0.0026181233843247664,
+      "diferencia_media_anual": 0.002593598600178989,
+      "ic90": [
+        -0.0036192803773800364,
+        0.008730673164447927
+      ],
+      "diferencia_caida": 0.012559411932237308,
+      "p_diferencia": 0.5046,
+      "seguimiento": 0.01198094268189694,
+      "equivalencia": "demostrada",
+      "instrumentos_medios": 29.104477611940297,
+      "p_holm": 1.0
+    },
+    {
+      "k": 3,
+      "cartera": "perfil moderado (BBVA)",
+      "simplificada": {
+        "rendimiento_anual": 0.06000754933122199,
+        "volatilidad": 0.05337093838811661,
+        "sharpe": -0.2821237651305299,
+        "caida_maxima": -0.09983644283350301
+      },
+      "completa": {
+        "rendimiento_anual": 0.056349291756006226,
+        "volatilidad": 0.05176736176329343,
+        "sharpe": -0.3614700264141898,
+        "caida_maxima": -0.10528866368058609
+      },
+      "diferencia_rendimiento": 0.003658257575215762,
+      "diferencia_media_anual": 0.00355594477244052,
+      "ic90": [
+        -0.0007794843050881817,
+        0.007872279518718257
+      ],
+      "diferencia_caida": 0.005452220847083078,
+      "p_diferencia": 0.1724,
+      "seguimiento": 0.00932176419006948,
+      "instrumentos_medios": 29.104477611940297
+    }
+  ],
+  "h2": [
+    {
+      "cartera": "1/N",
+      "sharpe_regla": -0.05843007154848889,
+      "sharpe_azar_mediana": -0.05643011527414739,
+      "percentil_sharpe": 0.48333333333333334,
+      "rendimiento_regla": 0.07267872283020016,
+      "rendimiento_azar_mediana": 0.070792663946324,
+      "percentil_rendimiento": 0.59,
+      "decision": "regla no superior"
+    },
+    {
+      "cartera": "tendencia",
+      "sharpe_regla": -0.14999976245991287,
+      "sharpe_azar_mediana": -0.24863289242250372,
+      "percentil_sharpe": 0.6733333333333333,
+      "rendimiento_regla": 0.06803009523141168,
+      "rendimiento_azar_mediana": 0.06073842653066064,
+      "percentil_rendimiento": 0.7366666666666667,
+      "decision": "regla adoptada"
+    }
+  ],
+  "referencias": {
+    "SPY": {
+      "rendimiento_anual": 0.15505239025630901,
+      "volatilidad": 0.1593692479753324,
+      "sharpe": 0.5332367228167556,
+      "caida_maxima": -0.2553913588420913
+    },
+    "NAFTRACISHRS.MX": {
+      "rendimiento_anual": 0.06039383043546964,
+      "volatilidad": 0.15138903264184644,
+      "sharpe": -0.014908164291740616,
+      "caida_maxima": -0.32566318417917794
+    },
+    "CETES28": {
+      "rendimiento_anual": 0.07479828071091088,
+      "volatilidad": 0.0067009119267672215,
+      "sharpe": NaN,
+      "caida_maxima": 0.0
+    }
+  },
+  "sensibilidad": {
+    "desde": "2000-06-27",
+    "meses": 325,
+    "rows": [
+      {
+        "k": 1,
+        "cartera": "1/N",
+        "simplificada": {
+          "rendimiento_anual": 0.08297529727859776,
+          "volatilidad": 0.07138676671356665,
+          "sharpe": 0.21013346700954208,
+          "caida_maxima": -0.18370277166357485
+        },
+        "completa": {
+          "rendimiento_anual": 0.10349440116213282,
+          "volatilidad": 0.06556517943192762,
+          "sharpe": 0.48962101964363625,
+          "caida_maxima": -0.15105764543554112
+        },
+        "diferencia_rendimiento": -0.02051910388353506,
+        "diferencia_media_anual": -0.017855354769447364,
+        "ic90": [
+          -0.028720322333698773,
+          -0.006842776880355214
+        ],
+        "diferencia_caida": -0.03264512622803373,
+        "p_diferencia": 0.0084,
+        "seguimiento": 0.035753219104597264,
+        "equivalencia": "no"
+      },
+      {
+        "k": 1,
+        "cartera": "tendencia",
+        "simplificada": {
+          "rendimiento_anual": 0.08255702506938523,
+          "volatilidad": 0.055375321662613705,
+          "sharpe": 0.25770678406075437,
+          "caida_maxima": -0.07664083821954237
+        },
+        "completa": {
+          "rendimiento_anual": 0.09119551074654275,
+          "volatilidad": 0.045271812654579864,
+          "sharpe": 0.4658402488662069,
+          "caida_maxima": -0.06754634846458074
+        },
+        "diferencia_rendimiento": -0.008638485677157526,
+        "diferencia_media_anual": -0.0070048318859337625,
+        "ic90": [
+          -0.017167252641370808,
+          0.002497881314317125
+        ],
+        "diferencia_caida": -0.009094489754961632,
+        "p_diferencia": 0.2386,
+        "seguimiento": 0.029350105745849363,
+        "equivalencia": "puntual"
+      },
+      {
+        "k": 2,
+        "cartera": "1/N",
+        "simplificada": {
+          "rendimiento_anual": 0.08766228635103368,
+          "volatilidad": 0.06617611861152586,
+          "sharpe": 0.29524719600257693,
+          "caida_maxima": -0.15455610092353111
+        },
+        "completa": {
+          "rendimiento_anual": 0.10349440116213282,
+          "volatilidad": 0.06556517943192762,
+          "sharpe": 0.48962101964363625,
+          "caida_maxima": -0.15105764543554112
+        },
+        "diferencia_rendimiento": -0.01583211481109914,
+        "diferencia_media_anual": -0.013859207215709058,
+        "ic90": [
+          -0.021981077960908913,
+          -0.006162863500449874
+        ],
+        "diferencia_caida": -0.003498455487989993,
+        "p_diferencia": 0.0044,
+        "seguimiento": 0.02542643661643056,
+        "equivalencia": "no"
+      },
+      {
+        "k": 2,
+        "cartera": "tendencia",
+        "simplificada": {
+          "rendimiento_anual": 0.08224183818191677,
+          "volatilidad": 0.047645404561141566,
+          "sharpe": 0.29703506413815717,
+          "caida_maxima": -0.06890007721886637
+        },
+        "completa": {
+          "rendimiento_anual": 0.09119551074654275,
+          "volatilidad": 0.045271812654579864,
+          "sharpe": 0.4658402488662069,
+          "caida_maxima": -0.06754634846458074
+        },
+        "diferencia_rendimiento": -0.00895367256462598,
+        "diferencia_media_anual": -0.00768868365534041,
+        "ic90": [
+          -0.014329391236319117,
+          -0.0014168927153352428
+        ],
+        "diferencia_caida": -0.0013537287542856324,
+        "p_diferencia": 0.0518,
+        "seguimiento": 0.018512950784354432,
+        "equivalencia": "puntual"
+      },
+      {
+        "k": 3,
+        "cartera": "1/N",
+        "simplificada": {
+          "rendimiento_anual": 0.09499162448229526,
+          "volatilidad": 0.06477158220613964,
+          "sharpe": 0.40258685455107357,
+          "caida_maxima": -0.13893452159343478
+        },
+        "completa": {
+          "rendimiento_anual": 0.10349440116213282,
+          "volatilidad": 0.06556517943192762,
+          "sharpe": 0.48962101964363625,
+          "caida_maxima": -0.15105764543554112
+        },
+        "diferencia_rendimiento": -0.008502776679837565,
+        "diferencia_media_anual": -0.00718612387156295,
+        "ic90": [
+          -0.012789143581841241,
+          -0.0017784673297426435
+        ],
+        "diferencia_caida": 0.012123123842106343,
+        "p_diferencia": 0.0322,
+        "seguimiento": 0.01940039748580267,
+        "equivalencia": "puntual"
+      },
+      {
+        "k": 3,
+        "cartera": "tendencia",
+        "simplificada": {
+          "rendimiento_anual": 0.08339735307825014,
+          "volatilidad": 0.04755559344438455,
+          "sharpe": 0.3138665080035483,
+          "caida_maxima": -0.07028399727781054
+        },
+        "completa": {
+          "rendimiento_anual": 0.09119551074654275,
+          "volatilidad": 0.045271812654579864,
+          "sharpe": 0.4658402488662069,
+          "caida_maxima": -0.06754634846458074
+        },
+        "diferencia_rendimiento": -0.007798157668292616,
+        "diferencia_media_anual": -0.006617433787596841,
+        "ic90": [
+          -0.011918788558454463,
+          -0.0013994138235198267
+        ],
+        "diferencia_caida": -0.0027376488132297983,
+        "p_diferencia": 0.0368,
+        "seguimiento": 0.015532699995545175,
+        "equivalencia": "puntual"
+      }
+    ]
+  },
+  "fases": [
+    {
+      "fase": 0,
+      "cartera": "1/N",
+      "completa": 0.0728736847267677,
+      "simplificada": 0.07461562925889753,
+      "caida_completa": -0.10091804143004413,
+      "caida_simplificada": -0.11013094538439583,
+      "diferencia_rendimiento": 0.0017419445321298355,
+      "ic90": [
+        -0.004540512782677958,
+        0.007848016245266078
+      ],
+      "diferencia_caida": -0.009212903954351703,
+      "equivalencia": "demostrada"
+    },
+    {
+      "fase": 0,
+      "cartera": "tendencia",
+      "completa": 0.061533739581115965,
+      "simplificada": 0.06415186296544073,
+      "caida_completa": -0.06754634846458085,
+      "caida_simplificada": -0.054986936532343544,
+      "diferencia_rendimiento": 0.0026181233843247664,
+      "ic90": [
+        -0.0037231517982749852,
+        0.008853390697009364
+      ],
+      "diferencia_caida": 0.012559411932237308,
+      "equivalencia": "demostrada"
+    },
+    {
+      "fase": 1,
+      "cartera": "1/N",
+      "completa": 0.08966972561662545,
+      "simplificada": 0.09239476556138593,
+      "caida_completa": -0.11861723455901085,
+      "caida_simplificada": -0.13045713231072142,
+      "diferencia_rendimiento": 0.0027250399447604767,
+      "ic90": [
+        -0.0037818333111834654,
+        0.009245642729489708
+      ],
+      "diferencia_caida": -0.01183989775171057,
+      "equivalencia": "demostrada"
+    },
+    {
+      "fase": 1,
+      "cartera": "tendencia",
+      "completa": 0.07528006684533217,
+      "simplificada": 0.07847027216065516,
+      "caida_completa": -0.04375595309248559,
+      "caida_simplificada": -0.042176019818185084,
+      "diferencia_rendimiento": 0.0031902053153229915,
+      "ic90": [
+        -0.002177981230927454,
+        0.00841669740790734
+      ],
+      "diferencia_caida": 0.0015799332743005046,
+      "equivalencia": "demostrada"
+    },
+    {
+      "fase": 2,
+      "cartera": "1/N",
+      "completa": 0.07754675179113524,
+      "simplificada": 0.07429934683603023,
+      "caida_completa": -0.11971468512126526,
+      "caida_simplificada": -0.12795015745317273,
+      "diferencia_rendimiento": -0.0032474049551050044,
+      "ic90": [
+        -0.009255522316652503,
+        0.003621810247419931
+      ],
+      "diferencia_caida": -0.008235472331907467,
+      "equivalencia": "demostrada"
+    },
+    {
+      "fase": 2,
+      "cartera": "tendencia",
+      "completa": 0.07576545466216977,
+      "simplificada": 0.07405467144274014,
+      "caida_completa": -0.04833462910809394,
+      "caida_simplificada": -0.03874866265789967,
+      "diferencia_rendimiento": -0.0017107832194296346,
+      "ic90": [
+        -0.008560026727475162,
+        0.005463418492352126
+      ],
+      "diferencia_caida": 0.009585966450194272,
+      "equivalencia": "demostrada"
+    },
+    {
+      "fase": 3,
+      "cartera": "1/N",
+      "completa": 0.09082885207817393,
+      "simplificada": 0.09115714880417314,
+      "caida_completa": -0.1177817592520638,
+      "caida_simplificada": -0.1418744014252551,
+      "diferencia_rendimiento": 0.0003282967259992109,
+      "ic90": [
+        -0.006221634042749441,
+        0.006891088730931764
+      ],
+      "diferencia_caida": -0.024092642173191292,
+      "equivalencia": "no"
+    },
+    {
+      "fase": 3,
+      "cartera": "tendencia",
+      "completa": 0.08037435747171418,
+      "simplificada": 0.08066315729017193,
+      "caida_completa": -0.03816225140226004,
+      "caida_simplificada": -0.0395004693114015,
+      "diferencia_rendimiento": 0.00028879981845775227,
+      "ic90": [
+        -0.0048137740241845075,
+        0.005331274234935006
+      ],
+      "diferencia_caida": -0.0013382179091414592,
+      "equivalencia": "demostrada"
+    },
+    {
+      "fase": 4,
+      "cartera": "1/N",
+      "completa": 0.0873338419410643,
+      "simplificada": 0.0918919760325021,
+      "caida_completa": -0.12232775774195304,
+      "caida_simplificada": -0.12358805516784788,
+      "diferencia_rendimiento": 0.004558134091437793,
+      "ic90": [
+        -0.0014807289213564073,
+        0.010529032142644428
+      ],
+      "diferencia_caida": -0.0012602974258948407,
+      "equivalencia": "demostrada"
+    },
+    {
+      "fase": 4,
+      "cartera": "tendencia",
+      "completa": 0.07999701580280405,
+      "simplificada": 0.08538103946862141,
+      "caida_completa": -0.05389485630376312,
+      "caida_simplificada": -0.06277705203349426,
+      "diferencia_rendimiento": 0.005384023665817361,
+      "ic90": [
+        -0.0005680806486170487,
+        0.011241455723843326
+      ],
+      "diferencia_caida": -0.008882195729731146,
+      "equivalencia": "demostrada"
+    },
+    {
+      "fase": 5,
+      "cartera": "1/N",
+      "completa": 0.09566652787939933,
+      "simplificada": 0.0958183119056022,
+      "caida_completa": -0.09433682119491227,
+      "caida_simplificada": -0.10141064975414182,
+      "diferencia_rendimiento": 0.00015178402620286136,
+      "ic90": [
+        -0.006124518078645701,
+        0.007433264167289785
+      ],
+      "diferencia_caida": -0.007073828559229556,
+      "equivalencia": "demostrada"
+    },
+    {
+      "fase": 5,
+      "cartera": "tendencia",
+      "completa": 0.07913229263328092,
+      "simplificada": 0.08365951719487019,
+      "caida_completa": -0.04409885689492565,
+      "caida_simplificada": -0.04001355584081301,
+      "diferencia_rendimiento": 0.0045272245615892714,
+      "ic90": [
+        -0.0011609373248828133,
+        0.00983526856296784
+      ],
+      "diferencia_caida": 0.0040853010541126444,
+      "equivalencia": "demostrada"
+    },
+    {
+      "fase": 6,
+      "cartera": "1/N",
+      "completa": 0.0883613711887008,
+      "simplificada": 0.09253469388305535,
+      "caida_completa": -0.1143196529191235,
+      "caida_simplificada": -0.12035879531092697,
+      "diferencia_rendimiento": 0.004173322694354553,
+      "ic90": [
+        -0.0019970656563297884,
+        0.01004564800021327
+      ],
+      "diferencia_caida": -0.006039142391803476,
+      "equivalencia": "demostrada"
+    },
+    {
+      "fase": 6,
+      "cartera": "tendencia",
+      "completa": 0.07760201141883405,
+      "simplificada": 0.08098290614474779,
+      "caida_completa": -0.07008088458772066,
+      "caida_simplificada": -0.0662290145871407,
+      "diferencia_rendimiento": 0.003380894725913741,
+      "ic90": [
+        -0.0019302814496605456,
+        0.00827703755136369
+      ],
+      "diferencia_caida": 0.00385187000057996,
+      "equivalencia": "demostrada"
+    },
+    {
+      "fase": 7,
+      "cartera": "1/N",
+      "completa": 0.08132308687759049,
+      "simplificada": 0.08429788992664955,
+      "caida_completa": -0.11018938135148038,
+      "caida_simplificada": -0.10635722541957149,
+      "diferencia_rendimiento": 0.0029748030490590605,
+      "ic90": [
+        -0.003589750565943577,
+        0.00936363146344417
+      ],
+      "diferencia_caida": 0.003832155931908887,
+      "equivalencia": "demostrada"
+    },
+    {
+      "fase": 7,
+      "cartera": "tendencia",
+      "completa": 0.06983427841643564,
+      "simplificada": 0.07292904707355574,
+      "caida_completa": -0.08931717231763248,
+      "caida_simplificada": -0.08540038768570313,
+      "diferencia_rendimiento": 0.003094768657120106,
+      "ic90": [
+        -0.0016903155642127529,
+        0.007712615558899308
+      ],
+      "diferencia_caida": 0.003916784631929349,
+      "equivalencia": "demostrada"
+    },
+    {
+      "fase": 8,
+      "cartera": "1/N",
+      "completa": 0.08859604760468609,
+      "simplificada": 0.09048291565316324,
+      "caida_completa": -0.10051166014646307,
+      "caida_simplificada": -0.11098049032571367,
+      "diferencia_rendimiento": 0.0018868680484771527,
+      "ic90": [
+        -0.0039581690910594,
+        0.007903790315645372
+      ],
+      "diferencia_caida": -0.010468830179250599,
+      "equivalencia": "demostrada"
+    },
+    {
+      "fase": 8,
+      "cartera": "tendencia",
+      "completa": 0.07506560606004631,
+      "simplificada": 0.07747696861437081,
+      "caida_completa": -0.069332191506148,
+      "caida_simplificada": -0.0669128125656463,
+      "diferencia_rendimiento": 0.002411362554324503,
+      "ic90": [
+        -0.0026619259551931415,
+        0.0072464690591123445
+      ],
+      "diferencia_caida": 0.002419378940501704,
+      "equivalencia": "demostrada"
+    },
+    {
+      "fase": 9,
+      "cartera": "1/N",
+      "completa": 0.08841456065950903,
+      "simplificada": 0.09230995110101792,
+      "caida_completa": -0.11761183414990173,
+      "caida_simplificada": -0.11470298077298735,
+      "diferencia_rendimiento": 0.0038953904415088836,
+      "ic90": [
+        -0.0026798892120048603,
+        0.010064823034155467
+      ],
+      "diferencia_caida": 0.0029088533769143776,
+      "equivalencia": "demostrada"
+    },
+    {
+      "fase": 9,
+      "cartera": "tendencia",
+      "completa": 0.07479643313405782,
+      "simplificada": 0.07967063852287892,
+      "caida_completa": -0.07176516264382993,
+      "caida_simplificada": -0.06364973009563346,
+      "diferencia_rendimiento": 0.004874205388821107,
+      "ic90": [
+        -0.0010406632633289529,
+        0.010456439874058067
+      ],
+      "diferencia_caida": 0.008115432548196466,
+      "equivalencia": "demostrada"
+    },
+    {
+      "fase": 10,
+      "cartera": "1/N",
+      "completa": 0.08789935573628327,
+      "simplificada": 0.08785622174650776,
+      "caida_completa": -0.09055959935993951,
+      "caida_simplificada": -0.11961361653256686,
+      "diferencia_rendimiento": -4.3133989775512305e-05,
+      "ic90": [
+        -0.006978498424510863,
+        0.007016824996677916
+      ],
+      "diferencia_caida": -0.029054017172627344,
+      "equivalencia": "no"
+    },
+    {
+      "fase": 10,
+      "cartera": "tendencia",
+      "completa": 0.07000447606152416,
+      "simplificada": 0.075560415329051,
+      "caida_completa": -0.0604871753002143,
+      "caida_simplificada": -0.05027726107357977,
+      "diferencia_rendimiento": 0.005555939267526844,
+      "ic90": [
+        -0.0006021117014215748,
+        0.011348689627781693
+      ],
+      "diferencia_caida": 0.010209914226634531,
+      "equivalencia": "demostrada"
+    },
+    {
+      "fase": 11,
+      "cartera": "1/N",
+      "completa": 0.0819667430523523,
+      "simplificada": 0.08351206038956893,
+      "caida_completa": -0.11922377224476977,
+      "caida_simplificada": -0.12384525676560354,
+      "diferencia_rendimiento": 0.001545317337216634,
+      "ic90": [
+        -0.003996707123719667,
+        0.006929183833526999
+      ],
+      "diferencia_caida": -0.004621484520833774,
+      "equivalencia": "demostrada"
+    },
+    {
+      "fase": 11,
+      "cartera": "tendencia",
+      "completa": 0.07111671417794874,
+      "simplificada": 0.07351600485686305,
+      "caida_completa": -0.04126759843224781,
+      "caida_simplificada": -0.03755887589512541,
+      "diferencia_rendimiento": 0.002399290678914312,
+      "ic90": [
+        -0.002224873547145731,
+        0.006824820242807702
+      ],
+      "diferencia_caida": 0.0037087225371223997,
+      "equivalencia": "demostrada"
+    },
+    {
+      "fase": 12,
+      "cartera": "1/N",
+      "completa": 0.0809710755849895,
+      "simplificada": 0.07888243444915832,
+      "caida_completa": -0.0863992032963321,
+      "caida_simplificada": -0.09893862965198774,
+      "diferencia_rendimiento": -0.002088641135831182,
+      "ic90": [
+        -0.00933021901245546,
+        0.005362186343238214
+      ],
+      "diferencia_caida": -0.012539426355655636,
+      "equivalencia": "demostrada"
+    },
+    {
+      "fase": 12,
+      "cartera": "tendencia",
+      "completa": 0.06972254007379286,
+      "simplificada": 0.07043226665756852,
+      "caida_completa": -0.03894419294338358,
+      "caida_simplificada": -0.04213761244929637,
+      "diferencia_rendimiento": 0.0007097265837756606,
+      "ic90": [
+        -0.0042166300831901265,
+        0.006031219528216406
+      ],
+      "diferencia_caida": -0.0031934195059127868,
+      "equivalencia": "demostrada"
+    },
+    {
+      "fase": 13,
+      "cartera": "1/N",
+      "completa": 0.09176597826679012,
+      "simplificada": 0.091344265869723,
+      "caida_completa": -0.10074693964616077,
+      "caida_simplificada": -0.1221216357790813,
+      "diferencia_rendimiento": -0.00042171239706711994,
+      "ic90": [
+        -0.006993885185655132,
+        0.0066502813386824875
+      ],
+      "diferencia_caida": -0.021374696132920534,
+      "equivalencia": "no"
+    },
+    {
+      "fase": 13,
+      "cartera": "tendencia",
+      "completa": 0.07796931199439783,
+      "simplificada": 0.07884521999715632,
+      "caida_completa": -0.04412884604132761,
+      "caida_simplificada": -0.038711481233823286,
+      "diferencia_rendimiento": 0.0008759080027584965,
+      "ic90": [
+        -0.0042799969413927505,
+        0.006348972689308331
+      ],
+      "diferencia_caida": 0.005417364807504321,
+      "equivalencia": "demostrada"
+    },
+    {
+      "fase": 14,
+      "cartera": "1/N",
+      "completa": 0.09108036174132672,
+      "simplificada": 0.09196807350423253,
+      "caida_completa": -0.10007384468184544,
+      "caida_simplificada": -0.10252255789899545,
+      "diferencia_rendimiento": 0.0008877117629058073,
+      "ic90": [
+        -0.005091468864581319,
+        0.007196385666203411
+      ],
+      "diferencia_caida": -0.0024487132171500114,
+      "equivalencia": "demostrada"
+    },
+    {
+      "fase": 14,
+      "cartera": "tendencia",
+      "completa": 0.07997821165153973,
+      "simplificada": 0.08238007881892906,
+      "caida_completa": -0.042171281165164776,
+      "caida_simplificada": -0.04004998983016661,
+      "diferencia_rendimiento": 0.0024018671673893266,
+      "ic90": [
+        -0.003602609347174477,
+        0.008580914642543168
+      ],
+      "diferencia_caida": 0.0021212913349981655,
+      "equivalencia": "demostrada"
+    },
+    {
+      "fase": 15,
+      "cartera": "1/N",
+      "completa": 0.08335654132165504,
+      "simplificada": 0.08083766101065692,
+      "caida_completa": -0.1109224407634376,
+      "caida_simplificada": -0.11574830050645213,
+      "diferencia_rendimiento": -0.0025188803109981173,
+      "ic90": [
+        -0.008022247143929904,
+        0.0037964699158779427
+      ],
+      "diferencia_caida": -0.004825859743014527,
+      "equivalencia": "demostrada"
+    },
+    {
+      "fase": 15,
+      "cartera": "tendencia",
+      "completa": 0.07702321605876539,
+      "simplificada": 0.08024037285140562,
+      "caida_completa": -0.04929464957847296,
+      "caida_simplificada": -0.040354218442869016,
+      "diferencia_rendimiento": 0.00321715679264023,
+      "ic90": [
+        -0.0024673822982763283,
+        0.009095844190731927
+      ],
+      "diferencia_caida": 0.008940431135603943,
+      "equivalencia": "demostrada"
+    },
+    {
+      "fase": 16,
+      "cartera": "1/N",
+      "completa": 0.08825183269004033,
+      "simplificada": 0.08845472847900915,
+      "caida_completa": -0.08595501423497198,
+      "caida_simplificada": -0.0929427582324942,
+      "diferencia_rendimiento": 0.00020289578896881544,
+      "ic90": [
+        -0.004798755973093781,
+        0.005406785378962549
+      ],
+      "diferencia_caida": -0.006987743997522222,
+      "equivalencia": "demostrada"
+    },
+    {
+      "fase": 16,
+      "cartera": "tendencia",
+      "completa": 0.07413490241831289,
+      "simplificada": 0.0787465397422813,
+      "caida_completa": -0.05521454330423403,
+      "caida_simplificada": -0.04508525182545764,
+      "diferencia_rendimiento": 0.004611637323968409,
+      "ic90": [
+        -0.0011748355769857068,
+        0.009868639637323904
+      ],
+      "diferencia_caida": 0.010129291478776392,
+      "equivalencia": "demostrada"
+    },
+    {
+      "fase": 17,
+      "cartera": "1/N",
+      "completa": 0.09232972144554363,
+      "simplificada": 0.09284902248470406,
+      "caida_completa": -0.09714309957525591,
+      "caida_simplificada": -0.1060537309465186,
+      "diferencia_rendimiento": 0.0005193010391604247,
+      "ic90": [
+        -0.004898075500818755,
+        0.006388945404631866
+      ],
+      "diferencia_caida": -0.00891063137126269,
+      "equivalencia": "demostrada"
+    },
+    {
+      "fase": 17,
+      "cartera": "tendencia",
+      "completa": 0.07991318974717077,
+      "simplificada": 0.08516061569982991,
+      "caida_completa": -0.05289878595419073,
+      "caida_simplificada": -0.04889456755931387,
+      "diferencia_rendimiento": 0.005247425952659146,
+      "ic90": [
+        -0.0007898723649043583,
+        0.011180947868741636
+      ],
+      "diferencia_caida": 0.004004218394876857,
+      "equivalencia": "demostrada"
+    },
+    {
+      "fase": 18,
+      "cartera": "1/N",
+      "completa": 0.08718911979130128,
+      "simplificada": 0.09009568263272838,
+      "caida_completa": -0.09931152812590682,
+      "caida_simplificada": -0.104595193295143,
+      "diferencia_rendimiento": 0.002906562841427096,
+      "ic90": [
+        -0.0027516068381583103,
+        0.008236624549845846
+      ],
+      "diferencia_caida": -0.005283665169236174,
+      "equivalencia": "demostrada"
+    },
+    {
+      "fase": 18,
+      "cartera": "tendencia",
+      "completa": 0.07883179630319881,
+      "simplificada": 0.08605086226237879,
+      "caida_completa": -0.040704628920615105,
+      "caida_simplificada": -0.03879241987342996,
+      "diferencia_rendimiento": 0.007219065959179982,
+      "ic90": [
+        0.0007356033750204041,
+        0.01326060510522629
+      ],
+      "diferencia_caida": 0.0019122090471851427,
+      "equivalencia": "demostrada"
+    },
+    {
+      "fase": 19,
+      "cartera": "1/N",
+      "completa": 0.09225364877690834,
+      "simplificada": 0.09424394354625987,
+      "caida_completa": -0.08560158724002698,
+      "caida_simplificada": -0.0889221308163416,
+      "diferencia_rendimiento": 0.0019902947693515305,
+      "ic90": [
+        -0.0036124103306339693,
+        0.007453865826344681
+      ],
+      "diferencia_caida": -0.0033205435763146163,
+      "equivalencia": "demostrada"
+    },
+    {
+      "fase": 19,
+      "cartera": "tendencia",
+      "completa": 0.07647826649404488,
+      "simplificada": 0.0803625821470273,
+      "caida_completa": -0.05329820288851239,
+      "caida_simplificada": -0.050402193340468804,
+      "diferencia_rendimiento": 0.0038843156529824174,
+      "ic90": [
+        -0.002239404878451856,
+        0.009849340557393413
+      ],
+      "diferencia_caida": 0.0028960095480435877,
+      "equivalencia": "demostrada"
+    },
+    {
+      "fase": 20,
+      "cartera": "1/N",
+      "completa": 0.0926502569244867,
+      "simplificada": 0.09303832017313973,
+      "caida_completa": -0.1328324331560622,
+      "caida_simplificada": -0.14627340985293924,
+      "diferencia_rendimiento": 0.00038806324865303665,
+      "ic90": [
+        -0.00737869402203872,
+        0.008329993059295281
+      ],
+      "diferencia_caida": -0.01344097669687705,
+      "equivalencia": "demostrada"
+    },
+    {
+      "fase": 20,
+      "cartera": "tendencia",
+      "completa": 0.08397638203373714,
+      "simplificada": 0.08600986845250702,
+      "caida_completa": -0.04943793260192286,
+      "caida_simplificada": -0.044422842563547116,
+      "diferencia_rendimiento": 0.002033486418769881,
+      "ic90": [
+        -0.0038465381008433424,
+        0.007805932903176826
+      ],
+      "diferencia_caida": 0.005015090038375747,
+      "equivalencia": "demostrada"
+    }
+  ],
+  "k_elegido": 3,
+  "evidencia_h1": "demostrada",
+  "vigente": {
+    "fecha": "2026-12-01",
+    "k": 3,
+    "carteras": {
+      "1/N": {
+        "pesos": {
+          "IVVPESOISHRS.MX": {
+            "peso": 0.05,
+            "clase": "Acciones globales",
+            "precio": 150.7899932861328,
+            "liquidez_mexico_mdp": 30.34190801324463
+          },
+          "SPY": {
+            "peso": 0.05,
+            "clase": "Acciones globales",
+            "precio": 14511.459218977601,
+            "liquidez_mexico_mdp": 22.770230975097657
+          },
+          "BONOM5": {
+            "peso": 0.03333333333333333,
+            "clase": "Bonos M",
+            "precio": 1036.1127454357525,
+            "liquidez_mexico_mdp": NaN
+          },
+          "BONOM3": {
+            "peso": 0.03333333333333333,
+            "clase": "Bonos M",
+            "precio": 997.4240436932355,
+            "liquidez_mexico_mdp": NaN
+          },
+          "BONOM10": {
+            "peso": 0.03333333333333333,
+            "clase": "Bonos M",
+            "precio": 692.3212844593193,
+            "liquidez_mexico_mdp": NaN
+          },
+          "CETES91": {
+            "peso": 0.03333333333333333,
+            "clase": "CETES",
+            "precio": 718.6977063615983,
+            "liquidez_mexico_mdp": NaN
+          },
+          "EMB": {
+            "peso": 0.03333333333333333,
+            "clase": "Crédito global",
+            "precio": 1765.4313941629807,
+            "liquidez_mexico_mdp": 0.0
+          },
+          "EWJ": {
+            "peso": 0.03333333333333333,
+            "clase": "Acciones por país",
+            "precio": 1786.2508070038602,
+            "liquidez_mexico_mdp": 1.143277
+          },
+          "EWZ": {
+            "peso": 0.03333333333333333,
+            "clase": "Acciones por país",
+            "precio": 641.8679104281618,
+            "liquidez_mexico_mdp": 2.592077782104492
+          },
+          "FIBRAMQ12.MX": {
+            "peso": 0.03333333333333333,
+            "clase": "FIBRAs",
+            "precio": 44.65999984741211,
+            "liquidez_mexico_mdp": 32.53300270992279
+          },
+          "FIBRAPL14.MX": {
+            "peso": 0.03333333333333333,
+            "clase": "FIBRAs",
+            "precio": 81.7699966430664,
+            "liquidez_mexico_mdp": 75.35781746098327
+          },
+          "CETES182": {
+            "peso": 0.03333333333333333,
+            "clase": "CETES",
+            "precio": 775.4367506887415,
+            "liquidez_mexico_mdp": NaN
+          },
+          "CETES28": {
+            "peso": 0.03333333333333333,
+            "clase": "CETES",
+            "precio": 660.7531212587774,
+            "liquidez_mexico_mdp": NaN
+          },
+          "GFNORTEO.MX": {
+            "peso": 0.03333333333333333,
+            "clase": "Acciones México",
+            "precio": 207.6999969482422,
+            "liquidez_mexico_mdp": 1102.397132335251
+          },
+          "FUNO11.MX": {
+            "peso": 0.03333333333333333,
+            "clase": "FIBRAs",
+            "precio": 36.45000076293945,
+            "liquidez_mexico_mdp": 114.85702397455215
+          },
+          "IEF": {
+            "peso": 0.03333333333333333,
+            "clase": "Bonos globales",
+            "precio": 1779.3764867119608,
+            "liquidez_mexico_mdp": 0.050914752075195316
+          },
+          "GLD": {
+            "peso": 0.03333333333333333,
+            "clase": "Activos reales",
+            "precio": 6494.493379155581,
+            "liquidez_mexico_mdp": 7.21523
+          },
+          "INDA": {
+            "peso": 0.03333333333333333,
+            "clase": "Acciones por país",
+            "precio": 1039.4489260207774,
+            "liquidez_mexico_mdp": 0.2942025
+          },
+          "LQD": {
+            "peso": 0.03333333333333333,
+            "clase": "Crédito global",
+            "precio": 2020.5679519176483,
+            "liquidez_mexico_mdp": 0.0
+          },
+          "NAFTRACISHRS.MX": {
+            "peso": 0.03333333333333333,
+            "clase": "Acciones México",
+            "precio": 71.33000183105469,
+            "liquidez_mexico_mdp": 158.9857129646225
+          },
+          "HYG": {
+            "peso": 0.03333333333333333,
+            "clase": "Crédito global",
+            "precio": 1496.9388000569888,
+            "liquidez_mexico_mdp": 0.0
+          },
+          "SHY": {
+            "peso": 0.03333333333333333,
+            "clase": "Bonos globales",
+            "precio": 1593.8633445715386,
+            "liquidez_mexico_mdp": 7.654275897338867
+          },
+          "SLV": {
+            "peso": 0.03333333333333333,
+            "clase": "Activos reales",
+            "precio": 766.2936321828456,
+            "liquidez_mexico_mdp": 5.38774745324707
+          },
+          "TLT": {
+            "peso": 0.03333333333333333,
+            "clase": "Bonos globales",
+            "precio": 1571.2800598144531,
+            "liquidez_mexico_mdp": 2.1279845224609377
+          },
+          "UDIBONO10": {
+            "peso": 0.03333333333333333,
+            "clase": "Udibonos",
+            "precio": 960.0720673425376,
+            "liquidez_mexico_mdp": NaN
+          },
+          "UDIBONO20": {
+            "peso": 0.03333333333333333,
+            "clase": "Udibonos",
+            "precio": 485.270663398492,
+            "liquidez_mexico_mdp": NaN
+          },
+          "UDIBONO3": {
+            "peso": 0.03333333333333333,
+            "clase": "Udibonos",
+            "precio": 395.9034585003037,
+            "liquidez_mexico_mdp": NaN
+          },
+          "VNQ": {
+            "peso": 0.03333333333333333,
+            "clase": "Activos reales",
+            "precio": 1858.3332437841018,
+            "liquidez_mexico_mdp": 0.1265467003173828
+          },
+          "WALMEX.MX": {
+            "peso": 0.03333333333333333,
+            "clase": "Acciones México",
+            "precio": 53.560001373291016,
+            "liquidez_mexico_mdp": 921.2901565090103
+          }
+        },
+        "montos": {
+          "50000": {
+            "BBVA (títulos enteros)": {
+              "desviacion_total": 0.334100200365827,
+              "desviacion_maxima": 0.3340666666666667,
+              "fuera_de_banda": [
+                "CETES28",
+                "EMB",
+                "EWJ",
+                "GLD",
+                "IEF",
+                "LQD",
+                "SPY",
+                "VNQ"
+              ],
+              "efectivo": 3.353369916032534,
+              "a_cetes28_por_redondeo": 0.3340666666666667,
+              "instrumentos": 29
+            },
+            "GBM+ (fracciones en ETF del SIC)": {
+              "desviacion_total": 0.05447874252268474,
+              "desviacion_maxima": 0.05446666666666667,
+              "fuera_de_banda": [
+                "CETES28"
+              ],
+              "efectivo": 1.2075856018127524,
+              "a_cetes28_por_redondeo": 0.05446666666666667,
+              "instrumentos": 29
+            }
+          },
+          "200000": {
+            "BBVA (títulos enteros)": {
+              "desviacion_total": 0.10033558989279004,
+              "desviacion_maxima": 0.10031666666666667,
+              "fuera_de_banda": [
+                "CETES28",
+                "SPY"
+              ],
+              "efectivo": 7.569290449377149,
+              "a_cetes28_por_redondeo": 0.10031666666666667,
+              "instrumentos": 29
+            },
+            "GBM+ (fracciones en ETF del SIC)": {
+              "desviacion_total": 0.008131648806635527,
+              "desviacion_maxima": 0.008116666666666668,
+              "fuera_de_banda": [],
+              "efectivo": 5.992855987569783,
+              "a_cetes28_por_redondeo": 0.008116666666666668,
+              "instrumentos": 29
+            }
+          },
+          "1000000": {
+            "BBVA (títulos enteros)": {
+              "desviacion_total": 0.01841797615534907,
+              "desviacion_maxima": 0.018416666666666665,
+              "fuera_de_banda": [],
+              "efectivo": 2.6189773647347465,
+              "a_cetes28_por_redondeo": 0.018416666666666665,
+              "instrumentos": 29
+            },
+            "GBM+ (fracciones en ETF del SIC)": {
+              "desviacion_total": 0.0010588313086954682,
+              "desviacion_maxima": 0.001056666666666664,
+              "fuera_de_banda": [],
+              "efectivo": 4.329284057486802,
+              "a_cetes28_por_redondeo": 0.001056666666666664,
+              "instrumentos": 29
+            }
+          }
+        }
+      },
+      "tendencia": {
+        "pesos": {
+          "CETES28": {
+            "peso": 0.12726742960512638,
+            "clase": "CETES",
+            "precio": 660.7531212587774,
+            "liquidez_mexico_mdp": NaN
+          },
+          "UDIBONO3": {
+            "peso": 0.06378715485334396,
+            "clase": "Udibonos",
+            "precio": 395.9034585003037,
+            "liquidez_mexico_mdp": NaN
+          },
+          "BONOM3": {
+            "peso": 0.054984819144010544,
+            "clase": "Bonos M",
+            "precio": 997.4240436932355,
+            "liquidez_mexico_mdp": NaN
+          },
+          "SPY": {
+            "peso": 0.05078955739736557,
+            "clase": "Acciones globales",
+            "precio": 14511.459218977601,
+            "liquidez_mexico_mdp": 22.770230975097657
+          },
+          "IVVPESOISHRS.MX": {
+            "peso": 0.04921044036746025,
+            "clase": "Acciones globales",
+            "precio": 150.7899932861328,
+            "liquidez_mexico_mdp": 30.34190801324463
+          },
+          "INDA": {
+            "peso": 0.04725489020347595,
+            "clase": "Acciones por país",
+            "precio": 1039.4489260207774,
+            "liquidez_mexico_mdp": 0.2942025
+          },
+          "VNQ": {
+            "peso": 0.0452168807387352,
+            "clase": "Activos reales",
+            "precio": 1858.3332437841018,
+            "liquidez_mexico_mdp": 0.1265467003173828
+          },
+          "NAFTRACISHRS.MX": {
+            "peso": 0.043551914393901825,
+            "clase": "Acciones México",
+            "precio": 71.33000183105469,
+            "liquidez_mexico_mdp": 158.9857129646225
+          },
+          "FUNO11.MX": {
+            "peso": 0.0401853509247303,
+            "clase": "FIBRAs",
+            "precio": 36.45000076293945,
+            "liquidez_mexico_mdp": 114.85702397455215
+          },
+          "SHY": {
+            "peso": 0.039836715906858444,
+            "clase": "Bonos globales",
+            "precio": 1593.8633445715386,
+            "liquidez_mexico_mdp": 7.654275897338867
+          },
+          "EWJ": {
+            "peso": 0.03641941025853157,
+            "clase": "Acciones por país",
+            "precio": 1786.2508070038602,
+            "liquidez_mexico_mdp": 1.143277
+          },
+          "HYG": {
+            "peso": 0.03577971085906029,
+            "clase": "Crédito global",
+            "precio": 1496.9388000569888,
+            "liquidez_mexico_mdp": 0.0
+          },
+          "IEF": {
+            "peso": 0.033173587173223495,
+            "clase": "Bonos globales",
+            "precio": 1779.3764867119608,
+            "liquidez_mexico_mdp": 0.050914752075195316
+          },
+          "FIBRAPL14.MX": {
+            "peso": 0.03256073594093323,
+            "clase": "FIBRAs",
+            "precio": 81.7699966430664,
+            "liquidez_mexico_mdp": 75.35781746098327
+          },
+          "EMB": {
+            "peso": 0.032503046095371246,
+            "clase": "Crédito global",
+            "precio": 1765.4313941629807,
+            "liquidez_mexico_mdp": 0.0
+          },
+          "LQD": {
+            "peso": 0.03171724081039429,
+            "clase": "Crédito global",
+            "precio": 2020.5679519176483,
+            "liquidez_mexico_mdp": 0.0
+          },
+          "CETES91": {
+            "peso": 0.03135889396071434,
+            "clase": "CETES",
+            "precio": 718.6977063615983,
+            "liquidez_mexico_mdp": NaN
+          },
+          "WALMEX.MX": {
+            "peso": 0.029465962201356888,
+            "clase": "Acciones México",
+            "precio": 53.560001373291016,
+            "liquidez_mexico_mdp": 921.2901565090103
+          },
+          "FIBRAMQ12.MX": {
+            "peso": 0.02725392021238804,
+            "clase": "FIBRAs",
+            "precio": 44.65999984741211,
+            "liquidez_mexico_mdp": 32.53300270992279
+          },
+          "TLT": {
+            "peso": 0.026989692822098732,
+            "clase": "Bonos globales",
+            "precio": 1571.2800598144531,
+            "liquidez_mexico_mdp": 2.1279845224609377
+          },
+          "GFNORTEO.MX": {
+            "peso": 0.026982128620147705,
+            "clase": "Acciones México",
+            "precio": 207.6999969482422,
+            "liquidez_mexico_mdp": 1102.397132335251
+          },
+          "CETES182": {
+            "peso": 0.026401886716485023,
+            "clase": "CETES",
+            "precio": 775.4367506887415,
+            "liquidez_mexico_mdp": NaN
+          },
+          "BONOM10": {
+            "peso": 0.025350039824843407,
+            "clase": "Bonos M",
+            "precio": 692.3212844593193,
+            "liquidez_mexico_mdp": NaN
+          },
+          "UDIBONO10": {
+            "peso": 0.022293437272310257,
+            "clase": "Udibonos",
+            "precio": 960.0720673425376,
+            "liquidez_mexico_mdp": NaN
+          },
+          "BONOM5": {
+            "peso": 0.01966513693332672,
+            "clase": "Bonos M",
+            "precio": 1036.1127454357525,
+            "liquidez_mexico_mdp": NaN
+          }
+        },
+        "montos": {
+          "50000": {
+            "BBVA (títulos enteros)": {
+              "desviacion_total": 0.22835222213958628,
+              "desviacion_maxima": 0.22833257039487365,
+              "fuera_de_banda": [
+                "CETES28",
+                "EMB",
+                "IEF",
+                "LQD",
+                "SPY",
+                "TLT"
+              ],
+              "efectivo": 1.9660126615854097,
+              "a_cetes28_por_redondeo": 0.22833257039487365,
+              "instrumentos": 25
+            },
+            "GBM+ (fracciones en ETF del SIC)": {
+              "desviacion_total": 0.024954696481609348,
+              "desviacion_maxima": 0.02493257039487362,
+              "fuera_de_banda": [
+                "CETES28"
+              ],
+              "efectivo": 2.2134468638905673,
+              "a_cetes28_por_redondeo": 0.02493257039487362,
+              "instrumentos": 25
+            }
+          },
+          "200000": {
+            "BBVA (títulos enteros)": {
+              "desviacion_total": 0.0992955431643138,
+              "desviacion_maxima": 0.09928257039487362,
+              "fuera_de_banda": [
+                "CETES28",
+                "SPY"
+              ],
+              "efectivo": 5.192460537335137,
+              "a_cetes28_por_redondeo": 0.09928257039487362,
+              "instrumentos": 25
+            },
+            "GBM+ (fracciones en ETF del SIC)": {
+              "desviacion_total": 0.008146559015941615,
+              "desviacion_maxima": 0.008132570394873612,
+              "fuera_de_banda": [],
+              "efectivo": 5.598801188461948,
+              "a_cetes28_por_redondeo": 0.008132570394873612,
+              "instrumentos": 25
+            }
+          },
+          "1000000": {
+            "BBVA (títulos enteros)": {
+              "desviacion_total": 0.017117217341656686,
+              "desviacion_maxima": 0.017112570394873627,
+              "fuera_de_banda": [],
+              "efectivo": 9.310657372465357,
+              "a_cetes28_por_redondeo": 0.017112570394873627,
+              "instrumentos": 25
+            },
+            "GBM+ (fracciones en ETF del SIC)": {
+              "desviacion_total": 0.001583715279674526,
+              "desviacion_maxima": 0.0015825703948736114,
+              "fuera_de_banda": [],
+              "efectivo": 2.306533408118412,
+              "a_cetes28_por_redondeo": 0.0015825703948736114,
+              "instrumentos": 25
+            }
+          }
+        }
+      }
+    }
+  },
+  "monto_minimo_bbva": {
+    "1/N": 1000000,
+    "tendencia": 1000000
+  },
+  "datos": {
+    "copia": "cartera_total/2026-12-01",
+    "huella": "7a5daf5a23f877fbda29448edbe807187cd341918adc7588028f4ceafa48e960",
+    "codigo": {
+      "commit": "232c0e03748f6ac54ce8061d8a4a6a4ff22a13fc",
+      "cambios_sin_registrar": true
+    }
+  }
+}

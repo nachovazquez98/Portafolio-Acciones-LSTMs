@@ -1,0 +1,46 @@
+{
+  "market": "us",
+  "experiment": "E9",
+  "benchmark": "^GSPC",
+  "rows": [
+    {
+      "horizon": 5,
+      "sharpe_larga": 0.5940477252601277,
+      "ir_frente_universo": 0.06292493478536308,
+      "p_ir_universo": 0.10631229235880399,
+      "ir_frente_indice": 0.30391857090776575,
+      "activo_anual_universo": 0.011461322612467724,
+      "activo_anual_indice": 0.08249520558045417,
+      "rotacion": 1.031372549019608,
+      "semanas": 255,
+      "desde": "2021-10-21",
+      "hasta": "2026-11-12"
+    },
+    {
+      "horizon": 10,
+      "sharpe_larga": 0.7134712422046572,
+      "ir_frente_universo": 0.15510573197708757,
+      "p_ir_universo": 0.15614617940199335,
+      "ir_frente_indice": 0.4122845211969557,
+      "activo_anual_universo": 0.02480815014696612,
+      "activo_anual_indice": 0.10406829501392208,
+      "rotacion": 0.4868766404199475,
+      "semanas": 254,
+      "desde": "2021-10-21",
+      "hasta": "2026-11-05"
+    },
+    {
+      "horizon": 21,
+      "sharpe_larga": 0.5245613198223285,
+      "ir_frente_universo": -0.22578949273200644,
+      "p_ir_universo": 0.43853820598006643,
+      "ir_frente_indice": 0.16613801873489586,
+      "activo_anual_universo": -0.03250061133264099,
+      "activo_anual_indice": 0.040629480110285096,
+      "rotacion": 0.242063492063492,
+      "semanas": 252,
+      "desde": "2021-10-21",
+      "hasta": "2026-10-22"
+    }
+  ]
+}

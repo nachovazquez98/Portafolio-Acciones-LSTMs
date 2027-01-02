@@ -1,0 +1,158 @@
+{
+ "creado": "2027-01-02T10:46:47+00:00",
+ "modelo": "@cf/google/gemma-4-26b-a4b-it",
+ "respuestas": {
+  "a9bcd278dba7cbaf85852daa7f9e43df": {
+   "pregunta": "¿Qué es un ETF?",
+   "texto": "Un ETF es un fondo cotizado en bolsa (*exchange-traded fund*) [2]. Este es un fondo que replica un índice o una canasta de activos y se puede comprar y vender en la bolsa de valores como si fuera una acción [2]. En México, estos instrumentos también se conocen como TRAC [2]."
+  },
+  "0f3db36c3973dc8d545e9ae73f9e8f88": {
+   "pregunta": "¿Qué son los CETES?",
+   "texto": "Los CETES son Certificados de la Tesorería de la Federación [5]. Se trata de deuda del Gobierno Federal de corto plazo con un valor nominal de 10 pesos [5]. Estos instrumentos se compran a descuento, lo que significa que su rendimiento es la diferencia entre el precio de compra y el valor nominal al momento del vencimiento [5]. Sus plazos principales son de 28, 91, 182 y 364 días [5]."
+  },
+  "1d58c0c8a83081e4abcde61019d2915f": {
+   "pregunta": "¿Cómo se guarda la cartera para la siguiente quincena?",
+   "texto": "La cartera se guarda descargando un archivo llamado `mi_cartera.json` en el dispositivo del usuario [1, 6]. Este archivo contiene la aportación, la opción de inversión, el horizonte y el porcentaje de cada meta, además de los costos de la plataforma y los montos por meta e instrumento [1]. En la siguiente quincena, se debe cargar dicho archivo en el panel para restablecer la información capturada [6]. Es importante considerar que el panel no guarda la cartera en el servidor, por lo que la información se pierde al cerrar la página si no se descarga [1]."
+  },
+  "4b52d845c27734b340451fee69ce1269": {
+   "pregunta": "¿Qué acciones podrían subir más que el promedio en 2 semanas, según el modelo?",
+   "texto": "Las acciones que el modelo espera que suban más que el promedio en un plazo de 2 semanas son CEMEXCPO, ASURB, PE&OLES, GAPB y KIMBERA [1]. CEMEXCPO presenta un rendimiento de +0.6 puntos porcentuales frente al promedio, seguido de ASURB con +0.5 puntos porcentuales, PE&OLES con +0.4 puntos porcentuales, GAPB con +0.3 puntos porcentuales y KIMBERA con +0.2 puntos porcentuales [1]. Este es un pronóstico del modelo para comparar acciones entre sí y no una recomendación de compra [1]. El nivel de evidencia para este plazo de 2 semanas es moderada [1]."
+  },
+  "7ea14c961c2885abe8b44a9b3e56039e": {
+   "pregunta": "¿Qué tan confiable es el pronóstico de CEMEXCPO?",
+   "texto": "El nivel de evidencia para el pronóstico de CEMEXCPO es moderado [1]. El rango entre el escenario pesimista y el optimista tiene una cobertura nominal de 80% y el modelo ordena las acciones entre sí [1]. El pronóstico es para el mercado «México: las 20 acciones más negociadas (lista que se actualiza cada día)» [1]."
+  },
+  "6759705366da74c357e92ace39d458c2": {
+   "pregunta": "¿Cuál fue el rendimiento de CEMEXCPO en los últimos 12 meses?",
+   "texto": "El rendimiento de CEMEXCPO en los últimos 12 meses fue de −16.7% [1]."
+  },
+  "cfa069072a3b891005b73ce1f2e4e5fd": {
+   "pregunta": "¿Por qué EE. UU. no tiene pronóstico vigente?",
+   "texto": "Los mercados de EE. UU. se encuentran suspendidos porque el modelo no superó la prueba de rentabilidad después de costos [2]. En el caso de las 12 empresas más grandes por valor en bolsa, la cartera long-short no es rentable de forma significativa neta de costos [2]. Para otros grupos, como las 25 con todas las familias o las 100 con todas las familias, el estado es en observación [1]. Solo los mercados con estado activo tienen pronóstico vigente [2]."
+  },
+  "ab8c619a451ce40c3e2860e0cd60e276": {
+   "pregunta": "¿Por qué la meta a 1 año no lleva renta variable y la meta a año y medio sí?",
+   "texto": "La herramienta elige la combinación con el mayor cuantil 5% del rendimiento real acumulado, que es el resultado que se superó en el 95% de los periodos simulados y representa un escenario desfavorable [6, 7]. Para una meta de 1 año, la elección con los valores de ejemplo es sólo deuda de gobierno, la cual tiene un escenario desfavorable de −2.3% y un escenario central de +0.8% [1]. En cambio, para una meta a año y medio, la combinación propuesta incluye un 10% en renta variable, que son instrumentos como NAFTRAC o IVVPESO, y un 90% en deuda del gobierno [1]. Esta diferencia ocurre porque la herramienta busca maximizar la seguridad primero mediante el cuantil 5% [6]."
+  },
+  "1d41a0384b38571062a3ff3d566f74ba": {
+   "pregunta": "¿Cuál es el escenario desfavorable de una meta a 5 años?",
+   "texto": "El escenario desfavorable para una meta a 5 años es −0.4% [1]. Este valor representa el cuantil 5%, que es el resultado que se superó en el 95% de los periodos simulados y funciona como un criterio de elección para representar un escenario desfavorable [2]."
+  },
+  "ca0281d58abd8159fad6655886ca259f": {
+   "pregunta": "¿Cuántos ETF del SIC se pueden comprar?",
+   "texto": "Se pueden comprar 55 ETF del SIC [3]. Estos son instrumentos que cotizan en el Sistema Internacional de Cotizaciones de la BMV y permiten comprar en pesos valores listados en el extranjero [1]."
+  },
+  "88c20b2efb0d0fe21785053f9bafb262": {
+   "pregunta": "¿Qué significa que CEMEXCPO tenga +0.6 puntos porcentuales frente al promedio?",
+   "texto": "Significa que el modelo espera que el rendimiento de CEMEXCPO sea superior al promedio de las 20 emisoras del universo en ese plazo [1, 2]. En el mercado de las 20 acciones más negociadas, este valor indica la diferencia de rendimiento esperado para un horizonte de 2 semanas [1]. El modelo ordena las acciones entre sí para comparar su desempeño relativo frente al promedio del grupo [2]. El rango entre el escenario pesimista y el optimista tiene una cobertura nominal de 80% [1]."
+  },
+  "21a468c2fab6de700a2acff4a076d427": {
+   "pregunta": "¿Qué significa que la meta a 5 años supere a la inflación en 94% de los periodos?",
+   "texto": "Significa que el rendimiento real acumulado de la combinación propuesta superó al aumento generalizado de los precios en el 94% de las simulaciones realizadas [1]. El rendimiento real es la medida del rendimiento después de descontar la inflación [2]. En este caso, la combinación para una meta a 5 años consiste en un 50% en renta variable, que son acciones de México e EE. UU., y un 50% en deuda del gobierno [1]. La simulación utiliza precios del 1 de enero de 2004 al 31 de diciembre de 2026 [1]."
+  },
+  "040eee7a97377749832f6ed93bbda124": {
+   "pregunta": "¿Qué es una FIBRA?",
+   "texto": "Una FIBRA es un Fideicomiso de Inversión en Bienes Raíces [1]. Este instrumento invierte en inmuebles para arrendamiento y tiene la obligación de distribuir al menos 95% de su resultado fiscal [1]. Sus certificados cotizan en la bolsa [1]."
+  },
+  "d17121f98774dbe6af37ecd616fe8250": {
+   "pregunta": "¿Qué diferencia hay entre un Bono M y un Udibono?",
+   "texto": "El Bono M tiene una tasa de interés fija, mientras que el Udibono tiene una tasa de interés real fija [1, 3]. El Udibono es un bono de desarrollo del Gobierno Federal denominado en UDIS que protege contra la inflación [1]. Por su parte, el Bono M es un bono de desarrollo del Gobierno Federal con un valor nominal de 100 pesos e intereses cada 182 días [3]. El precio del Bono M cambia con las tasas de mercado antes de su vencimiento [3]."
+  },
+  "a60b00f2d871de2b930cdba006af2ace": {
+   "pregunta": "¿Qué es el SIC?",
+   "texto": "El SIC es el Sistema Internacional de Cotizaciones de la BMV [1]. Este sistema permite comprar en México, utilizando pesos, valores que están listados en el extranjero, como los ETF de EE. UU. [1]. Un ETF es un fondo que cotiza en bolsa y permite invertir en diversos activos [1]."
+  },
+  "072051d8f66c7c3821bb8a23c0dd629d": {
+   "pregunta": "¿Qué es Cetesdirecto y desde cuánto se puede invertir?",
+   "texto": "Cetesdirecto es la plataforma del Gobierno Federal para comprar valores gubernamentales sin intermediario [6]. Se puede invertir desde 100 pesos [1, 6]. Los instrumentos disponibles en esta plataforma incluyen CETES, Bonos M, Udibonos y Bondes [1]."
+  },
+  "7cc3ececda9dd8620f4aa7066b381aa7": {
+   "pregunta": "¿Para qué sirve diversificar?",
+   "texto": "Diversificar sirve para limitar la caída en la cartera [4]. En pesos, diversificar por clase de activo y seguir la tendencia ayuda a reducir las pérdidas [4]. La herramienta reparte el presupuesto por clase de activo, similar a la asignación estratégica de la banca patrimonial [5]."
+  },
+  "7d809edfa442be6c679c1b54f04c38d1": {
+   "pregunta": "¿Qué acciones tienen el mayor rendimiento esperado?",
+   "texto": "Para el plazo de 2 semanas, las acciones con mayor rendimiento esperado son CEMEXCPO, ASURB, PE&OLES, GAPB y KIMBERA [4]. Estas cifras representan puntos porcentuales frente al promedio del grupo [4]. Para el plazo de 1 mes, las acciones con mayor rendimiento esperado son ASURB, CEMEXCPO, GAPB, PE&OLES y KIMBERA [4]. El rendimiento esperado es la mediana del rendimiento que estima el modelo para un horizonte determinado [2]."
+  },
+  "2022b29711f05b1e9dd3c6edc07cfd30": {
+   "pregunta": "¿Qué acciones tienen el menor rendimiento esperado?",
+   "texto": "Las acciones con el menor rendimiento esperado dependen del plazo consultado [1]. Para un plazo de 2 semanas, las acciones son AMXB (−0.4 puntos porcentuales frente al promedio), GFNORTEO (−0.3 puntos porcentuales frente al promedio), AC (−0.2 puntos porcentuales frente al promedio), GMEXICOB (−0.2 puntos porcentuales frente al promedio) y RA (−0.2 puntos porcentuales frente al promedio) [1]. Para un plazo de 1 mes, las acciones son GFNORTEO (−0.6 puntos porcentuales frente al promedio), BBAJIOO (−0.6 puntos porcentuales frente al promedio), RA (−0.5 puntos porcentuales frente al promedio), AMXB (−0.5 puntos porcentuales frente al promedio) y GMEXICOB (−0.4 puntos porcentuales frente al promedio) [1]. El rendimiento esperado es la mediana del rendimiento que estima el modelo para un horizonte determinado [3]."
+  },
+  "afb65e56eb2300d19547f0bc40bb908d": {
+   "pregunta": "¿Qué acciones podrían subir más que el promedio, según el modelo?",
+   "texto": "Para el plazo de 2 semanas, las acciones que el modelo espera que suban más que el promedio son CEMEXCPO, ASURB, PE&OLES, GAPB y KIMBERA [1]. En el plazo de 1 mes, las acciones con mayor rendimiento esperado frente al promedio son ASURB, CEMEXCPO, GAPB, PE&OLES y KIMBERA [1]. Estos resultados son un pronóstico del modelo para comparar acciones entre sí y no constituyen una recomendación de compra ni un pronóstico del precio [1]. Para decidir cuánto invertir en cada meta, se debe remitir a «Inversión por metas» [6]."
+  },
+  "1682952ebbf79a8a29552a612fb4f9f8": {
+   "pregunta": "¿Qué cartera tiene rendimientos mayores que los CETES?",
+   "texto": "No hay respaldo para esa pregunta en el material del proyecto."
+  },
+  "aad1348b07d8492d13525128ad52c195": {
+   "pregunta": "¿Qué nivel de evidencia tiene el pronóstico vigente?",
+   "texto": "El pronóstico vigente tiene evidencia moderada [1]. Esta evidencia se presenta para los plazos de 2 semanas y de 1 mes [1]. La evidencia es el resultado de la evaluación semanal fuera de muestra de cada mercado [8]. Sin evidencia en un horizonte determinado, la herramienta no emite señales [8]."
+  },
+  "52b79bd1bd4743152980f252be4dbdb9": {
+   "pregunta": "¿Qué mercados tienen pronóstico vigente?",
+   "texto": "Sólo el mercado de «México: las 20 acciones más negociadas (lista que se actualiza cada día)» tiene pronóstico vigente [1]. Este mercado se encuentra en estado activo con evidencia moderada en plazos de 10 y 21 días [1]. Los demás mercados del panel se encuentran suspendidos o son de referencia metodológica [1]."
+  },
+  "f01209bf96723221d9a6215e946396fe": {
+   "pregunta": "¿Cuántos instrumentos de deuda del gobierno hay en Cetesdirecto?",
+   "texto": "Hay 13 instrumentos de deuda del gobierno federal en Cetesdirecto [4]. Estos se dividen en 4 CETES, 5 Bonos M y 4 Udibonos [4]."
+  },
+  "98ef31a06c329e9c8ef1304a07bcbe07": {
+   "pregunta": "¿Qué proporción en renta variable resulta para una meta a 5 años?",
+   "texto": "La proporción en renta variable para una meta a 5 años es del 50% [1]. Esta combinación se compone de un 50% en renta variable (NAFTRAC e IVVPESO) y un 50% en deuda del gobierno (CETES, Bonos M y Udibonos en Cetesdirecto) [1]."
+  },
+  "664a81045369a410de3587ff9d577e85": {
+   "pregunta": "¿Cuál es el escenario desfavorable de una meta a 3 años?",
+   "texto": "El escenario desfavorable para una meta a 3 años es −3.5% [1]. Este valor representa el cuantil 5%, que es el resultado que se superó en el 95% de los periodos simulados y funciona como un criterio de seguridad [2]. En la combinación propuesta para este plazo, se utiliza un 20% en renta variable (acciones de México e EE. UU. en pesos) y un 80% en deuda del gobierno [1]."
+  },
+  "e6711b7d985abab6c59b75bec57255ac": {
+   "pregunta": "¿Cuánto rinde sólo deuda en Cetesdirecto frente a la combinación con renta variable?",
+   "texto": "El rendimiento varía según el plazo de la meta [1]. Para una meta a 5 años, la combinación con renta variable tiene un escenario central de +8.9%, mientras que sólo deuda en Cetesdirecto tiene un escenario central de +3.4% [1]. En una meta a 3 años, la combinación rinde un escenario central de +3.7% frente a un +2.2% de sólo deuda en Cetesdirecto [1]. Para una meta a 1 año, la combinación presenta un escenario central de +0.8% y sólo deuda en Cetesdirecto un +0.8% [1]. En metas de 1 a 12 meses, la elección de la herramienta es sólo deuda en Cetesdirecto con cualquier monto desde 200 pesos [4]."
+  },
+  "c7911497f4d23edcf8e4b598ac50b0c4": {
+   "pregunta": "¿Cómo se usa la sección «Inversión por metas»?",
+   "texto": "La sección «Inversión por metas» se recorre en siete pasos numerados en el panel [1]. El procedimiento inicia con la carga opcional de una cartera guardada mediante un archivo llamado `mi_cartera.json` [3]. Después, se debe ingresar la aportación total de la quincena en pesos, elegir la opción de inversión y definir el horizonte y porcentaje para cada meta de corto, mediano y largo plazo [3]. Posteriormente, se debe indicar el nombre de la plataforma de renta variable y sus costos [3]. La herramienta muestra una recomendación por meta con la proporción de renta variable y deuda gubernamental, seguida de los montos actuales y la tabla de compra de la quincena [3]. Finalmente, se puede guardar la cartera descargando un nuevo archivo con los montos posteriores a la compra [3]."
+  },
+  "294bbf95ca61686529d8143cffac60ea": {
+   "pregunta": "¿Dónde se consultan las comisiones de una plataforma?",
+   "texto": "Las comisiones se consultan en la Guía de Servicios de Inversión de la plataforma o en su contrato [3]. Específicamente, se debe revisar la sección de comisiones del servicio de ejecución de operaciones, sin asesoría [1]. Los contratos de adhesión de las entidades financieras pueden consultarse en el Registro de Contratos de Adhesión (RECA) de CONDUSEF [1]. Si ya se realizó una compra, el comprobante o el estado de cuenta permiten verificar la comisión cobrada y su IVA [1]."
+  },
+  "3326a5a650b5c143b561ae694a525806": {
+   "pregunta": "¿Qué hacer si no se conocen los costos de la plataforma?",
+   "texto": "Se emplean valores de ejemplo y estos se sustituyen al confirmarlos [1]. El panel indica cuándo los costos son de ejemplo y cuándo fueron capturados por el usuario [1]. Mientras un costo no se confirma, la recomendación puede calcularse con dos valores para conocer su efecto [4]. Los valores iniciales de la plataforma de renta variable y sus costos son de ejemplo [3]."
+  },
+  "64e7673e531c11064bf0be4d13884b3d": {
+   "pregunta": "¿De dónde se obtiene el valor actual de las inversiones?",
+   "texto": "El valor actual de cada instrumento se obtiene de la sección de posiciones o estado de cuenta de Cetesdirecto y de la plataforma [4]."
+  },
+  "e501454fe8292b804371f21abfa8de55": {
+   "pregunta": "¿Qué ocurre con el dinero que no alcanza un título?",
+   "texto": "El dinero que no alcanza un título se asigna a CETES [5]. Lo que no alcanza para un título se queda en CETES [7]. El remanente menor a un CETE se suma a la aportación de la quincena siguiente [5]. En el caso de la regla de compra con acumulación, si el saldo no alcanza un título del instrumento con mayor déficit, no se compra ningún otro y el saldo se conserva para la quincena siguiente [3]."
+  },
+  "9ae5e03037b239a6136876ae0f4227f6": {
+   "pregunta": "¿Qué hacer si la aplicación se suspendió por inactividad?",
+   "texto": "Debe presionar el botón «Yes, get this app back up!» [7]. La aplicación se reactiva en alrededor de un minuto [7]. Este proceso ocurre cuando Streamlit Community Cloud suspende las aplicaciones que no reciben visitas durante 12 horas [7]."
+  },
+  "d8fa8858cca212a9175550e59ceef9ec": {
+   "pregunta": "¿Dónde se ven los pronósticos de las acciones?",
+   "texto": "Los pronósticos de rendimiento relativo por mercado se encuentran en la pestaña «Pronósticos» dentro de la sección de Análisis de mercados [1]. Esta sección solo muestra información para los mercados que tienen un estado «activo» [1]. En la pestaña «Análisis por emisora», el apartado «Preguntas sobre …» permite consultar la ficha de datos de un instrumento específico, la cual incluye su pronóstico [1]. Para consultar un instrumento en particular, es suficiente con escribir su clave o parte de su nombre en la caja de texto de la sección de Preguntas [1]."
+  },
+  "58b0b7de1fd94803d1bd49350812ffad": {
+   "pregunta": "¿Qué significa la señal de compra del modelo?",
+   "texto": "La señal de compra se aplica al 20% de las emisoras con mayor rendimiento esperado del universo [1]. Esta señal solo se emite en horizontes que cuentan con evidencia [1]. El modelo ordena las acciones entre sí para identificar cuáles tienen el mayor rendimiento esperado frente al promedio del grupo [6]. Es importante considerar que la señal es un pronóstico del modelo y no una recomendación de compra [6]. Para decidir cuánto invertir en cada meta, se debe remitir a «Inversión por metas» [6]."
+  },
+  "239fac5bcbe3a1c51f881ec34ae92580": {
+   "pregunta": "¿Qué significan los escenarios pesimista y optimista?",
+   "texto": "Los escenarios pesimista y optimista son los percentiles 10 y 90 del rendimiento estimado [1]. El rango comprendido entre ambos valores tiene una cobertura nominal de 80% [1]. Estos escenarios se estiman mediante una regresión cuantil, que es un método estadístico para calcular rangos de valores [3]. El escenario central de estos tres valores sirve para ordenar los activos [3]."
+  },
+  "3d6eafc4fdb422a0e2f65659fe1766c9": {
+   "pregunta": "¿Por qué un mercado no tiene señales?",
+   "texto": "Un mercado no tiene señales si no presenta evidencia o si su estado es suspendido [4, 6]. La evidencia es el resultado de la evaluación semanal fuera de muestra de cada mercado [6]. Si no hay evidencia en un horizonte determinado, la herramienta no emite señal [6]. Además, un mercado puede estar suspendido si el modelo no superó la prueba de rentabilidad después de costos [4]."
+  },
+  "5255385577c197ada3f781a5d1c20663": {
+   "pregunta": "¿Cómo se decide la proporción de renta variable de cada meta?",
+   "texto": "La proporción de renta variable y deuda gubernamental para cada meta se indica en un resumen dentro de la sección de recomendación por meta [1]. Este resumen muestra la combinación de instrumentos para cada horizonte de tiempo y los resultados de las simulaciones [1]. Para decidir cuánto invertir en cada meta, se debe remitir a la sección de «Inversión por metas» [7]. La herramienta propone estas combinaciones basándose en el plazo de cada meta [4]."
+  }
+ }
+}

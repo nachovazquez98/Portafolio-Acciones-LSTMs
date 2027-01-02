@@ -1,0 +1,1665 @@
+{
+  "market": "cartera_total",
+  "experiment": "E27",
+  "grupos": {
+    "S&P 500": [
+      [
+        "SPY",
+        "CSPX.MX"
+      ],
+      [
+        "IVVPESOISHRS.MX"
+      ]
+    ],
+    "S&P/BMV IPC": [
+      [
+        "NAFTRACISHRS.MX",
+        "MEXTRAC09.MX"
+      ]
+    ]
+  },
+  "h6": [
+    {
+      "año": 2021,
+      "indice": "S&P 500",
+      "miembros": [
+        "SPY",
+        "CSPX.MX"
+      ],
+      "rend_3a": {
+        "SPY": 0.19250448815940943,
+        "CSPX.MX": 0.1978924360883445
+      },
+      "por_costo": "CSPX.MX",
+      "por_liquidez": "SPY",
+      "siguiente_12m": {
+        "SPY": 0.2522649690389811,
+        "CSPX.MX": 0.25782209332961736
+      },
+      "costo_menos_liquidez": 0.005557124290636262,
+      "costo_menos_promedio": 0.002778562145318131
+    },
+    {
+      "año": 2021,
+      "indice": "S&P/BMV IPC",
+      "miembros": [
+        "NAFTRACISHRS.MX",
+        "MEXTRAC09.MX"
+      ],
+      "rend_3a": {
+        "NAFTRACISHRS.MX": -0.07167217784494884,
+        "MEXTRAC09.MX": -0.048092750966284147
+      },
+      "por_costo": "MEXTRAC09.MX",
+      "por_liquidez": "NAFTRACISHRS.MX",
+      "siguiente_12m": {
+        "NAFTRACISHRS.MX": 0.26243179440665654,
+        "MEXTRAC09.MX": 0.1875165272434045
+      },
+      "costo_menos_liquidez": -0.07491526716325203,
+      "costo_menos_promedio": -0.037457633581626015
+    },
+    {
+      "año": 2022,
+      "indice": "S&P 500",
+      "miembros": [
+        "SPY",
+        "CSPX.MX"
+      ],
+      "rend_3a": {
+        "SPY": 0.2586608509191746,
+        "CSPX.MX": 0.2269702328723712
+      },
+      "por_costo": "SPY",
+      "por_liquidez": "SPY",
+      "siguiente_12m": {
+        "SPY": -0.17323478036026807,
+        "CSPX.MX": -0.19523207380200658
+      },
+      "costo_menos_liquidez": 0.0,
+      "costo_menos_promedio": 0.010998646720869254
+    },
+    {
+      "año": 2023,
+      "indice": "S&P 500",
+      "miembros": [
+        "SPY",
+        "CSPX.MX"
+      ],
+      "rend_3a": {
+        "SPY": 0.12080774312159161,
+        "CSPX.MX": 0.07121527873144073
+      },
+      "por_costo": "SPY",
+      "por_liquidez": "SPY",
+      "siguiente_12m": {
+        "SPY": 0.1069716329906718,
+        "CSPX.MX": 0.07713678071823593
+      },
+      "costo_menos_liquidez": 0.0,
+      "costo_menos_promedio": 0.014917426136217937
+    },
+    {
+      "año": 2024,
+      "indice": "S&P 500",
+      "miembros": [
+        "SPY",
+        "CSPX.MX"
+      ],
+      "rend_3a": {
+        "SPY": 0.07308197647386676,
+        "CSPX.MX": -0.008887919686375388
+      },
+      "por_costo": "SPY",
+      "por_liquidez": "SPY",
+      "siguiente_12m": {
+        "SPY": 0.4500830315199349,
+        "CSPX.MX": 0.4809566668009335
+      },
+      "costo_menos_liquidez": 0.0,
+      "costo_menos_promedio": -0.015436817640499312
+    },
+    {
+      "año": 2025,
+      "indice": "S&P 500",
+      "miembros": [
+        "SPY",
+        "CSPX.MX"
+      ],
+      "rend_3a": {
+        "SPY": 0.17866657188324153,
+        "CSPX.MX": 0.0743474348445535
+      },
+      "por_costo": "SPY",
+      "por_liquidez": "SPY",
+      "siguiente_12m": {
+        "SPY": -0.01403246218031895,
+        "CSPX.MX": -0.03979935530972478
+      },
+      "costo_menos_liquidez": 0.0,
+      "costo_menos_promedio": 0.012883446564702916
+    }
+  ],
+  "h7": [
+    {
+      "periodo": "principal",
+      "k": 1,
+      "cartera": "1/N",
+      "diversificacion": {
+        "E25": {
+          "Acciones globales": {
+            "volatilidad": 0.15385817363626075,
+            "indices_distintos_medios": 0.9626865671641791,
+            "instrumentos_medios": 0.9626865671641791,
+            "al_final": [
+              "SPY"
+            ]
+          },
+          "Acciones México": {
+            "volatilidad": 0.16057166565434813,
+            "indices_distintos_medios": 0.9850746268656716,
+            "instrumentos_medios": 0.9850746268656716,
+            "al_final": [
+              "NAFTRACISHRS.MX"
+            ]
+          }
+        },
+        "un vehículo por índice": {
+          "Acciones globales": {
+            "volatilidad": 0.15385817363626075,
+            "indices_distintos_medios": 0.9626865671641791,
+            "instrumentos_medios": 0.9626865671641791,
+            "al_final": [
+              "SPY"
+            ]
+          },
+          "Acciones México": {
+            "volatilidad": 0.16057166565434813,
+            "indices_distintos_medios": 0.9850746268656716,
+            "instrumentos_medios": 0.9850746268656716,
+            "al_final": [
+              "NAFTRACISHRS.MX"
+            ]
+          }
+        }
+      },
+      "equivalencia": {
+        "E25": "puntual",
+        "un vehículo por índice": "puntual"
+      },
+      "rendimiento": {
+        "E25": 0.07267872283020016,
+        "un vehículo por índice": 0.07267872283020016
+      },
+      "caida": {
+        "E25": -0.08192485400303617,
+        "un vehículo por índice": -0.08192485400303617
+      },
+      "ic90_frente_completa": {
+        "E25": [
+          -0.010625030772080418,
+          0.009992790183913806
+        ],
+        "un vehículo por índice": [
+          -0.010211423570574472,
+          0.009828255525468645
+        ]
+      },
+      "seguimiento": {
+        "E25": 0.027453725271019348,
+        "un vehículo por índice": 0.027453725271019348
+      },
+      "dif_seguimiento_ic90": [
+        0.0,
+        0.0
+      ],
+      "completa": 0.0728736847267677,
+      "caida_completa": -0.10091804143004413
+    },
+    {
+      "periodo": "principal",
+      "k": 1,
+      "cartera": "tendencia",
+      "diversificacion": {
+        "E25": {
+          "Acciones globales": {
+            "volatilidad": 0.15385817363626075,
+            "indices_distintos_medios": 0.9626865671641791,
+            "instrumentos_medios": 0.9626865671641791,
+            "al_final": [
+              "SPY"
+            ]
+          },
+          "Acciones México": {
+            "volatilidad": 0.16057166565434813,
+            "indices_distintos_medios": 0.9850746268656716,
+            "instrumentos_medios": 0.9850746268656716,
+            "al_final": [
+              "NAFTRACISHRS.MX"
+            ]
+          }
+        },
+        "un vehículo por índice": {
+          "Acciones globales": {
+            "volatilidad": 0.15385817363626075,
+            "indices_distintos_medios": 0.9626865671641791,
+            "instrumentos_medios": 0.9626865671641791,
+            "al_final": [
+              "SPY"
+            ]
+          },
+          "Acciones México": {
+            "volatilidad": 0.16057166565434813,
+            "indices_distintos_medios": 0.9850746268656716,
+            "instrumentos_medios": 0.9850746268656716,
+            "al_final": [
+              "NAFTRACISHRS.MX"
+            ]
+          }
+        }
+      },
+      "equivalencia": {
+        "E25": "demostrada",
+        "un vehículo por índice": "demostrada"
+      },
+      "rendimiento": {
+        "E25": 0.06803009523141168,
+        "un vehículo por índice": 0.06803009523141168
+      },
+      "caida": {
+        "E25": -0.053639027727185096,
+        "un vehículo por índice": -0.053639027727185096
+      },
+      "ic90_frente_completa": {
+        "E25": [
+          -0.002814010750488404,
+          0.015660631880705565
+        ],
+        "un vehículo por índice": [
+          -0.002685483552381948,
+          0.015609957969596137
+        ]
+      },
+      "seguimiento": {
+        "E25": 0.02099157393255724,
+        "un vehículo por índice": 0.02099157393255724
+      },
+      "dif_seguimiento_ic90": [
+        0.0,
+        0.0
+      ],
+      "completa": 0.061533739581115965,
+      "caida_completa": -0.06754634846458085
+    },
+    {
+      "periodo": "principal",
+      "k": 2,
+      "cartera": "1/N",
+      "diversificacion": {
+        "E25": {
+          "Acciones globales": {
+            "volatilidad": 0.1359210813363213,
+            "indices_distintos_medios": 1.5820895522388059,
+            "instrumentos_medios": 1.791044776119403,
+            "al_final": [
+              "IVVPESOISHRS.MX",
+              "SPY"
+            ]
+          },
+          "Acciones México": {
+            "volatilidad": 0.18509502619514512,
+            "indices_distintos_medios": 1.6044776119402986,
+            "instrumentos_medios": 1.9029850746268657,
+            "al_final": [
+              "NAFTRACISHRS.MX",
+              "WALMEX.MX"
+            ]
+          }
+        },
+        "un vehículo por índice": {
+          "Acciones globales": {
+            "volatilidad": 0.13954612277628026,
+            "indices_distintos_medios": 1.8432835820895523,
+            "instrumentos_medios": 1.8432835820895523,
+            "al_final": [
+              "IWM",
+              "SPY"
+            ]
+          },
+          "Acciones México": {
+            "volatilidad": 0.18299779916455144,
+            "indices_distintos_medios": 1.9701492537313432,
+            "instrumentos_medios": 1.9701492537313432,
+            "al_final": [
+              "NAFTRACISHRS.MX",
+              "WALMEX.MX"
+            ]
+          }
+        }
+      },
+      "equivalencia": {
+        "E25": "puntual",
+        "un vehículo por índice": "puntual"
+      },
+      "rendimiento": {
+        "E25": 0.07129966245612773,
+        "un vehículo por índice": 0.07042843984324487
+      },
+      "caida": {
+        "E25": -0.09673497197738368,
+        "un vehículo por índice": -0.09373483866520349
+      },
+      "ic90_frente_completa": {
+        "E25": [
+          -0.010068289475485891,
+          0.007219698068354479
+        ],
+        "un vehículo por índice": [
+          -0.011297004200356077,
+          0.0067915659119823875
+        ]
+      },
+      "seguimiento": {
+        "E25": 0.01957442914438261,
+        "un vehículo por índice": 0.02118176280596748
+      },
+      "dif_seguimiento_ic90": [
+        -0.0005205833511219606,
+        0.004044732237328994
+      ],
+      "completa": 0.0728736847267677,
+      "caida_completa": -0.10091804143004413
+    },
+    {
+      "periodo": "principal",
+      "k": 2,
+      "cartera": "tendencia",
+      "diversificacion": {
+        "E25": {
+          "Acciones globales": {
+            "volatilidad": 0.1359210813363213,
+            "indices_distintos_medios": 1.5820895522388059,
+            "instrumentos_medios": 1.791044776119403,
+            "al_final": [
+              "IVVPESOISHRS.MX",
+              "SPY"
+            ]
+          },
+          "Acciones México": {
+            "volatilidad": 0.18509502619514512,
+            "indices_distintos_medios": 1.6044776119402986,
+            "instrumentos_medios": 1.9029850746268657,
+            "al_final": [
+              "NAFTRACISHRS.MX",
+              "WALMEX.MX"
+            ]
+          }
+        },
+        "un vehículo por índice": {
+          "Acciones globales": {
+            "volatilidad": 0.13954612277628026,
+            "indices_distintos_medios": 1.8432835820895523,
+            "instrumentos_medios": 1.8432835820895523,
+            "al_final": [
+              "IWM",
+              "SPY"
+            ]
+          },
+          "Acciones México": {
+            "volatilidad": 0.18299779916455144,
+            "indices_distintos_medios": 1.9701492537313432,
+            "instrumentos_medios": 1.9701492537313432,
+            "al_final": [
+              "NAFTRACISHRS.MX",
+              "WALMEX.MX"
+            ]
+          }
+        }
+      },
+      "equivalencia": {
+        "E25": "demostrada",
+        "un vehículo por índice": "demostrada"
+      },
+      "rendimiento": {
+        "E25": 0.06343048260418427,
+        "un vehículo por índice": 0.0647201096504968
+      },
+      "caida": {
+        "E25": -0.060212341882099674,
+        "un vehículo por índice": -0.05717041234885967
+      },
+      "ic90_frente_completa": {
+        "E25": [
+          -0.006708926920727064,
+          0.010795948901386567
+        ],
+        "un vehículo por índice": [
+          -0.005504524875450945,
+          0.011963387275062139
+        ]
+      },
+      "seguimiento": {
+        "E25": 0.016187105458969633,
+        "un vehículo por índice": 0.016128933034757858
+      },
+      "dif_seguimiento_ic90": [
+        -0.001046614192220609,
+        0.0009252315047884615
+      ],
+      "completa": 0.061533739581115965,
+      "caida_completa": -0.06754634846458085
+    },
+    {
+      "periodo": "principal",
+      "k": 3,
+      "cartera": "1/N",
+      "diversificacion": {
+        "E25": {
+          "Acciones globales": {
+            "volatilidad": 0.14235296636791328,
+            "indices_distintos_medios": 2.3805970149253732,
+            "instrumentos_medios": 2.671641791044776,
+            "al_final": [
+              "CSPX.MX",
+              "IVVPESOISHRS.MX",
+              "SPY"
+            ]
+          },
+          "Acciones México": {
+            "volatilidad": 0.16318138665348964,
+            "indices_distintos_medios": 2.7761194029850746,
+            "instrumentos_medios": 2.925373134328358,
+            "al_final": [
+              "GFNORTEO.MX",
+              "NAFTRACISHRS.MX",
+              "WALMEX.MX"
+            ]
+          }
+        },
+        "un vehículo por índice": {
+          "Acciones globales": {
+            "volatilidad": 0.14929692820237386,
+            "indices_distintos_medios": 2.7238805970149254,
+            "instrumentos_medios": 2.7238805970149254,
+            "al_final": [
+              "EEM",
+              "IWM",
+              "SPY"
+            ]
+          },
+          "Acciones México": {
+            "volatilidad": 0.1880445896960285,
+            "indices_distintos_medios": 2.955223880597015,
+            "instrumentos_medios": 2.955223880597015,
+            "al_final": [
+              "CEMEXCPO.MX",
+              "NAFTRACISHRS.MX",
+              "WALMEX.MX"
+            ]
+          }
+        }
+      },
+      "equivalencia": {
+        "E25": "demostrada",
+        "un vehículo por índice": "no"
+      },
+      "rendimiento": {
+        "E25": 0.07461562925889753,
+        "un vehículo por índice": 0.0735801092127748
+      },
+      "caida": {
+        "E25": -0.11013094538439583,
+        "un vehículo por índice": -0.12747492479673972
+      },
+      "ic90_frente_completa": {
+        "E25": [
+          -0.004623560787492332,
+          0.00805078736376526
+        ],
+        "un vehículo por índice": [
+          -0.007103164016483887,
+          0.008718033614749182
+        ]
+      },
+      "seguimiento": {
+        "E25": 0.015324625013241139,
+        "un vehículo por índice": 0.016918004412845026
+      },
+      "dif_seguimiento_ic90": [
+        0.000267967247478949,
+        0.002967470878459711
+      ],
+      "completa": 0.0728736847267677,
+      "caida_completa": -0.10091804143004413
+    },
+    {
+      "periodo": "principal",
+      "k": 3,
+      "cartera": "tendencia",
+      "diversificacion": {
+        "E25": {
+          "Acciones globales": {
+            "volatilidad": 0.14235296636791328,
+            "indices_distintos_medios": 2.3805970149253732,
+            "instrumentos_medios": 2.671641791044776,
+            "al_final": [
+              "CSPX.MX",
+              "IVVPESOISHRS.MX",
+              "SPY"
+            ]
+          },
+          "Acciones México": {
+            "volatilidad": 0.16318138665348964,
+            "indices_distintos_medios": 2.7761194029850746,
+            "instrumentos_medios": 2.925373134328358,
+            "al_final": [
+              "GFNORTEO.MX",
+              "NAFTRACISHRS.MX",
+              "WALMEX.MX"
+            ]
+          }
+        },
+        "un vehículo por índice": {
+          "Acciones globales": {
+            "volatilidad": 0.14929692820237386,
+            "indices_distintos_medios": 2.7238805970149254,
+            "instrumentos_medios": 2.7238805970149254,
+            "al_final": [
+              "EEM",
+              "IWM",
+              "SPY"
+            ]
+          },
+          "Acciones México": {
+            "volatilidad": 0.1880445896960285,
+            "indices_distintos_medios": 2.955223880597015,
+            "instrumentos_medios": 2.955223880597015,
+            "al_final": [
+              "CEMEXCPO.MX",
+              "NAFTRACISHRS.MX",
+              "WALMEX.MX"
+            ]
+          }
+        }
+      },
+      "equivalencia": {
+        "E25": "demostrada",
+        "un vehículo por índice": "demostrada"
+      },
+      "rendimiento": {
+        "E25": 0.06415186296544073,
+        "un vehículo por índice": 0.06472788589158784
+      },
+      "caida": {
+        "E25": -0.054986936532343544,
+        "un vehículo por índice": -0.056739291947146775
+      },
+      "ic90_frente_completa": {
+        "E25": [
+          -0.0038526516338746614,
+          0.008888475151810819
+        ],
+        "un vehículo por índice": [
+          -0.0033058735275248883,
+          0.00951628955223682
+        ]
+      },
+      "seguimiento": {
+        "E25": 0.01198094268189694,
+        "un vehículo por índice": 0.01239176945473905
+      },
+      "dif_seguimiento_ic90": [
+        -0.00030204903209024965,
+        0.0010932280645016194
+      ],
+      "completa": 0.061533739581115965,
+      "caida_completa": -0.06754634846458085
+    },
+    {
+      "periodo": "sensibilidad",
+      "k": 1,
+      "cartera": "1/N",
+      "diversificacion": {
+        "E25": {
+          "Acciones globales": {
+            "volatilidad": 0.13286798856484663,
+            "indices_distintos_medios": 0.8159509202453987,
+            "instrumentos_medios": 0.8159509202453987,
+            "al_final": [
+              "SPY"
+            ]
+          },
+          "Acciones México": {
+            "volatilidad": 0.28931774880059064,
+            "indices_distintos_medios": 0.9263803680981595,
+            "instrumentos_medios": 0.9263803680981595,
+            "al_final": [
+              "NAFTRACISHRS.MX"
+            ]
+          }
+        },
+        "un vehículo por índice": {
+          "Acciones globales": {
+            "volatilidad": 0.13286798856484663,
+            "indices_distintos_medios": 0.8159509202453987,
+            "instrumentos_medios": 0.8159509202453987,
+            "al_final": [
+              "SPY"
+            ]
+          },
+          "Acciones México": {
+            "volatilidad": 0.28931774880059064,
+            "indices_distintos_medios": 0.9263803680981595,
+            "instrumentos_medios": 0.9263803680981595,
+            "al_final": [
+              "NAFTRACISHRS.MX"
+            ]
+          }
+        }
+      },
+      "equivalencia": {
+        "E25": "no",
+        "un vehículo por índice": "no"
+      },
+      "rendimiento": {
+        "E25": 0.08297529727859776,
+        "un vehículo por índice": 0.08297529727859776
+      },
+      "caida": {
+        "E25": -0.18370277166357485,
+        "un vehículo por índice": -0.18370277166357485
+      },
+      "ic90_frente_completa": {
+        "E25": [
+          -0.029130075800629665,
+          -0.006576165135373684
+        ],
+        "un vehículo por índice": [
+          -0.029601870071063997,
+          -0.006760246735578552
+        ]
+      },
+      "seguimiento": {
+        "E25": 0.035753219104597264,
+        "un vehículo por índice": 0.035753219104597264
+      },
+      "dif_seguimiento_ic90": [
+        0.0,
+        0.0
+      ],
+      "completa": 0.10349440116213282,
+      "caida_completa": -0.15105764543554112
+    },
+    {
+      "periodo": "sensibilidad",
+      "k": 1,
+      "cartera": "tendencia",
+      "diversificacion": {
+        "E25": {
+          "Acciones globales": {
+            "volatilidad": 0.13286798856484663,
+            "indices_distintos_medios": 0.8159509202453987,
+            "instrumentos_medios": 0.8159509202453987,
+            "al_final": [
+              "SPY"
+            ]
+          },
+          "Acciones México": {
+            "volatilidad": 0.28931774880059064,
+            "indices_distintos_medios": 0.9263803680981595,
+            "instrumentos_medios": 0.9263803680981595,
+            "al_final": [
+              "NAFTRACISHRS.MX"
+            ]
+          }
+        },
+        "un vehículo por índice": {
+          "Acciones globales": {
+            "volatilidad": 0.13286798856484663,
+            "indices_distintos_medios": 0.8159509202453987,
+            "instrumentos_medios": 0.8159509202453987,
+            "al_final": [
+              "SPY"
+            ]
+          },
+          "Acciones México": {
+            "volatilidad": 0.28931774880059064,
+            "indices_distintos_medios": 0.9263803680981595,
+            "instrumentos_medios": 0.9263803680981595,
+            "al_final": [
+              "NAFTRACISHRS.MX"
+            ]
+          }
+        }
+      },
+      "equivalencia": {
+        "E25": "puntual",
+        "un vehículo por índice": "puntual"
+      },
+      "rendimiento": {
+        "E25": 0.08255702506938523,
+        "un vehículo por índice": 0.08255702506938523
+      },
+      "caida": {
+        "E25": -0.07664083821954237,
+        "un vehículo por índice": -0.07664083821954237
+      },
+      "ic90_frente_completa": {
+        "E25": [
+          -0.017257647901835437,
+          0.002801284629733695
+        ],
+        "un vehículo por índice": [
+          -0.016712597800103313,
+          0.0027036142871809366
+        ]
+      },
+      "seguimiento": {
+        "E25": 0.029350105745849363,
+        "un vehículo por índice": 0.029350105745849363
+      },
+      "dif_seguimiento_ic90": [
+        0.0,
+        0.0
+      ],
+      "completa": 0.09119551074654275,
+      "caida_completa": -0.06754634846458074
+    },
+    {
+      "periodo": "sensibilidad",
+      "k": 2,
+      "cartera": "1/N",
+      "diversificacion": {
+        "E25": {
+          "Acciones globales": {
+            "volatilidad": 0.1390416156204631,
+            "indices_distintos_medios": 1.5644171779141105,
+            "instrumentos_medios": 1.598159509202454,
+            "al_final": [
+              "IVVPESOISHRS.MX",
+              "SPY"
+            ]
+          },
+          "Acciones México": {
+            "volatilidad": 0.2400917093617397,
+            "indices_distintos_medios": 1.7423312883435582,
+            "instrumentos_medios": 1.8650306748466257,
+            "al_final": [
+              "NAFTRACISHRS.MX",
+              "WALMEX.MX"
+            ]
+          }
+        },
+        "un vehículo por índice": {
+          "Acciones globales": {
+            "volatilidad": 0.14777790373767247,
+            "indices_distintos_medios": 1.598159509202454,
+            "instrumentos_medios": 1.598159509202454,
+            "al_final": [
+              "IWM",
+              "SPY"
+            ]
+          },
+          "Acciones México": {
+            "volatilidad": 0.23941975768904303,
+            "indices_distintos_medios": 1.892638036809816,
+            "instrumentos_medios": 1.892638036809816,
+            "al_final": [
+              "NAFTRACISHRS.MX",
+              "WALMEX.MX"
+            ]
+          }
+        }
+      },
+      "equivalencia": {
+        "E25": "no",
+        "un vehículo por índice": "no"
+      },
+      "rendimiento": {
+        "E25": 0.08766228635103368,
+        "un vehículo por índice": 0.08760885578551525
+      },
+      "caida": {
+        "E25": -0.15455610092353111,
+        "un vehículo por índice": -0.15455610092353111
+      },
+      "ic90_frente_completa": {
+        "E25": [
+          -0.02186064302321053,
+          -0.005968561893635909
+        ],
+        "un vehículo por índice": [
+          -0.021781519074138393,
+          -0.005916931273599474
+        ]
+      },
+      "seguimiento": {
+        "E25": 0.02542643661643056,
+        "un vehículo por índice": 0.02618388836175795
+      },
+      "dif_seguimiento_ic90": [
+        0.00018982801416565317,
+        0.001485306844914599
+      ],
+      "completa": 0.10349440116213282,
+      "caida_completa": -0.15105764543554112
+    },
+    {
+      "periodo": "sensibilidad",
+      "k": 2,
+      "cartera": "tendencia",
+      "diversificacion": {
+        "E25": {
+          "Acciones globales": {
+            "volatilidad": 0.1390416156204631,
+            "indices_distintos_medios": 1.5644171779141105,
+            "instrumentos_medios": 1.598159509202454,
+            "al_final": [
+              "IVVPESOISHRS.MX",
+              "SPY"
+            ]
+          },
+          "Acciones México": {
+            "volatilidad": 0.2400917093617397,
+            "indices_distintos_medios": 1.7423312883435582,
+            "instrumentos_medios": 1.8650306748466257,
+            "al_final": [
+              "NAFTRACISHRS.MX",
+              "WALMEX.MX"
+            ]
+          }
+        },
+        "un vehículo por índice": {
+          "Acciones globales": {
+            "volatilidad": 0.14777790373767247,
+            "indices_distintos_medios": 1.598159509202454,
+            "instrumentos_medios": 1.598159509202454,
+            "al_final": [
+              "IWM",
+              "SPY"
+            ]
+          },
+          "Acciones México": {
+            "volatilidad": 0.23941975768904303,
+            "indices_distintos_medios": 1.892638036809816,
+            "instrumentos_medios": 1.892638036809816,
+            "al_final": [
+              "NAFTRACISHRS.MX",
+              "WALMEX.MX"
+            ]
+          }
+        }
+      },
+      "equivalencia": {
+        "E25": "puntual",
+        "un vehículo por índice": "puntual"
+      },
+      "rendimiento": {
+        "E25": 0.08224183818191677,
+        "un vehículo por índice": 0.08239743259175736
+      },
+      "caida": {
+        "E25": -0.06890007721886637,
+        "un vehículo por índice": -0.06890007721886637
+      },
+      "ic90_frente_completa": {
+        "E25": [
+          -0.01416790423375082,
+          -0.0013654638846315255
+        ],
+        "un vehículo por índice": [
+          -0.01390947207230766,
+          -0.0012846986630218715
+        ]
+      },
+      "seguimiento": {
+        "E25": 0.018512950784354432,
+        "un vehículo por índice": 0.018622428592618853
+      },
+      "dif_seguimiento_ic90": [
+        -0.0001979928646351454,
+        0.0004534813008224914
+      ],
+      "completa": 0.09119551074654275,
+      "caida_completa": -0.06754634846458074
+    },
+    {
+      "periodo": "sensibilidad",
+      "k": 3,
+      "cartera": "1/N",
+      "diversificacion": {
+        "E25": {
+          "Acciones globales": {
+            "volatilidad": 0.13915944365729913,
+            "indices_distintos_medios": 2.312883435582822,
+            "instrumentos_medios": 2.3803680981595092,
+            "al_final": [
+              "CSPX.MX",
+              "IVVPESOISHRS.MX",
+              "SPY"
+            ]
+          },
+          "Acciones México": {
+            "volatilidad": 0.2041184640955434,
+            "indices_distintos_medios": 2.8190184049079754,
+            "instrumentos_medios": 2.8803680981595092,
+            "al_final": [
+              "GFNORTEO.MX",
+              "NAFTRACISHRS.MX",
+              "WALMEX.MX"
+            ]
+          }
+        },
+        "un vehículo por índice": {
+          "Acciones globales": {
+            "volatilidad": 0.1388411966596371,
+            "indices_distintos_medios": 2.3803680981595092,
+            "instrumentos_medios": 2.3803680981595092,
+            "al_final": [
+              "EEM",
+              "IWM",
+              "SPY"
+            ]
+          },
+          "Acciones México": {
+            "volatilidad": 0.21379133678366602,
+            "indices_distintos_medios": 2.892638036809816,
+            "instrumentos_medios": 2.892638036809816,
+            "al_final": [
+              "CEMEXCPO.MX",
+              "NAFTRACISHRS.MX",
+              "WALMEX.MX"
+            ]
+          }
+        }
+      },
+      "equivalencia": {
+        "E25": "puntual",
+        "un vehículo por índice": "puntual"
+      },
+      "rendimiento": {
+        "E25": 0.09499162448229526,
+        "un vehículo por índice": 0.09462511635530779
+      },
+      "caida": {
+        "E25": -0.13893452159343478,
+        "un vehículo por índice": -0.13893452159343478
+      },
+      "ic90_frente_completa": {
+        "E25": [
+          -0.012697749413302088,
+          -0.001979806462796202
+        ],
+        "un vehículo por índice": [
+          -0.013190186603364733,
+          -0.001792826291650602
+        ]
+      },
+      "seguimiento": {
+        "E25": 0.01940039748580267,
+        "un vehículo por índice": 0.019929730586331358
+      },
+      "dif_seguimiento_ic90": [
+        -6.5857602104750355e-06,
+        0.0011480284494785674
+      ],
+      "completa": 0.10349440116213282,
+      "caida_completa": -0.15105764543554112
+    },
+    {
+      "periodo": "sensibilidad",
+      "k": 3,
+      "cartera": "tendencia",
+      "diversificacion": {
+        "E25": {
+          "Acciones globales": {
+            "volatilidad": 0.13915944365729913,
+            "indices_distintos_medios": 2.312883435582822,
+            "instrumentos_medios": 2.3803680981595092,
+            "al_final": [
+              "CSPX.MX",
+              "IVVPESOISHRS.MX",
+              "SPY"
+            ]
+          },
+          "Acciones México": {
+            "volatilidad": 0.2041184640955434,
+            "indices_distintos_medios": 2.8190184049079754,
+            "instrumentos_medios": 2.8803680981595092,
+            "al_final": [
+              "GFNORTEO.MX",
+              "NAFTRACISHRS.MX",
+              "WALMEX.MX"
+            ]
+          }
+        },
+        "un vehículo por índice": {
+          "Acciones globales": {
+            "volatilidad": 0.1388411966596371,
+            "indices_distintos_medios": 2.3803680981595092,
+            "instrumentos_medios": 2.3803680981595092,
+            "al_final": [
+              "EEM",
+              "IWM",
+              "SPY"
+            ]
+          },
+          "Acciones México": {
+            "volatilidad": 0.21379133678366602,
+            "indices_distintos_medios": 2.892638036809816,
+            "instrumentos_medios": 2.892638036809816,
+            "al_final": [
+              "CEMEXCPO.MX",
+              "NAFTRACISHRS.MX",
+              "WALMEX.MX"
+            ]
+          }
+        }
+      },
+      "equivalencia": {
+        "E25": "puntual",
+        "un vehículo por índice": "puntual"
+      },
+      "rendimiento": {
+        "E25": 0.08339735307825014,
+        "un vehículo por índice": 0.08392154817017428
+      },
+      "caida": {
+        "E25": -0.07028399727781054,
+        "un vehículo por índice": -0.07028399727781054
+      },
+      "ic90_frente_completa": {
+        "E25": [
+          -0.011819688381121223,
+          -0.0014535530620887814
+        ],
+        "un vehículo por índice": [
+          -0.01143315402794093,
+          -0.0009702147479488132
+        ]
+      },
+      "seguimiento": {
+        "E25": 0.015532699995545175,
+        "un vehículo por índice": 0.015857093623151047
+      },
+      "dif_seguimiento_ic90": [
+        -7.439854623325382e-05,
+        0.000806806392501292
+      ],
+      "completa": 0.09119551074654275,
+      "caida_completa": -0.06754634846458074
+    }
+  ],
+  "h6_resumen": {
+    "observaciones": 6,
+    "difieren": 2,
+    "media_costo_menos_liquidez": -0.034679071436307884,
+    "favorables": 1,
+    "media_costo_menos_promedio": -0.0018860616091695148
+  },
+  "criterio": "liquidez",
+  "fases": [
+    {
+      "fase": 0,
+      "cartera": "1/N",
+      "completa": 0.0728736847267677,
+      "simplificada": 0.0735801092127748,
+      "diferencia_rendimiento": 0.0007064244860071067,
+      "ic90": [
+        -0.0071779557520754355,
+        0.00908004120707628
+      ],
+      "diferencia_caida": -0.026556883366695594,
+      "equivalencia": "no"
+    },
+    {
+      "fase": 0,
+      "cartera": "tendencia",
+      "completa": 0.061533739581115965,
+      "simplificada": 0.06472788589158784,
+      "diferencia_rendimiento": 0.0031941463104718792,
+      "ic90": [
+        -0.0034972499172638747,
+        0.009595603852486435
+      ],
+      "diferencia_caida": 0.010807056517434077,
+      "equivalencia": "demostrada"
+    },
+    {
+      "fase": 1,
+      "cartera": "1/N",
+      "completa": 0.08966972561662545,
+      "simplificada": 0.08975282534160312,
+      "diferencia_rendimiento": 8.309972497766438e-05,
+      "ic90": [
+        -0.008055309537030736,
+        0.008349707873689364
+      ],
+      "diferencia_caida": -0.023746062157743886,
+      "equivalencia": "no"
+    },
+    {
+      "fase": 1,
+      "cartera": "tendencia",
+      "completa": 0.07528006684533217,
+      "simplificada": 0.0780717218683753,
+      "diferencia_rendimiento": 0.002791655023043127,
+      "ic90": [
+        -0.00291247569848683,
+        0.008160970140893295
+      ],
+      "diferencia_caida": 0.0004510160006835351,
+      "equivalencia": "demostrada"
+    },
+    {
+      "fase": 2,
+      "cartera": "1/N",
+      "completa": 0.07754675179113524,
+      "simplificada": 0.07342312156911857,
+      "diferencia_rendimiento": -0.004123630222016672,
+      "ic90": [
+        -0.010685086350011596,
+        0.0035651565960351196
+      ],
+      "diferencia_caida": -0.023362549081685335,
+      "equivalencia": "no"
+    },
+    {
+      "fase": 2,
+      "cartera": "tendencia",
+      "completa": 0.07576545466216977,
+      "simplificada": 0.07246550208307401,
+      "diferencia_rendimiento": -0.0032999525790957662,
+      "ic90": [
+        -0.009873926846634249,
+        0.003963528017415816
+      ],
+      "diferencia_caida": 0.008449250316650003,
+      "equivalencia": "demostrada"
+    },
+    {
+      "fase": 3,
+      "cartera": "1/N",
+      "completa": 0.09082885207817393,
+      "simplificada": 0.09180797538500207,
+      "diferencia_rendimiento": 0.0009791233068281446,
+      "ic90": [
+        -0.005982842511595126,
+        0.008022234073636803
+      ],
+      "diferencia_caida": -0.024092642173191403,
+      "equivalencia": "no"
+    },
+    {
+      "fase": 3,
+      "cartera": "tendencia",
+      "completa": 0.08037435747171418,
+      "simplificada": 0.08129506291861577,
+      "diferencia_rendimiento": 0.000920705446901593,
+      "ic90": [
+        -0.004217959618753959,
+        0.006310518207903422
+      ],
+      "diferencia_caida": -0.0025018050903674593,
+      "equivalencia": "demostrada"
+    },
+    {
+      "fase": 4,
+      "cartera": "1/N",
+      "completa": 0.0873338419410643,
+      "simplificada": 0.09066710876539963,
+      "diferencia_rendimiento": 0.0033332668243353236,
+      "ic90": [
+        -0.0036662991713242166,
+        0.010741560780424243
+      ],
+      "diferencia_caida": -0.021445156503852036,
+      "equivalencia": "no"
+    },
+    {
+      "fase": 4,
+      "cartera": "tendencia",
+      "completa": 0.07999701580280405,
+      "simplificada": 0.08509219691316439,
+      "diferencia_rendimiento": 0.005095181110360336,
+      "ic90": [
+        -0.0006386824316262125,
+        0.010699831517674084
+      ],
+      "diferencia_caida": -0.008882195729731146,
+      "equivalencia": "demostrada"
+    },
+    {
+      "fase": 5,
+      "cartera": "1/N",
+      "completa": 0.09566652787939933,
+      "simplificada": 0.09528824306782435,
+      "diferencia_rendimiento": -0.0003782848115749804,
+      "ic90": [
+        -0.008087413041410299,
+        0.008390904075024217
+      ],
+      "diferencia_caida": -0.023228591151838174,
+      "equivalencia": "no"
+    },
+    {
+      "fase": 5,
+      "cartera": "tendencia",
+      "completa": 0.07913229263328092,
+      "simplificada": 0.08341993648266599,
+      "diferencia_rendimiento": 0.00428764384938507,
+      "ic90": [
+        -0.001908746191378585,
+        0.010398467926821614
+      ],
+      "diferencia_caida": -0.00022416224827093156,
+      "equivalencia": "demostrada"
+    },
+    {
+      "fase": 6,
+      "cartera": "1/N",
+      "completa": 0.0883613711887008,
+      "simplificada": 0.09240472095431929,
+      "diferencia_rendimiento": 0.004043349765618487,
+      "ic90": [
+        -0.0034569810878135408,
+        0.011148244362930665
+      ],
+      "diferencia_caida": -0.02040476033251304,
+      "equivalencia": "no"
+    },
+    {
+      "fase": 6,
+      "cartera": "tendencia",
+      "completa": 0.07760201141883405,
+      "simplificada": 0.08222129984504356,
+      "diferencia_rendimiento": 0.004619288426209511,
+      "ic90": [
+        -0.0007530377711311803,
+        0.009600063622112147
+      ],
+      "diferencia_caida": 0.00385187000057996,
+      "equivalencia": "demostrada"
+    },
+    {
+      "fase": 7,
+      "cartera": "1/N",
+      "completa": 0.08132308687759049,
+      "simplificada": 0.08317511990400894,
+      "diferencia_rendimiento": 0.0018520330264184537,
+      "ic90": [
+        -0.006098512109376893,
+        0.009736594445328388
+      ],
+      "diferencia_caida": -0.020606730965325393,
+      "equivalencia": "no"
+    },
+    {
+      "fase": 7,
+      "cartera": "tendencia",
+      "completa": 0.06983427841643564,
+      "simplificada": 0.07333951932961424,
+      "diferencia_rendimiento": 0.003505240913178609,
+      "ic90": [
+        -0.001807160049343557,
+        0.008571787243789633
+      ],
+      "diferencia_caida": 0.00391678463192946,
+      "equivalencia": "demostrada"
+    },
+    {
+      "fase": 8,
+      "cartera": "1/N",
+      "completa": 0.08859604760468609,
+      "simplificada": 0.09084452476766147,
+      "diferencia_rendimiento": 0.002248477162975382,
+      "ic90": [
+        -0.005603074653529453,
+        0.009701506052182
+      ],
+      "diferencia_caida": -0.02253849796807672,
+      "equivalencia": "no"
+    },
+    {
+      "fase": 8,
+      "cartera": "tendencia",
+      "completa": 0.07506560606004631,
+      "simplificada": 0.07834536299152584,
+      "diferencia_rendimiento": 0.003279756931479527,
+      "ic90": [
+        -0.001486749561277998,
+        0.008152638871553224
+      ],
+      "diferencia_caida": 0.002419378940501815,
+      "equivalencia": "demostrada"
+    },
+    {
+      "fase": 9,
+      "cartera": "1/N",
+      "completa": 0.08841705555830481,
+      "simplificada": 0.0921016760817499,
+      "diferencia_rendimiento": 0.0036846205234450924,
+      "ic90": [
+        -0.004259983281222184,
+        0.011442315398750012
+      ],
+      "diferencia_caida": -0.011211561903969103,
+      "equivalencia": "demostrada"
+    },
+    {
+      "fase": 9,
+      "cartera": "tendencia",
+      "completa": 0.07479960527583196,
+      "simplificada": 0.08144547246145306,
+      "diferencia_rendimiento": 0.006645867185621102,
+      "ic90": [
+        0.0002796948846529911,
+        0.012313786080697832
+      ],
+      "diferencia_caida": 0.008115432548196466,
+      "equivalencia": "demostrada"
+    },
+    {
+      "fase": 10,
+      "cartera": "1/N",
+      "completa": 0.08789935573628327,
+      "simplificada": 0.08833923171236346,
+      "diferencia_rendimiento": 0.00043987597608019513,
+      "ic90": [
+        -0.006604870404850011,
+        0.0074354200582677716
+      ],
+      "diferencia_caida": -0.029054017172627122,
+      "equivalencia": "no"
+    },
+    {
+      "fase": 10,
+      "cartera": "tendencia",
+      "completa": 0.07000447606152416,
+      "simplificada": 0.07568039784509395,
+      "diferencia_rendimiento": 0.005675921783569793,
+      "ic90": [
+        -0.0005029658446134115,
+        0.011818194177320098
+      ],
+      "diferencia_caida": 0.010209914226634531,
+      "equivalencia": "demostrada"
+    },
+    {
+      "fase": 11,
+      "cartera": "1/N",
+      "completa": 0.0819667430523523,
+      "simplificada": 0.08137445566252022,
+      "diferencia_rendimiento": -0.0005922873898320802,
+      "ic90": [
+        -0.007621179734706094,
+        0.006535510493853434
+      ],
+      "diferencia_caida": -0.02326306317436244,
+      "equivalencia": "no"
+    },
+    {
+      "fase": 11,
+      "cartera": "tendencia",
+      "completa": 0.07111671417794874,
+      "simplificada": 0.0732660710136177,
+      "diferencia_rendimiento": 0.0021493568356689696,
+      "ic90": [
+        -0.0024845267162005996,
+        0.006832364927400565
+      ],
+      "diferencia_caida": -0.0041675862322877455,
+      "equivalencia": "demostrada"
+    },
+    {
+      "fase": 12,
+      "cartera": "1/N",
+      "completa": 0.0809710755849895,
+      "simplificada": 0.07933415162204671,
+      "diferencia_rendimiento": -0.0016369239629427934,
+      "ic90": [
+        -0.008842173512430822,
+        0.005735808326665656
+      ],
+      "diferencia_caida": -0.012539426355655636,
+      "equivalencia": "demostrada"
+    },
+    {
+      "fase": 12,
+      "cartera": "tendencia",
+      "completa": 0.06972254007379286,
+      "simplificada": 0.07092407180643945,
+      "diferencia_rendimiento": 0.001201531732646588,
+      "ic90": [
+        -0.003573844795733759,
+        0.006366751210121763
+      ],
+      "diferencia_caida": -0.0031934195059127868,
+      "equivalencia": "demostrada"
+    },
+    {
+      "fase": 13,
+      "cartera": "1/N",
+      "completa": 0.09176597826679012,
+      "simplificada": 0.08879758497063683,
+      "diferencia_rendimiento": -0.002968393296153282,
+      "ic90": [
+        -0.009940393607492822,
+        0.00473827668267065
+      ],
+      "diferencia_caida": -0.01683199047940409,
+      "equivalencia": "demostrada"
+    },
+    {
+      "fase": 13,
+      "cartera": "tendencia",
+      "completa": 0.07796931199439783,
+      "simplificada": 0.07780191926655244,
+      "diferencia_rendimiento": -0.0001673927278453835,
+      "ic90": [
+        -0.005958676231327725,
+        0.005954335860120558
+      ],
+      "diferencia_caida": 0.005417364807504543,
+      "equivalencia": "demostrada"
+    },
+    {
+      "fase": 14,
+      "cartera": "1/N",
+      "completa": 0.09108036174132672,
+      "simplificada": 0.09126363367424517,
+      "diferencia_rendimiento": 0.00018327193291844956,
+      "ic90": [
+        -0.006332475419125057,
+        0.007117977707864171
+      ],
+      "diferencia_caida": -0.01352383660332046,
+      "equivalencia": "demostrada"
+    },
+    {
+      "fase": 14,
+      "cartera": "tendencia",
+      "completa": 0.07997821165153973,
+      "simplificada": 0.08205605230008417,
+      "diferencia_rendimiento": 0.002077840648544438,
+      "ic90": [
+        -0.003741361595520267,
+        0.008234726803487474
+      ],
+      "diferencia_caida": -0.006878334811942444,
+      "equivalencia": "demostrada"
+    },
+    {
+      "fase": 15,
+      "cartera": "1/N",
+      "completa": 0.08335654132165504,
+      "simplificada": 0.07978987267761561,
+      "diferencia_rendimiento": -0.003566668644039428,
+      "ic90": [
+        -0.010681354198414922,
+        0.004325332284540505
+      ],
+      "diferencia_caida": -0.026739395168446922,
+      "equivalencia": "no"
+    },
+    {
+      "fase": 15,
+      "cartera": "tendencia",
+      "completa": 0.07702321605876539,
+      "simplificada": 0.08072190264673496,
+      "diferencia_rendimiento": 0.0036986865879695685,
+      "ic90": [
+        -0.0020435436092731763,
+        0.009510583314979093
+      ],
+      "diferencia_caida": 0.008940431135604054,
+      "equivalencia": "demostrada"
+    },
+    {
+      "fase": 16,
+      "cartera": "1/N",
+      "completa": 0.08825183269004033,
+      "simplificada": 0.0867017629371285,
+      "diferencia_rendimiento": -0.0015500697529118312,
+      "ic90": [
+        -0.008178614132389338,
+        0.0051349929614012135
+      ],
+      "diferencia_caida": -0.025318212377013816,
+      "equivalencia": "no"
+    },
+    {
+      "fase": 16,
+      "cartera": "tendencia",
+      "completa": 0.07413490241831289,
+      "simplificada": 0.07857176226022777,
+      "diferencia_rendimiento": 0.004436859841914886,
+      "ic90": [
+        -0.0011916882649947785,
+        0.009607661807528287
+      ],
+      "diferencia_caida": 0.010129291478776614,
+      "equivalencia": "demostrada"
+    },
+    {
+      "fase": 17,
+      "cartera": "1/N",
+      "completa": 0.09234281640652298,
+      "simplificada": 0.0930699905421406,
+      "diferencia_rendimiento": 0.0007271741356176253,
+      "ic90": [
+        -0.00654146350735986,
+        0.00843633542298532
+      ],
+      "diferencia_caida": -0.02687343334700365,
+      "equivalencia": "no"
+    },
+    {
+      "fase": 17,
+      "cartera": "tendencia",
+      "completa": 0.07991934126635414,
+      "simplificada": 0.08520708435920965,
+      "diferencia_rendimiento": 0.0052877430928555125,
+      "ic90": [
+        -0.0011598927157855186,
+        0.011669898038426994
+      ],
+      "diferencia_caida": 0.004004218394877079,
+      "equivalencia": "demostrada"
+    },
+    {
+      "fase": 18,
+      "cartera": "1/N",
+      "completa": 0.08724066226802996,
+      "simplificada": 0.08830323347391555,
+      "diferencia_rendimiento": 0.0010625712058855985,
+      "ic90": [
+        -0.0057380457381311836,
+        0.008236956449870096
+      ],
+      "diferencia_caida": -0.014636783129513331,
+      "equivalencia": "demostrada"
+    },
+    {
+      "fase": 18,
+      "cartera": "tendencia",
+      "completa": 0.07887451032414505,
+      "simplificada": 0.08584538409728637,
+      "diferencia_rendimiento": 0.006970873773141317,
+      "ic90": [
+        0.00022380511107183003,
+        0.013069263234141407
+      ],
+      "diferencia_caida": 0.0027503130642164697,
+      "equivalencia": "demostrada"
+    },
+    {
+      "fase": 19,
+      "cartera": "1/N",
+      "completa": 0.09225364877690834,
+      "simplificada": 0.09474494239892528,
+      "diferencia_rendimiento": 0.0024912936220169435,
+      "ic90": [
+        -0.0047912948304070025,
+        0.009582979803136724
+      ],
+      "diferencia_caida": -0.016922785699840848,
+      "equivalencia": "demostrada"
+    },
+    {
+      "fase": 19,
+      "cartera": "tendencia",
+      "completa": 0.07647826649404488,
+      "simplificada": 0.08103565188604334,
+      "diferencia_rendimiento": 0.004557385391998459,
+      "ic90": [
+        -0.0017666867224768283,
+        0.010560830468647461
+      ],
+      "diferencia_caida": 0.0028960095480435877,
+      "equivalencia": "demostrada"
+    },
+    {
+      "fase": 20,
+      "cartera": "1/N",
+      "completa": 0.0926502569244867,
+      "simplificada": 0.09124277342015241,
+      "diferencia_rendimiento": -0.0014074835043342837,
+      "ic90": [
+        -0.010457858912778253,
+        0.00787141914164205
+      ],
+      "diferencia_caida": -0.02632000797876899,
+      "equivalencia": "no"
+    },
+    {
+      "fase": 20,
+      "cartera": "tendencia",
+      "completa": 0.08397638203373714,
+      "simplificada": 0.086159795045744,
+      "diferencia_rendimiento": 0.002183413012006863,
+      "ic90": [
+        -0.003980491710622704,
+        0.00847903513513099
+      ],
+      "diferencia_caida": 0.005015090038375747,
+      "equivalencia": "demostrada"
+    }
+  ],
+  "fases_equivalentes": {
+    "1/N": 6,
+    "tendencia": 21
+  },
+  "h7b": false,
+  "h7c": false,
+  "adoptada": false,
+  "decision": "se conserva la regla de E25",
+  "datos": {
+    "copia": "cartera_total/2026-12-01_173500",
+    "huella": "c867d6d26120a7e09ed999707dd71175ace4551aa85088c80b7c180a41eaf11a",
+    "codigo": {
+      "commit": "232c0e03748f6ac54ce8061d8a4a6a4ff22a13fc",
+      "cambios_sin_registrar": true
+    }
+  }
+}

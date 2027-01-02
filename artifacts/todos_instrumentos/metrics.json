@@ -1,0 +1,57 @@
+{
+  "market": "todos_instrumentos",
+  "status": "pausa",
+  "gate": {
+    "evaluated": true,
+    "active": false,
+    "horizons": {
+      "5": {
+        "engine": "ensemble",
+        "validated": false,
+        "evidence": "ninguna",
+        "method": "nested",
+        "ic": 0.017483614073892047,
+        "p_value_ic": 0.0033222591362126247,
+        "sharpe_long_short": -1.5269644483204854,
+        "p_value_sharpe": 0.0033222591362126247,
+        "dsr": 4.172867073690144e-11,
+        "n_trials": 18,
+        "construccion": "s\u00f3lo compra",
+        "ir_long_only": -2.1659367429947567,
+        "p_value_ir_long_only": 0.0033222591362126247
+      },
+      "10": {
+        "engine": "lightgbm",
+        "validated": false,
+        "evidence": "ninguna",
+        "method": "nested",
+        "ic": 0.026659350650644148,
+        "p_value_ic": 0.0033222591362126247,
+        "sharpe_long_short": -0.45358131741487034,
+        "p_value_sharpe": 0.0033222591362126247,
+        "dsr": 5.8717000391005195e-05,
+        "n_trials": 18,
+        "construccion": "s\u00f3lo compra",
+        "ir_long_only": -0.40597069190026985,
+        "p_value_ir_long_only": 0.0033222591362126247
+      },
+      "21": {
+        "engine": "ensemble",
+        "validated": false,
+        "evidence": "ninguna",
+        "method": "nested",
+        "ic": 0.02105276182721499,
+        "p_value_ic": 0.0033222591362126247,
+        "sharpe_long_short": -0.8471050862511066,
+        "p_value_sharpe": 0.0033222591362126247,
+        "dsr": 2.2404434269982493e-07,
+        "n_trials": 18,
+        "construccion": "s\u00f3lo compra",
+        "ir_long_only": -0.6279363782066251,
+        "p_value_ir_long_only": 0.0033222591362126247
+      }
+    }
+  },
+  "run_at": "2027-01-02T10:34:38",
+  "metrics": {}
+}

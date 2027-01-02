@@ -1,0 +1,146 @@
+{
+  "market": "multiactivo",
+  "experiment": "E19",
+  "moneda": "MXN",
+  "lambda": 0.5,
+  "rows": [
+    {
+      "horizon": 5,
+      "carteras": {
+        "1/N": {
+          "rendimiento_anual": 0.06634398073725278,
+          "volatilidad": 0.11613923457547283,
+          "sharpe": -0.07857941469385471,
+          "caida_maxima": -0.284124776042442
+        },
+        "paridad de riesgo": {
+          "rendimiento_anual": 0.028600588935719262,
+          "volatilidad": 0.1170794356771495,
+          "sharpe": -0.3841638032219404,
+          "caida_maxima": -0.3632326633618098
+        },
+        "60/40": {
+          "rendimiento_anual": 0.10885488870136562,
+          "volatilidad": 0.12656215413348992,
+          "sharpe": 0.2376638077594849,
+          "caida_maxima": -0.2696303498346331
+        },
+        "tendencia": {
+          "rendimiento_anual": 0.03900234608526265,
+          "volatilidad": 0.09178709656645578,
+          "sharpe": -0.3953651870519167,
+          "caida_maxima": -0.175666799401892
+        },
+        "modelo": {
+          "rendimiento_anual": 0.002318502837247882,
+          "volatilidad": 0.11646031243903422,
+          "sharpe": -0.6091429072165724,
+          "caida_maxima": -0.4062944980679952
+        }
+      },
+      "ir_modelo_vs_paridad": -2.1160620431747375,
+      "p_ir": 0.0033222591362126247,
+      "activo_anual": -0.02595993582112479,
+      "ir_modelo_vs_1N": -1.0968093193580921,
+      "semanas": 398,
+      "desde": "2019-01-16",
+      "hasta": "2026-12-09",
+      "p_ir_holm": 0.009966777408637873
+    },
+    {
+      "horizon": 10,
+      "carteras": {
+        "1/N": {
+          "rendimiento_anual": 0.06536552803611384,
+          "volatilidad": 0.11581209934285297,
+          "sharpe": -0.06792700721866098,
+          "caida_maxima": -0.284124776042442
+        },
+        "paridad de riesgo": {
+          "rendimiento_anual": 0.029115846117449218,
+          "volatilidad": 0.11691574340665267,
+          "sharpe": -0.3759747012647434,
+          "caida_maxima": -0.3622100893817195
+        },
+        "60/40": {
+          "rendimiento_anual": 0.10015239177889823,
+          "volatilidad": 0.1257084632090022,
+          "sharpe": 0.21589085591091178,
+          "caida_maxima": -0.2696303498346331
+        },
+        "tendencia": {
+          "rendimiento_anual": 0.03804694845426426,
+          "volatilidad": 0.09212485642875477,
+          "sharpe": -0.40311078017150387,
+          "caida_maxima": -0.18871789806465045
+        },
+        "modelo": {
+          "rendimiento_anual": 0.014293431830332715,
+          "volatilidad": 0.11494210183636137,
+          "sharpe": -0.5126748378149351,
+          "caida_maxima": -0.3744102440473366
+        }
+      },
+      "ir_modelo_vs_paridad": -1.200962944046775,
+      "p_ir": 0.0033222591362126247,
+      "activo_anual": -0.01473451099969654,
+      "ir_modelo_vs_1N": -0.9144106719228522,
+      "semanas": 397,
+      "desde": "2019-01-16",
+      "hasta": "2026-12-02",
+      "p_ir_holm": 0.009966777408637873
+    },
+    {
+      "horizon": 21,
+      "carteras": {
+        "1/N": {
+          "rendimiento_anual": 0.06771944518532402,
+          "volatilidad": 0.11599562670252347,
+          "sharpe": -0.10844329826215787,
+          "caida_maxima": -0.284124776042442
+        },
+        "paridad de riesgo": {
+          "rendimiento_anual": 0.03123107803710079,
+          "volatilidad": 0.11684431319348303,
+          "sharpe": -0.4211687074178558,
+          "caida_maxima": -0.35866874377635594
+        },
+        "60/40": {
+          "rendimiento_anual": 0.10166995090701891,
+          "volatilidad": 0.12626433074845905,
+          "sharpe": 0.17074368280807115,
+          "caida_maxima": -0.2696303498346331
+        },
+        "tendencia": {
+          "rendimiento_anual": 0.045982891977363494,
+          "volatilidad": 0.0921981447604439,
+          "sharpe": -0.3470435631233081,
+          "caida_maxima": -0.17489665994608117
+        },
+        "modelo": {
+          "rendimiento_anual": 0.021013083234682872,
+          "volatilidad": 0.11570947494551918,
+          "sharpe": -0.5150508871600074,
+          "caida_maxima": -0.3736281169483383
+        }
+      },
+      "ir_modelo_vs_paridad": -0.9747265346742301,
+      "p_ir": 0.0033222591362126247,
+      "activo_anual": -0.010090114356185226,
+      "ir_modelo_vs_1N": -0.8235554152977005,
+      "semanas": 395,
+      "desde": "2019-01-16",
+      "hasta": "2026-11-17",
+      "p_ir_holm": 0.009966777408637873
+    }
+  ],
+  "decision": "no adoptada",
+  "datos": {
+    "copia": "multiactivo/2026-12-29",
+    "huella": "f82c815dab8cbf69a89abee81524fa74d5ca8a83e7151396b536fed6323df945",
+    "codigo": {
+      "commit": "e2e0160b093d531ca2ff4d5a86d8fd19e3724dac",
+      "cambios_sin_registrar": false
+    }
+  }
+}

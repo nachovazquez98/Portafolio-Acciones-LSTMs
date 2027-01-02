@@ -1,0 +1,1799 @@
+{
+  "experiment": "E37",
+  "generado": "2026-12-27T21:16:45",
+  "mercados": {
+    "mx": {
+      "nombre": "México: las 20 acciones más negociadas (lista que se actualiza cada día)",
+      "estado": "activo",
+      "motivo": "evidencia en 21 d (moderada)",
+      "etapa": "evaluación completa",
+      "actualizado": "2026-12-22T03:13:50",
+      "solo_compra": true,
+      "emisoras_por_pata": null,
+      "horizontes": {
+        "5": {
+          "evidence": "ninguna",
+          "ic": 0.05597750439200178,
+          "p_value_ic": 0.0033222591362126247,
+          "sharpe_long_short": 0.3114582856510006,
+          "p_value_sharpe": 0.0033222591362126247,
+          "ir_long_only": 0.18284302016729306,
+          "p_value_ir_long_only": 0.0033222591362126247,
+          "dsr": 0.11266269938529216,
+          "n_trials": 45
+        },
+        "10": {
+          "evidence": "ninguna",
+          "ic": 0.06516841829711711,
+          "p_value_ic": 0.0033222591362126247,
+          "sharpe_long_short": 0.3998120132961037,
+          "p_value_sharpe": 0.0033222591362126247,
+          "ir_long_only": 0.043303247420899985,
+          "p_value_ir_long_only": 0.0033222591362126247,
+          "dsr": 0.16898689721298227,
+          "n_trials": 45
+        },
+        "21": {
+          "evidence": "moderada",
+          "ic": 0.044427505352002274,
+          "p_value_ic": 0.0033222591362126247,
+          "sharpe_long_short": 0.040125845400024666,
+          "p_value_sharpe": 0.009966777408637873,
+          "ir_long_only": 0.40093236378236946,
+          "p_value_ir_long_only": 0.0033222591362126247,
+          "dsr": 0.024063731553019798,
+          "n_trials": 45
+        }
+      }
+    },
+    "us": {
+      "nombre": "EE. UU.: las 12 empresas más grandes por valor en bolsa (lista que se actualiza cada día)",
+      "estado": "pausa",
+      "motivo": "IC significativo, pero la cartera long-short no es rentable de forma significativa neta de costos (mejor Sharpe 0.15)",
+      "etapa": "evaluación completa",
+      "actualizado": "2026-12-22T03:22:51",
+      "solo_compra": false,
+      "emisoras_por_pata": 3,
+      "horizontes": {
+        "5": {
+          "evidence": "ninguna",
+          "ic": 0.013813325234367617,
+          "p_value_ic": 0.06976744186046512,
+          "sharpe_long_short": -0.055005135788896965,
+          "p_value_sharpe": 0.4152823920265781,
+          "ir_long_only": null,
+          "p_value_ir_long_only": null,
+          "dsr": 0.00018287609591623687,
+          "n_trials": 117
+        },
+        "10": {
+          "evidence": "ninguna",
+          "ic": 0.025117861459742492,
+          "p_value_ic": 0.0033222591362126247,
+          "sharpe_long_short": -0.04853974554934332,
+          "p_value_sharpe": 0.4684385382059801,
+          "ir_long_only": null,
+          "p_value_ir_long_only": null,
+          "dsr": 0.0001939498225551638,
+          "n_trials": 117
+        },
+        "21": {
+          "evidence": "ninguna",
+          "ic": 0.0009431289005421533,
+          "p_value_ic": 0.4883720930232558,
+          "sharpe_long_short": 0.14808133031391826,
+          "p_value_sharpe": 0.2956810631229236,
+          "ir_long_only": null,
+          "p_value_ir_long_only": null,
+          "dsr": 0.0009516178694616577,
+          "n_trials": 117
+        }
+      }
+    },
+    "us_cap25": {
+      "nombre": "EE. UU.: las 25 empresas más grandes por valor en bolsa (lista que se actualiza cada día; E37a)",
+      "estado": "pausa",
+      "motivo": "IC significativo, pero la cartera long-short no es rentable de forma significativa neta de costos (mejor Sharpe 0.21); primer fallo consecutivo: se mantiene en evaluación semanal",
+      "etapa": "evaluación completa",
+      "actualizado": "2026-12-25T08:51:17",
+      "solo_compra": false,
+      "emisoras_por_pata": 5,
+      "horizontes": {
+        "5": {
+          "evidence": "ninguna",
+          "ic": 0.013554455839023686,
+          "p_value_ic": 0.013289036544850499,
+          "sharpe_long_short": 0.0066757770769681,
+          "p_value_sharpe": 0.2558139534883721,
+          "ir_long_only": null,
+          "p_value_ir_long_only": null,
+          "dsr": 0.0005135122178348457,
+          "n_trials": 135
+        },
+        "10": {
+          "evidence": "ninguna",
+          "ic": 0.009872709118540112,
+          "p_value_ic": 0.053156146179401995,
+          "sharpe_long_short": -0.11603757139623933,
+          "p_value_sharpe": 0.47840531561461797,
+          "ir_long_only": null,
+          "p_value_ir_long_only": null,
+          "dsr": 0.0001929071710418155,
+          "n_trials": 135
+        },
+        "21": {
+          "evidence": "ninguna",
+          "ic": 0.014270279860807979,
+          "p_value_ic": 0.009966777408637873,
+          "sharpe_long_short": 0.21287907875811488,
+          "p_value_sharpe": 0.21926910299003322,
+          "ir_long_only": null,
+          "p_value_ir_long_only": null,
+          "dsr": 0.0025918734177698636,
+          "n_trials": 135
+        }
+      }
+    },
+    "us_cap50": {
+      "nombre": "EE. UU.: las 50 empresas más grandes por valor en bolsa (lista que se actualiza cada día; E37a)",
+      "estado": "pausa",
+      "motivo": "IC significativo, pero la cartera long-short no es rentable de forma significativa neta de costos (mejor Sharpe 0.45); primer fallo consecutivo: se mantiene en evaluación semanal",
+      "etapa": "evaluación completa",
+      "actualizado": "2026-12-25T09:37:14",
+      "solo_compra": false,
+      "emisoras_por_pata": 10,
+      "horizontes": {
+        "5": {
+          "evidence": "ninguna",
+          "ic": 0.020759632854106348,
+          "p_value_ic": 0.0033222591362126247,
+          "sharpe_long_short": 0.2153031867521516,
+          "p_value_sharpe": 0.04983388704318937,
+          "ir_long_only": null,
+          "p_value_ir_long_only": null,
+          "dsr": 0.00348234587747993,
+          "n_trials": 153
+        },
+        "10": {
+          "evidence": "ninguna",
+          "ic": 0.01703895931936778,
+          "p_value_ic": 0.0033222591362126247,
+          "sharpe_long_short": 0.3714767753183736,
+          "p_value_sharpe": 0.08637873754152824,
+          "ir_long_only": null,
+          "p_value_ir_long_only": null,
+          "dsr": 0.00942765962698292,
+          "n_trials": 153
+        },
+        "21": {
+          "evidence": "ninguna",
+          "ic": 0.009824351102529978,
+          "p_value_ic": 0.006644518272425249,
+          "sharpe_long_short": 0.45161106019614955,
+          "p_value_sharpe": 0.08305647840531562,
+          "ir_long_only": null,
+          "p_value_ir_long_only": null,
+          "dsr": 0.015229669502716653,
+          "n_trials": 153
+        }
+      }
+    },
+    "us_cap100": {
+      "nombre": "EE. UU.: las 100 empresas más grandes por valor en bolsa (lista que se actualiza cada día; E37a)",
+      "estado": "descartado",
+      "motivo": "ningún horizonte con IC significativo y ≥ 0.02 (mejor IC 0.017, p=0.010)",
+      "etapa": "prueba preliminar",
+      "actualizado": "2026-12-25T10:18:27",
+      "solo_compra": false,
+      "emisoras_por_pata": 20,
+      "horizontes": {}
+    },
+    "us_todo12": {
+      "nombre": "EE. UU.: las 12 empresas más grandes por valor en bolsa, con todas las variables disponibles (E37a)",
+      "estado": "pausa",
+      "motivo": "IC significativo, pero la cartera long-short no es rentable de forma significativa neta de costos (mejor Sharpe 0.19); primer fallo consecutivo: se mantiene en evaluación semanal",
+      "etapa": "evaluación completa",
+      "actualizado": "2026-12-25T08:34:56",
+      "solo_compra": false,
+      "emisoras_por_pata": 3,
+      "horizontes": {
+        "5": {
+          "evidence": "ninguna",
+          "ic": 0.014664853549088861,
+          "p_value_ic": 0.03322259136212625,
+          "sharpe_long_short": 0.1945017231595603,
+          "p_value_sharpe": 0.19933554817275748,
+          "ir_long_only": null,
+          "p_value_ir_long_only": null,
+          "dsr": 0.0016325474388263325,
+          "n_trials": 126
+        },
+        "10": {
+          "evidence": "ninguna",
+          "ic": 0.021714325395194613,
+          "p_value_ic": 0.0033222591362126247,
+          "sharpe_long_short": -0.40429946563438607,
+          "p_value_sharpe": 0.7541528239202658,
+          "ir_long_only": null,
+          "p_value_ir_long_only": null,
+          "dsr": 8.782815677326836e-06,
+          "n_trials": 126
+        },
+        "21": {
+          "evidence": "ninguna",
+          "ic": -0.01653136241048329,
+          "p_value_ic": 0.973421926910299,
+          "sharpe_long_short": -0.16124370266599,
+          "p_value_sharpe": 0.5581395348837209,
+          "ir_long_only": null,
+          "p_value_ir_long_only": null,
+          "dsr": 9.808473363851247e-05,
+          "n_trials": 126
+        }
+      }
+    },
+    "us_todo25": {
+      "nombre": "EE. UU.: las 25 empresas más grandes por valor en bolsa, con todas las variables disponibles (E37a)",
+      "estado": "observacion",
+      "motivo": "evidencia en 10 d (moderada); evidencia en 1 de las últimas 1 evaluaciones (se requieren 3)",
+      "etapa": "evaluación completa",
+      "actualizado": "2026-12-25T09:13:33",
+      "solo_compra": false,
+      "emisoras_por_pata": 5,
+      "horizontes": {
+        "5": {
+          "evidence": "ninguna",
+          "ic": 0.027461145076448406,
+          "p_value_ic": 0.0033222591362126247,
+          "sharpe_long_short": -0.08926010238975447,
+          "p_value_sharpe": 0.3488372093023256,
+          "ir_long_only": null,
+          "p_value_ir_long_only": null,
+          "dsr": 0.0002930960021406982,
+          "n_trials": 144
+        },
+        "10": {
+          "evidence": "moderada",
+          "ic": 0.03798143688746666,
+          "p_value_ic": 0.0033222591362126247,
+          "sharpe_long_short": 0.7205227546219518,
+          "p_value_sharpe": 0.029900332225913623,
+          "ir_long_only": null,
+          "p_value_ir_long_only": null,
+          "dsr": 0.05416104078506676,
+          "n_trials": 144
+        },
+        "21": {
+          "evidence": "ninguna",
+          "ic": 0.018661079826016908,
+          "p_value_ic": 0.0033222591362126247,
+          "sharpe_long_short": 0.22039707494838476,
+          "p_value_sharpe": 0.22259136212624583,
+          "ir_long_only": null,
+          "p_value_ir_long_only": null,
+          "dsr": 0.003225866751160336,
+          "n_trials": 144
+        }
+      }
+    },
+    "us_todo50": {
+      "nombre": "EE. UU.: las 50 empresas más grandes por valor en bolsa, con todas las variables disponibles (E37a)",
+      "estado": "pausa",
+      "motivo": "IC significativo, pero la cartera long-short no es rentable de forma significativa neta de costos (mejor Sharpe 0.16); primer fallo consecutivo: se mantiene en evaluación semanal",
+      "etapa": "evaluación completa",
+      "actualizado": "2026-12-25T10:10:48",
+      "solo_compra": false,
+      "emisoras_por_pata": 10,
+      "horizontes": {
+        "5": {
+          "evidence": "ninguna",
+          "ic": 0.02126685271602094,
+          "p_value_ic": 0.0033222591362126247,
+          "sharpe_long_short": 0.07905641244111457,
+          "p_value_sharpe": 0.11627906976744186,
+          "ir_long_only": null,
+          "p_value_ir_long_only": null,
+          "dsr": 0.001411129125870801,
+          "n_trials": 162
+        },
+        "10": {
+          "evidence": "ninguna",
+          "ic": 0.020173766412426162,
+          "p_value_ic": 0.0033222591362126247,
+          "sharpe_long_short": 0.16073328514444513,
+          "p_value_sharpe": 0.2425249169435216,
+          "ir_long_only": null,
+          "p_value_ir_long_only": null,
+          "dsr": 0.0025271988069352244,
+          "n_trials": 162
+        },
+        "21": {
+          "evidence": "ninguna",
+          "ic": -0.014047554445232879,
+          "p_value_ic": 1.0,
+          "sharpe_long_short": -0.09963178449760107,
+          "p_value_sharpe": 0.45182724252491696,
+          "ir_long_only": null,
+          "p_value_ir_long_only": null,
+          "dsr": 0.00038768585928413806,
+          "n_trials": 162
+        }
+      }
+    },
+    "us_todo100": {
+      "nombre": "EE. UU.: las 100 empresas más grandes por valor en bolsa, con todas las variables disponibles (E37a)",
+      "estado": "observacion",
+      "motivo": "evidencia en 10 d (moderada); evidencia en 1 de las últimas 1 evaluaciones (se requieren 3)",
+      "etapa": "evaluación completa",
+      "actualizado": "2026-12-25T11:12:10",
+      "solo_compra": false,
+      "emisoras_por_pata": 20,
+      "horizontes": {
+        "5": {
+          "evidence": "ninguna",
+          "ic": -0.006888575540589559,
+          "p_value_ic": 0.9800664451827242,
+          "sharpe_long_short": -0.38602139743141495,
+          "p_value_sharpe": 0.2823920265780731,
+          "ir_long_only": null,
+          "p_value_ir_long_only": null,
+          "dsr": 4.4356882133375854e-05,
+          "n_trials": 171
+        },
+        "10": {
+          "evidence": "moderada",
+          "ic": 0.026651728826772303,
+          "p_value_ic": 0.0033222591362126247,
+          "sharpe_long_short": 0.38598320634299454,
+          "p_value_sharpe": 0.03322259136212625,
+          "ir_long_only": null,
+          "p_value_ir_long_only": null,
+          "dsr": 0.01107753417121142,
+          "n_trials": 171
+        },
+        "21": {
+          "evidence": "ninguna",
+          "ic": 0.020617118651274368,
+          "p_value_ic": 0.0033222591362126247,
+          "sharpe_long_short": 0.34309015916512037,
+          "p_value_sharpe": 0.06312292358803986,
+          "ir_long_only": null,
+          "p_value_ir_long_only": null,
+          "dsr": 0.009006135669254553,
+          "n_trials": 171
+        }
+      }
+    },
+    "mx_amp10": {
+      "nombre": "México ampliado: las 10 acciones más negociadas (lista que se actualiza cada día; E37b)",
+      "estado": "pausa",
+      "motivo": "IC significativo, pero la cartera long-short no es rentable de forma significativa neta de costos (mejor Sharpe 0.09); primer fallo consecutivo: se mantiene en evaluación semanal",
+      "etapa": "evaluación completa",
+      "actualizado": "2026-12-27T18:53:41",
+      "solo_compra": true,
+      "emisoras_por_pata": 3,
+      "horizontes": {
+        "5": {
+          "evidence": "ninguna",
+          "ic": 0.06334268262601836,
+          "p_value_ic": 0.0033222591362126247,
+          "sharpe_long_short": -0.2786285442370572,
+          "p_value_sharpe": 0.08637873754152824,
+          "ir_long_only": -0.5123653398794168,
+          "p_value_ir_long_only": 0.016611295681063124,
+          "dsr": 0.0034497654774160395,
+          "n_trials": 54
+        },
+        "10": {
+          "evidence": "ninguna",
+          "ic": 0.03490678902972756,
+          "p_value_ic": 0.0033222591362126247,
+          "sharpe_long_short": -0.24413084837170496,
+          "p_value_sharpe": 0.1760797342192691,
+          "ir_long_only": -0.1875586960359786,
+          "p_value_ir_long_only": 0.0033222591362126247,
+          "dsr": 0.0046735678819904885,
+          "n_trials": 54
+        },
+        "21": {
+          "evidence": "ninguna",
+          "ic": 0.05132937414344448,
+          "p_value_ic": 0.0033222591362126247,
+          "sharpe_long_short": 0.09166889604572107,
+          "p_value_sharpe": 0.053156146179401995,
+          "ir_long_only": -0.020859644328458275,
+          "p_value_ir_long_only": 0.04318936877076412,
+          "dsr": 0.050524981234755045,
+          "n_trials": 54
+        }
+      }
+    },
+    "mx_amp20": {
+      "nombre": "México ampliado: las 20 acciones más negociadas (lista que se actualiza cada día; E37b)",
+      "estado": "pausa",
+      "motivo": "IC significativo, pero la cartera long-short no es rentable de forma significativa neta de costos (mejor Sharpe 0.46); primer fallo consecutivo: se mantiene en evaluación semanal",
+      "etapa": "evaluación completa",
+      "actualizado": "2026-12-27T19:03:21",
+      "solo_compra": true,
+      "emisoras_por_pata": 3,
+      "horizontes": {
+        "5": {
+          "evidence": "ninguna",
+          "ic": 0.05121993088231069,
+          "p_value_ic": 0.0033222591362126247,
+          "sharpe_long_short": 0.46319473581577375,
+          "p_value_sharpe": 0.0033222591362126247,
+          "ir_long_only": -0.38088732816858,
+          "p_value_ir_long_only": 0.0033222591362126247,
+          "dsr": 0.28121284093942167,
+          "n_trials": 63
+        },
+        "10": {
+          "evidence": "ninguna",
+          "ic": 0.05764999705660953,
+          "p_value_ic": 0.0033222591362126247,
+          "sharpe_long_short": 0.2903280162815083,
+          "p_value_sharpe": 0.0033222591362126247,
+          "ir_long_only": 0.17714186583546843,
+          "p_value_ir_long_only": 0.0033222591362126247,
+          "dsr": 0.14352069860353245,
+          "n_trials": 63
+        },
+        "21": {
+          "evidence": "ninguna",
+          "ic": 0.062003501215349914,
+          "p_value_ic": 0.0033222591362126247,
+          "sharpe_long_short": 0.15529541242415748,
+          "p_value_sharpe": 0.023255813953488372,
+          "ir_long_only": 0.16014119713449823,
+          "p_value_ir_long_only": 0.006644518272425249,
+          "dsr": 0.07629636357645143,
+          "n_trials": 63
+        }
+      }
+    },
+    "mx_amp30": {
+      "nombre": "México ampliado: las 30 acciones más negociadas (lista que se actualiza cada día; E37b)",
+      "estado": "pausa",
+      "motivo": "IC significativo, pero la cartera long-short no es rentable de forma significativa neta de costos (mejor Sharpe 0.03); primer fallo consecutivo: se mantiene en evaluación semanal",
+      "etapa": "evaluación completa",
+      "actualizado": "2026-12-27T19:16:05",
+      "solo_compra": true,
+      "emisoras_por_pata": 5,
+      "horizontes": {
+        "5": {
+          "evidence": "ninguna",
+          "ic": 0.027552645504181756,
+          "p_value_ic": 0.0033222591362126247,
+          "sharpe_long_short": -0.4964844587386778,
+          "p_value_sharpe": 0.0033222591362126247,
+          "ir_long_only": -1.0562952246315775,
+          "p_value_ir_long_only": 0.023255813953488372,
+          "dsr": 0.00023532954433118334,
+          "n_trials": 72
+        },
+        "10": {
+          "evidence": "ninguna",
+          "ic": 0.04757658708016629,
+          "p_value_ic": 0.0033222591362126247,
+          "sharpe_long_short": 0.03436641451240508,
+          "p_value_sharpe": 0.0033222591362126247,
+          "ir_long_only": -0.3985411788110055,
+          "p_value_ir_long_only": 0.0033222591362126247,
+          "dsr": 0.0197008602328565,
+          "n_trials": 72
+        },
+        "21": {
+          "evidence": "ninguna",
+          "ic": 0.03970904897920398,
+          "p_value_ic": 0.0033222591362126247,
+          "sharpe_long_short": 0.03449141678230847,
+          "p_value_sharpe": 0.019933554817275746,
+          "ir_long_only": -0.13858534397934577,
+          "p_value_ir_long_only": 0.006644518272425249,
+          "dsr": 0.02020004181499253,
+          "n_trials": 72
+        }
+      }
+    },
+    "mx_amp_todas": {
+      "nombre": "México ampliado: todas con monto operado ≥ 20 millones de pesos diarios (E37b)",
+      "estado": "pausa",
+      "motivo": "IC significativo, pero la cartera long-short no es rentable de forma significativa neta de costos (mejor Sharpe -0.20); primer fallo consecutivo: se mantiene en evaluación semanal",
+      "etapa": "evaluación completa",
+      "actualizado": "2026-12-27T19:23:27",
+      "solo_compra": true,
+      "emisoras_por_pata": 5,
+      "horizontes": {
+        "5": {
+          "evidence": "ninguna",
+          "ic": 0.03800746473048448,
+          "p_value_ic": 0.0033222591362126247,
+          "sharpe_long_short": -0.2011119960792641,
+          "p_value_sharpe": 0.0033222591362126247,
+          "ir_long_only": -0.5176658966986949,
+          "p_value_ir_long_only": 0.0033222591362126247,
+          "dsr": 0.0023947134808110955,
+          "n_trials": 81
+        },
+        "10": {
+          "evidence": "ninguna",
+          "ic": 0.03905682990649524,
+          "p_value_ic": 0.0033222591362126247,
+          "sharpe_long_short": -0.39558291440241833,
+          "p_value_sharpe": 0.05647840531561462,
+          "ir_long_only": -0.34305549871943064,
+          "p_value_ir_long_only": 0.006644518272425249,
+          "dsr": 0.0003426754419744405,
+          "n_trials": 81
+        },
+        "21": {
+          "evidence": "ninguna",
+          "ic": 0.028905104881528552,
+          "p_value_ic": 0.0033222591362126247,
+          "sharpe_long_short": -0.4456671609090504,
+          "p_value_sharpe": 0.13953488372093023,
+          "ir_long_only": -0.4126016097136421,
+          "p_value_ir_long_only": 0.09634551495016612,
+          "dsr": 0.00019563140083326107,
+          "n_trials": 81
+        }
+      }
+    },
+    "mx_amp20_todo": {
+      "nombre": "México ampliado: las 20 acciones más negociadas, con índices de riesgo (E37b)",
+      "estado": "pausa",
+      "motivo": "IC significativo, pero la cartera long-short no es rentable de forma significativa neta de costos (mejor Sharpe 0.18); primer fallo consecutivo: se mantiene en evaluación semanal",
+      "etapa": "evaluación completa",
+      "actualizado": "2026-12-27T19:31:22",
+      "solo_compra": true,
+      "emisoras_por_pata": 3,
+      "horizontes": {
+        "5": {
+          "evidence": "ninguna",
+          "ic": 0.047752261772395575,
+          "p_value_ic": 0.0033222591362126247,
+          "sharpe_long_short": 0.18470448472937354,
+          "p_value_sharpe": 0.0033222591362126247,
+          "ir_long_only": -0.3859876665495179,
+          "p_value_ir_long_only": 0.0033222591362126247,
+          "dsr": 0.038184665945857336,
+          "n_trials": 90
+        },
+        "10": {
+          "evidence": "ninguna",
+          "ic": 0.057443082969793294,
+          "p_value_ic": 0.0033222591362126247,
+          "sharpe_long_short": 0.0042815303810415884,
+          "p_value_sharpe": 0.006644518272425249,
+          "ir_long_only": 0.16679674791152863,
+          "p_value_ir_long_only": 0.0033222591362126247,
+          "dsr": 0.01105276163591791,
+          "n_trials": 90
+        },
+        "21": {
+          "evidence": "ninguna",
+          "ic": 0.06261873276155212,
+          "p_value_ic": 0.0033222591362126247,
+          "sharpe_long_short": 0.12042834386903921,
+          "p_value_sharpe": 0.019933554817275746,
+          "ir_long_only": 0.25158465553943316,
+          "p_value_ir_long_only": 0.0033222591362126247,
+          "dsr": 0.026503571324853026,
+          "n_trials": 90
+        }
+      }
+    },
+    "todos_instrumentos": {
+      "nombre": "Todos los instrumentos disponibles en pesos (186; E37d)",
+      "estado": "pausa",
+      "motivo": "IC significativo, pero la cartera long-short no es rentable de forma significativa neta de costos (mejor Sharpe -0.45); primer fallo consecutivo: se mantiene en evaluación semanal",
+      "etapa": "evaluación completa",
+      "actualizado": "2026-12-27T20:24:47",
+      "solo_compra": true,
+      "emisoras_por_pata": 20,
+      "horizontes": {
+        "5": {
+          "evidence": "ninguna",
+          "ic": 0.017483614073892047,
+          "p_value_ic": 0.0033222591362126247,
+          "sharpe_long_short": -1.5269644483204854,
+          "p_value_sharpe": 0.0033222591362126247,
+          "ir_long_only": -2.1659367429947567,
+          "p_value_ir_long_only": 0.0033222591362126247,
+          "dsr": 4.172867073690144e-11,
+          "n_trials": 18
+        },
+        "10": {
+          "evidence": "ninguna",
+          "ic": 0.026659350650644148,
+          "p_value_ic": 0.0033222591362126247,
+          "sharpe_long_short": -0.45358131741487034,
+          "p_value_sharpe": 0.0033222591362126247,
+          "ir_long_only": -0.40597069190026985,
+          "p_value_ir_long_only": 0.0033222591362126247,
+          "dsr": 5.8717000391005195e-05,
+          "n_trials": 18
+        },
+        "21": {
+          "evidence": "ninguna",
+          "ic": 0.02105276182721499,
+          "p_value_ic": 0.0033222591362126247,
+          "sharpe_long_short": -0.8471050862511066,
+          "p_value_sharpe": 0.0033222591362126247,
+          "ir_long_only": -0.6279363782066251,
+          "p_value_ir_long_only": 0.0033222591362126247,
+          "dsr": 2.2404434269982493e-07,
+          "n_trials": 18
+        }
+      }
+    }
+  },
+  "E37c": {
+    "experiment": "E37c",
+    "mercados": {
+      "mx": {
+        "evaluado": true,
+        "solo_compra": true,
+        "horizontes": {
+          "5": {
+            "vigente": {
+              "ic": 0.05597750439200178,
+              "p_ic": 0.0033222591362126247,
+              "sharpe_long_short": 0.31192116783663026,
+              "p_sharpe": 0.0033222591362126247,
+              "ir_long_only": 0.18441853982585932,
+              "p_ir_long_only": 0.0033222591362126247,
+              "medida": 0.18441853982585932,
+              "evidencia": false
+            },
+            "neutral": {
+              "ic": 0.047010610427434964,
+              "p_ic": 0.0033222591362126247,
+              "sharpe_long_short": 0.31321562851935514,
+              "p_sharpe": 0.0033222591362126247,
+              "ir_long_only": 0.2324524299036627,
+              "p_ir_long_only": 0.0033222591362126247,
+              "medida": 0.2324524299036627,
+              "evidencia": false
+            }
+          },
+          "10": {
+            "vigente": {
+              "ic": 0.06516841829711711,
+              "p_ic": 0.0033222591362126247,
+              "sharpe_long_short": 0.39981201752902074,
+              "p_sharpe": 0.0033222591362126247,
+              "ir_long_only": 0.044142046010947934,
+              "p_ir_long_only": 0.0033222591362126247,
+              "medida": 0.044142046010947934,
+              "evidencia": false
+            },
+            "neutral": {
+              "ic": 0.05271909102045014,
+              "p_ic": 0.0033222591362126247,
+              "sharpe_long_short": 0.2868922186059226,
+              "p_sharpe": 0.0033222591362126247,
+              "ir_long_only": 0.5378755804553506,
+              "p_ir_long_only": 0.0033222591362126247,
+              "medida": 0.5378755804553506,
+              "evidencia": true
+            }
+          },
+          "21": {
+            "vigente": {
+              "ic": 0.044427505352002274,
+              "p_ic": 0.0033222591362126247,
+              "sharpe_long_short": 0.0401258973335403,
+              "p_sharpe": 0.019933554817275746,
+              "ir_long_only": 0.40093236708678853,
+              "p_ir_long_only": 0.0033222591362126247,
+              "medida": 0.40093236708678853,
+              "evidencia": true
+            },
+            "neutral": {
+              "ic": 0.03652242195162419,
+              "p_ic": 0.0033222591362126247,
+              "sharpe_long_short": 0.42125233038911647,
+              "p_sharpe": 0.006644518272425249,
+              "ir_long_only": 0.3690115089331933,
+              "p_ir_long_only": 0.0033222591362126247,
+              "medida": 0.3690115089331933,
+              "evidencia": true
+            }
+          }
+        },
+        "adoptada": false
+      },
+      "us": {
+        "evaluado": true,
+        "solo_compra": false,
+        "horizontes": {
+          "5": {
+            "vigente": {
+              "ic": 0.013813325234367617,
+              "p_ic": 0.06976744186046512,
+              "sharpe_long_short": -0.05500513632972737,
+              "p_sharpe": 0.34219269102990035,
+              "medida": -0.05500513632972737,
+              "evidencia": false
+            },
+            "neutral": {
+              "ic": 0.017859404953978742,
+              "p_ic": 0.019933554817275746,
+              "sharpe_long_short": 0.4108028462928278,
+              "p_sharpe": 0.07973421926910298,
+              "medida": 0.4108028462928278,
+              "evidencia": false
+            }
+          },
+          "10": {
+            "vigente": {
+              "ic": 0.025117861459742492,
+              "p_ic": 0.0033222591362126247,
+              "sharpe_long_short": -0.048539725692489086,
+              "p_sharpe": 0.47840531561461797,
+              "medida": -0.048539725692489086,
+              "evidencia": false
+            },
+            "neutral": {
+              "ic": 0.029600308383966455,
+              "p_ic": 0.0033222591362126247,
+              "sharpe_long_short": 0.030246963644103175,
+              "p_sharpe": 0.32558139534883723,
+              "medida": 0.030246963644103175,
+              "evidencia": false
+            }
+          },
+          "21": {
+            "vigente": {
+              "ic": 0.0009431289005421533,
+              "p_ic": 0.4883720930232558,
+              "sharpe_long_short": 0.14808136466701144,
+              "p_sharpe": 0.3588039867109635,
+              "medida": 0.14808136466701144,
+              "evidencia": false
+            },
+            "neutral": {
+              "ic": 0.012495178156964278,
+              "p_ic": 0.07308970099667775,
+              "sharpe_long_short": -0.26577095077427126,
+              "p_sharpe": 0.6411960132890365,
+              "medida": -0.26577095077427126,
+              "evidencia": false
+            }
+          }
+        },
+        "adoptada": false
+      },
+      "us_cap25": {
+        "evaluado": true,
+        "solo_compra": false,
+        "horizontes": {
+          "5": {
+            "vigente": {
+              "ic": 0.013554455839023686,
+              "p_ic": 0.013289036544850499,
+              "sharpe_long_short": 0.0066757857550186666,
+              "p_sharpe": 0.2857142857142857,
+              "medida": 0.0066757857550186666,
+              "evidencia": false
+            },
+            "neutral": {
+              "ic": 0.005759365537555431,
+              "p_ic": 0.12292358803986711,
+              "sharpe_long_short": -0.28896980681462364,
+              "p_sharpe": 0.45514950166112955,
+              "medida": -0.28896980681462364,
+              "evidencia": false
+            }
+          },
+          "10": {
+            "vigente": {
+              "ic": 0.009872709118540112,
+              "p_ic": 0.053156146179401995,
+              "sharpe_long_short": -0.11603754250110478,
+              "p_sharpe": 0.42524916943521596,
+              "medida": -0.11603754250110478,
+              "evidencia": false
+            },
+            "neutral": {
+              "ic": 0.011060098729903973,
+              "p_ic": 0.026578073089700997,
+              "sharpe_long_short": 0.05277018405885406,
+              "p_sharpe": 0.2691029900332226,
+              "medida": 0.05277018405885406,
+              "evidencia": false
+            }
+          },
+          "21": {
+            "vigente": {
+              "ic": 0.014270279860807979,
+              "p_ic": 0.009966777408637873,
+              "sharpe_long_short": 0.21287907308581677,
+              "p_sharpe": 0.2292358803986711,
+              "medida": 0.21287907308581677,
+              "evidencia": false
+            },
+            "neutral": {
+              "ic": -0.0024791138424897392,
+              "p_ic": 0.6910299003322259,
+              "sharpe_long_short": -0.5812386846507308,
+              "p_sharpe": 0.8239202657807309,
+              "medida": -0.5812386846507308,
+              "evidencia": false
+            }
+          }
+        },
+        "adoptada": false
+      },
+      "us_cap50": {
+        "evaluado": true,
+        "solo_compra": false,
+        "horizontes": {
+          "5": {
+            "vigente": {
+              "ic": 0.020759632854106348,
+              "p_ic": 0.0033222591362126247,
+              "sharpe_long_short": 0.29453367800044666,
+              "p_sharpe": 0.06312292358803986,
+              "medida": 0.29453367800044666,
+              "evidencia": false
+            },
+            "neutral": {
+              "ic": 0.02480281878629743,
+              "p_ic": 0.0033222591362126247,
+              "sharpe_long_short": 0.22366869287208432,
+              "p_sharpe": 0.046511627906976744,
+              "medida": 0.22366869287208432,
+              "evidencia": false
+            }
+          },
+          "10": {
+            "vigente": {
+              "ic": 0.01703895931936778,
+              "p_ic": 0.0033222591362126247,
+              "sharpe_long_short": 0.32904334038876326,
+              "p_sharpe": 0.09302325581395349,
+              "medida": 0.32904334038876326,
+              "evidencia": false
+            },
+            "neutral": {
+              "ic": 0.02264950695970865,
+              "p_ic": 0.0033222591362126247,
+              "sharpe_long_short": 0.1826118945293272,
+              "p_sharpe": 0.09302325581395349,
+              "medida": 0.1826118945293272,
+              "evidencia": false
+            }
+          },
+          "21": {
+            "vigente": {
+              "ic": 0.009824351102529978,
+              "p_ic": 0.006644518272425249,
+              "sharpe_long_short": 0.42837692215869927,
+              "p_sharpe": 0.036544850498338874,
+              "medida": 0.42837692215869927,
+              "evidencia": false
+            },
+            "neutral": {
+              "ic": 0.024867041245614833,
+              "p_ic": 0.0033222591362126247,
+              "sharpe_long_short": 0.08094523900259518,
+              "p_sharpe": 0.2591362126245847,
+              "medida": 0.08094523900259518,
+              "evidencia": false
+            }
+          }
+        },
+        "adoptada": false
+      },
+      "us_cap100": {
+        "evaluado": false,
+        "motivo": "sin pronósticos de la comparación completa (prueba preliminar no superada)"
+      },
+      "us_todo12": {
+        "evaluado": true,
+        "solo_compra": false,
+        "horizontes": {
+          "5": {
+            "vigente": {
+              "ic": 0.014664853549088861,
+              "p_ic": 0.03322259136212625,
+              "sharpe_long_short": 0.19450168697029482,
+              "p_sharpe": 0.22259136212624583,
+              "medida": 0.19450168697029482,
+              "evidencia": false
+            },
+            "neutral": {
+              "ic": 0.009972977150987314,
+              "p_ic": 0.11295681063122924,
+              "sharpe_long_short": -0.08682655232094134,
+              "p_sharpe": 0.40863787375415284,
+              "medida": -0.08682655232094134,
+              "evidencia": false
+            }
+          },
+          "10": {
+            "vigente": {
+              "ic": 0.021714325395194613,
+              "p_ic": 0.0033222591362126247,
+              "sharpe_long_short": -0.40429948740058735,
+              "p_sharpe": 0.7541528239202658,
+              "medida": -0.40429948740058735,
+              "evidencia": false
+            },
+            "neutral": {
+              "ic": 0.030578972437586175,
+              "p_ic": 0.0033222591362126247,
+              "sharpe_long_short": 0.33855083533682867,
+              "p_sharpe": 0.15282392026578073,
+              "medida": 0.33855083533682867,
+              "evidencia": false
+            }
+          },
+          "21": {
+            "vigente": {
+              "ic": -0.01653136241048329,
+              "p_ic": 0.973421926910299,
+              "sharpe_long_short": -0.16124370750899664,
+              "p_sharpe": 0.5581395348837209,
+              "medida": -0.16124370750899664,
+              "evidencia": false
+            },
+            "neutral": {
+              "ic": -0.01218310712514725,
+              "p_ic": 0.9235880398671097,
+              "sharpe_long_short": 0.0314104359362354,
+              "p_sharpe": 0.3122923588039867,
+              "medida": 0.0314104359362354,
+              "evidencia": false
+            }
+          }
+        },
+        "adoptada": false
+      },
+      "us_todo25": {
+        "evaluado": true,
+        "solo_compra": false,
+        "horizontes": {
+          "5": {
+            "vigente": {
+              "ic": 0.027461145076448406,
+              "p_ic": 0.0033222591362126247,
+              "sharpe_long_short": -0.08926011088590814,
+              "p_sharpe": 0.3853820598006645,
+              "medida": -0.08926011088590814,
+              "evidencia": false
+            },
+            "neutral": {
+              "ic": 0.013960811685824345,
+              "p_ic": 0.009966777408637873,
+              "sharpe_long_short": -0.4823923257455073,
+              "p_sharpe": 0.6744186046511628,
+              "medida": -0.4823923257455073,
+              "evidencia": false
+            }
+          },
+          "10": {
+            "vigente": {
+              "ic": 0.03798143688746666,
+              "p_ic": 0.0033222591362126247,
+              "sharpe_long_short": 0.7205227641395565,
+              "p_sharpe": 0.023255813953488372,
+              "medida": 0.7205227641395565,
+              "evidencia": true
+            },
+            "neutral": {
+              "ic": 0.0047771316605302915,
+              "p_ic": 0.21926910299003322,
+              "sharpe_long_short": -0.2319576085874416,
+              "p_sharpe": 0.5348837209302325,
+              "medida": -0.2319576085874416,
+              "evidencia": false
+            }
+          },
+          "21": {
+            "vigente": {
+              "ic": 0.018661079826016908,
+              "p_ic": 0.0033222591362126247,
+              "sharpe_long_short": 0.2203970962869182,
+              "p_sharpe": 0.24584717607973422,
+              "medida": 0.2203970962869182,
+              "evidencia": false
+            },
+            "neutral": {
+              "ic": -0.014431221295330903,
+              "p_ic": 0.9966777408637874,
+              "sharpe_long_short": -0.6025940367968268,
+              "p_sharpe": 0.8073089700996677,
+              "medida": -0.6025940367968268,
+              "evidencia": false
+            }
+          }
+        },
+        "adoptada": false
+      },
+      "us_todo50": {
+        "evaluado": true,
+        "solo_compra": false,
+        "horizontes": {
+          "5": {
+            "vigente": {
+              "ic": 0.02126685271602094,
+              "p_ic": 0.0033222591362126247,
+              "sharpe_long_short": 0.09079899858532005,
+              "p_sharpe": 0.12292358803986711,
+              "medida": 0.09079899858532005,
+              "evidencia": false
+            },
+            "neutral": {
+              "ic": 0.020544380764183065,
+              "p_ic": 0.0033222591362126247,
+              "sharpe_long_short": -0.00876002073955142,
+              "p_sharpe": 0.15946843853820597,
+              "medida": -0.00876002073955142,
+              "evidencia": false
+            }
+          },
+          "10": {
+            "vigente": {
+              "ic": 0.020173766412426162,
+              "p_ic": 0.0033222591362126247,
+              "sharpe_long_short": 0.12292415238208435,
+              "p_sharpe": 0.1893687707641196,
+              "medida": 0.12292415238208435,
+              "evidencia": false
+            },
+            "neutral": {
+              "ic": 0.016746742985546417,
+              "p_ic": 0.0033222591362126247,
+              "sharpe_long_short": 0.18733435965751472,
+              "p_sharpe": 0.1362126245847176,
+              "medida": 0.18733435965751472,
+              "evidencia": false
+            }
+          },
+          "21": {
+            "vigente": {
+              "ic": -0.014047554445232879,
+              "p_ic": 1.0,
+              "sharpe_long_short": -0.09963180808642363,
+              "p_sharpe": 0.4418604651162791,
+              "medida": -0.09963180808642363,
+              "evidencia": false
+            },
+            "neutral": {
+              "ic": -0.004128064279171575,
+              "p_ic": 0.7508305647840532,
+              "sharpe_long_short": -0.08688535436431893,
+              "p_sharpe": 0.4019933554817276,
+              "medida": -0.08688535436431893,
+              "evidencia": false
+            }
+          }
+        },
+        "adoptada": false
+      },
+      "us_todo100": {
+        "evaluado": true,
+        "solo_compra": false,
+        "horizontes": {
+          "5": {
+            "vigente": {
+              "ic": -0.006888575540589559,
+              "p_ic": 0.9800664451827242,
+              "sharpe_long_short": -0.38602135011322564,
+              "p_sharpe": 0.2757475083056478,
+              "medida": -0.38602135011322564,
+              "evidencia": false
+            },
+            "neutral": {
+              "ic": -0.0005527841113940298,
+              "p_ic": 0.49169435215946844,
+              "sharpe_long_short": -0.5643913110019906,
+              "p_sharpe": 0.47840531561461797,
+              "medida": -0.5643913110019906,
+              "evidencia": false
+            }
+          },
+          "10": {
+            "vigente": {
+              "ic": 0.026651728826772303,
+              "p_ic": 0.0033222591362126247,
+              "sharpe_long_short": 0.3886631531059769,
+              "p_sharpe": 0.03322259136212625,
+              "medida": 0.3886631531059769,
+              "evidencia": true
+            },
+            "neutral": {
+              "ic": 0.009477307489720711,
+              "p_ic": 0.0033222591362126247,
+              "sharpe_long_short": 0.06453616540639166,
+              "p_sharpe": 0.12292358803986711,
+              "medida": 0.06453616540639166,
+              "evidencia": false
+            }
+          },
+          "21": {
+            "vigente": {
+              "ic": 0.020617118651274368,
+              "p_ic": 0.0033222591362126247,
+              "sharpe_long_short": 0.34309017284872945,
+              "p_sharpe": 0.07308970099667775,
+              "medida": 0.34309017284872945,
+              "evidencia": false
+            },
+            "neutral": {
+              "ic": -0.000681181987133424,
+              "p_ic": 0.09966777408637874,
+              "sharpe_long_short": 0.08068775873827867,
+              "p_sharpe": 0.18604651162790697,
+              "medida": 0.08068775873827867,
+              "evidencia": false
+            }
+          }
+        },
+        "adoptada": false
+      },
+      "mx_amp10": {
+        "evaluado": true,
+        "solo_compra": true,
+        "horizontes": {
+          "5": {
+            "vigente": {
+              "ic": 0.06334268262601836,
+              "p_ic": 0.0033222591362126247,
+              "sharpe_long_short": -0.2786285442370572,
+              "p_sharpe": 0.08970099667774087,
+              "ir_long_only": -0.5123653135977746,
+              "p_ir_long_only": 0.009966777408637873,
+              "medida": -0.5123653135977746,
+              "evidencia": false
+            },
+            "neutral": {
+              "ic": 0.048306987678970396,
+              "p_ic": 0.0033222591362126247,
+              "sharpe_long_short": -0.1500262071913909,
+              "p_sharpe": 0.026578073089700997,
+              "ir_long_only": 0.040595465659304414,
+              "p_ir_long_only": 0.0033222591362126247,
+              "medida": 0.040595465659304414,
+              "evidencia": false
+            }
+          },
+          "10": {
+            "vigente": {
+              "ic": 0.03490678902972756,
+              "p_ic": 0.0033222591362126247,
+              "sharpe_long_short": -0.24413084837170496,
+              "p_sharpe": 0.15614617940199335,
+              "ir_long_only": -0.18755866289108053,
+              "p_ir_long_only": 0.016611295681063124,
+              "medida": -0.18755866289108053,
+              "evidencia": false
+            },
+            "neutral": {
+              "ic": 0.040338338536251114,
+              "p_ic": 0.0033222591362126247,
+              "sharpe_long_short": -0.021625623571129404,
+              "p_sharpe": 0.03322259136212625,
+              "ir_long_only": -0.5937279597940122,
+              "p_ir_long_only": 0.1760797342192691,
+              "medida": -0.5937279597940122,
+              "evidencia": false
+            }
+          },
+          "21": {
+            "vigente": {
+              "ic": 0.05132937414344448,
+              "p_ic": 0.0033222591362126247,
+              "sharpe_long_short": 0.09166889604572107,
+              "p_sharpe": 0.05647840531561462,
+              "ir_long_only": -0.02085961286627141,
+              "p_ir_long_only": 0.026578073089700997,
+              "medida": -0.02085961286627141,
+              "evidencia": false
+            },
+            "neutral": {
+              "ic": 0.05695001396433748,
+              "p_ic": 0.0033222591362126247,
+              "sharpe_long_short": 0.46051669002712936,
+              "p_sharpe": 0.0033222591362126247,
+              "ir_long_only": -0.004470634531641201,
+              "p_ir_long_only": 0.023255813953488372,
+              "medida": -0.004470634531641201,
+              "evidencia": false
+            }
+          }
+        },
+        "adoptada": false
+      },
+      "mx_amp20": {
+        "evaluado": true,
+        "solo_compra": true,
+        "horizontes": {
+          "5": {
+            "vigente": {
+              "ic": 0.05121993088231069,
+              "p_ic": 0.0033222591362126247,
+              "sharpe_long_short": 0.46319473581577375,
+              "p_sharpe": 0.0033222591362126247,
+              "ir_long_only": -0.38088731808896253,
+              "p_ir_long_only": 0.0033222591362126247,
+              "medida": -0.38088731808896253,
+              "evidencia": false
+            },
+            "neutral": {
+              "ic": 0.03449550662911183,
+              "p_ic": 0.0033222591362126247,
+              "sharpe_long_short": -0.023059417596772075,
+              "p_sharpe": 0.0033222591362126247,
+              "ir_long_only": -0.44064021436864526,
+              "p_ir_long_only": 0.0033222591362126247,
+              "medida": -0.44064021436864526,
+              "evidencia": false
+            }
+          },
+          "10": {
+            "vigente": {
+              "ic": 0.05764999705660953,
+              "p_ic": 0.0033222591362126247,
+              "sharpe_long_short": 0.2903280162815083,
+              "p_sharpe": 0.0033222591362126247,
+              "ir_long_only": 0.17714187020164812,
+              "p_ir_long_only": 0.006644518272425249,
+              "medida": 0.17714187020164812,
+              "evidencia": false
+            },
+            "neutral": {
+              "ic": 0.03779146600362326,
+              "p_ic": 0.0033222591362126247,
+              "sharpe_long_short": 0.08377545987082148,
+              "p_sharpe": 0.0033222591362126247,
+              "ir_long_only": 0.3636385741036187,
+              "p_ir_long_only": 0.0033222591362126247,
+              "medida": 0.3636385741036187,
+              "evidencia": true
+            }
+          },
+          "21": {
+            "vigente": {
+              "ic": 0.062003501215349914,
+              "p_ic": 0.0033222591362126247,
+              "sharpe_long_short": 0.15529541242415748,
+              "p_sharpe": 0.029900332225913623,
+              "ir_long_only": 0.1601412015206691,
+              "p_ir_long_only": 0.0033222591362126247,
+              "medida": 0.1601412015206691,
+              "evidencia": false
+            },
+            "neutral": {
+              "ic": 0.03302026111385314,
+              "p_ic": 0.0033222591362126247,
+              "sharpe_long_short": -0.21353801225074948,
+              "p_sharpe": 0.13953488372093023,
+              "ir_long_only": -0.15428307776713768,
+              "p_ir_long_only": 0.029900332225913623,
+              "medida": -0.15428307776713768,
+              "evidencia": false
+            }
+          }
+        },
+        "adoptada": true
+      },
+      "mx_amp30": {
+        "evaluado": true,
+        "solo_compra": true,
+        "horizontes": {
+          "5": {
+            "vigente": {
+              "ic": 0.027552645504181756,
+              "p_ic": 0.0033222591362126247,
+              "sharpe_long_short": -0.4964844587386778,
+              "p_sharpe": 0.0033222591362126247,
+              "ir_long_only": -1.0084797708423978,
+              "p_ir_long_only": 0.006644518272425249,
+              "medida": -1.0084797708423978,
+              "evidencia": false
+            },
+            "neutral": {
+              "ic": 0.022111105920085566,
+              "p_ic": 0.0033222591362126247,
+              "sharpe_long_short": -0.7314676649005787,
+              "p_sharpe": 0.006644518272425249,
+              "ir_long_only": -0.5608929104105665,
+              "p_ir_long_only": 0.0033222591362126247,
+              "medida": -0.5608929104105665,
+              "evidencia": false
+            }
+          },
+          "10": {
+            "vigente": {
+              "ic": 0.04757658708016629,
+              "p_ic": 0.0033222591362126247,
+              "sharpe_long_short": 0.03436641451240508,
+              "p_sharpe": 0.0033222591362126247,
+              "ir_long_only": -0.39854116406968565,
+              "p_ir_long_only": 0.013289036544850499,
+              "medida": -0.39854116406968565,
+              "evidencia": false
+            },
+            "neutral": {
+              "ic": 0.046700865137360215,
+              "p_ic": 0.0033222591362126247,
+              "sharpe_long_short": 0.22699646375499846,
+              "p_sharpe": 0.0033222591362126247,
+              "ir_long_only": -0.21084783952597877,
+              "p_ir_long_only": 0.006644518272425249,
+              "medida": -0.21084783952597877,
+              "evidencia": false
+            }
+          },
+          "21": {
+            "vigente": {
+              "ic": 0.03970904897920398,
+              "p_ic": 0.0033222591362126247,
+              "sharpe_long_short": 0.03449141678230851,
+              "p_sharpe": 0.006644518272425249,
+              "ir_long_only": -0.13858532961715322,
+              "p_ir_long_only": 0.0033222591362126247,
+              "medida": -0.13858532961715322,
+              "evidencia": false
+            },
+            "neutral": {
+              "ic": 0.030358843097649954,
+              "p_ic": 0.0033222591362126247,
+              "sharpe_long_short": 0.010389177985393292,
+              "p_sharpe": 0.009966777408637873,
+              "ir_long_only": -0.23024447700215753,
+              "p_ir_long_only": 0.016611295681063124,
+              "medida": -0.23024447700215753,
+              "evidencia": false
+            }
+          }
+        },
+        "adoptada": false
+      },
+      "mx_amp_todas": {
+        "evaluado": true,
+        "solo_compra": true,
+        "horizontes": {
+          "5": {
+            "vigente": {
+              "ic": 0.03800746473048448,
+              "p_ic": 0.0033222591362126247,
+              "sharpe_long_short": -0.2011119960792641,
+              "p_sharpe": 0.0033222591362126247,
+              "ir_long_only": -0.5176658474085686,
+              "p_ir_long_only": 0.0033222591362126247,
+              "medida": -0.5176658474085686,
+              "evidencia": false
+            },
+            "neutral": {
+              "ic": 0.03232768680565378,
+              "p_ic": 0.0033222591362126247,
+              "sharpe_long_short": -0.3094768655923318,
+              "p_sharpe": 0.0033222591362126247,
+              "ir_long_only": -0.407227041385232,
+              "p_ir_long_only": 0.0033222591362126247,
+              "medida": -0.407227041385232,
+              "evidencia": false
+            }
+          },
+          "10": {
+            "vigente": {
+              "ic": 0.03905682990649524,
+              "p_ic": 0.0033222591362126247,
+              "sharpe_long_short": -0.39558291440241833,
+              "p_sharpe": 0.07308970099667775,
+              "ir_long_only": -0.3430554447152664,
+              "p_ir_long_only": 0.0033222591362126247,
+              "medida": -0.3430554447152664,
+              "evidencia": false
+            },
+            "neutral": {
+              "ic": 0.03159724981859056,
+              "p_ic": 0.0033222591362126247,
+              "sharpe_long_short": -0.22505540969793064,
+              "p_sharpe": 0.036544850498338874,
+              "ir_long_only": -0.39751616182434063,
+              "p_ir_long_only": 0.006644518272425249,
+              "medida": -0.39751616182434063,
+              "evidencia": false
+            }
+          },
+          "21": {
+            "vigente": {
+              "ic": 0.028905104881528552,
+              "p_ic": 0.0033222591362126247,
+              "sharpe_long_short": -0.4456671609090504,
+              "p_sharpe": 0.15946843853820597,
+              "ir_long_only": -0.41260153774370784,
+              "p_ir_long_only": 0.06976744186046512,
+              "medida": -0.41260153774370784,
+              "evidencia": false
+            },
+            "neutral": {
+              "ic": 0.021057844289395163,
+              "p_ic": 0.0033222591362126247,
+              "sharpe_long_short": -0.2685717483570953,
+              "p_sharpe": 0.04983388704318937,
+              "ir_long_only": -0.8625690889181787,
+              "p_ir_long_only": 0.3754152823920266,
+              "medida": -0.8625690889181787,
+              "evidencia": false
+            }
+          }
+        },
+        "adoptada": false
+      },
+      "mx_amp20_todo": {
+        "evaluado": true,
+        "solo_compra": true,
+        "horizontes": {
+          "5": {
+            "vigente": {
+              "ic": 0.047752261772395575,
+              "p_ic": 0.0033222591362126247,
+              "sharpe_long_short": 0.18470448472937354,
+              "p_sharpe": 0.0033222591362126247,
+              "ir_long_only": -0.3859876570464325,
+              "p_ir_long_only": 0.0033222591362126247,
+              "medida": -0.3859876570464325,
+              "evidencia": false
+            },
+            "neutral": {
+              "ic": 0.034344727085395495,
+              "p_ic": 0.0033222591362126247,
+              "sharpe_long_short": 0.2540682483100896,
+              "p_sharpe": 0.0033222591362126247,
+              "ir_long_only": -0.12295506047135944,
+              "p_ir_long_only": 0.0033222591362126247,
+              "medida": -0.12295506047135944,
+              "evidencia": false
+            }
+          },
+          "10": {
+            "vigente": {
+              "ic": 0.057443082969793294,
+              "p_ic": 0.0033222591362126247,
+              "sharpe_long_short": 0.0042815303810415884,
+              "p_sharpe": 0.009966777408637873,
+              "ir_long_only": 0.16679675203384697,
+              "p_ir_long_only": 0.006644518272425249,
+              "medida": 0.16679675203384697,
+              "evidencia": false
+            },
+            "neutral": {
+              "ic": 0.0394570794116705,
+              "p_ic": 0.0033222591362126247,
+              "sharpe_long_short": -0.19920798894061853,
+              "p_sharpe": 0.019933554817275746,
+              "ir_long_only": 0.23599461979720726,
+              "p_ir_long_only": 0.0033222591362126247,
+              "medida": 0.23599461979720726,
+              "evidencia": false
+            }
+          },
+          "21": {
+            "vigente": {
+              "ic": 0.06261873276155212,
+              "p_ic": 0.0033222591362126247,
+              "sharpe_long_short": 0.12042834386903921,
+              "p_sharpe": 0.026578073089700997,
+              "ir_long_only": 0.2515846578928377,
+              "p_ir_long_only": 0.0033222591362126247,
+              "medida": 0.2515846578928377,
+              "evidencia": false
+            },
+            "neutral": {
+              "ic": 0.03387089716803827,
+              "p_ic": 0.0033222591362126247,
+              "sharpe_long_short": -0.18895956929606603,
+              "p_sharpe": 0.12292358803986711,
+              "ir_long_only": -0.11965451919162703,
+              "p_ir_long_only": 0.016611295681063124,
+              "medida": -0.11965451919162703,
+              "evidencia": false
+            }
+          }
+        },
+        "adoptada": false
+      }
+    },
+    "datos": {
+      "copia": "cartera_total/2026-12-27",
+      "huella": "c245acf6ed470ab0130a78414800e33f58109a44ce7bb925d2b743c0e29a5190",
+      "codigo": {
+        "commit": "ec12c8e4b0c819069319e6e40edf88682c1fa37a",
+        "cambios_sin_registrar": false
+      }
+    }
+  },
+  "E37e": {
+    "adopcion": {
+      "1": {
+        "elegibles": 65,
+        "cumplen_1_a_4": [],
+        "adoptados": []
+      },
+      "3": {
+        "elegibles": 63,
+        "cumplen_1_a_4": [],
+        "adoptados": []
+      },
+      "6": {
+        "elegibles": 61,
+        "cumplen_1_a_4": [],
+        "adoptados": []
+      },
+      "9": {
+        "elegibles": 60,
+        "cumplen_1_a_4": [],
+        "adoptados": []
+      },
+      "12": {
+        "elegibles": 60,
+        "cumplen_1_a_4": [
+          "XLU"
+        ],
+        "adoptados": []
+      },
+      "18": {
+        "elegibles": 60,
+        "cumplen_1_a_4": [],
+        "adoptados": []
+      },
+      "24": {
+        "elegibles": 59,
+        "cumplen_1_a_4": [
+          "ACCELSAB.MX",
+          "MEDICAB.MX"
+        ],
+        "adoptados": []
+      },
+      "36": {
+        "elegibles": 58,
+        "cumplen_1_a_4": [
+          "FRAGUAB.MX",
+          "ACCELSAB.MX",
+          "GPROFUT.MX"
+        ],
+        "adoptados": []
+      },
+      "48": {
+        "elegibles": 54,
+        "cumplen_1_a_4": [
+          "OMAB.MX",
+          "ICHB.MX",
+          "SIMECB.MX",
+          "ACCELSAB.MX",
+          "GPROFUT.MX",
+          "XLE"
+        ],
+        "adoptados": []
+      },
+      "60": {
+        "elegibles": 53,
+        "cumplen_1_a_4": [
+          "OMAB.MX",
+          "ICHB.MX",
+          "SIMECB.MX",
+          "ACCELSAB.MX",
+          "GPROFUT.MX",
+          "XLK",
+          "XLE"
+        ],
+        "adoptados": []
+      }
+    },
+    "instrumentos": [
+      "ACCELSAB.MX",
+      "ACTINVRB.MX",
+      "AGUA.MX",
+      "ALPEKA.MX",
+      "ALSEA.MX",
+      "ARA.MX",
+      "AUTLANB.MX",
+      "AXTELCPO.MX",
+      "BEVIDESB.MX",
+      "CADUA.MX",
+      "CHDRAUIB.MX",
+      "CIDMEGA.MX",
+      "CIEB.MX",
+      "CMOCTEZ.MX",
+      "CONVERA.MX",
+      "CULTIBAB.MX",
+      "DIABLOI10.MX",
+      "DINEB.MX",
+      "DOG",
+      "EDUCA18.MX",
+      "FCFE18.MX",
+      "FIBRAHD15.MX",
+      "FIBRAUP18.MX",
+      "FIHO12.MX",
+      "FINAMEXO.MX",
+      "FINN13.MX",
+      "FRAGUAB.MX",
+      "FSHOP13.MX",
+      "GBMO.MX",
+      "GCC.MX",
+      "GIGANTE.MX",
+      "GISSAA.MX",
+      "GMD.MX",
+      "GPROFUT.MX",
+      "HCITY.MX",
+      "HERDEZ.MX",
+      "HOTEL.MX",
+      "ICHB.MX",
+      "IDEALB-1.MX",
+      "IEI",
+      "INVEXA.MX",
+      "KUOB.MX",
+      "LABB.MX",
+      "LACOMERUBC.MX",
+      "MEDICAB.MX",
+      "MFRISCOA-1.MX",
+      "MINSAB.MX",
+      "NEMAKA.MX",
+      "OMAB.MX",
+      "PASAB.MX",
+      "POCHTECB.MX",
+      "POSADASA.MX",
+      "PSQ",
+      "Q.MX",
+      "RLHA.MX",
+      "SH",
+      "SHV",
+      "SIMECB.MX",
+      "SORIANAB.MX",
+      "SPORTS.MX",
+      "STORAGE18.MX",
+      "TLEVISACPO.MX",
+      "TLH",
+      "TMMA.MX",
+      "TRAXIONA.MX",
+      "VALUEGFO.MX",
+      "VASCONI.MX",
+      "VINTE.MX",
+      "VITROA.MX",
+      "VOLARA.MX",
+      "XLB",
+      "XLC",
+      "XLE",
+      "XLF",
+      "XLI",
+      "XLK",
+      "XLP",
+      "XLRE",
+      "XLU",
+      "XLV",
+      "XLY"
+    ]
+  },
+  "E23_todos": {
+    "market": "todos_instrumentos",
+    "experiment": "E23",
+    "rows": [
+      {
+        "senal": "plazo de 63 días",
+        "horizon": 63,
+        "ic": 0.04205717494486348,
+        "sharpe_larga": 1.0083216193338913,
+        "rendimiento_anual": 0.13971347910952314,
+        "caida_maxima": -0.18728717456521338,
+        "ir_frente_universo": 0.38962362005018847,
+        "p_ir": 0.0033222591362126247,
+        "activo_anual": 0.035835386484157704,
+        "sharpe_long_short": 0.4260080366802947,
+        "meses": 81,
+        "desde": "2020-04-15",
+        "hasta": "2026-10-13",
+        "p_ir_holm": 0.019933554817275746,
+        "decision": "candidata"
+      },
+      {
+        "senal": "plazo de 126 días",
+        "horizon": 126,
+        "ic": 0.05830584552699281,
+        "sharpe_larga": 0.8930705876587549,
+        "rendimiento_anual": 0.11808097578403465,
+        "caida_maxima": -0.19456824245733007,
+        "ir_frente_universo": 0.2857186489622057,
+        "p_ir": 0.059800664451827246,
+        "activo_anual": 0.026863257305735737,
+        "sharpe_long_short": 0.5346644608481487,
+        "meses": 79,
+        "desde": "2020-04-15",
+        "hasta": "2026-08-14",
+        "p_ir_holm": 0.17940199335548174,
+        "decision": "no adoptada"
+      },
+      {
+        "senal": "plazo de 189 días",
+        "horizon": 189,
+        "ic": 0.034312891020516934,
+        "sharpe_larga": 0.9420266833351759,
+        "rendimiento_anual": 0.10278371384139029,
+        "caida_maxima": -0.2445154383650282,
+        "ir_frente_universo": 0.11666231718979322,
+        "p_ir": 0.16943521594684385,
+        "activo_anual": 0.005408557888955166,
+        "sharpe_long_short": -0.2639651915750333,
+        "meses": 77,
+        "desde": "2020-04-15",
+        "hasta": "2026-06-17",
+        "p_ir_holm": 0.3388704318936877,
+        "decision": "no adoptada"
+      },
+      {
+        "senal": "plazo de 252 días",
+        "horizon": 252,
+        "ic": 0.06585252315088162,
+        "sharpe_larga": 1.1330628210584992,
+        "rendimiento_anual": 0.14836623946731575,
+        "caida_maxima": -0.23416708742754178,
+        "ir_frente_universo": 0.6272963088963964,
+        "p_ir": 0.03322259136212625,
+        "activo_anual": 0.04361123233151336,
+        "sharpe_long_short": 0.635971971782366,
+        "meses": 74,
+        "desde": "2020-04-15",
+        "hasta": "2026-03-19",
+        "p_ir_holm": 0.132890365448505,
+        "decision": "no adoptada"
+      },
+      {
+        "senal": "plazo de 504 días",
+        "horizon": 504,
+        "ic": -0.01833185721765148,
+        "sharpe_larga": 0.918436492026839,
+        "rendimiento_anual": 0.10512776824370929,
+        "caida_maxima": -0.2453181829307194,
+        "ir_frente_universo": 0.14641287578969409,
+        "p_ir": 0.2159468438538206,
+        "activo_anual": 0.008730545585191131,
+        "sharpe_long_short": -0.19043129254248453,
+        "meses": 66,
+        "desde": "2020-04-15",
+        "hasta": "2025-07-24",
+        "p_ir_holm": 0.3388704318936877,
+        "decision": "no adoptada"
+      },
+      {
+        "senal": "combinación de plazos",
+        "horizon": 21,
+        "ic": 0.03950709357507204,
+        "sharpe_larga": 0.4776544696922429,
+        "rendimiento_anual": 0.05723099610767046,
+        "caida_maxima": -0.2692746383154716,
+        "ir_frente_universo": -0.436325284932175,
+        "p_ir": 0.019933554817275746,
+        "activo_anual": -0.03907705325197833,
+        "sharpe_long_short": -0.4185995807726371,
+        "meses": 74,
+        "desde": "2020-04-15",
+        "hasta": "2026-03-19",
+        "p_ir_holm": 0.09966777408637872,
+        "decision": "no adoptada"
+      }
+    ],
+    "datos": {
+      "copia": "todos_instrumentos/2026-12-27",
+      "huella": "45e42c5af427486e92b2dce194e0a7358e5872589eeddaa5268ad646bd414f9c",
+      "codigo": {
+        "commit": "ec12c8e4b0c819069319e6e40edf88682c1fa37a",
+        "cambios_sin_registrar": false
+      }
+    }
+  },
+  "datos": {
+    "copia": "cartera_total/2026-12-27_211642",
+    "huella": "6f0878c9c088dc21669f50ee32eb7c4be1a2de1f50a17fd96902c6c4b7d8c507",
+    "codigo": {
+      "commit": "ec12c8e4b0c819069319e6e40edf88682c1fa37a",
+      "cambios_sin_registrar": false
+    }
+  }
+}

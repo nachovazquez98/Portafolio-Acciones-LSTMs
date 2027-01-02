@@ -1,0 +1,270 @@
+{
+  "rows": [
+    {
+      "market": "paises",
+      "horizon": 5,
+      "engine": "lightgbm",
+      "variant": "todas",
+      "n_features": 101,
+      "ic": 0.02027618131321287,
+      "sharpe_long_short": -2.5699223379549427,
+      "delta_ic": 0.0,
+      "delta_sharpe": 0.0
+    },
+    {
+      "market": "paises",
+      "horizon": 5,
+      "engine": "lightgbm",
+      "variant": "sin_area_propia",
+      "n_features": 94,
+      "ic": 0.012861790703146725,
+      "sharpe_long_short": -3.435092007793464,
+      "delta_ic": -0.007414390610066145,
+      "delta_sharpe": -0.8651696698385214
+    },
+    {
+      "market": "paises",
+      "horizon": 5,
+      "engine": "lightgbm",
+      "variant": "sin_bancos_centrales",
+      "n_features": 54,
+      "ic": 0.016723915051381526,
+      "sharpe_long_short": -3.1969855744140183,
+      "delta_ic": -0.003552266261831343,
+      "delta_sharpe": -0.6270632364590756
+    },
+    {
+      "market": "paises",
+      "horizon": 5,
+      "engine": "lightgbm",
+      "variant": "sin_fred",
+      "n_features": 94,
+      "ic": 0.0168978117216626,
+      "sharpe_long_short": -2.723021966799461,
+      "delta_ic": -0.0033783695915502697,
+      "delta_sharpe": -0.15309962884451833
+    },
+    {
+      "market": "paises",
+      "horizon": 5,
+      "engine": "lightgbm",
+      "variant": "sin_liquidez",
+      "n_features": 95,
+      "ic": 0.01854428917265334,
+      "sharpe_long_short": -2.93376195550925,
+      "delta_ic": -0.001731892140559528,
+      "delta_sharpe": -0.36383961755430727
+    },
+    {
+      "market": "paises",
+      "horizon": 5,
+      "engine": "lightgbm",
+      "variant": "sin_macro",
+      "n_features": 87,
+      "ic": 0.009389583773388764,
+      "sharpe_long_short": -2.9301353398575674,
+      "delta_ic": -0.010886597539824105,
+      "delta_sharpe": -0.3602130019026246
+    },
+    {
+      "market": "paises",
+      "horizon": 5,
+      "engine": "lightgbm",
+      "variant": "solo_tecnicos",
+      "n_features": 20,
+      "ic": 0.021060558481475346,
+      "sharpe_long_short": -2.7143384851136565,
+      "delta_ic": 0.0007843771682624762,
+      "delta_sharpe": -0.14441614715871376
+    },
+    {
+      "market": "paises",
+      "horizon": 10,
+      "engine": "lightgbm",
+      "variant": "todas",
+      "n_features": 101,
+      "ic": 0.024284981024683964,
+      "sharpe_long_short": -0.7673273261694641,
+      "delta_ic": 0.0,
+      "delta_sharpe": 0.0
+    },
+    {
+      "market": "paises",
+      "horizon": 10,
+      "engine": "lightgbm",
+      "variant": "sin_area_propia",
+      "n_features": 94,
+      "ic": -0.0005055687778322942,
+      "sharpe_long_short": -1.4717185013156056,
+      "delta_ic": -0.024790549802516257,
+      "delta_sharpe": -0.7043911751461415
+    },
+    {
+      "market": "paises",
+      "horizon": 10,
+      "engine": "lightgbm",
+      "variant": "sin_bancos_centrales",
+      "n_features": 54,
+      "ic": 0.02836621594628191,
+      "sharpe_long_short": -0.5740193836797928,
+      "delta_ic": 0.004081234921597947,
+      "delta_sharpe": 0.19330794248967131
+    },
+    {
+      "market": "paises",
+      "horizon": 10,
+      "engine": "lightgbm",
+      "variant": "sin_fred",
+      "n_features": 94,
+      "ic": 0.006551437054844651,
+      "sharpe_long_short": -1.1692284294915234,
+      "delta_ic": -0.017733543969839314,
+      "delta_sharpe": -0.4019011033220593
+    },
+    {
+      "market": "paises",
+      "horizon": 10,
+      "engine": "lightgbm",
+      "variant": "sin_liquidez",
+      "n_features": 95,
+      "ic": 0.009323990000444453,
+      "sharpe_long_short": -1.325604144524577,
+      "delta_ic": -0.014960991024239511,
+      "delta_sharpe": -0.5582768183551129
+    },
+    {
+      "market": "paises",
+      "horizon": 10,
+      "engine": "lightgbm",
+      "variant": "sin_macro",
+      "n_features": 87,
+      "ic": 0.009564597348791044,
+      "sharpe_long_short": -1.2586835243580994,
+      "delta_ic": -0.01472038367589292,
+      "delta_sharpe": -0.4913561981886353
+    },
+    {
+      "market": "paises",
+      "horizon": 10,
+      "engine": "lightgbm",
+      "variant": "solo_tecnicos",
+      "n_features": 20,
+      "ic": 0.018579011981989486,
+      "sharpe_long_short": -1.10393635056553,
+      "delta_ic": -0.005705969042694478,
+      "delta_sharpe": -0.3366090243960659
+    },
+    {
+      "market": "paises",
+      "horizon": 21,
+      "engine": "ensemble",
+      "variant": "todas",
+      "n_features": 101,
+      "ic": 0.03331465711343818,
+      "sharpe_long_short": -0.2379840670951615,
+      "delta_ic": 0.0,
+      "delta_sharpe": 0.0
+    },
+    {
+      "market": "paises",
+      "horizon": 21,
+      "engine": "ensemble",
+      "variant": "sin_area_propia",
+      "n_features": 94,
+      "ic": 0.016895807691327185,
+      "sharpe_long_short": -0.6105866095670902,
+      "delta_ic": -0.016418849422110995,
+      "delta_sharpe": -0.3726025424719287
+    },
+    {
+      "market": "paises",
+      "horizon": 21,
+      "engine": "ensemble",
+      "variant": "sin_bancos_centrales",
+      "n_features": 54,
+      "ic": 0.02227149414758167,
+      "sharpe_long_short": -0.2829391473148574,
+      "delta_ic": -0.011043162965856512,
+      "delta_sharpe": -0.04495508021969591
+    },
+    {
+      "market": "paises",
+      "horizon": 21,
+      "engine": "ensemble",
+      "variant": "sin_fred",
+      "n_features": 94,
+      "ic": 0.038675011034919146,
+      "sharpe_long_short": -0.28697695103391485,
+      "delta_ic": 0.005360353921480966,
+      "delta_sharpe": -0.04899288393875334
+    },
+    {
+      "market": "paises",
+      "horizon": 21,
+      "engine": "ensemble",
+      "variant": "sin_liquidez",
+      "n_features": 95,
+      "ic": 0.03125317939180014,
+      "sharpe_long_short": -0.3806365190764088,
+      "delta_ic": -0.00206147772163804,
+      "delta_sharpe": -0.14265245198124726
+    },
+    {
+      "market": "paises",
+      "horizon": 21,
+      "engine": "ensemble",
+      "variant": "sin_macro",
+      "n_features": 87,
+      "ic": 0.03210229483662528,
+      "sharpe_long_short": -0.1095796453299965,
+      "delta_ic": -0.0012123622768129005,
+      "delta_sharpe": 0.128404421765165
+    },
+    {
+      "market": "paises",
+      "horizon": 21,
+      "engine": "ensemble",
+      "variant": "solo_tecnicos",
+      "n_features": 20,
+      "ic": 0.027134117351671753,
+      "sharpe_long_short": -0.06037803941256669,
+      "delta_ic": -0.0061805397617664265,
+      "delta_sharpe": 0.1776060276825948
+    }
+  ],
+  "groups_present": [
+    "area_propia",
+    "bancos_centrales",
+    "fred",
+    "liquidez",
+    "macro",
+    "tecnicos"
+  ],
+  "contribution": [
+    {
+      "grupo": "area_propia",
+      "aporte_ic": 0.0162079299448978,
+      "aporte_sharpe": 0.6473877958188639
+    },
+    {
+      "grupo": "bancos_centrales",
+      "aporte_ic": 0.0035047314353633028,
+      "aporte_sharpe": 0.15957012472970006
+    },
+    {
+      "grupo": "fred",
+      "aporte_ic": 0.0052505198799695394,
+      "aporte_sharpe": 0.20133120536844365
+    },
+    {
+      "grupo": "liquidez",
+      "aporte_ic": 0.00625145362881236,
+      "aporte_sharpe": 0.35492296263022244
+    },
+    {
+      "grupo": "macro",
+      "aporte_ic": 0.008939781164176642,
+      "aporte_sharpe": 0.2410549261086983
+    }
+  ]
+}
